@@ -28,7 +28,7 @@ Handoff técnico, trazabilidad y contexto para desarrollo. No asumir aprobación
 
 ## Contrato de salida
 - `output-manifest.json` con `producer`, `inputs`, `outputs`, `sources`, `open_questions`, `gate`, `status`.
-- Tipos OKF preferentes: RCP, DSP, C4, SEQ.
+- Tipos OKF preferentes: RCP, DASP, C4, SEQ.
 - Si el tipo no está aprobado, conservar `draft` y bloquear publicación estable.
 
 ## Capacidades integradas

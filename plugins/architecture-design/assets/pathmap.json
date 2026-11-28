@@ -8,7 +8,7 @@
     "C4": "architecture/views/c4/",
     "SEQ": "architecture/views/sequences/",
     "API": "architecture/contracts/apis/",
-    "DSP": "architecture/solutions/"
+    "DASP": "architecture/solutions/"
   },
   "artifacts": {
     "ADR": {
@@ -31,7 +31,7 @@
       "name": "API Contract",
       "basis": "Proposed convention; verify cross-plugin ownership"
     },
-    "DSP": {
+    "DASP": {
       "name": "Detailed Solution Proposal",
       "basis": "Proposed convention; verify cross-plugin ownership"
     }

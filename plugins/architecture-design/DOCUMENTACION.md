@@ -14,11 +14,11 @@ Plugin de Claude Code para ingeniería de arquitectura gobernada: contexto y evi
 | :--- | :-: | :--- | :--- |
 | `architecture-design-orchestrator` | G0–G6 | Planifica, encadena y controla los gates. Genera plan, estado y contratos de ruta por tarea. No produce documentos de arquitectura. | ninguno (planes y gates operativos JSON/YAML) |
 | `architecture-context-and-evidence-designer` | G1 | Descubrimiento, contexto y evidencia: discovery, investigación, reconstrucción AS-IS, impacto y crítica del contexto. | `RCP`, `C4` |
-| `architecture-asr-and-solution-designer` | G2 | ASR, escenarios de calidad, alternativas, trade-offs y diseño de la solución. | `ASR`, `DSP`, `C4`, `SEQ` |
+| `architecture-asr-and-solution-designer` | G2 | ASR, escenarios de calidad, alternativas, trade-offs y diseño de la solución. | `ASR`, `DASP`, `C4`, `SEQ` |
 | `architecture-decision-governor` | G3 | Decisiones: descubrimiento, investigación, análisis, crítica, redacción de ADR y ciclo de vida. | `ADR` |
 | `architecture-conformance-assessor` | G4 | Reglas de conformidad, inspección de evidencia, fitness y drift. Condicional. | `C4`, `CFR` |
 | `architecture-evolution-governor` | G5 | Señales de cambio, impacto, modelo de gobierno y curaduría de conocimiento. Condicional. | `C4`, `GOV` (los ADR que surjan los redacta `architecture-decision-governor`) |
-| `architecture-development-handoff` | G6 | Handoff técnico, trazabilidad y contexto para desarrollo, solo con artefactos aprobados. | `RCP`, `DSP`, `C4`, `SEQ` |
+| `architecture-development-handoff` | G6 | Handoff técnico, trazabilidad y contexto para desarrollo, solo con artefactos aprobados. | `RCP`, `DASP`, `C4`, `SEQ` |
 
 Los 30 skills originales se fusionaron en estos siete. La asignación está en `COVERAGE-MATRIX.md`. Por ejemplo, `asr-discovery`, `asr-quality-scenario-builder` y `architecture-tradeoff-analyzer` pasaron a `architecture-asr-and-solution-designer`. Sus archivos originales (`references/legacy-skills/`) se eliminaron a propósito.
 
@@ -93,7 +93,7 @@ Cada tarea **entra por el gate anterior al que cierra**, para que nunca espere e
 | `C4` | C4 Architecture View | G1, G2, G4, G5, G6 | `architecture/views/c4/` |
 | `SEQ` | Sequence Diagram | G2, G6 | `architecture/views/sequences/` |
 | `API` | API Contract | según escenario | `architecture/contracts/apis/` |
-| `DSP` | Detailed Solution Proposal | G2, G6 | `architecture/solutions/` |
+| `DASP` | Detailed Solution Proposal | G2, G6 | `architecture/solutions/` |
 | `ACP` | Architecture Context Pack | G1 | sin carpeta asignada |
 | `CFR` | Conformance Report | G4 | sin carpeta asignada |
 | `ADH` | Architecture Development Handoff | G6 | sin carpeta asignada |
