@@ -36,5 +36,24 @@
       "basis": "Proposed convention; verify cross-plugin ownership"
     }
   },
-  "orchestrator_root": ".iap_kbm/architecture-design/runs/"
+  "orchestrator_root": ".iap_kbm/architecture-design/runs/",
+  "operational_artifacts": {
+    "orchestrator_root": ".iap_kbm/architecture-design/runs/",
+    "run_contents": [
+      "run.yaml",
+      "plan.yaml",
+      "ledger.yaml",
+      "gates.yaml",
+      "scope.yaml",
+      "events.jsonl",
+      "tasks/",
+      "gates/"
+    ],
+    "outputs": {
+      "output-manifest": "tasks/<Tx>/evidence/output-manifest.json",
+      "gate-proposal": "gates/<Gx>/proposal.yaml",
+      "gate-decision": "gates/<Gx>/decision.yaml"
+    },
+    "okf": false
+  }
 }

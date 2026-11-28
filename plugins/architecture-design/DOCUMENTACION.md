@@ -112,9 +112,8 @@ Cada skill entrega además un `output-manifest.json` que asocia los archivos pro
 
 En `.iap_kbm/architecture-design/runs/<run-id>/`:
 
-- `state.json`: estado de G0–G6 y de cada tarea.
-- `execution-plan.json`: escenario, tareas y política de gates.
-- `routing-contracts.json`: `document_type` y carpeta de salida por tipo.
+- `run.yaml`, `plan.yaml`, `ledger.yaml`, `gates.yaml`, `scope.yaml`, `events.jsonl` (STD-RUN-001, todo en YAML): estado de G0–G6 y de cada tarea; el enrutamiento por tipo (`document_type_paths`) está en `run.yaml` → `meta`.
+- `tasks/<Tx>/evidence/` (incluye el `output-manifest.json` de la tarea) y `gates/<Gx>/{proposal,decision}.yaml`.
 
 Los entregables especializados nunca se escriben en `comsatel/`.
 
@@ -143,15 +142,16 @@ Los entregables especializados nunca se escriben en `comsatel/`.
 
 ```bash
 # crear un run: greenfield | brownfield | evolution (genera plan, estado, scope y rutas)
-python scripts/workflow.py init --root <workspace> --run-id RUN-001 --scenario brownfield
-python scripts/workflow.py check --root <workspace> --run-id RUN-001
+python scripts/workflow.py init --workspace <workspace> --run-id RUN-001 --scenario brownfield
+python scripts/workflow.py check --workspace <workspace> --run-id RUN-001
+python scripts/workflow.py approve-gate --workspace <workspace> --run-id RUN-001 --gate G0 --actor human:<nombre> --evidence <ref>
+python scripts/workflow.py start --workspace <workspace> --run-id RUN-001 --task T01 --actor agent:<id>
+python scripts/workflow.py review --workspace <workspace> --run-id RUN-001 --task T01 --evidence <output-manifest.json> [<otros archivos>]
+python scripts/workflow.py complete --workspace <workspace> --run-id RUN-001 --task T01 --evidence <ref>
+python scripts/workflow.py justify-omission --workspace <workspace> --run-id RUN-001 --gate G5 --text "<motivo>"
+python scripts/workflow.py status --workspace <workspace> --run-id RUN-001
+python scripts/workflow.py migrate-run --workspace <workspace> --run-id RUN-001   # convierte un run anterior (state.json)
 
-# aprobar gates (solo actor humano) y mover tareas
-python scripts/workflow.py approve-gate --root <workspace> --run-id RUN-001 --gate G0 --actor human:<nombre> --evidence <ref>
-python scripts/workflow.py transition --root <workspace> --run-id RUN-001 --task T01 --to READY --actor orchestrator --reason "G0 aprobado"
-python scripts/workflow.py transition --root <workspace> --run-id RUN-001 --task T01 --to NEEDS_REVIEW --actor orchestrator --reason "entregado" --manifest <output-manifest.json>
-python scripts/workflow.py justify-omission --root <workspace> --run-id RUN-001 --gate G5 --text "<motivo>"
-python scripts/workflow.py status --root <workspace> --run-id RUN-001
 
 # validar documentos
 python scripts/validate_okf.py <documento.md>
@@ -166,6 +166,6 @@ python scripts/validate_pathmap.py ...
 
 1. **Resuelto:** las referencias a `references/legacy-skills/` y a `references/workflow.md` se retiraron de los `SKILL.md`, `assets/README.md`, `gate-checklist.md`, `technical-guidance.md`, `README.md` y `COVERAGE-MATRIX.md`.
 2. **`RCP` y `RUN` no tienen carpeta en el pathmap.** `RUN` ya no es preferente de G4 ni G5 (desde 1.1.0); `RCP` sigue siendo preferente de G1 y G6. Según las reglas del pathmap, un tipo sin mapeo queda `BLOCKED`. Además, el pathmap dice que el plugin no debe generar `RCP` porque es de Requirements Engineering, pero dos skills lo listan como preferente.
-3. **Resuelto:** `workflow.py` planifica ahora cada escenario con su propia cadena, gates de entrada y de cierre, `check`, `transition`, `approve-gate` y `justify-omission`. Un manifiesto de salida válido es obligatorio para pasar una tarea a `NEEDS_REVIEW` o `DONE`.
+3. **Resuelto:** `workflow.py` planifica ahora cada escenario con su propia cadena, gates de entrada y de cierre, `check`, `start`/`review`/`complete`, `approve-gate`, `justify-omission` y `migrate-run`. Un manifiesto de salida válido es obligatorio para pasar una tarea a revisión o `DONE`.
 4. **Resuelto (1.1.0):** `plugin.json` y `README.md` declaran la misma versión. El pathmap está en 1.2.0.
 5. **`API` no tiene skill productor claro.** Está en el pathmap, pero ningún skill lo lista como tipo preferente.

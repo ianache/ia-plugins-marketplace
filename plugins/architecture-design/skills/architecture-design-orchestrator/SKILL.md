@@ -4,7 +4,7 @@ description: Use when planificar, encadenar y controlar gates g0–g6 is require
   a governed architecture workflow; consumes evidence and produces traceable architecture
   artifacts under STD-OKF-001 v0.4.0-stable.
 metadata:
-  version: "0.3.0"
+  version: "0.4.0"
 ---
 
 # architecture-design-orchestrator
@@ -53,7 +53,7 @@ Leer `assets/pathmap.md` y `OUTPUT-PATH-POLICY.md` en la raíz del plugin. **No 
 
 ### Obligaciones específicas del orchestrator
 
-En G0 leer `assets/pathmap.md`, registrar versión y generar `routing-contracts.json` en `.iap_kbm/architecture-design/runs/<run-id>/`, con `document_type` y `output_dir` para cada tarea/artefacto. Antes de invocar cada skill, entregar su contrato de rutas y bloquear tipos no mapeados. En G1–G6 comprobar manifest, rutas reales, OKF y aprobación humana; registrar excepciones solicitadas explícitamente por el usuario. Solo el orchestrator escribe planes, estados y registros de gates en `.iap_kbm/architecture-design/runs/<run-id>/`. No modificar el pathmap unilateralmente.
+En G0 leer `assets/pathmap.md`, registrar versión y registrar el enrutamiento en `run.yaml` (`meta.document_type_paths`) bajo `.iap_kbm/architecture-design/runs/<run-id>/`, con `document_type` y `output_dir` para cada tarea/artefacto. Antes de invocar cada skill, entregar su contrato de rutas y bloquear tipos no mapeados. En G1–G6 comprobar manifest, rutas reales, OKF y aprobación humana; registrar excepciones solicitadas explícitamente por el usuario. Solo el orchestrator escribe planes, estados y registros de gates en `.iap_kbm/architecture-design/runs/<run-id>/`. No modificar el pathmap unilateralmente.
 
 ## Promoción a `stable` y reapertura
 

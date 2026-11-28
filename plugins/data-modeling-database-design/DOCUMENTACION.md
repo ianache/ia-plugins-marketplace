@@ -12,7 +12,7 @@ Diseña el modelo de datos y la base de datos de un servicio: reconstrucción As
 
 | Skill | Gate | Qué hace | Entregable |
 | :--- | :-: | :--- | :--- |
-| `dm-design-orchestrator` | — | Determina el escenario, crea la corrida, asigna tareas, valida salidas y evidencias. | `execution-plan.json`, `gate-register.json`, `scope-manifest.json` |
+| `dm-design-orchestrator` | — | Determina el escenario, crea la corrida, asigna tareas, valida salidas y evidencias. | `run.yaml`, `plan.yaml`, `ledger.yaml`, `gates.yaml`, `scope.yaml` |
 | `dm-schema-reconstruction-analyzer` | G1 | Reconstruye el modelo As-Is desde DDL, catálogos, Flyway, ORM y código; registra evidencia, incertidumbre y drift. | `as-is/database-reconstruction.md` (`DBR`) |
 | `dm-data-boundary-designer` | G2 | Ownership de datos por BC y servicio, esquema, multitenancy, integración entre contextos y excepciones ADR. | `to-be/logical-data-model.md` (sección de ownership del LDM tipado) |
 | `dm-logical-model-designer` | G3 | Modelo lógico: cardinalidad, claves, invariantes y trazabilidad a DDD y FDT. | `to-be/logical-data-model.md` (`LDM`) |
@@ -36,7 +36,7 @@ Cada gate tiene un significado fijo. Cada escenario usa solo los que aplican, y 
 
 | Gate | Significado | Se aprueba cuando |
 | :-: | :--- | :--- |
-| `G0` | Alcance y fuentes | `scope-manifest.json` tiene `sources` y `adr_refs` no vacíos. |
+| `G0` | Alcance y fuentes | `scope.yaml` tiene `sources` y `adr_refs` no vacíos. |
 | `G1` | Reconstrucción As-Is | Tareas de G1 en `DONE` y el gate anterior del escenario aprobado. |
 | `G2` | Ownership de datos | Ídem para G2. |
 | `G3` | Modelo lógico | Ídem para G3. |
@@ -48,12 +48,11 @@ El gate anterior es el anterior que existe en el escenario (por ejemplo, G6 de B
 
 ### Estados de una tarea
 
-`PENDING` → `IN_PROGRESS` → `NEEDS_REVIEW` → `DONE`. Además `BLOCKED` y `FAILED`, que vuelven a `IN_PROGRESS`.
+`PENDING` → `IN_PROGRESS` → `IN_REVIEW` → `DONE` (STD-RUN-001). Además `BLOCKED`, `FAILED` y `SKIPPED` (`update`); `BLOCKED` y `FAILED` vuelven a iniciarse con `start`.
 
-- Iniciar (`transition --to IN_PROGRESS`) exige el gate de entrada aprobado y las dependencias en `DONE`.
-- Entregar (`--to NEEDS_REVIEW`) y cerrar (`complete`) exigen evidencia existente como archivo. `DONE` solo se alcanza desde `NEEDS_REVIEW`.
-- Cada transición pide actor y motivo y queda en `history` de `execution-plan.json`.
-- `execution-plan.json` lleva `schema_version`; una corrida con otra versión se rechaza con un mensaje que pide crear una nueva.
+- Iniciar (`start`) exige el gate de entrada aprobado y las dependencias en `DONE`.
+- Entregar (`review`) y cerrar (`complete`) exigen entregables existentes y no vacíos y evidencia existente; la evidencia se copia a `tasks/<Tx>/evidence/` con sha256. `DONE` solo se alcanza desde `IN_REVIEW`.
+- Cada transición queda en `ledger.yaml` (`history`) y en `events.jsonl`; `plan.yaml` lleva `schema_version` (STD-RUN-001) y los runs anteriores se convierten con `migrate-run`.
 
 ---
 
@@ -71,7 +70,7 @@ El ownership se integra en el LDM tipado; la revision independiente es un DDR ti
 
 Plantillas: `templates/dbr-okf.md`, `ldm-okf.md`, `pdm-okf.md`, `dbm-okf.md`, `ddr-okf.md` y `data-handoff.yaml` (escenario, `schema_id`, destino en la KB, repositorio, destino de la migración por ADR, herramienta Flyway, aprobación humana y publicación por MR).
 
-Registros operativos de `.iap_kbm/data-modeling-database-design/runs/<run-id>/`: `scope-manifest.json`, `execution-plan.json` y `gate-register.json`.
+Registros operativos de `.iap_kbm/data-modeling-database-design/runs/<run-id>/`: `run.yaml`, `plan.yaml`, `ledger.yaml`, `gates.yaml`, `scope.yaml`, `events.jsonl`, `tasks/<Tx>/` y `gates/<Gx>/` (ver `operational_artifacts` en `assets/pathmap.json`).
 
 ---
 
@@ -87,10 +86,11 @@ Registros operativos de `.iap_kbm/data-modeling-database-design/runs/<run-id>/`:
 python scripts/workflow.py init --workspace . --run-id DEMO --scenario evolution
 python scripts/workflow.py check --workspace . --run-id DEMO
 python scripts/workflow.py approve-gate --workspace . --run-id DEMO --gate G0 --actor human:reviewer --evidence MR-123
-python scripts/workflow.py transition --workspace . --run-id DEMO --task T01 --to IN_PROGRESS --actor agent:dm --reason inicio
-python scripts/workflow.py transition --workspace . --run-id DEMO --task T01 --to NEEDS_REVIEW --actor agent:dm --reason entrega --evidence path/to/evidence
-python scripts/workflow.py complete --workspace . --run-id DEMO --task T01 --actor human:reviewer --evidence path/to/evidence
+python scripts/workflow.py start --workspace . --run-id DEMO --task T01 --actor agent:dm
+python scripts/workflow.py review --workspace . --run-id DEMO --task T01 --evidence path/to/evidence
+python scripts/workflow.py complete --workspace . --run-id DEMO --task T01 --evidence path/to/evidence
 python scripts/workflow.py status --workspace . --run-id DEMO
+python scripts/workflow.py migrate-run --workspace . --run-id DEMO   # convierte un run anterior (execution-plan.json)
 ```
 
 ---

@@ -5,7 +5,7 @@ Un orchestrator (`bi-analytics-orchestrator`) y seis skills especializados que c
 Instalación desde el catálogo (Claude Code):
 
 ```text
-/plugin install bi-analytics@comsatel-skills-catalog
+/plugin install bi-analytics@ia-plugins-marketplace
 ```
 
 Instalación local: usar el directorio raíz como plugin local; manifiesto en `.claude-plugin/plugin.json`, skills en `skills/<name>/SKILL.md`.

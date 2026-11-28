@@ -7,7 +7,7 @@ Documentación completa (skills, secuencia, entregables y gates): [DOCUMENTACION
 ## Installation
 ```bash
 python -m pip install PyYAML
-# Recomendado: instalar desde el marketplace comsatel-skills-catalog
+# Recomendado: instalar desde el marketplace ia-plugins-marketplace
 # Desarrollo local: claude --plugin-dir ./plugins/ddd-domain-design
 ```
 
