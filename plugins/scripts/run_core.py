@@ -131,7 +131,7 @@ SCHEMA = '1.0.0'
 TASK_STATES = ('PENDING', 'IN_PROGRESS', 'IN_REVIEW', 'DONE', 'BLOCKED', 'FAILED', 'SKIPPED')
 START_FROM = ('PENDING', 'BLOCKED', 'FAILED')
 RESULT_STATES = ('IN_REVIEW', 'BLOCKED', 'FAILED')
-PROPOSAL_RESULTS = ('READY', 'NOT_READY', 'UNCERTAIN', 'BLOCKED')
+PROPOSAL_RESULTS = ('READY', 'CONDITIONAL', 'NOT_READY', 'UNCERTAIN', 'BLOCKED')
 ID_RE = _okf_re.compile(r'^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$')
 
 
@@ -293,7 +293,7 @@ def plan_problems(plan):
         if not rg: continue
         top = max(gids.index(g) for g in rg)
         if gids.index(t['gate']) <= top: out.append('gate cycle: %s entra en %s pero cierra %s' % (t['id'], gids[top], t['gate']))
-        out += ['gate cycle: %s depende de un gate posterior vía %s' % (t['id'], d) for d in t.get('depends_on', []) if gids.index(by[d]['gate']) > top]
+        out += ['gate cycle: %s depende de un gate posterior al suyo vía %s' % (t['id'], d) for d in t.get('depends_on', []) if gids.index(by[d]['gate']) > gids.index(t['gate'])]
     seen, stack = set(), set()
     def visit(k):
         if k in stack: out.append('ciclo de dependencias en ' + k); return
@@ -359,18 +359,25 @@ def _stash(r, tid, files):
     return out
 
 
+def _task_checks(r, tid, to):
+    """Hook `task_checks(run, task, to)` del plugin: lista de errores (salidas ausentes o vacías, validadores propios)."""
+    h = r.spec.get('task_checks')
+    errs = h(r, r.task(tid), to) if h else []
+    if errs: fail('; '.join(errs))
+
+
 def cmd_review(r, a):
     r.task(a.task)
     if r.tstat(a.task) != 'IN_PROGRESS': fail('la tarea está %s' % r.tstat(a.task))
     if not a.evidence: fail('review exige al menos una evidencia')
-    ev = _stash(r, a.task, a.evidence); r.move(a.task, 'IN_REVIEW', actor=a.actor, reason=a.reason, evidence=ev); r.save(); print(a.task, '-> IN_REVIEW;', len(ev), 'evidencia(s)')
+    _task_checks(r, a.task, 'IN_REVIEW'); ev = _stash(r, a.task, a.evidence); r.move(a.task, 'IN_REVIEW', actor=a.actor, reason=a.reason, evidence=ev); r.save(); print(a.task, '-> IN_REVIEW;', len(ev), 'evidencia(s)')
 
 
 def cmd_complete(r, a):
     r.task(a.task); ok = ('IN_REVIEW',) if r.spec.get('require_review') else ('IN_PROGRESS', 'IN_REVIEW')
     if r.tstat(a.task) not in ok: fail('la tarea está %s%s' % (r.tstat(a.task), '; debe pasar por revisión (review)' if r.spec.get('require_review') else ''))
     if not a.evidence: fail('complete exige al menos una evidencia')
-    ev = r.ledger['tasks'][a.task]['evidence'] + _stash(r, a.task, a.evidence); r.move(a.task, 'DONE', actor=a.actor, reason=a.reason, evidence=ev, at_risk=None); r.save(); print(a.task, '-> DONE;', len(ev), 'evidencia(s)')
+    _task_checks(r, a.task, 'DONE'); ev = r.ledger['tasks'][a.task]['evidence'] + _stash(r, a.task, a.evidence); r.move(a.task, 'DONE', actor=a.actor, reason=a.reason, evidence=ev, at_risk=None); r.save(); print(a.task, '-> DONE;', len(ev), 'evidencia(s)')
 
 
 def cmd_update(r, a):
@@ -477,39 +484,90 @@ def cmd_accept_risk(r, a):
 _TASK_MAP = {'NEEDS_REVIEW': 'IN_REVIEW', 'READY': 'PENDING'}
 
 
-def _legacy_family_a(d, ws):
-    """Run JSON de la familia A (execution-plan, task-ledger, gate-register) -> estructuras STD-RUN-001."""
-    p, l, g = (_rc_json.loads((d / n).read_text(encoding='utf-8')) for n in ('execution-plan.json', 'task-ledger.json', 'gate-register.json'))
-    gids = [x['id'] for x in g['gates']]; inc = [x['id'] for x in g['gates'] if x['status'] != 'OMITTED']; omitted = p.get('omitted_gates') or []
+def _read_legacy(d, n):
+    s = (d / n).read_text(encoding='utf-8-sig')
+    return _rc_json.loads(s) if n.endswith('.json') else _rc_yaml.safe_load(s)
+
+
+def _rel_ws(path, ws):
+    q = _okf_pl.Path(path)
+    if ws and q.is_absolute() and q.is_relative_to(ws): return q.relative_to(ws).as_posix()
+    return str(path)
+
+
+def _adapt_family_a(p, g):
+    """Plan de la familia A (y B con entry_gate): tareas con entry_gate/output_paths -> tareas con requires_gates/outputs."""
+    gl = g['gates'] if isinstance(g['gates'], list) else [dict(v, id=k) for k, v in g['gates'].items()]
+    inc = [x['id'] for x in gl if x['status'] != 'OMITTED']
     tasks = [{'id': t['id'], 'skill': t['skill'], 'gate': t['gate'], 'depends_on': t['depends_on'], 'requires_gates': [t['entry_gate']],
-              'outputs': [{'type': o, 'path': t['output_paths'][o]} for o in t['outputs']]} for t in p['tasks']]
+              'outputs': [{'type': o, 'path': _rel_ws(t['output_paths'][o], p.get('workspace_root'))} for o in t['outputs']]} for t in p['tasks']]
     plan_gates = []
-    for x in g['gates']:
+    for x in gl:
         e = {'id': x['id'], 'title': x['id'], 'after': [t['id'] for t in tasks if t['gate'] == x['id']], 'proposal': 'optional',
              'requires': [inc[inc.index(x['id']) - 1]] if x['id'] in inc and inc.index(x['id']) > 0 else []}
         if x['status'] == 'OMITTED': e['omitted'] = {'justification': p.get('omission_justification') or 'migrado'}
         plan_gates.append(e)
-    led = {'schema_version': SCHEMA, 'tasks': {}, 'history': []}
-    for e in l['entries']:
-        led['tasks'][e['task_id']] = {'status': _TASK_MAP.get(e['status'], e['status']), 'execution_id': None, 'evidence': [{'source': x} for x in e.get('evidence', [])],
-                                      'at_risk': e.get('at_risk'), 'updated_at': e.get('updated_at') or now(), **({'previous_attempts': e['attempt']} if e.get('attempt') else {})}
-    for h in l['history']:
-        led['history'].append({'task': h['task_id'], 'from': _TASK_MAP.get(h['from'], h['from']), 'to': _TASK_MAP.get(h['to'], h['to']), 'at': h['at'], 'actor': h.get('actor'), 'reason': h.get('reason')})
-    gs = {}
-    for x in g['gates']:
-        if x['status'] == 'OMITTED': gs[x['id']] = {'status': 'OMITTED', 'omitted': {'justification': p.get('omission_justification') or 'migrado'}, 'artifacts': []}; continue
-        if x['status'] == 'APPROVED':
-            gs[x['id']] = {'status': 'APPROVED', 'proposal': None, 'decision': {'actor': x['approver'], 'evidence': (x.get('evidence') or [None])[0], 'at': x['decided_at'], 'actor_authenticated_by_script': False},
-                           'artifacts': x.get('artifacts') or [], 'at_risk': x.get('at_risk')}
+    return tasks, plan_gates, {k: p.get(k) for k in ('scenario', 'omitted_gates', 'omission_justification') if p.get(k) is not None}
+
+
+def _legacy_entries(files, adapt=_adapt_family_a):
+    """Lector de runs anteriores con ledger `entries[]` y gate-register `gates[]` (JSON o YAML). `adapt(plan, gates)` -> (tareas, gates del plan, meta)."""
+    def reader(d, ws, spec=None):
+        p, l, g = (_read_legacy(d, n) for n in files[:3])
+        tasks, plan_gates, meta = (spec or {}).get('legacy_adapt', adapt)(p, g)
+        led = {'schema_version': SCHEMA, 'tasks': {}, 'history': []}
+        for e in l['entries']:
+            led['tasks'][e['task_id']] = {'status': _TASK_MAP.get(e['status'], e['status']), 'execution_id': None, 'evidence': [{'source': x} for x in e.get('evidence', []) if isinstance(x, str)],
+                                          'at_risk': e.get('at_risk'), 'updated_at': e.get('updated_at') or now(), **({'previous_attempts': e['attempt']} if e.get('attempt') else {})}
+        for h in l['history']:
+            led['history'].append({'task': h['task_id'], 'from': _TASK_MAP.get(h['from'], h['from']), 'to': _TASK_MAP.get(h['to'], h['to']), 'at': h['at'], 'actor': h.get('actor'), 'reason': h.get('reason')})
+        gs = {}; omitted = {x['id']: x.get('omitted') for x in plan_gates}
+        for x in g['gates']:
+            if x['status'] == 'OMITTED': gs[x['id']] = {'status': 'OMITTED', 'omitted': omitted.get(x['id']) or {'justification': 'migrado'}, 'artifacts': []}; continue
+            if x['status'] == 'APPROVED':
+                gs[x['id']] = {'status': 'APPROVED', 'proposal': None, 'decision': {'actor': x['approver'], 'evidence': (x.get('evidence') or [None])[0], 'at': x['decided_at'], 'actor_authenticated_by_script': False},
+                               'artifacts': x.get('artifacts') or [], 'at_risk': x.get('at_risk')}
+            else:
+                gs[x['id']] = {'status': 'REOPENED' if x.get('reopened') else 'PENDING', 'proposal': None, 'decision': None, 'artifacts': [], 'at_risk': None}
+            if x.get('reopened'): gs[x['id']]['reopened'] = x['reopened']
+            if x.get('risk_accepted'): gs[x['id']]['risk_accepted'] = x['risk_accepted']
+        scope = _read_legacy(d, 'scope-manifest.yaml') if (d / 'scope-manifest.yaml').is_file() else None
+        return ({'schema_version': SCHEMA, 'run_id': p['run_id'], 'revision': 0, 'tasks': tasks, 'gates': plan_gates}, led, gs, meta, p.get('pathmap_version'), p.get('workspace_root'), scope)
+    return reader
+
+
+def _legacy_gatemap(d, ws, spec=None):
+    """Runs de ssp-closure/ux-design: execution-plan.json con tareas por gate, gate-register.json con `gates{}`, (ux) plan-status.json."""
+    p = _read_legacy(d, 'execution-plan.json'); g = _read_legacy(d, 'gate-register.json'); m = _read_legacy(d, 'run-manifest.json')
+    ps = _read_legacy(d, 'plan-status.json')['tasks'] if (d / 'plan-status.json').is_file() else {}
+    tasks, plan_gates, led, gs = [], [], {'schema_version': SCHEMA, 'tasks': {}, 'history': []}, {}
+    order = [t['gate'] for t in p['tasks']]
+    for t in p['tasks']:
+        old = [x for x in t.get('depends_on', [])]
+        tasks.append({'id': t['id'], 'skill': t['skill'], 'gate': t['gate'], 'depends_on': [], 'requires_gates': old, 'outputs': []})
+        plan_gates.append({'id': t['gate'], 'title': t['gate'], 'after': [t['id']], 'requires': old, 'proposal': 'required'})
+    for t in p['tasks']:
+        rec = g['gates'][t['gate']]; st = 'DONE' if rec.get('approved') else {'IN_PROGRESS': 'IN_PROGRESS', 'DONE': 'DONE', 'FAILED': 'FAILED', 'BLOCKED': 'BLOCKED'}.get((ps.get(t['id']) or {}).get('status'), 'PENDING')
+        led['tasks'][t['id']] = {'status': st, 'execution_id': None, 'evidence': [], 'at_risk': None, 'updated_at': now(), 'migrated': True}
+    for k, rec in g['gates'].items():
+        prop = rec.get('proposal'); prop = dict(prop, recorded_at=prop.get('recorded_at')) if prop else None
+        ap = rec.get('approval') or {}
+        if rec.get('approved'):
+            gs[k] = {'status': 'APPROVED', 'proposal': prop, 'decision': {'actor': ap.get('actor_declaration'), 'evidence': ap.get('decision_evidence_ref'), 'at': ap.get('recorded_at'), 'actor_authenticated_by_script': False},
+                     'artifacts': rec.get('artifacts') or [], 'at_risk': rec.get('at_risk')}
         else:
-            gs[x['id']] = {'status': 'REOPENED' if x.get('reopened') else 'PENDING', 'proposal': None, 'decision': None, 'artifacts': [], 'at_risk': None}
-        if x.get('reopened'): gs[x['id']]['reopened'] = x['reopened']
-        if x.get('risk_accepted'): gs[x['id']]['risk_accepted'] = x['risk_accepted']
-    meta = {k: p.get(k) for k in ('scenario', 'omitted_gates', 'omission_justification') if p.get(k) is not None}
-    return {'schema_version': SCHEMA, 'run_id': p['run_id'], 'revision': 0, 'tasks': tasks, 'gates': plan_gates}, led, gs, meta, p.get('pathmap_version'), p.get('workspace_root')
+            gs[k] = {'status': 'REOPENED' if rec.get('reopened') else ('PROPOSED' if prop else 'PENDING'), 'proposal': prop, 'decision': None, 'artifacts': [], 'at_risk': None}
+        if rec.get('reopened'): gs[k]['reopened'] = rec['reopened']
+        if rec.get('risk_accepted'): gs[k]['risk_accepted'] = rec['risk_accepted']
+    meta = {k: v for k, v in m.items() if k not in ('schema_version', 'run_id', 'plugin', 'created_at', 'status', 'pathmap_version')}
+    plan = {'schema_version': SCHEMA, 'run_id': m['run_id'], 'revision': 0, 'tasks': tasks, 'gates': plan_gates}
+    if spec and spec.get('legacy_adapt'): spec['legacy_adapt'](plan, g)
+    return plan, led, gs, meta, m.get('pathmap_version'), None, None
 
 
-LEGACY = {'family-a': (_legacy_family_a, ('execution-plan.json', 'task-ledger.json', 'gate-register.json'))}
+LEGACY = {'family-a': (_legacy_entries(('execution-plan.json', 'task-ledger.json', 'gate-register.json')), ('execution-plan.json', 'task-ledger.json', 'gate-register.json')),
+          'family-b': (_legacy_entries(('execution-plan.yaml', 'task-ledger.yaml', 'gate-register.yaml')), ('execution-plan.yaml', 'task-ledger.yaml', 'gate-register.yaml', 'scope-manifest.yaml')),
+          'family-d': (_legacy_gatemap, ('execution-plan.json', 'gate-register.json', 'run-manifest.json', 'plan-status.json'))}
 
 
 def cmd_migrate(spec, a):
@@ -517,9 +575,9 @@ def cmd_migrate(spec, a):
     if (r.dir / 'run.yaml').is_file(): fail('el run ya usa STD-RUN-001')
     kind = spec.get('legacy')
     if kind not in LEGACY: fail('este plugin no declara un formato anterior que migrar')
-    reader, files = LEGACY[kind]
-    if not all((r.dir / n).is_file() for n in files): fail('no hay un run anterior en ' + str(r.dir))
-    plan, led, gs, meta, pm, wsr = reader(r.dir, r.ws); _check_plan(plan)
+    reader, files = LEGACY[kind]; optional = ('scope-manifest.yaml', 'plan-status.json')
+    if not all((r.dir / n).is_file() for n in files if n not in optional): fail('no hay un run anterior en ' + str(r.dir))
+    plan, led, gs, meta, pm, wsr, scope = reader(r.dir, r.ws, spec); _check_plan(plan)
     for t in plan['tasks']:
         (r.dir / 'tasks' / t['id'] / 'evidence').mkdir(parents=True, exist_ok=True); ev = []
         for x in led['tasks'][t['id']]['evidence']:
@@ -528,13 +586,21 @@ def cmd_migrate(spec, a):
             else: ev.append({'path': _rel(r.dir, dst), 'sha256': None, 'source': x['source'], 'missing': True})
         led['tasks'][t['id']]['evidence'] = ev
     for g in plan['gates']: (r.dir / 'gates' / g['id'] / 'evidence').mkdir(parents=True, exist_ok=True)
-    (r.dir / 'legacy').mkdir()
-    for n in files: _rc_sh.move(str(r.dir / n), str(r.dir / 'legacy' / n))
+    (r.dir / 'legacy').mkdir(); moved = [n for n in files if (r.dir / n).is_file()]
+    for n in moved: _rc_sh.move(str(r.dir / n), str(r.dir / 'legacy' / n))
+    for k, x in gs.items():
+        if x.get('proposal'): _save(r.dir / 'gates' / k / 'proposal.yaml', x['proposal'])
+        if x.get('decision'): _save(r.dir / 'gates' / k / 'decision.yaml', x['decision'])
     for n, o in (('plan', plan), ('ledger', led), ('gates', gs)): _save(r.f(n + '.yaml'), o)
-    _save(r.f('migration.yaml'), {'from': kind, 'at': now(), 'actor': a.actor or 'process:run-core', 'legacy_files': list(files),
-                                  'notes': ['NEEDS_REVIEW->IN_REVIEW; READY->PENDING; NOT_READY/PENDING_APPROVAL->PENDING', 'la evidencia de tareas se copió a tasks/<Tx>/evidence (missing: true si el archivo ya no existe)']})
+    if scope is not None: _save(r.f('scope.yaml'), scope)
+    _save(r.f('migration.yaml'), {'from': kind, 'at': now(), 'actor': a.actor or 'process:run-core', 'legacy_files': moved,
+                                  'notes': ['NEEDS_REVIEW->IN_REVIEW; READY->PENDING; NOT_READY/PENDING_APPROVAL->PENDING', 'la evidencia de tareas se copió a tasks/<Tx>/evidence (missing: true si el archivo ya no existe)',
+                                            'las tareas de un gate ya aprobado sin ledger propio se marcan DONE (migrated: true) y su evidencia apunta a este archivo']})
+    for tid, e in led['tasks'].items():
+        if e.get('migrated') and e['status'] == 'DONE' and not e['evidence']: e['evidence'] = [{'path': 'migration.yaml', 'sha256': _sha(r.f('migration.yaml')), 'source': 'migration'}]
+    _save(r.f('ledger.yaml'), led)
     _save(r.f('run.yaml'), {'schema_version': SCHEMA, 'run_id': a.run_id, 'plugin': spec['plugin'], 'plugin_version': spec.get('plugin_version'), 'pathmap_version': pm,
-                            'workspace_root': wsr or str(r.ws), 'created_at': now(), 'status': 'IN_PROGRESS', 'migrated_from': kind, 'meta': meta})
+                            'workspace_root': str(r.ws), 'created_at': now(), 'status': 'IN_PROGRESS', 'migrated_from': kind, 'meta': meta})
     r.event(run=a.run_id, migrated=kind); print('Run %s migrado a STD-RUN-001 (originales en legacy/)' % a.run_id)
 
 

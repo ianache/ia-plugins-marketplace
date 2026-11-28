@@ -2,7 +2,7 @@
 name: api-integration-contract-designer
 description: Contract First para microservicios Greenfield, Brownfield o Evolution con trazabilidad a KB y ADR.
 metadata:
-  version: "0.3.0"
+  version: "0.4.0"
 ---
 # Contract First
 
@@ -10,7 +10,7 @@ metadata:
 Diseñar o evolucionar OpenAPI 3.1, AsyncAPI/eventos y contratos gRPC cuando aplique; diferenciar Domain Events de Integration Events; analizar consumidores y compatibilidad.
 
 ## Entradas
-`scope-manifest.yaml`, artefactos DDD `BC/CTX/AGG/VO/EVT`, ADR, DSP/SSP si aplica, KB `codebase/<MICROSERVICIO>`, y repositorios/commits cuando existan. No inventar fuentes ausentes.
+`scope.yaml`, artefactos DDD `BC/CTX/AGG/VO/EVT`, ADR, DSP/SSP si aplica, KB `codebase/<MICROSERVICIO>`, y repositorios/commits cuando existan. No inventar fuentes ausentes.
 
 ## Salida
 `design/microservices/<servicio>/to-be/api-integration-design.md` y `events/event-contracts.md` (tipo `EVT`); si es Markdown conceptual, frontmatter y provenance STD-OKF-001 v0.4.0-stable; YAML operativo sin frontmatter OKF. Mantener `sources` y enlaces a evidencias, y declarar incertidumbre.

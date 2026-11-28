@@ -21,8 +21,8 @@ Es el equivalente de `af-requirements-orchestrator` para la etapa siguiente: aqu
 | `user-flow-designer` | User Flow `FLW-*` (declara `screens`) | `user-flows/` |
 | `ui-spec-writer` | Screen `SCR-*`, Component `CMP-*`, Token `TKN-*`, AC | `screens/`, `components/`, `tokens/`, `acceptance-criteria/` |
 | `web-atomic-component-designer` | Especificaciones `CMP` y catálogo `CTLG` de componentes (opcional, cuando hay librería Angular) | `components/` |
-| `stitch-ui-generator` | Payloads operativos de proyecto/prompt y entrada `exploration_design` en el DTM | `.iap_kbm/ux-design/runs/<run-id>/task-results/`, `traceability/` |
-| `claude-design-orchestrator` | Payload de brief/alternativas; `ADR` en draft para decisión humana | `.iap_kbm/ux-design/runs/<run-id>/task-results/`, `decisions/` |
+| `stitch-ui-generator` | Payloads operativos de proyecto/prompt y entrada `exploration_design` en el DTM | `.iap_kbm/ux-design/runs/<run-id>/tasks/T-04/evidence/`, `traceability/` |
+| `claude-design-orchestrator` | Payload de brief/alternativas; `ADR` en draft para decisión humana | `.iap_kbm/ux-design/runs/<run-id>/tasks/T-04/evidence/`, `decisions/` |
 | `figma-design-validator` | Informe `CFR` de conformidad + `governed_design` en el DTM | `reports/`, `traceability/` |
 | `accessibility-reviewer` | Informe `CFR` de accesibilidad (ID de informe `ARP-*`) | `reports/` |
 | `ux-development-handoff` | Handoff `HOF-*` y gate `DESIGN_READY_FOR_DEV` | `handoff/` |
@@ -72,7 +72,7 @@ Greenfield significa que no existe baseline UX del alcance. Brownfield exige inv
 
 ### 2. Planificar
 
-Presenta un plan corto: modo, escenario UX, skills en orden, artefactos que se crearán o actualizarán, qué se paraleliza y qué decisiones humanas se esperan. Inicializa `.iap_kbm/ux-design/runs/<run-id>/` con `python scripts/workflow.py init <run-id> --root <workspace> --initiative <id> --mode <greenfield|brownfield|evolution> --scenario <A-G> [--baseline <ref>]`. El run contiene `run-manifest.json`, `execution-plan.json`, `plan-status.json`, `gate-register.json`, `task-results/` y `evidence/`. Solo el orchestrator modifica esos archivos de gestión. La creación del proyecto Stitch y la escritura en Figma requieren autorización humana explícita.
+Presenta un plan corto: modo, escenario UX, skills en orden, artefactos que se crearán o actualizarán, qué se paraleliza y qué decisiones humanas se esperan. Inicializa `.iap_kbm/ux-design/runs/<run-id>/` con `python scripts/workflow.py init --workspace <workspace> --run-id <run-id> --initiative <id> --mode <greenfield|brownfield|evolution> --scenario <A-G> [--baseline <ref>]`. El run (STD-RUN-001, todo en YAML) contiene `run.yaml`, `plan.yaml`, `ledger.yaml`, `gates.yaml`, `events.jsonl`, `tasks/<T-NN>/` y `gates/<Gx>/`; cada tarea pasa por `start` → `review --evidence` → `complete --evidence` y cada gate exige su tarea `DONE`, una propuesta READY y la aprobación humana; `migrate-run` convierte un run anterior en JSON. Solo el orchestrator modifica esos archivos de gestión. La creación del proyecto Stitch y la escritura en Figma requieren autorización humana explícita.
 
 ### 2b. Aislar en un worktree
 
@@ -128,7 +128,7 @@ Tope: tres pasadas. Si tras la tercera siguen apareciendo brechas, detente y rep
 
 ### 6. Consolidar la UXS y emitir veredictos
 
-Crea o actualiza `task-results/run-summary.md` bajo `.iap_kbm/ux-design/runs/<run-id>/` desde `templates/run-summary-template.md`. El resumen no es documento conceptual ni lleva `type`: indexa los artefactos por ID, resume calidad, expone la matriz de trazabilidad por pantalla, lista bloqueos y emite veredicto por **etapa/consumidor** según `references/role-readiness.md`:
+Crea o actualiza `tasks/T-00/evidence/run-summary.md` bajo `.iap_kbm/ux-design/runs/<run-id>/` desde `templates/run-summary-template.md`. El resumen no es documento conceptual ni lleva `type`: indexa los artefactos por ID, resume calidad, expone la matriz de trazabilidad por pantalla, lista bloqueos y emite veredicto por **etapa/consumidor** según `references/role-readiness.md`:
 
 | Consumidor | Qué puede hacer cuando está READY | Skill siguiente |
 |---|---|---|

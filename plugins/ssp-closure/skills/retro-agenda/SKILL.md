@@ -22,7 +22,7 @@ Invocar para preparar la retrospectiva de un SSP y, una vez celebrada, documenta
 ## Procedimiento
 
 1. Separar hechos observados, impacto e hipótesis de causa.
-2. Producir agenda de discusión en `task-results/T3/retro-agenda.md`, sin frontmatter OKF.
+2. Producir agenda de discusión en `tasks/T3/evidence/retro-agenda.md`, sin frontmatter OKF.
 3. Después de la sesión, registrar solo decisiones y lecciones confirmadas, con sus referencias; cada experimento debe incluir persona dueña, métrica y fecha.
 4. Crear un único `CLS` con plantilla, resultado frente al objetivo del SSP, desviaciones, estado de entrega, lecciones y transferencia. Guardar como `management/closure/CLS-<ssp-id>.md`.
 5. Validar el CLS y proponer `RETRO_AGENDA_GATE` con evidencia y vínculos a las salidas de Review.
@@ -33,4 +33,4 @@ Agenda es payload operativo. El cierre es documento OKF `CLS`, con metadatos STD
 
 ## Restricciones
 
-No presentar hipótesis como hechos, no imponer soluciones ni registrar aceptación del Product Owner. No escribir gate-register ni plan. Usar `templates/agenda-payload.md` y `templates/closure-report.md`.
+No presentar hipótesis como hechos, no imponer soluciones ni registrar aceptación del Product Owner. No escribir gates.yaml ni plan. Usar `templates/agenda-payload.md` y `templates/closure-report.md`.

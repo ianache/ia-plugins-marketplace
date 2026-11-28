@@ -8,7 +8,7 @@ El mapeo de cada tipo documental y de cada salida auxiliar a su directorio vive 
 
 ## Archivos exclusivos del orchestrator
 
-En `orchestrator_root` de `pathmap.json` (`<run-id>/`): `execution-plan.yaml`, `task-ledger.yaml`, `gate-register.yaml`, `scope-manifest.yaml`, `run-status.md`, evidencias y reportes de ejecución.
+En `orchestrator_root` de `pathmap.json` (`<run-id>/`): `plan.yaml`, `ledger.yaml`, `gates.yaml`, `scope.yaml`, `run-status.md`, evidencias y reportes de ejecución.
 
 ## Reglas de ejecución
 

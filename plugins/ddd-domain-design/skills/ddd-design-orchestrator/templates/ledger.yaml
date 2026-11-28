@@ -1,0 +1,9 @@
+schema_version: 1.0.0
+tasks:
+  T01:
+    status: PENDING        # PENDING | IN_PROGRESS | IN_REVIEW | DONE | BLOCKED | FAILED | SKIPPED
+    execution_id: null
+    evidence: []           # [{path: tasks/T01/evidence/<archivo>, sha256, source}]
+    at_risk: null
+    updated_at: null
+history: []                # [{task, from, to, at, actor, reason}]

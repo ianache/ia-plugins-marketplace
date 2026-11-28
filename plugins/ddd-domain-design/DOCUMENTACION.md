@@ -58,21 +58,15 @@ flowchart LR
 | T06 | `ddd-domain-contract-validator` | T03, T04, T05 | G2 | G3 |
 | T07 | `ddd-design-orchestrator` (consolidación) | T06 | G3 | G4 |
 
-- **Gate de entrada:** debe estar aprobado para pasar la tarea a `READY` o `IN_PROGRESS`.
+- **Gate de entrada:** debe estar aprobado para iniciar la tarea (`start`).
 - **Gate de cierre:** la tarea debe estar `DONE` para poder aprobar ese gate.
 - Una tarea nunca espera la puerta que ella misma debe cerrar. El gate de entrada es siempre el anterior al de cierre, y `workflow.py check` rechaza lo contrario con `gate cycle`.
 - T03, T04 y T05 pueden iterar con dependencias explícitas, sin saltar gates.
 
-**Estados de tarea:** `PENDING`, `READY`, `IN_PROGRESS`, `NEEDS_REVIEW`, `DONE`, `BLOCKED`, `FAILED`.
-Transiciones permitidas:
+**Estados de tarea (STD-RUN-001):** `PENDING`, `IN_PROGRESS`, `IN_REVIEW`, `DONE`, `BLOCKED`, `FAILED`, `SKIPPED`. `READY` ya no se almacena: una tarea `PENDING` sin bloqueos figura en `ready` de `status`.
+Comandos: `start` (PENDING, BLOCKED o FAILED → IN_PROGRESS), `review` (IN_PROGRESS → IN_REVIEW, con `--evidence`), `complete` (IN_REVIEW → DONE, con `--evidence`) y `update --to BLOCKED|FAILED|SKIPPED --reason`.
 
-- `PENDING` → `READY` o `BLOCKED`
-- `READY` → `IN_PROGRESS` o `BLOCKED`
-- `IN_PROGRESS` → `NEEDS_REVIEW`, `FAILED` o `BLOCKED`
-- `NEEDS_REVIEW` → `DONE`, `FAILED` o `BLOCKED`
-- `FAILED` y `BLOCKED` → `READY`
-
-Una tarea solo llega a `DONE` desde `NEEDS_REVIEW`, con evidencia y con sus salidas existentes en la ruta del pathmap.
+Una tarea solo llega a `DONE` desde `IN_REVIEW`, con evidencia (copiada a `tasks/<Tx>/evidence/` con `sha256`) y con sus salidas existentes en la ruta del pathmap.
 
 ---
 
@@ -110,12 +104,13 @@ Una tarea solo llega a `DONE` desde `NEEDS_REVIEW`, con evidencia y con sus sali
 
 Van en `.iap_kbm/ddd-domain-design/runs/<run-id>/`:
 
-- `execution-plan.yaml`: DAG de tareas, con entradas, salidas, gate de entrada y gate de cierre.
-- `task-ledger.yaml`: estado, intentos, actor, evidencia e historial.
-- `gate-register.yaml`: estado de G0–G4.
-- `scope-manifest.yaml`: fuentes verificadas.
-- `run-status.md`: progreso, bloqueos y gates pendientes.
-- `task-results/<task-id>.yaml`: reporte de cada tarea.
+- `run.yaml`: metadatos del run (plugin, versión, pathmap).
+- `plan.yaml`: DAG de tareas, con entradas, salidas (`outputs` con tipo y ruta del pathmap), `requires_gates` (gate de entrada) y `gate` (gate de cierre).
+- `ledger.yaml`: estado, evidencia e historial.
+- `gates.yaml`: estado de G0–G4, propuesta, decisión humana y documentos promovidos.
+- `scope.yaml`: fuentes verificadas.
+- `events.jsonl`: bitácora (único archivo JSON).
+- `tasks/<task-id>/{result.yaml,evidence/}` y `gates/<gate-id>/{proposal.yaml,decision.yaml,evidence/}`.
 
 ---
 
@@ -123,13 +118,13 @@ Van en `.iap_kbm/ddd-domain-design/runs/<run-id>/`:
 
 | Código | Significado | Qué debe cumplirse para aprobarlo | Habilita |
 | :-: | :--- | :--- | :--- |
-| `G0` | **Alcance:** plan y fuentes aprobados antes de ejecutar. | `scope-manifest.yaml` con fuentes verificadas y sin `missing_sources`. | T01, T02, T03 |
+| `G0` | **Alcance:** plan y fuentes aprobados antes de ejecutar. | `scope.yaml` con fuentes verificadas y sin `missing_sources`. | T01, T02, T03 |
 | `G1` | **Límites de contexto:** discovery, bounded contexts y context map aceptados. | G0 aprobado; T01, T02 y T03 en `DONE`. | T04, T05 |
 | `G2` | **Modelo táctico y eventos:** aggregates, entities, VOs y eventos aceptados. | G1 aprobado; T04 y T05 en `DONE`. | T06 |
 | `G3` | **Contratos:** contrato DDD validado, consistente y trazable. | G2 aprobado; T06 en `DONE`. | T07 |
 | `G4` | **Handoff:** pack final listo para Microservicios/API y Data Design. | G3 aprobado; T07 en `DONE`. | Publicación y consumo downstream |
 
-Estados de un gate: `NOT_READY`, `PENDING_APPROVAL`, `APPROVED`, `REJECTED`.
+Estados de un gate: `PENDING`, `PROPOSED`, `APPROVED`, `OMITTED`, `REOPENED`.
 
 - Los gates se aprueban en orden, G0 → G4.
 - Aprobar exige `--actor` y `--evidence`. `--actor` es una declaración y no autentica identidad.
@@ -144,20 +139,22 @@ Estados de un gate: `NOT_READY`, `PENDING_APPROVAL`, `APPROVED`, `REJECTED`.
 
 ---
 
-**Escenarios:** el plugin se usa igual en Greenfield, Brownfield y Evolution: `workflow.py init` no recibe `--scenario` y ninguno de sus seis skills reconstruye el dominio desde código existente. En un componente existente, la reconstrucción As-Is la aporta `microservice-api-design` (tipo `ASIS`) y sus resultados se usan como fuentes verificadas (`scope-manifest.yaml`) de `ddd-domain-discovery`; la comparación con el dominio actual depende de la revisión humana en los gates.
+**Escenarios:** el plugin se usa igual en Greenfield, Brownfield y Evolution: `workflow.py init` no recibe `--scenario` y ninguno de sus seis skills reconstruye el dominio desde código existente. En un componente existente, la reconstrucción As-Is la aporta `microservice-api-design` (tipo `ASIS`) y sus resultados se usan como fuentes verificadas (`scope.yaml`) de `ddd-domain-discovery`; la comparación con el dominio actual depende de la revisión humana en los gates.
 
 ## 5. Uso del CLI local
 
 ```bash
 python -m pip install PyYAML
 W=<workspace>
-python scripts/workflow.py init $W/.iap_kbm/ddd-domain-design/runs/RUN-001 --scope DSP-001 --workspace $W
-# completar scope-manifest.yaml con fuentes verificadas
-python scripts/workflow.py check  <run>
-python scripts/workflow.py approve-gate <run> --gate G0 --actor 'human:<aprobador>' --evidence '<referencia>'
-python scripts/workflow.py transition <run> --task T01 --to READY --actor orchestrator --reason 'G0 aprobado'
-python scripts/workflow.py status <run>
-python scripts/workflow.py validate-contract <ruta>/domain-design-contract.yaml
+python scripts/workflow.py init --workspace $W --run-id RUN-001 --scope DSP-001
+# completar scope.yaml con fuentes verificadas
+python scripts/workflow.py check  --workspace $W --run-id RUN-001
+python scripts/workflow.py approve-gate --workspace $W --run-id RUN-001 --gate G0 --actor 'human:<aprobador>' --evidence '<archivo o referencia>'
+python scripts/workflow.py start --workspace $W --run-id RUN-001 --task T01 --actor agent:orchestrator
+python scripts/workflow.py review --workspace $W --run-id RUN-001 --task T01 --evidence <archivo>
+python scripts/workflow.py complete --workspace $W --run-id RUN-001 --task T01 --evidence <archivo>
+python scripts/workflow.py status --workspace $W --run-id RUN-001
+python scripts/workflow.py validate-contract --workspace $W --run-id RUN-001 --file <ruta>/domain-design-contract.yaml
 ```
 
 Validadores adicionales:
@@ -176,4 +173,4 @@ Limitaciones: los scripts validan estructura y transiciones, no son concurrencia
 
 1. `CFR-domain-validation.md` se añadió al pathmap y T06 lo declara como segunda salida.
 2. G4 tiene ahora tarea propia: T07 consolida `domain-design-pack.md`, con gate de entrada G3 y de cierre G4.
-3. Las plantillas YAML usan `schema_version: '2.0'`, igual que el CLI. `skills/ddd-design-orchestrator/templates/execution-plan.yaml` sigue mostrando solo T01 como ejemplo.
+3. Las plantillas YAML siguen STD-RUN-001 (`schema_version: '1.0.0'`). `skills/ddd-design-orchestrator/templates/plan.yaml` sigue mostrando solo T01 como ejemplo.
