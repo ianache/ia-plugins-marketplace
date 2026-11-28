@@ -63,7 +63,7 @@ Nota: v0.2 indica que `superseded_by` y `condition` **no están definidas**. Amb
 | `verified` | Existe una verificación real | Lista de `{by, at}`; `by` `human:` para revisión humana. Nunca fabricada |
 | `stale_after` | El contenido tiene vigencia | ISO 8601 con offset |
 | `superseded_by` | `status: deprecated` con reemplazo | Ruta relativa al archivo o `/` desde la raíz del bundle |
-| `condition` / `x-comsatel-condition` | Documento con estado operativo (§5) | Ver decisión D1 |
+| `x-condition` | Documento con estado operativo (§5) | Decisión D1 (aprobada) |
 
 ### 4.3 Reglas del perfil que se mantienen
 
@@ -87,20 +87,21 @@ Criterio propuesto: si el valor describe **si el documento puede usarse o qué f
 
 ## 6. Decisiones que requieren aprobación
 
-- **D1 — Nombre de la clave operativa.**
-  - Opción A: `condition`. Es corta y ya usada en los plugins, pero OKF no la define; un futuro OKF podría definirla con otro significado.
-  - Opción B (recomendada): `x-comsatel-condition`. Cumple la convención `x-` de OKF v0.3 y evita colisiones. Costo: nombre más largo y migración de los documentos que ya la usan.
-- **D2 — `id`, `owner`, `classification`, `version` y otras claves del perfil.** OKF no las define. Propongo mantenerlas como claves del perfil y documentar en el perfil que son extensiones; si el consumidor OKF las ignora, no rompen conformidad.
-- **D3 — Default de `status`.** Recomiendo declarar `status` siempre, para que ningún documento dependa del default `stable` de v0.2.
-- **D4 — Resolución de rutas.** Los `resource` y `sources[].resource` de los packs deben revisarse contra la regla v0.3 (relativa al archivo). Hoy algunos asumen rutas desde la raíz del plugin.
-- **D5 — `index.md` de cada bundle.** Añadir `okf_version: "0.3"`, `title`, `description` y `license`.
+- **D1 — Nombre de la clave operativa. Decisión: `x-condition`** (aprobada por el responsable, en lugar de `x-comsatel-condition`).
+  - Usa el prefijo `x-` que OKF v0.3 reserva para extensiones, así que no colisiona con claves futuras.
+  - Observación: la convención de OKF es `x-<productor>-<nombre>` (p. ej. `x-acme-owner`). `x-condition` no lleva segmento de productor. Lo mantengo por decisión del responsable, pero conviene confirmar si debe ser `x-comsatel-condition` para cumplir la convención; no se cambia sin nueva aprobación.
+  - Migración: los documentos que hoy usan `condition` deben renombrarse a `x-condition`.
+- **D2 — `id`, `owner`, `classification`, `version` y otras claves del perfil (aprobada).** OKF no las define. Propongo mantenerlas como claves del perfil y documentar en el perfil que son extensiones; si el consumidor OKF las ignora, no rompen conformidad.
+- **D3 — Default de `status` (aprobada).** Recomiendo declarar `status` siempre, para que ningún documento dependa del default `stable` de v0.2.
+- **D4 — Resolución de rutas (aprobada).** Los `resource` y `sources[].resource` de los packs deben revisarse contra la regla v0.3 (relativa al archivo). Hoy algunos asumen rutas desde la raíz del plugin.
+- **D5 — `index.md` de cada bundle (aprobada).** Añadir `okf_version: "0.3"`, `title`, `description` y `license`.
 
 ## 7. Impacto (clasificación según AGENTS.md)
 
 | Cambio | Clasificación propuesta | Versión |
 |---|---|---|
 | Declarar `status` siempre explícito | SOLO_COPIA / REQUIERE_AJUSTE | MINOR |
-| Renombrar operativos a `x-comsatel-condition` (D1-B) | ROMPE_COMPATIBILIDAD | MINOR (0.y.z) |
+| Renombrar operativos a `x-condition` (D1) | ROMPE_COMPATIBILIDAD | MINOR (0.y.z) |
 | Resolución de rutas relativa al archivo (D4) | ROMPE_COMPATIBILIDAD | MINOR (0.y.z) |
 | `index.md` con `okf_version` y `license` (D5) | REQUIERE_AJUSTE | MINOR |
 
@@ -109,6 +110,6 @@ Antes de implementar: confirmar la especificación v0.3 normativa y que las rupt
 ## 8. Pasos siguientes
 
 1. Confirmar el texto normativo v0.3 (aprobación de acceso pendiente).
-2. Decidir D1–D5.
+2. D1–D5 decididas (D1 ajustada a `x-condition`).
 3. Medir el impacto por plugin con el mismo método de impacto (sin cambios de código hasta aprobación).
 4. Implementar y validar con `sync_std.py --check` y las pruebas de cada plugin.
