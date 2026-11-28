@@ -164,98 +164,41 @@ class PathmapTests(unittest.TestCase):
 
 
 class WorkflowTests(unittest.TestCase):
-    def run_dir(self, scenario="greenfield", just=None):
-        d = tempfile.TemporaryDirectory()
-        self.addCleanup(d.cleanup)
-        r = pathlib.Path(d.name) / ".iap_kbm/business-knowledge/runs/RUN-1"
-        wf.init(A(run=str(r), scenario=scenario, workspace=d.name, justification=just))
-        (pathlib.Path(d.name) / "evidence.md").write_text("ok", encoding="utf-8")
-        return r
+    """El ciclo completo (YAML, evidencias, promoción, reapertura, migración) lo cubre plugins/scripts/test_family_a.py."""
 
-    def test_evidencia_debe_ser_archivo_existente_dentro_del_workspace(self):
-        # D-21: texto libre, archivos inexistentes o fuera del workspace se rechazan; se guarda la ruta relativa
-        r = self.run_dir()
-        for malo in ("no-existe.md", "x", "texto libre", "MR-12"):
-            with self.assertRaises(ValueError, msg=malo):
-                wf.approve(A(run=str(r), gate="G0", actor="human:ana", evidence=malo))
-        with tempfile.TemporaryDirectory() as fuera:
-            f = pathlib.Path(fuera) / "ev.md"
-            f.write_text("x", encoding="utf-8")
-            with self.assertRaises(ValueError):
-                wf.approve(A(run=str(r), gate="G0", actor="human:ana", evidence=str(f)))
-        wf.approve(A(run=str(r), gate="G0", actor="human:ana", evidence="evidence.md"))
-        self.assertEqual(json.loads((r / "gate-register.json").read_text(encoding="utf-8"))["gates"][0]["evidence"], ["evidence.md"])
-        for to in ("READY", "IN_PROGRESS"):
-            wf.transition(A(run=str(r), task="T01", to=to, actor="agent", reason="r", evidence=None))
-        with self.assertRaises(ValueError):
-            wf.transition(A(run=str(r), task="T01", to="NEEDS_REVIEW", actor="agent", reason="r", evidence="no-existe.md"))
+    def plan(self, sc="greenfield", just=None, omit=None):
+        return wf.build_plan(A(scenario=sc, justification=just, omit=omit or [], run_id="RUN-1"))
 
     def test_omit_g5_exige_justificacion_y_ajusta_el_encadenamiento(self):
         # D-24a: --omit G5 + --justification omite T05/G5; T06 pasa a depender de G4
-        with tempfile.TemporaryDirectory() as d:
-            r = pathlib.Path(d) / ".iap_kbm/business-knowledge/runs/R"
-            with self.assertRaises(ValueError):
-                wf.init(A(run=str(r), scenario="evolution", workspace=d, justification=None, omit=["G5"]))
-        with tempfile.TemporaryDirectory() as d:
-            r = pathlib.Path(d) / ".iap_kbm/business-knowledge/runs/R"
-            wf.init(A(run=str(r), scenario="evolution", workspace=d, justification="solo cambia una regla y un término", omit=["G5"]))
-            p = wf.check(r)[0]
-            self.assertEqual(p["omitted_gates"], ["G5"])
-            self.assertNotIn("G5", [t["gate"] for t in p["tasks"]])
-            self.assertNotIn("biz-scenario-modeler", [t["skill"] for t in p["tasks"]])
-            self.assertEqual(next(t for t in p["tasks"] if t["gate"] == "G6")["depends_on"], ["T04"])
-            self.assertEqual(next(t for t in p["tasks"] if t["gate"] == "G6")["entry_gate"], "G4")
-            g = json.loads((r / "gate-register.json").read_text(encoding="utf-8"))["gates"]
-            self.assertEqual(next(x for x in g if x["id"] == "G5")["status"], "OMITTED")
+        with self.assertRaises(SystemExit):
+            self.plan("evolution", omit=["G5"])
+        p = self.plan("evolution", "solo cambia una regla y un término", ["G5"])
+        self.assertEqual([g["id"] for g in p["gates"] if "omitted" in g], ["G5"])
+        self.assertNotIn("G5", [t["gate"] for t in p["tasks"]])
+        self.assertNotIn("biz-scenario-modeler", [t["skill"] for t in p["tasks"]])
+        t6 = next(t for t in p["tasks"] if t["gate"] == "G6")
+        self.assertEqual((t6["depends_on"], t6["requires_gates"]), (["T04"], ["G4"]))
         self.assertEqual(wf.OMITTABLE, ["G5"])
 
-    def test_no_gate_cycle_in_any_scenario(self):
-        for sc in wf.SCENARIOS:
-            r = self.run_dir(sc, "actualización de línea base" if sc == "incremental" else None)
-            for t in wf.check(r)[0]["tasks"]:
-                self.assertLess(wf.GATES.index(t["entry_gate"]), wf.GATES.index(t["gate"]))
-
     def test_task_chain_matches_skills(self):
-        p = wf.check(self.run_dir())[0]
+        p = self.plan()
         self.assertEqual([t["skill"] for t in p["tasks"]], [
             "biz-context-objectives-analyst", "biz-stakeholder-capability-mapper", "biz-glossary-curator",
             "biz-rules-modeler", "biz-information-model-designer", "biz-scenario-modeler", "biz-pack-validator-publisher"])
-        self.assertEqual(p["tasks"][2]["output_paths"], {"TRM": "business/terms"})
+        self.assertEqual([(o["type"], o["path"]) for o in p["tasks"][2]["outputs"]], [("TRM", "business/terms")])
         t = {x["id"]: x for x in p["tasks"]}
         self.assertEqual(t["T05"]["depends_on"], ["T04"])
         self.assertEqual(t["T07"]["depends_on"], ["T04"])
         self.assertEqual(t["T07"]["gate"], "G5")
         self.assertEqual(sorted(t["T06"]["depends_on"]), ["T05", "T07"])
 
-    def test_gates_in_order_and_human_actor(self):
-        r = self.run_dir()
-        with self.assertRaises(ValueError):
-            wf.approve(A(run=str(r), gate="G0", actor="agent", evidence="x"))
-        wf.approve(A(run=str(r), gate="G0", actor="human:ana", evidence="evidence.md"))
-        with self.assertRaises(ValueError):
-            wf.approve(A(run=str(r), gate="G2", actor="human:ana", evidence="x"))
-        for to in ("READY", "IN_PROGRESS", "NEEDS_REVIEW", "DONE"):
-            wf.transition(A(run=str(r), task="T01", to=to, actor="agent", reason="r", evidence="evidence.md"))
-        wf.approve(A(run=str(r), gate="G1", actor="human:ana", evidence="evidence.md"))
-        with self.assertRaises(ValueError):
-            wf.transition(A(run=str(r), task="T03", to="READY", actor="agent", reason="r", evidence=None))
-
     def test_incremental_needs_justification_and_skips_g1_g2(self):
-        with tempfile.TemporaryDirectory() as d:
-            r = pathlib.Path(d) / ".iap_kbm/business-knowledge/runs/R"
-            with self.assertRaises(ValueError):
-                wf.init(A(run=str(r), scenario="incremental", workspace=d, justification=None))
-        p = wf.check(self.run_dir("incremental", "actualiza glosario y reglas"))[0]
+        with self.assertRaises(SystemExit):
+            self.plan("incremental")
+        p = self.plan("incremental", "actualiza glosario y reglas")
         self.assertEqual([t["gate"] for t in p["tasks"]], ["G3", "G4", "G5", "G5", "G6"])
-        self.assertEqual(p["tasks"][0]["entry_gate"], "G0")
-
-    def test_cycle_detected(self):
-        r = self.run_dir()
-        p = json.loads((r / "execution-plan.json").read_text())
-        p["tasks"][1]["entry_gate"] = "G2"
-        (r / "execution-plan.json").write_text(json.dumps(p))
-        with self.assertRaises(ValueError):
-            wf.check(r)
+        self.assertEqual(p["tasks"][0]["requires_gates"], ["G0"])
 
 
 class GlossaryTests(unittest.TestCase):

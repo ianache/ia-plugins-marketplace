@@ -206,7 +206,8 @@ class Run:
 
     def ready(self): return [t['id'] for t in self.plan['tasks'] if self.tstat(t['id']) == 'PENDING' and not self.blockers(t)]
 
-    def move(self, tid, to, actor='process:run-core', reason=None, **extra):
+    def move(self, tid, to, actor=None, reason=None, **extra):
+        actor = actor or 'process:run-core'
         e = self.ledger['tasks'][tid]; old = e['status']
         self.ledger['history'].append({'task': tid, 'from': old, 'to': to, 'at': now(), 'actor': actor, 'reason': reason})
         e.update(status=to, updated_at=now(), **extra); self.event(task=tid, to=to)
@@ -217,8 +218,10 @@ class Run:
         if hook: return hook(self, gid)
         g = self.gate(gid); order = [x['id'] for x in self.plan['gates']]; later = {o['type'] for x in self.plan['tasks'] if order.index(x['gate']) > order.index(gid) for o in x.get('outputs', [])}
         ts = [t for t in self.plan['tasks'] if t['gate'] == gid]
-        outs = [(self.ws / o['path'], o['type']) for t in ts for o in t.get('outputs', []) if o['type'] not in later]
-        started = [h['at'] for h in self.ledger['history'] if h['to'] == 'IN_PROGRESS' and h['task'] in {t['id'] for t in ts}]
+        types = {o['type'] for t in ts for o in t.get('outputs', [])} - later
+        outs = [(self.ws / o['path'], o['type']) for t in ts for o in t.get('outputs', []) if o['type'] in types]
+        prod = {t['id'] for t in self.plan['tasks'] if any(o['type'] in types for o in t.get('outputs', []))}  # incluye al gate anterior que ya produjo el tipo
+        started = [h['at'] for h in self.ledger['history'] if h['to'] == 'IN_PROGRESS' and h['task'] in prod]
         return okf_collect(outs, okf_since(started))
 
     def produced(self, gid):
@@ -257,7 +260,7 @@ class Run:
         if chg: self.save()
 
     def problems(self):
-        out = []
+        out = plan_problems(self.plan)
         for gid, x in self.gates.items():
             g = self.gate(gid)
             if x['status'] == 'APPROVED':
@@ -270,24 +273,39 @@ class Run:
                 for ev in e.get('evidence') or []:
                     p = self.dir / ev['path']
                     if not p.is_file() or _sha(p) != ev['sha256']: out.append('%s: evidencia alterada o ausente: %s' % (tid, ev['path']))
+        if self.spec.get('check_extra'): out += self.spec['check_extra'](self)
         return out
 
 
 # ------------------------------ comandos ------------------------------
-def _check_plan(plan):
-    ids = [t['id'] for t in plan['tasks']]; gids = [g['id'] for g in plan['gates']]
-    if len(ids) != len(set(ids)) or len(gids) != len(set(gids)): fail('ids duplicados en el plan')
+def plan_problems(plan):
+    """Errores estructurales del plan: ids duplicados, referencias inexistentes, ciclos de dependencia y ciclos de gates."""
+    ids = [t['id'] for t in plan['tasks']]; gids = [g['id'] for g in plan['gates']]; out = []
+    if not ids or len(ids) != len(set(ids)) or len(gids) != len(set(gids)): return ['ids vacíos o duplicados en el plan']
+    by = {t['id']: t for t in plan['tasks']}
     for t in plan['tasks']:
-        if t['gate'] not in gids or any(d not in ids or d == t['id'] for d in t.get('depends_on', [])) or any(g not in gids for g in t.get('requires_gates', [])): fail('dependencia inválida en ' + t['id'])
+        if t['gate'] not in gids or any(d not in by or d == t['id'] for d in t.get('depends_on', [])) or any(g not in gids for g in t.get('requires_gates', [])): out.append('referencia inválida en ' + t['id'])
     for g in plan['gates']:
-        if any(t not in ids for t in g.get('after', [])) or any(r not in gids for r in g.get('requires', [])): fail('referencia inválida en ' + g['id'])
+        if any(t not in by for t in g.get('after', [])) or any(r not in gids for r in g.get('requires', [])): out.append('referencia inválida en ' + g['id'])
+    if out: return out
+    for t in plan['tasks']:
+        rg = t.get('requires_gates', [])
+        if not rg: continue
+        top = max(gids.index(g) for g in rg)
+        if gids.index(t['gate']) <= top: out.append('gate cycle: %s entra en %s pero cierra %s' % (t['id'], gids[top], t['gate']))
+        out += ['gate cycle: %s depende de un gate posterior vía %s' % (t['id'], d) for d in t.get('depends_on', []) if gids.index(by[d]['gate']) > top]
     seen, stack = set(), set()
-    deps = {t['id']: t.get('depends_on', []) for t in plan['tasks']}
     def visit(k):
-        if k in stack: fail('ciclo de dependencias')
+        if k in stack: out.append('ciclo de dependencias en ' + k); return
         if k in seen: return
-        stack.add(k); [visit(d) for d in deps[k]]; stack.discard(k); seen.add(k)
-    [visit(k) for k in ids]
+        stack.add(k); [visit(d) for d in by[k].get('depends_on', [])]; stack.discard(k); seen.add(k)
+    [visit(k) for k in by]
+    return out
+
+
+def _check_plan(plan):
+    p = plan_problems(plan)
+    if p: fail(p[0])
 
 
 def cmd_init(spec, a):
@@ -325,13 +343,13 @@ def cmd_start(r, a):
     if r.tstat(a.task) not in START_FROM: fail('la tarea está %s' % r.tstat(a.task))
     b = r.blockers(t)
     if b: fail('bloqueada por: ' + ', '.join(b))
-    r.move(a.task, 'IN_PROGRESS', execution_id=_rc_uuid.uuid4().hex, at_risk=None); r.save(); print(a.task, '-> IN_PROGRESS')
+    r.move(a.task, 'IN_PROGRESS', actor=a.actor, execution_id=_rc_uuid.uuid4().hex, at_risk=None); r.save(); print(a.task, '-> IN_PROGRESS')
 
 
 def _stash(r, tid, files):
     out = []; d = r.dir / 'tasks' / tid / 'evidence'
     for src in files:
-        s = _okf_pl.Path(src).resolve()
+        s = _okf_pl.Path(src); s = (s if s.is_absolute() else r.ws / s).resolve()
         if not s.is_file(): fail('evidencia inexistente: ' + str(src))
         if not s.is_relative_to(r.ws): fail('la evidencia debe estar dentro del workspace: ' + str(src))
         dst = d / s.name; n = 1
@@ -341,11 +359,18 @@ def _stash(r, tid, files):
     return out
 
 
-def cmd_complete(r, a):
+def cmd_review(r, a):
     r.task(a.task)
-    if r.tstat(a.task) not in ('IN_PROGRESS', 'IN_REVIEW'): fail('la tarea está %s' % r.tstat(a.task))
+    if r.tstat(a.task) != 'IN_PROGRESS': fail('la tarea está %s' % r.tstat(a.task))
+    if not a.evidence: fail('review exige al menos una evidencia')
+    ev = _stash(r, a.task, a.evidence); r.move(a.task, 'IN_REVIEW', actor=a.actor, reason=a.reason, evidence=ev); r.save(); print(a.task, '-> IN_REVIEW;', len(ev), 'evidencia(s)')
+
+
+def cmd_complete(r, a):
+    r.task(a.task); ok = ('IN_REVIEW',) if r.spec.get('require_review') else ('IN_PROGRESS', 'IN_REVIEW')
+    if r.tstat(a.task) not in ok: fail('la tarea está %s%s' % (r.tstat(a.task), '; debe pasar por revisión (review)' if r.spec.get('require_review') else ''))
     if not a.evidence: fail('complete exige al menos una evidencia')
-    ev = _stash(r, a.task, a.evidence); r.move(a.task, 'DONE', evidence=ev, at_risk=None); r.save(); print(a.task, '-> DONE;', len(ev), 'evidencia(s)')
+    ev = r.ledger['tasks'][a.task]['evidence'] + _stash(r, a.task, a.evidence); r.move(a.task, 'DONE', actor=a.actor, reason=a.reason, evidence=ev, at_risk=None); r.save(); print(a.task, '-> DONE;', len(ev), 'evidencia(s)')
 
 
 def cmd_update(r, a):
@@ -353,7 +378,7 @@ def cmd_update(r, a):
     if a.to not in ('BLOCKED', 'FAILED', 'SKIPPED'): fail('use BLOCKED, FAILED o SKIPPED')
     if not str(a.reason or '').strip(): fail('el motivo es obligatorio')
     if r.tstat(a.task) in ('DONE', 'SKIPPED'): fail('la tarea está %s' % r.tstat(a.task))
-    r.move(a.task, a.to, reason=a.reason); r.save(); print(a.task, '->', a.to)
+    r.move(a.task, a.to, actor=a.actor, reason=a.reason); r.save(); print(a.task, '->', a.to)
 
 
 def cmd_submit_result(r, a):
@@ -370,7 +395,7 @@ def cmd_submit_result(r, a):
             p = r.ws / x['path']
             if not p.is_file() or _sha(p) != x.get('sha256'): fail('artefacto ausente o con hash distinto: ' + x['path'])
     _save(r.dir / 'tasks' / tid / 'result.yaml', dict(res, recorded_at=now()))
-    r.move(tid, res['status'], reason=res.get('blocked_reason') or '; '.join(map(str, res.get('errors') or [])) or None); r.save(); print(tid, '->', res['status'])
+    r.move(tid, res['status'], actor=a.actor, reason=res.get('blocked_reason') or '; '.join(map(str, res.get('errors') or [])) or None); r.save(); print(tid, '->', res['status'])
 
 
 def cmd_propose(r, a):
@@ -396,8 +421,13 @@ def cmd_approve(r, a):
     if g.get('proposal') == 'required' and not (x.get('proposal') and x['proposal']['result'] == 'READY'): fail('el gate exige una propuesta READY')
     if x.get('proposal') and x['proposal']['result'] != 'READY': fail('la propuesta vigente no es READY')
     if r.spec.get('approve_checks'): r.spec['approve_checks'](r, a.gate)
-    ev = a.evidence; p = _okf_pl.Path(a.evidence)
+    ev = a.evidence; p = _okf_pl.Path(a.evidence); p = p if p.is_absolute() else r.ws / p
     if p.is_file() and p.resolve().is_relative_to(r.ws): ev = _stash_gate(r, a.gate, p)
+    else:
+        mode = r.spec.get('gate_evidence', 'any')
+        if mode == 'file': fail('la evidencia debe ser un archivo existente dentro del workspace: ' + str(a.evidence))
+        if mode == 'file-or-ref' and not _okf_re.match(r.spec.get('evidence_ref_re', r'^(https?://\S+|[A-Za-z][A-Za-z0-9]*-\d+)$'), str(a.evidence)):
+            fail('la evidencia debe ser un archivo existente o una referencia (URL o ID como MR-12): ' + str(a.evidence))
     files = r.gate_files(a.gate); recs = okf_promote(r.ws, files)
     x.update(status='APPROVED', decision={'actor': a.actor, 'evidence': ev, 'at': now(), 'actor_authenticated_by_script': False}, artifacts=recs, at_risk=None)
     _save(r.dir / 'gates' / a.gate / 'decision.yaml', x['decision']); r.save(); r.event(gate=a.gate, approved_by=a.actor)
@@ -443,7 +473,72 @@ def cmd_accept_risk(r, a):
     x['risk_accepted'] = {'by': a.actor, 'at': now(), 'reason': a.reason, 'because': x['at_risk']['because']}; x['at_risk'] = None; r.save(); print('riesgo aceptado')
 
 
-COMMANDS = {'status': cmd_status, 'check': cmd_check, 'start': cmd_start, 'complete': cmd_complete, 'update': cmd_update, 'submit-result': cmd_submit_result,
+# ------------------------------ migración de runs anteriores ------------------------------
+_TASK_MAP = {'NEEDS_REVIEW': 'IN_REVIEW', 'READY': 'PENDING'}
+
+
+def _legacy_family_a(d, ws):
+    """Run JSON de la familia A (execution-plan, task-ledger, gate-register) -> estructuras STD-RUN-001."""
+    p, l, g = (_rc_json.loads((d / n).read_text(encoding='utf-8')) for n in ('execution-plan.json', 'task-ledger.json', 'gate-register.json'))
+    gids = [x['id'] for x in g['gates']]; inc = [x['id'] for x in g['gates'] if x['status'] != 'OMITTED']; omitted = p.get('omitted_gates') or []
+    tasks = [{'id': t['id'], 'skill': t['skill'], 'gate': t['gate'], 'depends_on': t['depends_on'], 'requires_gates': [t['entry_gate']],
+              'outputs': [{'type': o, 'path': t['output_paths'][o]} for o in t['outputs']]} for t in p['tasks']]
+    plan_gates = []
+    for x in g['gates']:
+        e = {'id': x['id'], 'title': x['id'], 'after': [t['id'] for t in tasks if t['gate'] == x['id']], 'proposal': 'optional',
+             'requires': [inc[inc.index(x['id']) - 1]] if x['id'] in inc and inc.index(x['id']) > 0 else []}
+        if x['status'] == 'OMITTED': e['omitted'] = {'justification': p.get('omission_justification') or 'migrado'}
+        plan_gates.append(e)
+    led = {'schema_version': SCHEMA, 'tasks': {}, 'history': []}
+    for e in l['entries']:
+        led['tasks'][e['task_id']] = {'status': _TASK_MAP.get(e['status'], e['status']), 'execution_id': None, 'evidence': [{'source': x} for x in e.get('evidence', [])],
+                                      'at_risk': e.get('at_risk'), 'updated_at': e.get('updated_at') or now(), **({'previous_attempts': e['attempt']} if e.get('attempt') else {})}
+    for h in l['history']:
+        led['history'].append({'task': h['task_id'], 'from': _TASK_MAP.get(h['from'], h['from']), 'to': _TASK_MAP.get(h['to'], h['to']), 'at': h['at'], 'actor': h.get('actor'), 'reason': h.get('reason')})
+    gs = {}
+    for x in g['gates']:
+        if x['status'] == 'OMITTED': gs[x['id']] = {'status': 'OMITTED', 'omitted': {'justification': p.get('omission_justification') or 'migrado'}, 'artifacts': []}; continue
+        if x['status'] == 'APPROVED':
+            gs[x['id']] = {'status': 'APPROVED', 'proposal': None, 'decision': {'actor': x['approver'], 'evidence': (x.get('evidence') or [None])[0], 'at': x['decided_at'], 'actor_authenticated_by_script': False},
+                           'artifacts': x.get('artifacts') or [], 'at_risk': x.get('at_risk')}
+        else:
+            gs[x['id']] = {'status': 'REOPENED' if x.get('reopened') else 'PENDING', 'proposal': None, 'decision': None, 'artifacts': [], 'at_risk': None}
+        if x.get('reopened'): gs[x['id']]['reopened'] = x['reopened']
+        if x.get('risk_accepted'): gs[x['id']]['risk_accepted'] = x['risk_accepted']
+    meta = {k: p.get(k) for k in ('scenario', 'omitted_gates', 'omission_justification') if p.get(k) is not None}
+    return {'schema_version': SCHEMA, 'run_id': p['run_id'], 'revision': 0, 'tasks': tasks, 'gates': plan_gates}, led, gs, meta, p.get('pathmap_version'), p.get('workspace_root')
+
+
+LEGACY = {'family-a': (_legacy_family_a, ('execution-plan.json', 'task-ledger.json', 'gate-register.json'))}
+
+
+def cmd_migrate(spec, a):
+    r = Run(a.workspace, a.run_id, spec)
+    if (r.dir / 'run.yaml').is_file(): fail('el run ya usa STD-RUN-001')
+    kind = spec.get('legacy')
+    if kind not in LEGACY: fail('este plugin no declara un formato anterior que migrar')
+    reader, files = LEGACY[kind]
+    if not all((r.dir / n).is_file() for n in files): fail('no hay un run anterior en ' + str(r.dir))
+    plan, led, gs, meta, pm, wsr = reader(r.dir, r.ws); _check_plan(plan)
+    for t in plan['tasks']:
+        (r.dir / 'tasks' / t['id'] / 'evidence').mkdir(parents=True, exist_ok=True); ev = []
+        for x in led['tasks'][t['id']]['evidence']:
+            src = r.ws / x['source']; dst = r.dir / 'tasks' / t['id'] / 'evidence' / _okf_pl.Path(x['source']).name
+            if src.is_file(): _rc_sh.copyfile(src, dst); ev.append({'path': _rel(r.dir, dst), 'sha256': _sha(dst), 'source': x['source']})
+            else: ev.append({'path': _rel(r.dir, dst), 'sha256': None, 'source': x['source'], 'missing': True})
+        led['tasks'][t['id']]['evidence'] = ev
+    for g in plan['gates']: (r.dir / 'gates' / g['id'] / 'evidence').mkdir(parents=True, exist_ok=True)
+    (r.dir / 'legacy').mkdir()
+    for n in files: _rc_sh.move(str(r.dir / n), str(r.dir / 'legacy' / n))
+    for n, o in (('plan', plan), ('ledger', led), ('gates', gs)): _save(r.f(n + '.yaml'), o)
+    _save(r.f('migration.yaml'), {'from': kind, 'at': now(), 'actor': a.actor or 'process:run-core', 'legacy_files': list(files),
+                                  'notes': ['NEEDS_REVIEW->IN_REVIEW; READY->PENDING; NOT_READY/PENDING_APPROVAL->PENDING', 'la evidencia de tareas se copió a tasks/<Tx>/evidence (missing: true si el archivo ya no existe)']})
+    _save(r.f('run.yaml'), {'schema_version': SCHEMA, 'run_id': a.run_id, 'plugin': spec['plugin'], 'plugin_version': spec.get('plugin_version'), 'pathmap_version': pm,
+                            'workspace_root': wsr or str(r.ws), 'created_at': now(), 'status': 'IN_PROGRESS', 'migrated_from': kind, 'meta': meta})
+    r.event(run=a.run_id, migrated=kind); print('Run %s migrado a STD-RUN-001 (originales en legacy/)' % a.run_id)
+
+
+COMMANDS = {'status': cmd_status, 'check': cmd_check, 'start': cmd_start, 'review': cmd_review, 'complete': cmd_complete, 'update': cmd_update, 'submit-result': cmd_submit_result,
             'propose-gate': cmd_propose, 'approve-gate': cmd_approve, 'reopen-gate': cmd_reopen_gate, 'reopen-task': cmd_reopen_task, 'accept-risk': cmd_accept_risk}
 
 
@@ -458,19 +553,23 @@ def main(spec, argv=None):
     ip = cmd('init')
     if spec.get('init_args'): spec['init_args'](ip)
     cmd('status'); cmd('check')
-    cmd('start', ('--task', dict(required=True)))
-    cmd('complete', ('--task', dict(required=True)), ('--evidence', dict(nargs='+', default=[])))
-    cmd('update', ('--task', dict(required=True)), ('--to', dict(required=True)), ('--reason', dict(required=True)))
-    cmd('submit-result', ('--result', dict(required=True)))
+    act = ('--actor', dict(default=None, help='human:<id>, team:<id> o process:<id>'))
+    cmd('start', ('--task', dict(required=True)), act)
+    cmd('review', ('--task', dict(required=True)), ('--evidence', dict(nargs='+', default=[])), act, ('--reason', dict(default=None)))
+    cmd('complete', ('--task', dict(required=True)), ('--evidence', dict(nargs='+', default=[])), act, ('--reason', dict(default=None)))
+    cmd('update', ('--task', dict(required=True)), ('--to', dict(required=True)), ('--reason', dict(required=True)), act)
+    cmd('submit-result', ('--result', dict(required=True)), act)
     cmd('propose-gate', ('--gate', dict(required=True)), ('--result', dict(required=True)), ('--check', dict(action='append', default=[])), ('--evidence', dict(action='append', default=[])))
     cmd('approve-gate', ('--gate', dict(required=True)), ('--actor', dict(required=True)), ('--evidence', dict(required=True)))
     cmd('reopen-gate', ('--gate', dict(required=True)), ('--actor', dict(required=True)), ('--reason', dict(required=True)))
     cmd('reopen-task', ('--task', dict(required=True)), ('--actor', dict(required=True)), ('--reason', dict(required=True)))
     ar = cmd('accept-risk', ('--actor', dict(required=True)), ('--reason', dict(required=True))); g = ar.add_mutually_exclusive_group(required=True)
     g.add_argument('--gate'); g.add_argument('--task')
+    cmd('migrate-run', ('--actor', dict(default=None)))
     extra = spec.get('extra_commands') or {}
     for name, (pfn, _h) in extra.items(): pfn(cmd(name))
     a = ap.parse_args(argv)
     if a.cmd == 'init': return cmd_init(spec, a)
+    if a.cmd == 'migrate-run': return cmd_migrate(spec, a)
     r = Run(a.workspace, a.run_id, spec).open()
     (extra[a.cmd][1] if a.cmd in extra else COMMANDS[a.cmd])(r, a)
