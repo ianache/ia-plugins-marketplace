@@ -28,7 +28,7 @@ class RutasDeSalida(unittest.TestCase):
         root = json.loads((ROOT / "assets/pathmap.json").read_text(encoding="utf-8"))["orchestrator_root"]
         self.assertEqual(root, ".comsatel/kb-quality-consistency-assurance/runs/")
         skills = list((ROOT / "skills").glob("*/SKILL.md"))
-        self.assertEqual(len(skills), 7)
+        self.assertEqual(len(skills), 8)  # 7 + kb-question-resolver
         for f in skills:
             t = f.read_text(encoding="utf-8")
             self.assertIn(root + "<run_id>/", t, f)

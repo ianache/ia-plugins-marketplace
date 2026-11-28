@@ -1,13 +1,13 @@
-# KB Quality & Consistency Assurance — Claude Code Plugin v1.2.1
+# KB Quality & Consistency Assurance — Claude Code Plugin v0.2.0
 
 Plugin experimental compatible con estructura de plugins de Claude Code: `.claude-plugin/plugin.json` + `skills/*/SKILL.md`.
 
-**7 skills:** `kb-quality-orchestrator`, `kb-structure-validator`, `kb-reference-validator`, `kb-semantic-reviewer`, `kb-cross-artifact-reviewer`, `kb-change-impact-analyzer`, `kb-quality-reporter`.
+**8 skills:** `kb-quality-orchestrator`, `kb-structure-validator`, `kb-reference-validator`, `kb-semantic-reviewer`, `kb-cross-artifact-reviewer`, `kb-change-impact-analyzer`, `kb-quality-reporter`, `kb-question-resolver`.
 
 ## Instalación local
 1. Descomprimir ZIP.
 2. Ejecutar `claude --plugin-dir /ruta/kb-quality-consistency-assurance-plugin`.
-3. Invocar el skill `kb-quality-orchestrator` para `audit`, `change-review` o `remediation`.
+3. Invocar el skill `kb-quality-orchestrator` para `audit`, `change-review`, `remediation` o `question-response`.
 
 ## Validación
 `python -m unittest discover -s tests -v` (incluye `tests/test_mod_patterns.py`, que ejecuta `node tests/mod-risk-patterns.test.mjs` si hay Node.js). `tests/kb-governance-mod.test.ts` usa `claude-code/testing` y se ejecuta con `claude plugin test`.
