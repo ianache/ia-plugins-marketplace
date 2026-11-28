@@ -14,7 +14,7 @@ traceability:
       project_ref: STP-…       # must be THE active project of the initiative
       artifact_ref: <real ref | PLACEHOLDER:…>
       version: <…>
-      status: current | superseded | stale
+      condition: current | superseded | stale
       captured_at: <ISO-8601 -05:00>
       latest_known_version: <…>   # set when verified live; != version ⇒ STALE_STITCH_REFERENCE
     exploration_history: []    # previous artifacts of the same SCR
@@ -23,7 +23,7 @@ traceability:
       file_ref: <…>
       node_ref: <…>
       version: <…>
-      status: candidate | approved | stale
+      condition: candidate | approved | stale
       approved_by: human:<id>
       decision_ref: DD-…
       states_covered: []

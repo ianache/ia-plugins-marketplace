@@ -2,7 +2,7 @@
 name: biz-rules-modeler
 description: Extraer reglas de negocio, estados, validaciones, permisos y excepciones con trazabilidad a fuentes y términos del glosario. Usar para BR; reglas de negocio; rules-traceability.
 metadata:
-  version: "0.2.0"
+  version: "0.3.0"
 ---
 
 # Business Rules Modeler
@@ -43,13 +43,13 @@ READY, CONDITIONAL y NOT_READY **no equivalen a aprobación**. Una persona autor
 ## Restricciones
 - No inventar actores, objetivos, KPI, reglas, estados, relaciones, dependencias ni criterios de aceptación.
 - Diferenciar hechos, inferencias, supuestos, hipótesis, vacíos y decisiones humanas; preservar fuentes contradictorias.
-- Markdown OKF v0.2 con STD-OKF-001 vigente; `status: draft`; no asignar `verified` ni `stable` sin autorización.
+- Markdown OKF v0.2 con STD-OKF-001 vigente; `ciclo de vida: draft`; no asignar `verified` ni `stable` sin autorización.
 - No crear commits, MR ni publicar la KB sin autorización explícita.
 - Si falta un input requerido, registrar el bloqueo y una pregunta; no fabricar evidencia.
 
 ## Contrato de conformidad documental
 - Antes de entregar Markdown conceptual, ejecutar `python scripts/validate.py <archivo.md>` (usa `scripts/validate_okf.py` de la raíz del plugin).
-- La validación no equivale a aprobación humana ni a publicación. Con STD-OKF-001 v0.2.0-stable, `TRM BCP BO STK BCAP BR IMD` son tipos aprobados; en `--publication` se rechazan los tipos no registrados en el catálogo.
+- La validación no equivale a aprobación humana ni a publicación. Con STD-OKF-001 v0.3.0-stable, `TRM BCP BO STK BCAP BR IMD` son tipos aprobados; en `--publication` se rechazan los tipos no registrados en el catálogo.
 - Para JSON/YAML operativos en `comsatel/` usar contratos operativos; no forzar frontmatter OKF.
 
 ## Mapeo obligatorio de rutas

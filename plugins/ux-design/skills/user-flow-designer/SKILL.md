@@ -2,7 +2,7 @@
 name: user-flow-designer
 description: Usar cuando los UX Requirements (UXR-*) deban convertirse en flujos de usuario con happy path, excepciones, permisos y estados, y haya que declarar qué pantallas (SCR-*) pertenecen a cada flujo.
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # user-flow-designer
@@ -20,7 +20,7 @@ UX-101
 - MUST NOT silently resolve missing business information.
 
 ## Output contract
-- Documento `FLW` según STD-OKF-001 v1.9.0, `status: draft`, autoría real en `generated.by`, nunca `verified`.
+- Documento `FLW` según STD-OKF-001 v1.9.0, `ciclo de vida: draft`, autoría real en `generated.by`, nunca `verified`.
 - Frontmatter: `id`, `requirements: [HU-*, UXR-*]`, `screens: [SCR-*]` (lista de pantallas del flujo; `screens: []` + pregunta abierta si aún no existen).
 - El flujo identifica pasos y estados; **no** define el layout (eso es `ui-spec-writer`).
 

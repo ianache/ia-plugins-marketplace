@@ -1,5 +1,5 @@
 ---
-type: WEB # aprobado en STD-OKF-001 v0.2.0-stable
+type: WEB # aprobado en STD-OKF-001 v0.3.0-stable
 id: WEB-EXAMPLE
 title: "web-evolution-planner: entregable"
 description: "Planificar cambios compatibles, migración, feature flags, pruebas de regresión y rollback"

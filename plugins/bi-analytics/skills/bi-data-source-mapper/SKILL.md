@@ -2,7 +2,7 @@
 name: bi-data-source-mapper
 description: Inventaría fuentes de datos, sistemas origen, linaje, frecuencia y calidad esperada sin conectarse a sistemas. Produce DSM.
 metadata:
-  version: "0.2.0"
+  version: "0.3.0"
 ---
 
 # BI Data Source Mapper
@@ -31,7 +31,7 @@ Autorización del orquestador, BIC aprobado, documentación de sistemas origen a
 
 ## Salida
 Plantilla obligatoria: `assets/artifact.md` (estructura, definición y contenido mínimo de cada sección).
-`BI-DSM-NNN-<slug>.md` en `./bi/sources/`, con frontmatter OKF (`type: DSM`, `status: draft`, `id: BI-DSM-NNN`).
+`BI-DSM-NNN-<slug>.md` en `./bi/sources/`, con frontmatter OKF (`type: DSM`, `ciclo de vida: draft`, `id: BI-DSM-NNN`).
 
 Secciones mínimas: propósito, inventario de fuentes, linaje, calidad esperada, clasificación de datos, matriz KPI-fuente, gaps, supuestos y validación.
 

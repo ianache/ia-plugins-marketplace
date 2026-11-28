@@ -2,7 +2,7 @@
 name: mgt-progress-reporting-analyst
 description: Medir avance, esfuerzo (horas /spend) y KPI contra el plan y emitir el informe de estado del periodo. Usar para STR; informe de estado; avance; KPI; horas.
 metadata:
-  version: "0.2.0"
+  version: "0.3.0"
 ---
 
 # Progress & Reporting Analyst
@@ -38,13 +38,13 @@ READY, CONDITIONAL y NOT_READY **no equivalen a aprobación**. Una persona autor
 ## Restricciones
 - No inventar fechas, costos, capacidad, estimaciones, probabilidades, impactos, umbrales ni decisiones; lo que no tenga fuente es una pregunta abierta con responsable.
 - Diferenciar hechos, inferencias, supuestos y decisiones humanas; las decisiones (compromiso, cambio, cierre) son siempre humanas.
-- Markdown OKF v0.2 con STD-OKF-001 vigente; `status: draft`; no asignar `verified` ni `stable` sin autorización.
+- Markdown OKF v0.2 con STD-OKF-001 vigente; `ciclo de vida: draft`; no asignar `verified` ni `stable` sin autorización.
 - Operaciones sobre sistemas externos (GitLab, repositorios) y commits, merges o cierres de milestone solo con autorización explícita en el momento.
 - Si falta un input requerido, registrar el bloqueo y una pregunta; no fabricar evidencia.
 
 ## Contrato de conformidad documental
 - Antes de entregar Markdown conceptual, ejecutar `python scripts/validate.py <archivo.md>` (usa `scripts/validate_okf.py` de la raíz del plugin).
-- La validación no equivale a aprobación humana ni a publicación. Con STD-OKF-001 v0.2.0-stable, `PCH RMP SSP STR RSK CHG CLS` son tipos aprobados; en `--publication` se rechazan los tipos no registrados en el catálogo.
+- La validación no equivale a aprobación humana ni a publicación. Con STD-OKF-001 v0.3.0-stable, `PCH RMP SSP STR RSK CHG CLS` son tipos aprobados; en `--publication` se rechazan los tipos no registrados en el catálogo.
 - Para JSON/YAML operativos en `.iap_kbm/` usar contratos operativos; no forzar frontmatter OKF.
 
 ## Mapeo obligatorio de rutas

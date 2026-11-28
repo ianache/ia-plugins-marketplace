@@ -2,7 +2,7 @@
 name: architecture-context-and-evidence-designer
 description: Use when descubrimiento, contexto y evidencia is required in a governed
   architecture workflow; consumes evidence and produces traceable architecture artifacts
-  under STD-OKF-001 v0.2.0-stable.
+  under STD-OKF-001 v0.3.0-stable.
 metadata:
   version: "0.2.0"
 ---

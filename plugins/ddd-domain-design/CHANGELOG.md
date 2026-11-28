@@ -4,6 +4,12 @@ Versioned with SemVer 2.0.0. Current version is in `.claude-plugin/plugin.json`.
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-11-28
+
+### Cambiado
+- `status` solo como campo del frontmatter OKF; asignaciones de `status` en el cuerpo Markdown sustituidas: ciclo de vida en prosa y ejemplos, `condition` para estados operativos.
+- Skills con cambios, versión MINOR: ddd-bounded-context-designer, ddd-context-map-designer, ddd-design-orchestrator, ddd-domain-contract-validator, ddd-domain-discovery, ddd-domain-event-designer, ddd-tactical-model-designer.
+
 ## [0.2.0] - 2026-11-28
 
 ### Cambiado

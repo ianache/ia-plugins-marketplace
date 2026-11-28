@@ -2,7 +2,7 @@
 name: architecture-asr-and-solution-designer
 description: Use when asr, escenarios de calidad, alternativas y solución is required
   in a governed architecture workflow; consumes evidence and produces traceable architecture
-  artifacts under STD-OKF-001 v0.2.0-stable.
+  artifacts under STD-OKF-001 v0.3.0-stable.
 metadata:
   version: "0.2.0"
 ---

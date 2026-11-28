@@ -2,7 +2,7 @@
 name: accessibility-reviewer
 description: Usar cuando una especificación (SCR-*), HTML o nodo Figma deba evaluarse contra WCAG 2.2 AA y registrar hallazgos sin autocorregir decisiones de producto; también cuando el gate DESIGN_READY_FOR_DEV necesite el informe de accesibilidad de un SCR.
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # accessibility-reviewer
@@ -16,7 +16,7 @@ Evaluar WCAG 2.2 AA y registrar hallazgos sin autocorregir decisiones de product
 - MUST distinguish facts, assumptions, open questions, and human decisions.
 
 ## Output contract
-- Informe de conformidad `CFR` (ID de informe `ARP-*`), STD-OKF-001 v1.9.0, `status: draft`; `generated.by` identifica este skill; nunca `verified`.
+- Informe de conformidad `CFR` (ID de informe `ARP-*`), STD-OKF-001 v1.9.0, `ciclo de vida: draft`; `generated.by` identifica este skill; nunca `verified`.
 - Frontmatter legible por máquina:
   ```yaml
   a11y_review: {screen: SCR-021, target: spec | html | figma-node, result: pass | fail | inconclusive, requirements_checked: [WCAG-2.2-AA, …]}

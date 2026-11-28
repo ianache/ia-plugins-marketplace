@@ -4,6 +4,12 @@ Versioned with SemVer 2.0.0. Current version is in `.claude-plugin/plugin.json`.
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-11-28
+
+### Cambiado
+- `status` solo como campo del frontmatter OKF; asignaciones de `status` en el cuerpo Markdown sustituidas: ciclo de vida en prosa y ejemplos, `condition` para estados operativos.
+- Skills con cambios, versión MINOR: bi-dashboard-report-designer, bi-data-source-mapper, bi-decision-context-analyst, bi-dimensional-model-designer, bi-kpi-definition-designer, bi-quality-governance-validator.
+
 ## [0.2.0] - 2026-11-28
 
 ### Cambiado

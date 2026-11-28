@@ -42,7 +42,7 @@ evidence:
     hash: 'sha256:<hash>'
 gaps:
   - 'No existe documento que defina el término X'
-status: complete                 # complete|partial|blocked
+condition: complete                 # complete|partial|blocked
 ```
 
 ## `answer-candidates.yaml`
@@ -53,7 +53,7 @@ candidates:
   - candidate_id: C-1
     answer: 'Respuesta propuesta'
     evidence_refs: [E-001]
-    status: confirmed            # confirmed|suspected|unverified
+    condition: confirmed            # confirmed|suspected|unverified
     confidence: 0.80
     kb_delta:
       - action: amend            # create|amend
@@ -82,7 +82,7 @@ approved: false                  # solo el humano lo cambia a true tras HIL 2
 ## `answer-impact-gate.yaml`
 ```yaml
 gate_id: G5
-status: blocked                  # passed|failed|blocked|pending_approval
+condition: blocked                  # passed|failed|blocked|pending_approval
 verdict: NOT_READY               # READY_FOR_APPROVAL|CONDITIONAL|NOT_READY|UNCERTAIN
 producer_tasks: [T-IMP-001]
 required_outputs: [answer-impact-report.md]
@@ -92,4 +92,4 @@ reviewed_by: null
 ```
 
 ## `answer-impact-report.md`
-Documento OKF con frontmatter de `templates/deliverable.md` del plugin de referencia. Incluye `type` aprobado en STD-OKF-001 vigente, `status: draft` y `sources[]` con los mismos `evidence` del `question-research.yaml`. Secciones: resumen, decisión HIL recibida, tabla de documentos afectados (ruta, clasificación, cambio propuesto, evidencia), contradicciones, duplicados, riesgos y recomendación. Nunca lleva `approved: true`.
+Documento OKF con frontmatter de `templates/deliverable.md` del plugin de referencia. Incluye `type` aprobado en STD-OKF-001 vigente, `ciclo de vida: draft` y `sources[]` con los mismos `evidence` del `question-research.yaml`. Secciones: resumen, decisión HIL recibida, tabla de documentos afectados (ruta, clasificación, cambio propuesto, evidencia), contradicciones, duplicados, riesgos y recomendación. Nunca lleva `approved: true`.
