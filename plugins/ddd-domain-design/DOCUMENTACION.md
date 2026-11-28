@@ -108,7 +108,7 @@ Una tarea solo llega a `DONE` desde `NEEDS_REVIEW`, con evidencia y con sus sali
 
 ### 3.3 Registros operativos del orquestador (no son OKF)
 
-Van en `.comsatel/ddd-domain-design/runs/<run-id>/`:
+Van en `.iap_kbm/ddd-domain-design/runs/<run-id>/`:
 
 - `execution-plan.yaml`: DAG de tareas, con entradas, salidas, gate de entrada y gate de cierre.
 - `task-ledger.yaml`: estado, intentos, actor, evidencia e historial.
@@ -151,7 +151,7 @@ Estados de un gate: `NOT_READY`, `PENDING_APPROVAL`, `APPROVED`, `REJECTED`.
 ```bash
 python -m pip install PyYAML
 W=<workspace>
-python scripts/workflow.py init $W/.comsatel/ddd-domain-design/runs/RUN-001 --scope DSP-001 --workspace $W
+python scripts/workflow.py init $W/.iap_kbm/ddd-domain-design/runs/RUN-001 --scope DSP-001 --workspace $W
 # completar scope-manifest.yaml con fuentes verificadas
 python scripts/workflow.py check  <run>
 python scripts/workflow.py approve-gate <run> --gate G0 --actor 'human:<aprobador>' --evidence '<referencia>'

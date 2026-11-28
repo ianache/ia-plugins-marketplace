@@ -2,7 +2,7 @@
 name: qa-test-design-reviewer
 description: Usar como quality gate independiente para revisar un QA Test Design Pack, cobertura, trazabilidad, oracles, redundancia y cobertura por test surface antes de automatización o ejecución.
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
   author: "COMSATEL"
   type: "qa"
 ---
@@ -16,7 +16,7 @@ Estrategia, plan, coverage matrix, priorización, Test Data Plan y TDR (cobertur
 ## Autorización y estado
 Ejecutar solo con una autorización del orquestador verificada por el runtime. No editar `plan-status.yaml` ni `task-status.yaml`, no lanzar otros skills y no autoaprobar el gate.
 ## Gate proposal
-Entregar `gate_proposal` con los checks de `resources/gates/TEST_DESIGN_REVIEW_GATE.yaml` (`{id, result, evidence_ref}`). Sin evidencia: `UNCERTAIN` o `FAIL`. El skill nunca emite `decision`/`PASS`; lo decide el orquestador. Sin PASS parcial: lo no listo se declara en `deferred_items` con decisión humana o el gate falla. Excepción: el `gate-report-T03.yaml` (gate_proposal) se escribe en `.comsatel/qa-design/runs/<run-id>/evidence/TEST_DESIGN_REVIEW_GATE/gate-report-T03.yaml`, la carpeta de evidencia del orquestador, y es lo único que este skill escribe allí.
+Entregar `gate_proposal` con los checks de `resources/gates/TEST_DESIGN_REVIEW_GATE.yaml` (`{id, result, evidence_ref}`). Sin evidencia: `UNCERTAIN` o `FAIL`. El skill nunca emite `decision`/`PASS`; lo decide el orquestador. Sin PASS parcial: lo no listo se declara en `deferred_items` con decisión humana o el gate falla. Excepción: el `gate-report-T03.yaml` (gate_proposal) se escribe en `.iap_kbm/qa-design/runs/<run-id>/evidence/TEST_DESIGN_REVIEW_GATE/gate-report-T03.yaml`, la carpeta de evidencia del orquestador, y es lo único que este skill escribe allí.
 
 ## Contrato obligatorio de especificación detallada de TC (v5.2.1)
 Cada TC `READY` DEBE ser ejecutable por un tercero sin suposiciones. Aplicar `resources/test-case-detail-standard.md` y `templates/TestCase-OKF.md`.

@@ -2,7 +2,7 @@
 name: uow-readiness-reviewer
 description: "Usar como revisor independiente del paquete de una UOW antes de asignarla: completitud, trazabilidad, ausencia de alcance inventado y preguntas abiertas, sin rediseñar el paquete."
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
   author: "COMSATEL"
   type: "development"
 ---
@@ -18,5 +18,5 @@ Completitud del paquete, trazabilidad `US → UOW → UCB/UCM/UAP`, criterios cu
 ## Autorización y estado
 Ejecutar solo con una autorización del orquestador verificada por el runtime. No editar `plan-status.yaml` ni `task-status.yaml`, no lanzar otros skills y no autoaprobar el gate.
 ## Gate proposal
-Entregar `gate_proposal` con los checks de `resources/gates/READINESS_GATE.yaml` (`{id, result, evidence_ref}`). Sin evidencia: `UNCERTAIN` o `FAIL`. El skill nunca emite `decision`/`PASS`; lo decide el orquestador. Sin PASS parcial. El `gate-report-T06.yaml` se escribe en `.comsatel/uow-development-design/runs/evidence/READINESS_GATE/` y es lo único que este skill escribe allí.
+Entregar `gate_proposal` con los checks de `resources/gates/READINESS_GATE.yaml` (`{id, result, evidence_ref}`). Sin evidencia: `UNCERTAIN` o `FAIL`. El skill nunca emite `decision`/`PASS`; lo decide el orquestador. Sin PASS parcial. El `gate-report-T06.yaml` se escribe en `.iap_kbm/uow-development-design/runs/evidence/READINESS_GATE/` y es lo único que este skill escribe allí.
 

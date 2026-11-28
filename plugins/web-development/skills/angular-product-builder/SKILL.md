@@ -17,7 +17,7 @@ description: >
   componentes dentro del sistema de diseño, no clona su repositorio y no copia
   sus demos.
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # Angular Product Builder

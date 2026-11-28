@@ -3,7 +3,7 @@
   "plugin": "mobile-application-design",
   "workspace_relative": true,
   "deliverable_root": "design/mobile/{run_id}/",
-  "orchestrator_root": ".comsatel/mobile-application-design/runs/",
+  "orchestrator_root": ".iap_kbm/mobile-application-design/runs/",
   "output_files": {
     "integration/mobile-api-contracts.md": "mobile-api-offline-integration-designer",
     "integration/offline-sync-design.md": "mobile-api-offline-integration-designer",

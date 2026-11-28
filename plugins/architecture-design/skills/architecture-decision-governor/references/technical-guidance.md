@@ -16,7 +16,7 @@ Cada ADR registra el resultado de una evaluación ATAM reducida a la decisión (
 - **Sintaxis:** etiquetas entre comillas (`E01["Servicio (único)"]`); no usar `end` como ID; `<br/>` para saltos de línea. Verificar con `scripts/validate.py --render` en local.
 
 ## Política de rutas
-Consultar `assets/pathmap.md` de la raíz del plugin: entregables especializados en `./architecture/` (ADR `adrs/`, ASR `asrs/`); solo el orchestrator escribe control en `.comsatel/architecture-design/runs/<run-id>/`. Overrides únicamente por instrucción explícita.
+Consultar `assets/pathmap.md` de la raíz del plugin: entregables especializados en `./architecture/` (ADR `adrs/`, ASR `asrs/`); solo el orchestrator escribe control en `.iap_kbm/architecture-design/runs/<run-id>/`. Overrides únicamente por instrucción explícita.
 
 ## Enrutamiento obligatorio
 Usar el contrato `document_type`/`output_dir` emitido por el orchestrator y el `assets/pathmap.md` de la raíz del plugin; bloquear rutas no mapeadas.

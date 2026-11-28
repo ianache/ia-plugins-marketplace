@@ -2,7 +2,7 @@
 name: biz-context-objectives-analyst
 description: Construir el Business Context Pack con problema u oportunidad, objetivos y KPI, alcance, restricciones, supuestos, riesgos y preguntas abiertas. Usar para BCP; BO; business-context; KPI.
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # Business Context & Objectives Analyst
@@ -23,7 +23,7 @@ Fuentes gobernadas de negocio (estrategia, planes, PRD, visión, actas, procesos
 7. Emitir readiness y solicitar aprobación humana del gate G1.
 
 ## Salidas
-BCP; BO. `business/context-packs/BCP-NNN-<slug>.md` y `business/objectives/BO-NNN-<slug>.md`. Los entregables van en `business/` (no en `comsatel/`); las evidencias de ejecución y de gate, en `.comsatel/business-knowledge/runs/<run-id>/`.
+BCP; BO. `business/context-packs/BCP-NNN-<slug>.md` y `business/objectives/BO-NNN-<slug>.md`. Los entregables van en `business/` (no en `comsatel/`); las evidencias de ejecución y de gate, en `.iap_kbm/business-knowledge/runs/<run-id>/`.
 
 ## Frontera
 Este skill termina en contexto de negocio. Si una fuente sugiere una funcionalidad o requisito, registrar la necesidad de negocio o una pregunta abierta y entregarla al análisis de requisitos; no redactar User Stories, requisitos funcionales, especificaciones de UI, ASR, ADR ni diseños.
@@ -44,7 +44,7 @@ READY, CONDITIONAL y NOT_READY **no equivalen a aprobación**. Una persona autor
 
 ## Contrato de conformidad documental
 - Antes de entregar Markdown conceptual, ejecutar `python scripts/validate.py <archivo.md>` (usa `scripts/validate_okf.py` de la raíz del plugin).
-- La validación no equivale a aprobación humana ni a publicación. Con STD-OKF-001 v0.1.0-stable, `TRM BCP BO STK BCAP BR IMD` son tipos aprobados; en `--publication` se rechazan los tipos no registrados en el catálogo.
+- La validación no equivale a aprobación humana ni a publicación. Con STD-OKF-001 v0.2.0-stable, `TRM BCP BO STK BCAP BR IMD` son tipos aprobados; en `--publication` se rechazan los tipos no registrados en el catálogo.
 - Para JSON/YAML operativos en `comsatel/` usar contratos operativos; no forzar frontmatter OKF.
 
 ## Mapeo obligatorio de rutas

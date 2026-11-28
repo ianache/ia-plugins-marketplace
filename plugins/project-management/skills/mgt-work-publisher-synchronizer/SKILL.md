@@ -2,7 +2,7 @@
 name: mgt-work-publisher-synchronizer
 description: Publicar y sincronizar en GitLab el trabajo planificado (milestone, issues `User Story` y `Proyecto`, labels, tablero) y registrar el linaje plan-issue. Usar para publicación GitLab; sync; publication-manifest.
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # Work Publisher & Synchronizer
@@ -25,7 +25,7 @@ Usar cuando se requiera ejecutar publicación GitLab y devolver su resultado est
 8. Emitir readiness y solicitar aprobación humana del gate G3.
 
 ## Salidas
-El skill devuelve el resultado estructurado al orchestrator; solo este persiste el manifiesto, las evidencias y el gate-report bajo `.comsatel/project-management/runs/<run-id>/`. Los entregables tipados van en `management/`.
+El skill devuelve el resultado estructurado al orchestrator; solo este persiste el manifiesto, las evidencias y el gate-report bajo `.iap_kbm/project-management/runs/<run-id>/`. Los entregables tipados van en `management/`.
 
 ## Por qué no se usa `gitlab-work-publisher` para los issues
 Ese skill exige el formato antiguo de OKF (`okf: google-okf-v0.2`, `artifact: user-story`, gate `REQUIREMENTS_READY`) y etiqueta con `Producto::<X>` y `AI::Cowork`; los documentos actuales usan STD-OKF-001 (`type: US`) y el contrato de este pack pide los labels `User Story` y `Proyecto`. Si se necesitan labels de producto, usar `--label Producto::<X>`.
@@ -48,8 +48,8 @@ READY, CONDITIONAL y NOT_READY **no equivalen a aprobación**. Una persona autor
 
 ## Contrato de conformidad documental
 - Antes de entregar Markdown conceptual, ejecutar `python scripts/validate.py <archivo.md>` (usa `scripts/validate_okf.py` de la raíz del plugin).
-- La validación no equivale a aprobación humana ni a publicación. Con STD-OKF-001 v0.1.0-stable, `PCH RMP SSP STR RSK CHG CLS` son tipos aprobados; en `--publication` se rechazan los tipos no registrados en el catálogo.
-- Para JSON/YAML operativos en `.comsatel/` usar contratos operativos; no forzar frontmatter OKF.
+- La validación no equivale a aprobación humana ni a publicación. Con STD-OKF-001 v0.2.0-stable, `PCH RMP SSP STR RSK CHG CLS` son tipos aprobados; en `--publication` se rechazan los tipos no registrados en el catálogo.
+- Para JSON/YAML operativos en `.iap_kbm/` usar contratos operativos; no forzar frontmatter OKF.
 
 ## Mapeo obligatorio de rutas
 Leer `assets/pathmap.md` de la raíz del plugin. Antes de producir archivos, recibir del orchestrator `workspace_root`, `document_type`, `output_dir`, `pathmap_version`, `run_id` y `override`. Verificar `type` e `id` del frontmatter contra el contrato y guardar en el destino resuelto con `scripts/validate_pathmap.py`. Reportar rutas reales en el manifiesto de salida; detenerse ante tipo desconocido, ruta divergente o falta de contrato.

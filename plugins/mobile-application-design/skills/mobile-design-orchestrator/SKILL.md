@@ -2,7 +2,7 @@
 name: mobile-design-orchestrator
 description: Usar cuando se requiera planificar, delegar, supervisar gates y encadenar skills de dtc-105 sin aprobarse a sí mismo en DTC-105 Mobile Flutter, bajo control del orchestrator y gates humanos.
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 # mobile-design-orchestrator
 
@@ -23,7 +23,7 @@ Planificar, delegar, supervisar gates y encadenar skills de DTC-105 sin aprobars
 solicitud, escenario, alcance, fuentes y actores de aprobación. Antes de producir, verificar evidencia, fecha, versión y autorización de uso. Si falta una fuente crítica, emitir bloqueo.
 
 ## Salidas
-.comsatel/mobile-application-design/runs/<run-id>/state.json; .comsatel/mobile-application-design/runs/<run-id>/execution-plan.json; .comsatel/mobile-application-design/runs/<run-id>/gate-register.json.
+.iap_kbm/mobile-application-design/runs/<run-id>/state.json; .iap_kbm/mobile-application-design/runs/<run-id>/execution-plan.json; .iap_kbm/mobile-application-design/runs/<run-id>/gate-register.json.
 Los outputs operativos son exclusivamente comsatel/ y no son documentos OKF.
 
 ## Procedimiento de ejecución
@@ -35,9 +35,9 @@ Los outputs operativos son exclusivamente comsatel/ y no son documentos OKF.
 6. Reportar rutas, riesgos, brechas y gate solicitado al orchestrator.
 
 ## Reglas de gobierno
-- `.comsatel/mobile-application-design/runs/<run-id>/`: plan, estado, evidencias, aprobaciones y bloqueos.
-- `design/mobile/<run-id>/`: entregables técnicos OKF v0.2; STD-OKF-001 v0.1.0-stable si está disponible en el workspace.
-- Usar `type: MOB` (Mobile Application Technical Design), aprobado en STD-OKF-001 v0.1.0-stable.
+- `.iap_kbm/mobile-application-design/runs/<run-id>/`: plan, estado, evidencias, aprobaciones y bloqueos.
+- `design/mobile/<run-id>/`: entregables técnicos OKF v0.2; STD-OKF-001 v0.2.0-stable si está disponible en el workspace.
+- Usar `type: MOB` (Mobile Application Technical Design), aprobado en STD-OKF-001 v0.2.0-stable.
 - No generar ni modificar prototipos Stitch/Figma/Claude Design, pantallas visuales, Atomic Design o Design Tokens.
 - No equiparar automáticamente features Mobile con MicroUIs, Bounded Contexts, microservicios o APIs.
 - No inventar aprobación humana, resultados de tests, acceso a repositorios, publicación ni cumplimiento de stores.

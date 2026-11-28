@@ -2,7 +2,7 @@
 name: qa-agentic-test-reviewer
 description: Usar para revisar independientemente implementación, ejecución y evidencia de Test Cases aprobados contra el Test Design, el DSP, el Development Context y el entorno.
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
   author: "COMSATEL"
   type: "qa"
 ---
@@ -18,7 +18,7 @@ El gate distingue `MANUAL`, `AUTOMATED_STANDALONE` y `AUTOMATED_CICD` y aplica e
 `python scripts/check_test_engineering.py --pack <engineering-pack> --design-pack <design-pack> --profile review` ejecuta los checks deterministas; un modo sin EXEC cuenta como no aplicable (PASS).
 ## Output
 `QER`: hallazgos y acciones correctivas. Plantilla `templates/Test-Engineering-Review.md`.
-Todos los archivos generados por este skill se almacenan en la carpeta `testing\<DSP-ID>\[<SSP-ID>\]\`. Excepción: el `gate-report-T06.yaml` (gate_proposal) se escribe en `.comsatel/qa-design/runs/<run-id>/evidence/TEST_ENGINEERING_REVIEW_GATE/gate-report-T06.yaml`, la carpeta de evidencia del orquestador, y es lo único que este skill escribe allí.
+Todos los archivos generados por este skill se almacenan en la carpeta `testing\<DSP-ID>\[<SSP-ID>\]\`. Excepción: el `gate-report-T06.yaml` (gate_proposal) se escribe en `.iap_kbm/qa-design/runs/<run-id>/evidence/TEST_ENGINEERING_REVIEW_GATE/gate-report-T06.yaml`, la carpeta de evidencia del orquestador, y es lo único que este skill escribe allí.
 ## Autorización y estado
 Ejecutar solo con una autorización del orquestador verificada por el runtime. No editar `plan-status.yaml` ni `task-status.yaml`, no lanzar otros skills y no autoaprobar el gate.
 ## Gate proposal

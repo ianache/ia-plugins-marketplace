@@ -31,5 +31,5 @@
       "basis": "Tipo aprobado en v1.3.0; salida de G5"
     }
   },
-  "orchestrator_root": ".comsatel/requirements-engineering/runs/"
+  "orchestrator_root": ".iap_kbm/requirements-engineering/runs/"
 }

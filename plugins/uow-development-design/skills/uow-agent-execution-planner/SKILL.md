@@ -2,7 +2,7 @@
 name: uow-agent-execution-planner
 description: "Usar cuando una UOW con contratos y mapa de código deba convertirse en el plan de ejecución para el agente IA del developer (pasos con prueba primero, verificación, condiciones de parada, desviaciones), con perfil neutral y perfil Claude Code con Superpowers."
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
   author: "COMSATEL"
   type: "development"
 ---
@@ -23,5 +23,5 @@ Convierte la UOW, el UCB y el UCM en el plan que sigue el agente IA del develope
 ## Autorización y estado
 Ejecutar solo con una autorización del orquestador verificada por el runtime. No editar `plan-status.yaml` ni `task-status.yaml`, no lanzar otros skills y no autoaprobar el gate.
 ## Gate proposal
-Entregar `gate_proposal` con los checks de `resources/gates/AGENT_PLAN_GATE.yaml` (`{id, result, evidence_ref}`). Sin evidencia: `UNCERTAIN` o `FAIL`. El skill nunca emite `decision`/`PASS`; lo decide el orquestador. Sin PASS parcial. El `gate-report-T05.yaml` se escribe en `.comsatel/uow-development-design/runs/evidence/AGENT_PLAN_GATE/` y es lo único que este skill escribe allí.
+Entregar `gate_proposal` con los checks de `resources/gates/AGENT_PLAN_GATE.yaml` (`{id, result, evidence_ref}`). Sin evidencia: `UNCERTAIN` o `FAIL`. El skill nunca emite `decision`/`PASS`; lo decide el orquestador. Sin PASS parcial. El `gate-report-T05.yaml` se escribe en `.iap_kbm/uow-development-design/runs/evidence/AGENT_PLAN_GATE/` y es lo único que este skill escribe allí.
 

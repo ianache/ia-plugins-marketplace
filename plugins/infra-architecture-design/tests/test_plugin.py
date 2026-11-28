@@ -123,20 +123,20 @@ class TestPlugin(unittest.TestCase):
  def test_operational_files_live_under_comsatel(self):
   with tempfile.TemporaryDirectory() as d:
    run=lambda *a:subprocess.run([sys.executable,"-B",str(WF_PATH),*a],capture_output=True,text=True)
-   r=["--root",d,"--run-id","run-1"];base=Path(d)/".comsatel"/"infra-architecture-design"/"runs"/"run-1"
+   r=["--root",d,"--run-id","run-1"];base=Path(d)/".iap_kbm"/"infra-architecture-design"/"runs"/"run-1"
    self.assertEqual(run("create",*r,"--mode","greenfield").returncode,0)
    run("refresh",*r)
    self.assertTrue((base/"plan.json").is_file());self.assertTrue((base/"plan.json.events.jsonl").is_file())
-   self.assertEqual([p.name for p in Path(d).iterdir()],[".comsatel"])
+   self.assertEqual([p.name for p in Path(d).iterdir()],[".iap_kbm"])
    out=run("create","--plan",str(Path(d)/"plan.json"),"--mode","greenfield")
-   self.assertEqual(out.returncode,1);self.assertIn("comsatel",out.stderr);self.assertFalse((Path(d)/"plan.json").exists())
+   self.assertEqual(out.returncode,1);self.assertIn("iap_kbm",out.stderr);self.assertFalse((Path(d)/"plan.json").exists())
    self.assertEqual(run("status","--root",d).returncode,1)
    (Path(d)/"task-result.yaml").write_text("task_id: T1_assessment\n")
    bad=run("submit-result",*r,"--result",str(Path(d)/"task-result.yaml"))
    self.assertEqual(bad.returncode,1);self.assertIn("run folder",bad.stderr)
  def test_pathmap_is_single_source_under_comsatel(self):
   pm=json.loads((ROOT/"assets/pathmap.json").read_text())
-  self.assertEqual(pm["orchestrator_root"],".comsatel/infra-architecture-design/runs/")
+  self.assertEqual(pm["orchestrator_root"],".iap_kbm/infra-architecture-design/runs/")
   self.assertEqual(sorted(pm["document_types"]),sorted(pm["artifacts"]))
   for v in pm["document_types"].values():self.assertTrue(v.startswith(pm["output_root"]+"/"),v)
   self.assertEqual(list(ROOT.glob("skills/*/assets/pathmap.json")),[])
@@ -150,7 +150,7 @@ class TestPlugin(unittest.TestCase):
   for k in pm["document_types"]:self.assertIn(k,ok)
  def test_documentacion_sin_rutas_con_barras_invertidas(self):
   txt=(ROOT/"skills/infrastructure-orchestrator/SKILL.md").read_text(encoding="utf8")
-  self.assertNotIn(chr(92)+"comsatel",txt);self.assertIn(".comsatel/infra-architecture-design/runs/<run-id>/",txt)
+  self.assertNotIn(chr(92)+"comsatel",txt);self.assertIn(".iap_kbm/infra-architecture-design/runs/<run-id>/",txt)
   self.assertIn("v"+json.loads((ROOT/".claude-plugin/plugin.json").read_text())["version"],(ROOT/"README.md").read_text(encoding="utf8").splitlines()[0])
  def test_plugin_files_parse(self):
   for rel in ("commands/infrastructure-plan.md","agents/infrastructure-architect.md"):

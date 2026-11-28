@@ -14,5 +14,5 @@ checks:
   required: true
 evidence:
   required: true
-  path: .comsatel/qa-design/runs/<run-id>/evidence/HUMAN_GATE/
+  path: .iap_kbm/qa-design/runs/<run-id>/evidence/HUMAN_GATE/
 note: El orquestador evalúa este gate con gate_governance.decide().

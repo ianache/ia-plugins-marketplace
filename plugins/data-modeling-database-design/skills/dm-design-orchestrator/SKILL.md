@@ -2,20 +2,20 @@
 name: dm-design-orchestrator
 description: Coordinar diseño de datos Greenfield, Brownfield y Evolution mediante plan DAG, tareas, evidencias y gates.
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 # dm-design-orchestrator
 
 ## Contrato de orquestación
 1. Determinar escenario (`greenfield`, `brownfield`, `evolution`) y alcance autorizado.
-2. Ejecutar `scripts/workflow.py init` para generar `.comsatel/data-modeling-database-design/runs/<run-id>/` y `design/database/<run-id>/`.
+2. Ejecutar `scripts/workflow.py init` para generar `.iap_kbm/data-modeling-database-design/runs/<run-id>/` y `design/database/<run-id>/`.
 3. Completar fuentes y ADR en `scope-manifest.json`; solicitar aprobación humana de G0.
 4. Asignar cada tarea a uno de los seis skills; respetar dependencias, validar outputs y registrar evidencias.
 5. Gates con significado fijo: G1 reconstrucción As-Is; G2 ownership de datos; G3 modelo lógico; G4 modelo físico; G5 migración y compatibilidad; G6 validación y handoff. Cada escenario usa solo los que aplican y cada tarea entra por el gate de cierre de la anterior (G0 la primera):
    - `greenfield`: G2, G3, G4, G5 (migración inicial) y G6. No hay As-Is.
    - `brownfield`: G1, G2 y G6. Reconstruye y valida; no diseña To-Be ni migraciones.
    - `evolution`: G1 a G6.
-6. Mantener separación de archivos operativos en `.comsatel/data-modeling-database-design/runs/<run-id>` y documentos conceptuales en `design/database/<run-id>`.
+6. Mantener separación de archivos operativos en `.iap_kbm/data-modeling-database-design/runs/<run-id>` y documentos conceptuales en `design/database/<run-id>`.
 7. Publicar en KB mediante MR aprobado; entregar scripts de migración al repositorio de código según ADR; nunca hacer commit automático.
 
 ## Comandos

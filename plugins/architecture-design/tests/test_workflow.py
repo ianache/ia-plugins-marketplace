@@ -36,7 +36,7 @@ class WorkflowTests(unittest.TestCase):
             order=['G0','G1','G2','G3','G4','G5','G6']
             for t in plan['tasks']:
                 self.assertLess(order.index(t['entry_gate']),order.index(t['gate']),(sc,t['id']))
-            w.check(self.root/'.comsatel'/'architecture-design'/'runs'/sc)
+            w.check(self.root/'.iap_kbm'/'architecture-design'/'runs'/sc)
 
     def test_continuous_governance_is_evolution(self):
         plan=json.loads((self.run_dir('continuous-governance','cg')/'execution-plan.json').read_text())

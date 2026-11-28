@@ -2,7 +2,7 @@
 name: ux-ui-development-handoff
 description: Usar cuando se necesite entregar ux/ui aprobado a web y mobile en el proceso UX/UI gobernado de COMSATEL; coordinar con el orchestrator y aprobación humana G6.
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 # ux-ui-development-handoff
 
@@ -33,9 +33,9 @@ Entregar UX/UI aprobado a Web y Mobile. Ejecutar: consolidar handoff versionado 
 6. Informar al orchestrator rutas, cambios, riesgos, evidencias y dependencias posteriores.
 
 ## Restricciones
-- Gestionar plan, gates, evidencias y estado exclusivamente en `.comsatel/ux-ui-design/runs/<run-id>/`.
-- Producir documentos con STD-OKF-001 v0.1.0-stable; nunca inventar `verified`, fuentes, aprobación o acceso a Figma/Stitch/Claude Design.
-- Tipos UXR/FLW/SCR/CMP/TKN/HOF están **aprobados** en STD-OKF-001 v0.1.0-stable.
+- Gestionar plan, gates, evidencias y estado exclusivamente en `.iap_kbm/ux-ui-design/runs/<run-id>/`.
+- Producir documentos con STD-OKF-001 v0.2.0-stable; nunca inventar `verified`, fuentes, aprobación o acceso a Figma/Stitch/Claude Design.
+- Tipos UXR/FLW/SCR/CMP/TKN/HOF están **aprobados** en STD-OKF-001 v0.2.0-stable.
 - El diseño es multiplataforma; Web y Mobile realizan el mapeo técnico posterior.
 - Si hay contradicción de fuentes o falta evidencia crítica, registrar pregunta abierta y bloquear gate.
 

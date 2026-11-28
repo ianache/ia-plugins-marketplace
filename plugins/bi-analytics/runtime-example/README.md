@@ -1,7 +1,7 @@
 # Runtime example
 
 This blocked sample run demonstrates the canonical orchestrator layout:
-`.comsatel/bi-analytics/runs/example-run/`.
+`.iap_kbm/bi-analytics/runs/example-run/`.
 
 - `plan.yaml`: run identity, mode, baseline and DAG.
 - `plan-status.yaml`: authoritative planning and gate state.

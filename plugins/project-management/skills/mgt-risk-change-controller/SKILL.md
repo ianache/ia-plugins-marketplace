@@ -2,7 +2,7 @@
 name: mgt-risk-change-controller
 description: Mantener el registro de riesgos, dependencias y bloqueos, y tramitar solicitudes de cambio con su impacto. Usar para RSK; CHG; riesgos; dependencias; control de cambios.
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # Risk & Change Controller
@@ -23,7 +23,7 @@ Plan e iteraciones aprobados (G1 a G3), riesgos de negocio (`BRISK` en el `BCP`)
 7. Ejecutar `scripts/validate.py`, emitir readiness y solicitar aprobación humana del gate G4.
 
 ## Salidas
-RSK; CHG. `management/risks/RSK-NNN-<slug>.md` (un registro por iniciativa) y `management/changes/CHG-NNN-<slug>.md` (uno por solicitud). Los entregables van en `management/` (no en `.comsatel/`); las evidencias de ejecución y de gate, en `.comsatel/project-management/runs/<run-id>/`.
+RSK; CHG. `management/risks/RSK-NNN-<slug>.md` (un registro por iniciativa) y `management/changes/CHG-NNN-<slug>.md` (uno por solicitud). Los entregables van en `management/` (no en `.iap_kbm/`); las evidencias de ejecución y de gate, en `.iap_kbm/project-management/runs/<run-id>/`.
 
 ## Escalas
 Usar las escalas de probabilidad e impacto que defina la organización; si no hay, registrar `Por definir` y abrir una pregunta. No inventar puntuaciones.
@@ -40,8 +40,8 @@ READY, CONDITIONAL y NOT_READY **no equivalen a aprobación**. Una persona autor
 
 ## Contrato de conformidad documental
 - Antes de entregar Markdown conceptual, ejecutar `python scripts/validate.py <archivo.md>` (usa `scripts/validate_okf.py` de la raíz del plugin).
-- La validación no equivale a aprobación humana ni a publicación. Con STD-OKF-001 v0.1.0-stable, `PCH RMP SSP STR RSK CHG CLS` son tipos aprobados; en `--publication` se rechazan los tipos no registrados en el catálogo.
-- Para JSON/YAML operativos en `.comsatel/` usar contratos operativos; no forzar frontmatter OKF.
+- La validación no equivale a aprobación humana ni a publicación. Con STD-OKF-001 v0.2.0-stable, `PCH RMP SSP STR RSK CHG CLS` son tipos aprobados; en `--publication` se rechazan los tipos no registrados en el catálogo.
+- Para JSON/YAML operativos en `.iap_kbm/` usar contratos operativos; no forzar frontmatter OKF.
 
 ## Mapeo obligatorio de rutas
 Leer `assets/pathmap.md` de la raíz del plugin. Antes de producir archivos, recibir del orchestrator `workspace_root`, `document_type`, `output_dir`, `pathmap_version`, `run_id` y `override`. Verificar `type` e `id` del frontmatter contra el contrato y guardar en el destino resuelto con `scripts/validate_pathmap.py`. Reportar rutas reales en el manifiesto de salida; detenerse ante tipo desconocido, ruta divergente o falta de contrato.

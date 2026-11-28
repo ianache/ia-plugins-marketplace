@@ -23,7 +23,7 @@
 6. Continuar composición, BFF/API y handoff únicamente tras gates aprobados.
 
 ## Criterios de aceptación
-- El run operativo está exclusivamente bajo `.comsatel/web-platform-design/runs/<run-id>/`.
+- El run operativo está exclusivamente bajo `.iap_kbm/web-platform-design/runs/<run-id>/`.
 - Los documentos de diseño están exclusivamente bajo `design/web/<run-id>/`.
 - Se detectan dependencias UX/UI y DDD ausentes como bloqueos, no se inventan.
 - Se compara MicroUIs versus frontend modular, con tradeoffs y decisión registrada.

@@ -2,7 +2,29 @@
 
 Versioned with SemVer 2.0.0. Current version is in `.claude-plugin/plugin.json`.
 
-## [Unreleased]
+## [0.3.0] - 2026-11-28
+
+### Cambiado
+
+- Rutas de salida de ejecución: `.comsatel/` → `.iap_kbm/` (cambio incompatible, ROMPE_COMPATIBILIDAD).
+- Estándar propagado: STD-OKF-001 v0.2.0-stable (maestro y copias sincronizados; referencias de versión actualizadas).
+- Skills con cambios, versión MINOR: kb-question-resolver 0.1.0→0.2.0, kb-semantic-reviewer 0.1.0→0.2.0, kb-change-impact-analyzer 0.1.0→0.2.0, kb-quality-reporter 0.1.0→0.2.0, kb-quality-orchestrator 0.2.0→0.3.0, kb-structure-validator 0.1.0→0.2.0, kb-reference-validator 0.1.0→0.2.0, kb-cross-artifact-reviewer 0.1.0→0.2.0.
+
+### Notas
+
+- Los runs existentes en `.comsatel/` no se migran automáticamente.
+
+## [0.2.0] - 2026-11-28
+
+### Added
+
+- Skill `kb-question-resolver` (0.1.0): responde preguntas del agente explorando la KB, propone respuestas candidatas y evalúa el impacto de la decisión HIL antes de aplicarla. Solo lectura; la aplicación queda en el orquestador tras aprobación humana.
+- Modo `question-response` en `kb-quality-orchestrator` (0.1.0 → 0.2.0), con pausas HIL 1 y HIL 2 y G5 como gate de impacto.
+- Pruebas de contrato `tests/test_kb_question_resolver.py`.
+
+### Changed
+
+- `tests/test_mod_patterns.py`: el conteo de skills pasa de 7 a 8.
 
 ## [0.1.0] - 2026-11-22
 

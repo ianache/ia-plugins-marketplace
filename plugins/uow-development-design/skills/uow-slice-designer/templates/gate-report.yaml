@@ -1,4 +1,4 @@
-# Destino: .comsatel/uow-development-design/runs/evidence/SLICE_GATE/gate-report-T02.yaml (carpeta de evidencia del orquestador)
+# Destino: .iap_kbm/uow-development-design/runs/evidence/SLICE_GATE/gate-report-T02.yaml (carpeta de evidencia del orquestador)
 schema_version: "1.1"
 gate: SLICE_GATE
 proposal_only: true   # el especialista propone; solo el orquestador decide el gate

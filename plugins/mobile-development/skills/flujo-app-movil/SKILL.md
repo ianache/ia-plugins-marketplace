@@ -10,7 +10,7 @@ description: >
   componentes (usa flujo-ds-movil), no verifica en el emulador (usa verificar-movil) y no es para
   web (usa flujo-producto).
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # Flujo de la app móvil

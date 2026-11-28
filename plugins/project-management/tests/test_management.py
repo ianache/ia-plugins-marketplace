@@ -96,7 +96,7 @@ class WorkflowTests(unittest.TestCase):
     def run_dir(self, scenario="initiative", just=None):
         d = tempfile.TemporaryDirectory()
         self.addCleanup(d.cleanup)
-        r = pathlib.Path(d.name) / ".comsatel/project-management/runs/RUN-1"
+        r = pathlib.Path(d.name) / ".iap_kbm/project-management/runs/RUN-1"
         wf.init(A(run=str(r), scenario=scenario, workspace=d.name, justification=just))
         return r
 
@@ -112,7 +112,7 @@ class WorkflowTests(unittest.TestCase):
             "mgt-charter-roadmap-planner", "mgt-backlog-iteration-planner", "mgt-work-publisher-synchronizer",
             "mgt-risk-change-controller", "mgt-progress-reporting-analyst", "mgt-release-closure-auditor"])
         self.assertEqual(p["tasks"][3]["output_paths"], {"RSK": "management/risks", "CHG": "management/changes"})
-        self.assertTrue(p["tasks"][2]["output_paths"]["gitlab-publication"].startswith(".comsatel/project-management/runs/"))
+        self.assertTrue(p["tasks"][2]["output_paths"]["gitlab-publication"].startswith(".iap_kbm/project-management/runs/"))
 
     def test_risks_before_report(self):
         gates = {t["skill"]: t["gate"] for t in wf.check(self.run_dir())[0]["tasks"]}
@@ -120,7 +120,7 @@ class WorkflowTests(unittest.TestCase):
 
     def test_cadence_runs_only_risk_and_report(self):
         with tempfile.TemporaryDirectory() as d:
-            r = pathlib.Path(d) / ".comsatel/project-management/runs/R"
+            r = pathlib.Path(d) / ".iap_kbm/project-management/runs/R"
             with self.assertRaises(ValueError):
                 wf.init(A(run=str(r), scenario="cadence", workspace=d, justification=None))
         p = wf.check(self.run_dir("cadence", "ciclo semanal"))[0]

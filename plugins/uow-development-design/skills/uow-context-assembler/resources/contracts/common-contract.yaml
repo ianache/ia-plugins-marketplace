@@ -26,7 +26,7 @@ paths:   # sin run-id en la ruta canónica
   uow: ./management/uows/UOW-NNN-<slug>.md
   companions: ./management/uows/UOW-NNN/
   manifest: ./management/uows/UOW-NNN/uow-package.yaml
-  runtime: .comsatel/uow-development-design/runs/
+  runtime: .iap_kbm/uow-development-design/runs/
 rules:
   scope_authority: "La US (y el DSP o SSP de origen). Una UOW no amplía el alcance ni redefine requisitos, contratos ni modelos."
   reference_not_copy: "Los documentos de otros plugins se referencian por ID y versión; no se copian ni se redefinen. No existe un Development Context Pack único: se cita el que corresponda."

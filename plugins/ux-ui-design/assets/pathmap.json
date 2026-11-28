@@ -3,7 +3,7 @@
   "plugin": "ux-ui-design",
   "workspace_relative": true,
   "deliverable_root": "design/ux-ui/{run_id}/",
-  "orchestrator_root": ".comsatel/ux-ui-design/runs/",
+  "orchestrator_root": ".iap_kbm/ux-ui-design/runs/",
   "output_files": {
     "design-system/atomic-component-catalog.md": "ui-atomic-design-system-designer",
     "design-system/design-tokens.md": "ui-atomic-design-system-designer",

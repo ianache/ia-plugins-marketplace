@@ -6,7 +6,7 @@ Antes de crear o modificar un plugin o skill, lee [GUIA-BUENAS-PRACTICAS.md](GUI
 
 ## Fuente de verdad
 
-- **Maestro:** `plugins/STD-OKF-001-v*.md` (hoy `STD-OKF-001-v0.1.0-stable.md`).
+- **Maestro:** `plugins/STD-OKF-001-v*.md` (hoy `STD-OKF-001-v0.2.0-stable.md`).
 - **Sincronización:** `python plugins/scripts/sync_std.py --check` informa las copias, las listas de tipos de los validadores y las referencias a versiones anteriores; `--apply` las propaga desde el maestro. La prueba `plugins/scripts/test_sync_std.py` falla si hay discrepancias.
 - Cualquier cambio al estándar se hace **primero** en el maestro. Las copias dentro de los plugins nunca se editan directamente.
 
@@ -42,7 +42,7 @@ Los hashes distintos al del maestro indican copias desactualizadas. Informarlo s
 
 ## Estado conocido
 
-- El maestro vigente es `STD-OKF-001-v0.1.0-stable.md`; las copias y referencias se sincronizan desde este archivo con `plugins/scripts/sync_std.py`.
+- El maestro vigente es `STD-OKF-001-v0.2.0-stable.md`; las copias y referencias se sincronizan desde este archivo con `plugins/scripts/sync_std.py`.
 
 ## Versionado SemVer de plugins y skills (trazabilidad)
 

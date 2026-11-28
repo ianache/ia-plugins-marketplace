@@ -2,7 +2,7 @@
 name: biz-stakeholder-capability-mapper
 description: Mapear partes interesadas, capacidades, cadenas de valor y procesos de negocio AS-IS vinculados a objetivos. Usar para STK; BCAP; capability-map; value-stream.
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # Stakeholder & Capability Mapper
@@ -22,7 +22,7 @@ BCP y BO con gate G1 aprobado, más fuentes de organización, procesos, polític
 6. Ejecutar `scripts/validate.py` y emitir readiness; solicitar aprobación humana del gate G2.
 
 ## Salidas
-STK; BCAP; mapa de capacidades y procesos como secciones de los BCAP. `business/stakeholders/` y `business/capabilities/`. Los entregables van en `business/` (no en `comsatel/`); las evidencias de ejecución y de gate, en `.comsatel/business-knowledge/runs/<run-id>/`.
+STK; BCAP; mapa de capacidades y procesos como secciones de los BCAP. `business/stakeholders/` y `business/capabilities/`. Los entregables van en `business/` (no en `comsatel/`); las evidencias de ejecución y de gate, en `.iap_kbm/business-knowledge/runs/<run-id>/`.
 
 ## Alcance de BCAP
 Un `BCAP` cubre una capacidad, una cadena de valor o un proceso de negocio y su relación con objetivos y actores. No describe sistemas, componentes ni flujos de pantalla (eso pertenece a arquitectura y UX).
@@ -39,7 +39,7 @@ READY, CONDITIONAL y NOT_READY **no equivalen a aprobación**. Una persona autor
 
 ## Contrato de conformidad documental
 - Antes de entregar Markdown conceptual, ejecutar `python scripts/validate.py <archivo.md>` (usa `scripts/validate_okf.py` de la raíz del plugin).
-- La validación no equivale a aprobación humana ni a publicación. Con STD-OKF-001 v0.1.0-stable, `TRM BCP BO STK BCAP BR IMD` son tipos aprobados; en `--publication` se rechazan los tipos no registrados en el catálogo.
+- La validación no equivale a aprobación humana ni a publicación. Con STD-OKF-001 v0.2.0-stable, `TRM BCP BO STK BCAP BR IMD` son tipos aprobados; en `--publication` se rechazan los tipos no registrados en el catálogo.
 - Para JSON/YAML operativos en `comsatel/` usar contratos operativos; no forzar frontmatter OKF.
 
 ## Mapeo obligatorio de rutas

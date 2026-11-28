@@ -2,7 +2,7 @@
 
 Plugin de Claude Code para ingeniería de arquitectura gobernada: contexto y evidencia, ASR y solución, decisiones (ADR), conformidad, evolución y handoff a desarrollo. Funciona con **un orquestador y seis skills especialistas**, y cada etapa termina en un **gate con aprobación humana**.
 
-- **Versión:** 1.2.0 · **Estándar de documentos:** STD-OKF-001 v0.1.0-stable
+- **Versión:** 1.2.0 · **Estándar de documentos:** STD-OKF-001 v0.2.0-stable
 - **Origen:** rediseño de 30 skills originales en 6 especialistas más 1 orquestador (ver `COVERAGE-MATRIX.md`).
 - **Invocación:** `/architecture-design:architecture-design-orchestrator`
 
@@ -110,7 +110,7 @@ Cada skill entrega además un `output-manifest.json` que asocia los archivos pro
 
 ### 3.3 Registros del orquestador
 
-En `.comsatel/architecture-design/runs/<run-id>/`:
+En `.iap_kbm/architecture-design/runs/<run-id>/`:
 
 - `state.json`: estado de G0–G6 y de cada tarea.
 - `execution-plan.json`: escenario, tareas y política de gates.

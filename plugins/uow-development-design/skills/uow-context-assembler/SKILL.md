@@ -2,7 +2,7 @@
 name: uow-context-assembler
 description: "Usar cuando una User Story y sus insumos (DSP o SSP, FDT, contratos API, modelos de BD, UX, ADR y handoffs existentes) deban reunirse y versionarse como contexto de partida, separando hechos, inferencias, supuestos y desconocidos, antes de derivar Unidades de Trabajo."
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
   author: "COMSATEL"
   type: "development"
 ---
@@ -22,5 +22,5 @@ US (id, versión, ruta), modo y, en Brownfield y Evolution, la línea base. Ruta
 ## Autorización y estado
 Ejecutar solo con una autorización del orquestador verificada por el runtime. No editar `plan-status.yaml` ni `task-status.yaml`, no lanzar otros skills y no autoaprobar el gate.
 ## Gate proposal
-Entregar `gate_proposal` con los checks de `resources/gates/CONTEXT_GATE.yaml` (`{id, result, evidence_ref}`). Sin evidencia: `UNCERTAIN` o `FAIL`. El skill nunca emite `decision`/`PASS`; lo decide el orquestador. Sin PASS parcial. El `gate-report-T01.yaml` se escribe en `.comsatel/uow-development-design/runs/evidence/CONTEXT_GATE/` y es lo único que este skill escribe allí.
+Entregar `gate_proposal` con los checks de `resources/gates/CONTEXT_GATE.yaml` (`{id, result, evidence_ref}`). Sin evidencia: `UNCERTAIN` o `FAIL`. El skill nunca emite `decision`/`PASS`; lo decide el orquestador. Sin PASS parcial. El `gate-report-T01.yaml` se escribe en `.iap_kbm/uow-development-design/runs/evidence/CONTEXT_GATE/` y es lo único que este skill escribe allí.
 

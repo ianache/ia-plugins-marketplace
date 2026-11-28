@@ -10,7 +10,7 @@ class A:
 class WorkflowTests(unittest.TestCase):
     def run_dir(self, scenario='greenfield', just=None):
         d = tempfile.TemporaryDirectory(); self.addCleanup(d.cleanup)
-        r = pathlib.Path(d.name) / '.comsatel/requirements-engineering/runs/RUN-1'
+        r = pathlib.Path(d.name) / '.iap_kbm/requirements-engineering/runs/RUN-1'
         wf.init(A(run=str(r), scenario=scenario, workspace=d.name, justification=just))
         (pathlib.Path(d.name) / 'evidence.md').write_text('ok', encoding='utf-8')
         return r
@@ -63,7 +63,7 @@ class WorkflowTests(unittest.TestCase):
 
     def test_impact_only_needs_justification_and_skips_g3_g4(self):
         with tempfile.TemporaryDirectory() as d:
-            r = pathlib.Path(d) / '.comsatel/requirements-engineering/runs/R'
+            r = pathlib.Path(d) / '.iap_kbm/requirements-engineering/runs/R'
             with self.assertRaises(ValueError): wf.init(A(run=str(r), scenario='impact-only', workspace=d, justification=None))
         r = self.run_dir('impact-only', 'análisis aislado')
         p = wf.check(r)[0]

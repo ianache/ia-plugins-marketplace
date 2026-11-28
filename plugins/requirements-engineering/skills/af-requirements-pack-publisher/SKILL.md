@@ -2,7 +2,7 @@
 name: af-requirements-pack-publisher
 description: Validar coherencia E2E, preparar Requirement Context Pack y handoff gobernado. Usar para DSP; handoff; traceability-matrix; gate-report.
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # af-requirements-pack-publisher
@@ -22,7 +22,7 @@ artefactos G1, G3–G5, la referencia a la línea base de negocio (G2) y decisio
 6. Ejecutar `scripts/validate.py` sobre el documento, emitir evidencia y solicitar aprobación humana G6.
 
 ## Salidas
-DSP OKF con matriz de trazabilidad y readiness como secciones; resultado de gate devuelto como payload al orchestrator. El DSP es el handoff del pack: delimita las historias, exclusiones, dependencias y evidencia que entran a la selección de Sprint, sin asignar Sprint (eso lo hace el SSP de `project-management`). Pasa a `READY_FOR_SPRINT_SELECTION` solo con aprobación humana. Publicar borradores bajo `requirements/` en la KB de producto; payloads de ejecución devueltos al orchestrator; solo el orchestrator persiste evidencias y estado bajo `.comsatel/requirements-engineering/runs/<run-id>/`.
+DSP OKF con matriz de trazabilidad y readiness como secciones; resultado de gate devuelto como payload al orchestrator. El DSP es el handoff del pack: delimita las historias, exclusiones, dependencias y evidencia que entran a la selección de Sprint, sin asignar Sprint (eso lo hace el SSP de `project-management`). Pasa a `READY_FOR_SPRINT_SELECTION` solo con aprobación humana. Publicar borradores bajo `requirements/` en la KB de producto; payloads de ejecución devueltos al orchestrator; solo el orchestrator persiste evidencias y estado bajo `.iap_kbm/requirements-engineering/runs/<run-id>/`.
 
 ## Gate G6
 Estado `READY`, `CONDITIONAL` o `NOT_READY` **no equivale a aprobación**. Una persona autorizada aprueba el gate; sin aprobación no habilitar tareas dependientes. Consultar `references/gate-checklist.md`.
@@ -38,8 +38,8 @@ Estado `READY`, `CONDITIONAL` o `NOT_READY` **no equivale a aprobación**. Una p
 ## Contrato de conformidad documental
 - Antes de entregar Markdown conceptual, ejecutar `python scripts/validate_okf.py <archivo.md>` desde la raíz del plugin (o el wrapper local `scripts/validate.py`).
 - El resultado de validación no equivale a aprobación humana ni a publicación. En `--publication`, rechazar tipos no aprobados y metadatos inválidos.
-- Aplicar STD-OKF-001 v0.1.0-stable como perfil objetivo; usar el catálogo aprobado de la versión vigente.
-- Para outputs operativos JSON/YAML en `.comsatel/`, usar contratos operativos; no forzar frontmatter OKF.
+- Aplicar STD-OKF-001 v0.2.0-stable como perfil objetivo; usar el catálogo aprobado de la versión vigente.
+- Para outputs operativos JSON/YAML en `.iap_kbm/`, usar contratos operativos; no forzar frontmatter OKF.
 
 ## Mapeo obligatorio de rutas (v1.5.0)
-Leer `../../assets/pathmap.md` desde el directorio del skill (o `assets/pathmap.md` desde la raíz del plugin). Antes de producir archivos, recibir del orchestrator `workspace_root`, `document_type`, `output_dir`, `pathmap_version`, `run_id` y `override`. Verificar `type` del frontmatter contra el contrato y guardar en el destino resuelto. Reportar rutas reales en el manifiesto de salida; detenerse ante tipo desconocido, ruta divergente o falta de contrato. Nunca escribir documentos especializados en `.comsatel/`. Ejecutar validación OKF v0.1.0-stable.
+Leer `../../assets/pathmap.md` desde el directorio del skill (o `assets/pathmap.md` desde la raíz del plugin). Antes de producir archivos, recibir del orchestrator `workspace_root`, `document_type`, `output_dir`, `pathmap_version`, `run_id` y `override`. Verificar `type` del frontmatter contra el contrato y guardar en el destino resuelto. Reportar rutas reales en el manifiesto de salida; detenerse ante tipo desconocido, ruta divergente o falta de contrato. Nunca escribir documentos especializados en `.iap_kbm/`. Ejecutar validación OKF v0.2.0-stable.

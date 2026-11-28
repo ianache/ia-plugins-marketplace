@@ -9,4 +9,4 @@ La única fuente de mapeo por tipo es [`pathmap.json`](pathmap.json). El orchest
 - No sobrescribir un STR/CLS existente sin versionado o instrucción explícita. Los artefactos se relacionan al SSP/periodo con sus referencias y fuentes.
 - Solo se acepta la ruta canónica; un override requiere una instrucción explícita del usuario y queda registrado en el run.
 
-La separación es deliberada: `.comsatel` contiene control de ejecución y payloads operativos; `management/` contiene documentos de gestión conceptuales persistentes.
+La separación es deliberada: `.iap_kbm` contiene control de ejecución y payloads operativos; `management/` contiene documentos de gestión conceptuales persistentes.

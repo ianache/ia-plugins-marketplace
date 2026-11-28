@@ -2,7 +2,7 @@
 name: qa-test-design
 description: Usar cuando un QA Feature Analysis Pack aprobado deba convertirse en estrategia, condiciones, técnicas, Test Cases, datos y oracles trazables por API, WEB, MOBILE o CROSS_SURFACE.
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
   author: "COMSATEL"
   type: "qa"
 ---
@@ -12,8 +12,8 @@ Definir **WHAT to test** con `TSN-*` y **HOW to verify** con `TC-*`.
 ## Required
 QFA con FEATURE_ANALYSIS_GATE en PASS (verificado por el orquestador) y referencia DSP.
 ## Outputs
-`QTD` con: `qa-test-strategy.md` (QTS), `qa-test-plan.md` y `test-prioritization.md` (QTP), `coverage-matrix.yaml`, `test-data-plan.md` (QTD), `requirements-test-traceability.yaml`, `TSN-*` (TSN), `TC-*` (TC), `TDR-*` (TDR), `test-design-gate.md`; el `gate-report-T02.yaml` (proposal) va en `.comsatel/qa-design/runs/<run-id>/evidence/TEST_DESIGN_GATE/`, no en el pack. Plantillas en `templates/`; todas las `.md` siguen STD-OKF-001.
-Todos los archivos generados se almacenan en la carpeta `testing\<DSP-ID>\[<SSP-ID>\]`. Excepción: el `gate-report-T02.yaml` (gate_proposal) se escribe en `.comsatel/qa-design/runs/<run-id>/evidence/TEST_DESIGN_GATE/gate-report-T02.yaml`, la carpeta de evidencia del orquestador, y es lo único que este skill escribe allí.
+`QTD` con: `qa-test-strategy.md` (QTS), `qa-test-plan.md` y `test-prioritization.md` (QTP), `coverage-matrix.yaml`, `test-data-plan.md` (QTD), `requirements-test-traceability.yaml`, `TSN-*` (TSN), `TC-*` (TC), `TDR-*` (TDR), `test-design-gate.md`; el `gate-report-T02.yaml` (proposal) va en `.iap_kbm/qa-design/runs/<run-id>/evidence/TEST_DESIGN_GATE/`, no en el pack. Plantillas en `templates/`; todas las `.md` siguen STD-OKF-001.
+Todos los archivos generados se almacenan en la carpeta `testing\<DSP-ID>\[<SSP-ID>\]`. Excepción: el `gate-report-T02.yaml` (gate_proposal) se escribe en `.iap_kbm/qa-design/runs/<run-id>/evidence/TEST_DESIGN_GATE/gate-report-T02.yaml`, la carpeta de evidencia del orquestador, y es lo único que este skill escribe allí.
 ## Semantic model
 - Regresión: el `QTS` incluye `## Estrategia de regresión` (criterios de selección por impacto usando el `IMP` de requisitos, pruebas de caracterización de la línea base, humo y retest) y el `QTP` `## Selección de regresión` con los TC elegidos y su motivo. En Greenfield se declara «no aplica» con justificación.
 - `qa-test-strategy.md` responde **¿cómo vamos a probar?** (alcance, enfoque por riesgo, niveles/tipos/superficies, técnicas, estrategia de automatización, entorno y datos, criterios de entrada/salida, restricciones, supuestos, provenance). `qa-test-plan.md` responde **¿cómo organizamos y ejecutamos las pruebas?** (alcance concreto, actividades, prioridades, TSN/TC, entornos, datos, dependencias, responsabilidades, secuenciación, criterios, contingencias, provenance). Ambos viven aquí; no hay skills separados.

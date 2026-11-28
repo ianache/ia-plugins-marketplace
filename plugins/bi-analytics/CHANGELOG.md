@@ -4,6 +4,18 @@ Versioned with SemVer 2.0.0. Current version is in `.claude-plugin/plugin.json`.
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-11-28
+
+### Cambiado
+
+- Rutas de salida de ejecución: `.comsatel/` → `.iap_kbm/` (cambio incompatible, ROMPE_COMPATIBILIDAD).
+- Estándar propagado: STD-OKF-001 v0.2.0-stable (maestro y copias sincronizados; referencias de versión actualizadas).
+- Skills con cambios, versión MINOR: bi-dimensional-model-designer 0.1.0→0.2.0, bi-dashboard-report-designer 0.1.0→0.2.0, bi-quality-governance-validator 0.1.0→0.2.0, bi-data-source-mapper 0.1.0→0.2.0, bi-analytics-orchestrator 0.1.0→0.2.0, bi-kpi-definition-designer 0.1.0→0.2.0, bi-decision-context-analyst 0.1.0→0.2.0.
+
+### Notas
+
+- Los runs existentes en `.comsatel/` no se migran automáticamente.
+
 ## [0.1.0] - 2026-11-22
 
 ### Established

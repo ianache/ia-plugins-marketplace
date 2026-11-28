@@ -2,7 +2,7 @@
 name: ux-ui-orchestrator
 description: Orquesta los skills UX/UI (ux-requirements-analyzer, user-flow-designer, ui-spec-writer, stitch-ui-generator, claude-design-orchestrator, figma-design-validator, accessibility-reviewer, ux-development-handoff) para llevar User Stories validadas hasta un diseño gobernado y un handoff DESIGN_READY_FOR_DEV, con trazabilidad US→UXR→FLW→SCR→DTM y compuertas humanas. Úsalo siempre que el usuario pida gestionar, completar, auditar o retomar el diseño UX/UI de punta a punta, preparar pantallas para Stitch/Figma/Desarrollo, evaluar si un SCR está listo, resolver una divergencia Stitch↔Figma, o decida qué skill UX/UI ejecutar y en qué orden, aunque no nombre ningún skill.
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # ux-ui-orchestrator
@@ -21,8 +21,8 @@ Es el equivalente de `af-requirements-orchestrator` para la etapa siguiente: aqu
 | `user-flow-designer` | User Flow `FLW-*` (declara `screens`) | `user-flows/` |
 | `ui-spec-writer` | Screen `SCR-*`, Component `CMP-*`, Token `TKN-*`, AC | `screens/`, `components/`, `tokens/`, `acceptance-criteria/` |
 | `web-atomic-component-designer` | Especificaciones `CMP` y catálogo `CTLG` de componentes (opcional, cuando hay librería Angular) | `components/` |
-| `stitch-ui-generator` | Payloads operativos de proyecto/prompt y entrada `exploration_design` en el DTM | `.comsatel/ux-design/runs/<run-id>/task-results/`, `traceability/` |
-| `claude-design-orchestrator` | Payload de brief/alternativas; `ADR` en draft para decisión humana | `.comsatel/ux-design/runs/<run-id>/task-results/`, `decisions/` |
+| `stitch-ui-generator` | Payloads operativos de proyecto/prompt y entrada `exploration_design` en el DTM | `.iap_kbm/ux-design/runs/<run-id>/task-results/`, `traceability/` |
+| `claude-design-orchestrator` | Payload de brief/alternativas; `ADR` en draft para decisión humana | `.iap_kbm/ux-design/runs/<run-id>/task-results/`, `decisions/` |
 | `figma-design-validator` | Informe `CFR` de conformidad + `governed_design` en el DTM | `reports/`, `traceability/` |
 | `accessibility-reviewer` | Informe `CFR` de accesibilidad (ID de informe `ARP-*`) | `reports/` |
 | `ux-development-handoff` | Handoff `HOF-*` y gate `DESIGN_READY_FOR_DEV` | `handoff/` |
@@ -72,11 +72,11 @@ Greenfield significa que no existe baseline UX del alcance. Brownfield exige inv
 
 ### 2. Planificar
 
-Presenta un plan corto: modo, escenario UX, skills en orden, artefactos que se crearán o actualizarán, qué se paraleliza y qué decisiones humanas se esperan. Inicializa `.comsatel/ux-design/runs/<run-id>/` con `python scripts/workflow.py init <run-id> --root <workspace> --initiative <id> --mode <greenfield|brownfield|evolution> --scenario <A-G> [--baseline <ref>]`. El run contiene `run-manifest.json`, `execution-plan.json`, `plan-status.json`, `gate-register.json`, `task-results/` y `evidence/`. Solo el orchestrator modifica esos archivos de gestión. La creación del proyecto Stitch y la escritura en Figma requieren autorización humana explícita.
+Presenta un plan corto: modo, escenario UX, skills en orden, artefactos que se crearán o actualizarán, qué se paraleliza y qué decisiones humanas se esperan. Inicializa `.iap_kbm/ux-design/runs/<run-id>/` con `python scripts/workflow.py init <run-id> --root <workspace> --initiative <id> --mode <greenfield|brownfield|evolution> --scenario <A-G> [--baseline <ref>]`. El run contiene `run-manifest.json`, `execution-plan.json`, `plan-status.json`, `gate-register.json`, `task-results/` y `evidence/`. Solo el orchestrator modifica esos archivos de gestión. La creación del proyecto Stitch y la escritura en Figma requieren autorización humana explícita.
 
 ### 2b. Aislar en un worktree
 
-Si va a crear o modificar archivos, trabaja en un worktree `ux/<slug>` siguiendo `references/worktree-protocol.md` (extiende el de `af-requirements-orchestrator`); la raíz operativa `.comsatel/ux-design/runs/<run-id>/` se crea dentro de ese workspace/worktree. Las ejecuciones que solo leen no lo necesitan. Las llamadas a Stitch y Figma son efectos externos que **no** se aíslan: avisa de ello antes de ejecutarlas.
+Si va a crear o modificar archivos, trabaja en un worktree `ux/<slug>` siguiendo `references/worktree-protocol.md` (extiende el de `af-requirements-orchestrator`); la raíz operativa `.iap_kbm/ux-design/runs/<run-id>/` se crea dentro de ese workspace/worktree. Las ejecuciones que solo leen no lo necesitan. Las llamadas a Stitch y Figma son efectos externos que **no** se aíslan: avisa de ello antes de ejecutarlas.
 
 ### 3. Ejecutar por fases
 
@@ -128,7 +128,7 @@ Tope: tres pasadas. Si tras la tercera siguen apareciendo brechas, detente y rep
 
 ### 6. Consolidar la UXS y emitir veredictos
 
-Crea o actualiza `task-results/run-summary.md` bajo `.comsatel/ux-design/runs/<run-id>/` desde `templates/run-summary-template.md`. El resumen no es documento conceptual ni lleva `type`: indexa los artefactos por ID, resume calidad, expone la matriz de trazabilidad por pantalla, lista bloqueos y emite veredicto por **etapa/consumidor** según `references/role-readiness.md`:
+Crea o actualiza `task-results/run-summary.md` bajo `.iap_kbm/ux-design/runs/<run-id>/` desde `templates/run-summary-template.md`. El resumen no es documento conceptual ni lleva `type`: indexa los artefactos por ID, resume calidad, expone la matriz de trazabilidad por pantalla, lista bloqueos y emite veredicto por **etapa/consumidor** según `references/role-readiness.md`:
 
 | Consumidor | Qué puede hacer cuando está READY | Skill siguiente |
 |---|---|---|

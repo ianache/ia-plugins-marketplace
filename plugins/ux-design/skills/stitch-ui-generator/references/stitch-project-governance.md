@@ -12,7 +12,7 @@
 Archiving or superseding a project is a human decision (`project_status: archived|superseded`).
 
 ## Stitch project record (operational reference)
-Do not create a standalone `STP` document or invent a document type. Keep the real Stitch resource name (`projects/<id>`, exactly as returned) in the DTM `stitch_projects` entry and run evidence under `.comsatel/ux-design/runs/<run-id>/`. Never guess it; `PLACEHOLDER:` is permitted only in fixtures. The DTM is the approved `CTLG` catalog and remains the source of project-to-screen traceability.
+Do not create a standalone `STP` document or invent a document type. Keep the real Stitch resource name (`projects/<id>`, exactly as returned) in the DTM `stitch_projects` entry and run evidence under `.iap_kbm/ux-design/runs/<run-id>/`. Never guess it; `PLACEHOLDER:` is permitted only in fixtures. The DTM is the approved `CTLG` catalog and remains the source of project-to-screen traceability.
 
 ## What the skill writes where
 | Fact | Location | Owner |

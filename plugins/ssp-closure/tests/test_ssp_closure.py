@@ -79,7 +79,7 @@ class WorkflowTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as root:
             init = self.run_cli("init", "RUN-1", "--root", root, "--project-id", "10", "--ssp-id", "SSP-1", "--period", "2026-W46")
             self.assertEqual(init.returncode, 0, init.stdout + init.stderr)
-            run = Path(root) / ".comsatel/ssp-closure/runs/RUN-1"
+            run = Path(root) / ".iap_kbm/ssp-closure/runs/RUN-1"
             manifest = json.loads((run / "run-manifest.json").read_text(encoding="utf-8"))
             self.assertEqual(manifest["product_lifecycle_mode"], "not-applicable")
             self.assertTrue((run / "task-results/T1").is_dir())

@@ -18,7 +18,7 @@ sources:
 ---
 # STD-OKF-001 — Perfil COMSATEL de metadatos Markdown
 
-**Estado de esta revision:** `v0.1.0-stable`. Esta es la linea base vigente; se retiraron los historiales previos para iniciar desde cero.
+**Estado de esta revision:** `v0.2.0-stable`. Esta es la linea base vigente; se retiraron los historiales previos para iniciar desde cero.
 
 **Decisión de gobierno (2026-10-18):** catálogo inicial aprobado y estado documental establecido en `stable` por autorización del responsable. La publicación en repositorio y la homologación de tipos históricos son actividades independientes.
 
@@ -303,7 +303,7 @@ No hacer `bounded_context_id` obligatorio para todos los `WEB`/`MOB`: una compos
 ### Ubicación y relación con el orchestrator
 
 ```text
-.comsatel/<pack-name>/runs/<run-id>/  # planes, estado, gates y evidencias operativas
+.iap_kbm/<pack-name>/runs/<run-id>/  # planes, estado, gates y evidencias operativas
  design/ux-ui/<run-id>/               # UXR, FLW, SCR, CMP, TKN, HOF
  design/web/<run-id>/                 # WEB y artefactos técnicos reutilizados
  design/mobile/<run-id>/              # MOB y artefactos técnicos reutilizados
@@ -315,7 +315,7 @@ Las rutas son convenciones de trabajo, no IDs OKF ni garantías de publicación.
 
 1. Inventariar documentos existentes, detectar colisiones de siglas y distinguir tipos de etiquetas informales.
 2. Las nuevas siglas y perfiles condicionales requieren aprobación y actualización coordinada del catálogo, validadores y templates.
-3. Usar `v0.1.0-stable` como baseline normativa vigente y mantener compatibilidad de lectura para documentos existentes.
+3. Usar `v0.2.0-stable` como baseline normativa vigente y mantener compatibilidad de lectura para documentos existentes.
 4. Permitir lectura de tipos desconocidos por consumidores OKF; exigir catálogo aprobado solo en pipelines de publicación COMSATEL.
 5. No migrar automáticamente documentos históricos ni fabricar `verified`, `sources` o decisiones humanas.
 6. Versionar cambios a `HOF` y comprobar impacto en handoffs consumidos por Web/Mobile.
@@ -362,7 +362,7 @@ El MCP debe continuar leyendo documentos mínimos OKF y extensiones desconocidas
 
 ## Migración
 
-Inventariar metadatos reales; mapear `artifact_type` a `type` sin sobrescribir valores incompatibles; separar estados operativos de los documentales; preservar claves desconocidas; no fabricar `verified` ni `sources`; publicar cambios por Merge Request con informe y rollback. `plan.yaml`, `plan-status.yaml` y `task-status.yaml` en `./.comsatel/[pack-name]/` no son documentos conceptuales OKF.
+Inventariar metadatos reales; mapear `artifact_type` a `type` sin sobrescribir valores incompatibles; separar estados operativos de los documentales; preservar claves desconocidas; no fabricar `verified` ni `sources`; publicar cambios por Merge Request con informe y rollback. `plan.yaml`, `plan-status.yaml` y `task-status.yaml` en `./.iap_kbm/[pack-name]/` no son documentos conceptuales OKF.
 
 ## Historial de versiones
 

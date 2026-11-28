@@ -2,7 +2,7 @@
 name: mgt-delivery-orchestrator
 description: Planifica, coordina y controla los seis skills de gestión de entrega (acta y roadmap, backlog e iteraciones, publicación en GitLab, riesgos y cambios, avance e informes, cierre), sus contratos, dependencias, gates y rutas bajo ./management.
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # Delivery Management Orchestrator
@@ -12,7 +12,7 @@ Usar para planificar y gobernar la entrega de una iniciativa (de acta a cierre),
 
 ## Responsabilidad
 1. Identificar escenario, iniciativa, producto, periodo y resultados requeridos.
-2. Crear `.comsatel/project-management/runs/<run-id>/` con plan, ledger de tareas y registro de gates.
+2. Crear `.iap_kbm/project-management/runs/<run-id>/` con plan, ledger de tareas y registro de gates.
 3. Seleccionar pasos según el escenario, sin omitir precondiciones.
 4. Encargar el trabajo al skill correspondiente con un contrato de rutas; validar sus salidas contra `references/workflow-contract.md`.
 5. Detener dependientes cuando un gate previo esté pendiente o bloqueado. No aprobar gates ni tomar decisiones de compromiso, cambio o cierre.
@@ -39,12 +39,12 @@ Evidencia de `transition`: archivo existente; de `approve-gate`: archivo existen
 READY, CONDITIONAL y NOT_READY son resultados técnicos; solo la aprobación de una persona autorizada habilita dependientes. Publicar en GitLab, hacer commit, merge, `ship` o cerrar milestones exige autorización explícita en el momento.
 
 ## Rutas
-Operativo: `.comsatel/project-management/runs/<run-id>/`. Entregables en `management/`: `charters/`, `roadmaps/`, `sprints/`, `risks/`, `changes/`, `status-reports/` y `closure/` (ver `assets/pathmap.md`).
+Operativo: `.iap_kbm/project-management/runs/<run-id>/`. Entregables en `management/`: `charters/`, `roadmaps/`, `sprints/`, `risks/`, `changes/`, `status-reports/` y `closure/` (ver `assets/pathmap.md`).
 
 ## Contrato de conformidad documental
 - Antes de entregar Markdown conceptual, ejecutar `python scripts/validate_okf.py <archivo.md>` desde la raíz del plugin (o el wrapper `scripts/validate.py`).
 - La validación no equivale a aprobación humana. En `--publication` se rechazan tipos no aprobados.
-- Para outputs operativos JSON/YAML en `.comsatel/` usar contratos operativos; no forzar frontmatter OKF.
+- Para outputs operativos JSON/YAML en `.iap_kbm/` usar contratos operativos; no forzar frontmatter OKF.
 
 ## Enrutamiento obligatorio por `assets/pathmap.md` (v1.0.0)
 Al iniciar G0, leer `assets/pathmap.md` y registrar la versión en el run. Para cada tarea, identificar `document_type`, resolver `output_dir`, emitir el contrato individual (`workspace_root`, `run_id`, `skill`, `document_type`, `output_dir`, `pathmap_version`, `override`, `gate`, `inputs`, `required_standard`) y entregarlo al skill. Comprobar con `scripts/validate_pathmap.py` los manifiestos reales y el frontmatter antes de dar por buena la salida técnica de G1 a G6. Bloquear tipos desconocidos, divergencias y cambios no autorizados.

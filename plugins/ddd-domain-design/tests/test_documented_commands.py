@@ -34,7 +34,7 @@ def test_documentacion_usa_ruta_con_punto():
 def test_approve_gate_exige_prefijo_human():
     # D-07: la aprobación de gates exige --actor human:<nombre>
     with tempfile.TemporaryDirectory() as tmp:
-        run = '.comsatel/ddd-domain-design/runs/RUN-001'
+        run = '.iap_kbm/ddd-domain-design/runs/RUN-001'
         assert _ejecuta(f'python scripts/workflow.py init {run} --scope DSP-001 --workspace .', tmp).returncode == 0
         malo = _ejecuta(f"python scripts/workflow.py approve-gate {run} --gate G0 --actor reviewer --evidence MR-1", tmp)
         assert malo.returncode != 0 and 'human:' in (malo.stdout + malo.stderr)

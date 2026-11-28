@@ -9,7 +9,7 @@ description: >
   pantallas ni componentes (usa flujo-app-movil o flujo-ds-movil) y no verifica web ni Angular
   (usa verificar-calidad).
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # Verificación móvil con evidencia

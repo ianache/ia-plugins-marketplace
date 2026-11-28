@@ -2,7 +2,7 @@
 name: release-readiness
 description: Evaluar evidencia de QA, defectos abiertos y riesgos residuales de un SSP para aportar readiness al informe STR del periodo sin decidir el despliegue.
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
   author: "COMSATEL"
   type: "specialist"
 ---
@@ -22,7 +22,7 @@ SSP/periodo, resultados de prueba, ejecuciones, defectos abiertos/cerrados, `qa-
 1. Inventariar evidencia disponible con versión/fecha y referencia.
 2. Distinguir resultado observado, ausencia de evidencia, defecto abierto y riesgo aceptado.
 3. Asignar `READY`, `NOT_READY` o `UNCERTAIN` de acuerdo con criterios de QA disponibles; sin evidencia de prueba no usar READY.
-4. Guardar payload sin frontmatter en `.comsatel/ssp-closure/runs/<run-id>/task-results/T5/release-readiness.json`.
+4. Guardar payload sin frontmatter en `.iap_kbm/ssp-closure/runs/<run-id>/task-results/T5/release-readiness.json`.
 5. Proponer `RELEASE_READINESS_GATE`; aportar campos al `STR` de periodo sin generar un documento RRD.
 
 ## Salida y gate

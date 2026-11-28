@@ -15,8 +15,8 @@ Plugin Anthropic Claude Code: `.claude-plugin/plugin.json` y 7 directorios `skil
 Descomprimir el ZIP y agregar la carpeta raíz como plugin local mediante el mecanismo de plugins habilitado en su instalación de Claude Code. El plugin no requiere dependencias Python para los validadores básicos. El descubrimiento real no fue probado en Claude Code.
 
 ## Rutas de salida
-- `.comsatel/mobile-application-design/runs/<run-id>/`: planificación, gates, decisiones y evidencias operativas.
-- `design/mobile/<run-id>/`: entregables técnicos OKF v0.2, sujetos a STD-OKF-001 v0.1.0-stable.
+- `.iap_kbm/mobile-application-design/runs/<run-id>/`: planificación, gates, decisiones y evidencias operativas.
+- `design/mobile/<run-id>/`: entregables técnicos OKF v0.2, sujetos a STD-OKF-001 v0.2.0-stable.
 
 ## Inicialización y control de gates
 ```bash

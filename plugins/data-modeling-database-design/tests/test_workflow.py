@@ -11,17 +11,17 @@ class WorkflowTest(unittest.TestCase):
     self.call(w,scenario,'init','--scenario',scenario)
     self.call(w,scenario,'check')
     self.call(w,scenario,'approve-gate','--gate','G0','--actor','human:reviewer','--evidence','MR-1',ok=False)
-    scope=pathlib.Path(w)/'.comsatel/data-modeling-database-design/runs/case/scope-manifest.json';data=json.loads(scope.read_text());data['sources']=['example.md'];data['adr_refs']=['ADR-014'];scope.write_text(json.dumps(data))
+    scope=pathlib.Path(w)/'.iap_kbm/data-modeling-database-design/runs/case/scope-manifest.json';data=json.loads(scope.read_text());data['sources']=['example.md'];data['adr_refs']=['ADR-014'];scope.write_text(json.dumps(data))
     self.call(w,scenario,'approve-gate','--gate','G0','--actor','human:reviewer','--evidence','MR-1')
     evidence=pathlib.Path(w)/'evidence.txt';evidence.write_text('review')
-    plan=json.loads((pathlib.Path(w)/'.comsatel/data-modeling-database-design/runs/case/execution-plan.json').read_text())
+    plan=json.loads((pathlib.Path(w)/'.iap_kbm/data-modeling-database-design/runs/case/execution-plan.json').read_text())
     for task in plan['tasks']:
      self.call(w,scenario,'transition','--task',task['id'],'--to','IN_PROGRESS','--actor','agent:dm','--reason','inicio')
      self.call(w,scenario,'transition','--task',task['id'],'--to','NEEDS_REVIEW','--actor','agent:dm','--reason','entrega','--evidence',str(evidence))
      self.call(w,scenario,'complete','--task',task['id'],'--actor','human:reviewer','--evidence',str(evidence))
      self.call(w,scenario,'approve-gate','--gate',task['completion_gate'],'--actor','human:reviewer','--evidence',str(evidence))
  def plan(self,w):
-  return json.loads((pathlib.Path(w)/'.comsatel/data-modeling-database-design/runs/case/execution-plan.json').read_text())['tasks']
+  return json.loads((pathlib.Path(w)/'.iap_kbm/data-modeling-database-design/runs/case/execution-plan.json').read_text())['tasks']
  def test_gate_numbers_are_fixed_per_skill(self):
   expected={'greenfield':['dm-data-boundary-designer','dm-logical-model-designer','dm-physical-model-designer','dm-database-migration-designer','dm-data-design-validator'],
             'brownfield':['dm-schema-reconstruction-analyzer','dm-data-boundary-designer','dm-data-design-validator'],
@@ -44,14 +44,14 @@ class WorkflowTest(unittest.TestCase):
  def test_gate_cannot_skip_previous_gate_of_the_scenario(self):
   with tempfile.TemporaryDirectory() as w:
    self.call(w,'brownfield','init','--scenario','brownfield')
-   scope=pathlib.Path(w)/'.comsatel/data-modeling-database-design/runs/case/scope-manifest.json';d=json.loads(scope.read_text());d['sources']=['x.md'];d['adr_refs']=['ADR-1'];scope.write_text(json.dumps(d))
+   scope=pathlib.Path(w)/'.iap_kbm/data-modeling-database-design/runs/case/scope-manifest.json';d=json.loads(scope.read_text());d['sources']=['x.md'];d['adr_refs']=['ADR-1'];scope.write_text(json.dumps(d))
    self.call(w,'brownfield','approve-gate','--gate','G0','--actor','human:r','--evidence','MR-1')
    self.call(w,'brownfield','approve-gate','--gate','G6','--actor','human:r','--evidence','MR-1',ok=False)
    self.call(w,'brownfield','approve-gate','--gate','G2','--actor','human:r','--evidence','MR-1',ok=False)
    self.call(w,'brownfield','approve-gate','--gate','G1','--actor','agent:x','--evidence','MR-1',ok=False)
  def approved_run(self,w,scenario='evolution'):
   self.call(w,scenario,'init','--scenario',scenario)
-  scope=pathlib.Path(w)/'.comsatel/data-modeling-database-design/runs/case/scope-manifest.json';d=json.loads(scope.read_text());d['sources']=['x.md'];d['adr_refs']=['ADR-1'];scope.write_text(json.dumps(d))
+  scope=pathlib.Path(w)/'.iap_kbm/data-modeling-database-design/runs/case/scope-manifest.json';d=json.loads(scope.read_text());d['sources']=['x.md'];d['adr_refs']=['ADR-1'];scope.write_text(json.dumps(d))
   self.call(w,scenario,'approve-gate','--gate','G0','--actor','human:r','--evidence','MR-1')
   ev=pathlib.Path(w)/'ev.txt';ev.write_text('x');return str(ev)
  def state(self,w,tid='T01'):
@@ -72,7 +72,7 @@ class WorkflowTest(unittest.TestCase):
    self.call(w,'evolution','complete','--task','T01','--actor','human:r','--evidence',ev)
    self.assertEqual('DONE',self.state(w))
    self.call(w,'evolution','transition','--task','T01','--to','IN_PROGRESS','--actor','a','--reason','x',ok=False)
-   hist=json.loads((pathlib.Path(w)/'.comsatel/data-modeling-database-design/runs/case/execution-plan.json').read_text())['history']
+   hist=json.loads((pathlib.Path(w)/'.iap_kbm/data-modeling-database-design/runs/case/execution-plan.json').read_text())['history']
    self.assertEqual(['IN_PROGRESS','BLOCKED','IN_PROGRESS','NEEDS_REVIEW','DONE'],[h['to'] for h in hist])
  def test_task_needs_entry_gate_and_previous_task_done(self):
   with tempfile.TemporaryDirectory() as w:
@@ -82,7 +82,7 @@ class WorkflowTest(unittest.TestCase):
   with tempfile.TemporaryDirectory() as w:
    self.call(w,'evolution','init','--scenario','evolution')
    self.call(w,'evolution','check')
-   path=pathlib.Path(w)/'.comsatel/data-modeling-database-design/runs/case/execution-plan.json';d=json.loads(path.read_text());del d['schema_version'];path.write_text(json.dumps(d))
+   path=pathlib.Path(w)/'.iap_kbm/data-modeling-database-design/runs/case/execution-plan.json';d=json.loads(path.read_text());del d['schema_version'];path.write_text(json.dumps(d))
    for cmd in ('check','status'):
     p=self.call(w,'evolution',cmd,ok=False)
     self.assertIn('schema_version',p.stderr)

@@ -42,7 +42,7 @@ checks:
   required: true
 evidence:
   required: true
-  path: .comsatel/qa-design/runs/<run-id>/evidence/TEST_ENGINEERING_REVIEW_GATE/
-  gate_report: .comsatel/qa-design/runs/<run-id>/evidence/TEST_ENGINEERING_REVIEW_GATE/gate-report-T06.yaml
+  path: .iap_kbm/qa-design/runs/<run-id>/evidence/TEST_ENGINEERING_REVIEW_GATE/
+  gate_report: .iap_kbm/qa-design/runs/<run-id>/evidence/TEST_ENGINEERING_REVIEW_GATE/gate-report-T06.yaml
 note: El especialista entrega gate_proposal con estos checks; solo el orquestador
   decide el gate.

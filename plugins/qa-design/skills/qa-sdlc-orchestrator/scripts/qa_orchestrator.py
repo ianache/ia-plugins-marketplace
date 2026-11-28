@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Controlador fail-closed del workflow qa-sdlc-pack. Stdlib + PyYAML.
 
-Único escritor autorizado del estado operativo en .comsatel/qa-design/runs/<run-id>/:
+Único escritor autorizado del estado operativo en .iap_kbm/qa-design/runs/<run-id>/:
   plan.yaml, plan-status.yaml, tasks/<id>/task-status.yaml, events.jsonl, evidence/.
 No ejecuta agentes ni calcula calidad: decide si una tarea puede despacharse y registra el resultado
 de gates evaluados con gate_governance.decide(). Un YAML por sí solo no impide invocaciones fuera de
@@ -841,7 +841,7 @@ def dsp_from_ssp(ssp_path, kb_root="."):
             candidato = raiz / recurso
             break
     if candidato is None:
-        hallados = sorted(p for p in raiz.glob(f"**/{dsp_id}*.md") if ".comsatel" not in p.parts)
+        hallados = sorted(p for p in raiz.glob(f"**/{dsp_id}*.md") if ".iap_kbm" not in p.parts)
         if not hallados:
             raise Reject(f"no se localiza el documento de {dsp_id} en la KB ({raiz}); indique --dsp-path")
         if len(hallados) > 1:

@@ -2,7 +2,7 @@
 name: qa-quality-intelligence
 description: Usar para correlacionar evidencia QA (packs, ejecuciones, defectos, CI/CD, observabilidad e historia) y recomendar una decisión de calidad sin aprobar el release.
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
   author: "COMSATEL"
   type: "qa"
 ---
@@ -16,7 +16,7 @@ Segmentar por `execution_mode`, `automation_status`, test surface, entorno, pipe
 `python scripts/quality_metrics.py --pack <engineering-pack> --design-pack <design-pack>` calcula las métricas; con `--checks` devuelve los checks `script` del gate (`results-segmented-by-mode`, `failures-classified-by-cause`).
 ## Output
 `QQI` con recomendación `READY | READY_WITH_RISK | NOT_READY | INSUFFICIENT_EVIDENCE`. Es una recomendación, no el gate: la decisión de calidad es humana (HUMAN_GATE). Sin provenance o scope establecido, declarar `INSUFFICIENT_EVIDENCE` y proponer el check como `FAIL`.
-Todos los archivos generados por este skill se almacenan en la carpeta `testing\<DSP-ID>\[<SSP-ID>\]\`. Excepción: el `gate-report-T07.yaml` (gate_proposal) se escribe en `.comsatel/qa-design/runs/<run-id>/evidence/QUALITY_INTELLIGENCE_GATE/gate-report-T07.yaml`, la carpeta de evidencia del orquestador, y es lo único que este skill escribe allí.
+Todos los archivos generados por este skill se almacenan en la carpeta `testing\<DSP-ID>\[<SSP-ID>\]\`. Excepción: el `gate-report-T07.yaml` (gate_proposal) se escribe en `.iap_kbm/qa-design/runs/<run-id>/evidence/QUALITY_INTELLIGENCE_GATE/gate-report-T07.yaml`, la carpeta de evidencia del orquestador, y es lo único que este skill escribe allí.
 ## Autorización y estado
 Ejecutar solo con una autorización del orquestador verificada por el runtime. No editar `plan-status.yaml` ni `task-status.yaml`, no lanzar otros skills y no autoaprobar el gate.
 ## Gate proposal

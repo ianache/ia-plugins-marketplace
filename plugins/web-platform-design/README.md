@@ -15,7 +15,7 @@ Extraer el ZIP y registrar la carpeta raíz como plugin en Claude Code mediante 
 - `web-design-orchestrator` — Plan de ejecución por escenario, dependencias y gates sin autoaprobación (G0-G6).
 
 ## Gobernanza y carpetas
-`.comsatel/web-platform-design/runs/<run-id>/` contiene planes, estados, logs y evidencias operativas. `design/web/<run-id>/` contiene entregables técnicos OKF v0.2. El orchestrator no autoaprueba gates ni realiza commits.
+`.iap_kbm/web-platform-design/runs/<run-id>/` contiene planes, estados, logs y evidencias operativas. `design/web/<run-id>/` contiene entregables técnicos OKF v0.2. El orchestrator no autoaprueba gates ni realiza commits.
 
 ## Limitaciones
 La conformidad de cada `SKILL.md` con la estructura básica Claude Code se valida localmente. La compatibilidad runtime debe verificarse en Claude Code. Los validadores por skill son estructurales, no un validador semántico de OKF. El ZIP QA de referencia no estuvo accesible, por lo que no se afirma equivalencia exacta con ese paquete.
@@ -24,4 +24,4 @@ La conformidad de cada `SKILL.md` con la estructura básica Claude Code se valid
 ## v0.4.0 — Recursos completos por skill
 Los siete skills contienen SKILL.md, references (contrato, gate, guía técnica), templates (OKF, entregable específico, evidencia gate), scripts (validación del entregable y de recursos), examples (inputs/outputs), assets (diagramas). Ejecutar `python scripts/validate_plugin.py`.
 
-El tipo OKF `WEB` está aprobado en STD-OKF-001 v0.1.0-stable (Web Platform Technical Design). La validación estructural no equivale a ejecución real en Claude Code ni aprobación humana de gates.
+El tipo OKF `WEB` está aprobado en STD-OKF-001 v0.2.0-stable (Web Platform Technical Design). La validación estructural no equivale a ejecución real en Claude Code ni aprobación humana de gates.

@@ -2,7 +2,7 @@
 name: mgt-backlog-iteration-planner
 description: Priorizar el backlog, estimar esfuerzo y costo (humano y agente de IA, con QA manual y automatizado) y producir el Sprint Scope Pack (SSP) a partir de un DSP aprobado: Sprint Goal, historias, dependencias, riesgos, compromiso y control del Milestone. Usar para SSP; sprint; backlog; Sprint Goal.
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # Backlog & Sprint Planner
@@ -23,7 +23,7 @@ Usar cuando se requiera producir SSP. Puede ejecutarse individualmente con sus p
 7. Ejecutar `scripts/validate.py`, emitir readiness y solicitar aprobación humana del gate G2.
 
 ## Salidas
-SSP. `management/sprints/SSP-NNN-<slug>.md`, un archivo por Sprint. Los entregables van en `management/` (no en `.comsatel/`); las evidencias de ejecución y de gate, en `.comsatel/project-management/runs/<run-id>/`.
+SSP. `management/sprints/SSP-NNN-<slug>.md`, un archivo por Sprint. Los entregables van en `management/` (no en `.iap_kbm/`); las evidencias de ejecución y de gate, en `.iap_kbm/project-management/runs/<run-id>/`.
 
 ## Regla de compromiso
 El compromiso de una iteración es una decisión humana. El skill propone, no compromete: el `SSP` queda en `status: draft` hasta que quien planifica lo apruebe en el gate.
@@ -40,8 +40,8 @@ READY, CONDITIONAL y NOT_READY **no equivalen a aprobación**. Una persona autor
 
 ## Contrato de conformidad documental
 - Antes de entregar Markdown conceptual, ejecutar `python scripts/validate.py <archivo.md>` (usa `scripts/validate_okf.py` de la raíz del plugin).
-- La validación no equivale a aprobación humana ni a publicación. Con STD-OKF-001 v0.1.0-stable, `PCH RMP SSP STR RSK CHG CLS` son tipos aprobados; en `--publication` se rechazan los tipos no registrados en el catálogo.
-- Para JSON/YAML operativos en `.comsatel/` usar contratos operativos; no forzar frontmatter OKF.
+- La validación no equivale a aprobación humana ni a publicación. Con STD-OKF-001 v0.2.0-stable, `PCH RMP SSP STR RSK CHG CLS` son tipos aprobados; en `--publication` se rechazan los tipos no registrados en el catálogo.
+- Para JSON/YAML operativos en `.iap_kbm/` usar contratos operativos; no forzar frontmatter OKF.
 
 ## Mapeo obligatorio de rutas
 Leer `assets/pathmap.md` de la raíz del plugin. Antes de producir archivos, recibir del orchestrator `workspace_root`, `document_type`, `output_dir`, `pathmap_version`, `run_id` y `override`. Verificar `type` e `id` del frontmatter contra el contrato y guardar en el destino resuelto con `scripts/validate_pathmap.py`. Reportar rutas reales en el manifiesto de salida; detenerse ante tipo desconocido, ruta divergente o falta de contrato.

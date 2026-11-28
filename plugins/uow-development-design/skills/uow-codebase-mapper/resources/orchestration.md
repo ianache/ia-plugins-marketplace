@@ -1,6 +1,6 @@
 # Reglas locales del orquestador
 
-- Único escritor de estado operativo en `.comsatel/uow-development-design/runs/`: `plan.yaml`, `plan-status.yaml`, `tasks/<id>/task-status.yaml`, `events.jsonl` (append-only) y `evidence/`. Se opera con `scripts/uow_orchestrator.py`.
+- Único escritor de estado operativo en `.iap_kbm/uow-development-design/runs/`: `plan.yaml`, `plan-status.yaml`, `tasks/<id>/task-status.yaml`, `events.jsonl` (append-only) y `evidence/`. Se opera con `scripts/uow_orchestrator.py`.
 - Excepción acotada: cada especialista escribe solo su `gate-report-<TASK_ID>.yaml` (gate_proposal) en `evidence/<GATE>/`.
 - Orden obligatorio: `init` → `g0` (PASS con evidencia) → `authorize` → `start` → `complete` → `gate`. G0 verifica DAG, entradas (US con digest), criterios y modo (Brownfield y Evolution exigen línea base).
 - `expand` crea la cadena T03..T07 de cada UOW, solo con T02 `COMPLETED` y `SLICE_GATE` en PASS, y una sola vez. Una nueva partición en UOW exige un plan nuevo.

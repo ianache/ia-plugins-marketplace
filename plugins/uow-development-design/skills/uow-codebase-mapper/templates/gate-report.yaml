@@ -1,4 +1,4 @@
-# Destino: .comsatel/uow-development-design/runs/evidence/CODEBASE_GATE/gate-report-T04.yaml (carpeta de evidencia del orquestador)
+# Destino: .iap_kbm/uow-development-design/runs/evidence/CODEBASE_GATE/gate-report-T04.yaml (carpeta de evidencia del orquestador)
 schema_version: "1.1"
 gate: CODEBASE_GATE
 proposal_only: true   # el especialista propone; solo el orquestador decide el gate

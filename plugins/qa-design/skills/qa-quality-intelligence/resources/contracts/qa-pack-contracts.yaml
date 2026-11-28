@@ -1,5 +1,5 @@
 contract_version: "5.4"
-gate_report_path: ".comsatel/qa-design/runs/<run-id>/evidence/{GATE}/gate-report-{TASK_ID}.yaml"   # los skills especialistas escriben aquí su gate_proposal; no en testing
+gate_report_path: ".iap_kbm/qa-design/runs/<run-id>/evidence/{GATE}/gate-report-{TASK_ID}.yaml"   # los skills especialistas escriben aquí su gate_proposal; no en testing
 packs:
   QFA:
     produced_by: qa-feature-analyzer

@@ -3,7 +3,7 @@
   "plugin": "solution-ideation",
   "workspace_relative": true,
   "deliverable_root": "design/ideation/{run_id}/",
-  "orchestrator_root": ".comsatel/solution-ideation/runs/",
+  "orchestrator_root": ".iap_kbm/solution-ideation/runs/",
   "output_files": {
     "concept-portfolio.md": "creative-concept-explorer",
     "experiment-plan.md": "innovation-experiment-designer",

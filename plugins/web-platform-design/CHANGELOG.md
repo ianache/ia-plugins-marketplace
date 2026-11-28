@@ -4,6 +4,18 @@ Versioned with SemVer 2.0.0. Current version is in `.claude-plugin/plugin.json`.
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-11-28
+
+### Cambiado
+
+- Rutas de salida de ejecución: `.comsatel/` → `.iap_kbm/` (cambio incompatible, ROMPE_COMPATIBILIDAD).
+- Estándar propagado: STD-OKF-001 v0.2.0-stable (maestro y copias sincronizados; referencias de versión actualizadas).
+- Skills con cambios, versión MINOR: web-evolution-planner 0.1.0→0.2.0, web-application-reconstruction-analyzer 0.1.0→0.2.0, web-design-orchestrator 0.1.0→0.2.0, web-component-composition-designer 0.1.0→0.2.0, web-bff-api-integration-designer 0.1.0→0.2.0, web-development-handoff 0.1.0→0.2.0, web-platform-architecture-designer 0.1.0→0.2.0.
+
+### Notas
+
+- Los runs existentes en `.comsatel/` no se migran automáticamente.
+
 ## [0.1.0] - 2026-11-22
 
 ### Established

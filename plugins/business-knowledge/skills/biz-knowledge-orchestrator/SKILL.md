@@ -2,7 +2,7 @@
 name: biz-knowledge-orchestrator
 description: Planifica, coordina y controla los seis skills de conocimiento de negocio (contexto y objetivos, actores y capacidades, glosario, reglas, modelo de información, validación y handoff), sus contratos, dependencias, gates y rutas bajo ./business.
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # Business Knowledge Orchestrator
@@ -12,7 +12,7 @@ Usar ante iniciativas Greenfield, Brownfield o Evolution que requieran construir
 
 ## Responsabilidad
 1. Identificar escenario, alcance, producto, fuentes y resultados requeridos.
-2. Crear `.comsatel/business-knowledge/runs/<run-id>/` con plan, ledger de tareas y registro de gates.
+2. Crear `.iap_kbm/business-knowledge/runs/<run-id>/` con plan, ledger de tareas y registro de gates.
 3. Seleccionar pasos según escenario y entregables solicitados, sin omitir precondiciones.
 4. Encargar el trabajo al skill correspondiente con un contrato de rutas; validar sus salidas contra `references/workflow-contract.md`.
 5. Detener dependientes cuando un gate previo esté pendiente o bloqueado. No aprobar gates.
@@ -33,7 +33,7 @@ READY, CONDITIONAL y NOT_READY son resultados técnicos; solo la aprobación de 
 Este pack es dueño de BR, IMD y TRM. `requirements-engineering` consume la línea base de negocio: su gate G2 se aprueba con evidencia del handoff G6 de este pack (o con una decisión humana explícita de continuar sin él).
 
 ## Rutas
-Operativo: `.comsatel/business-knowledge/runs/<run-id>/`. Entregables en `business/`: `context-packs/`, `objectives/`, `stakeholders/`, `capabilities/`, `terms/`, `rules/` e `information-model/` (ver `assets/pathmap.md`).
+Operativo: `.iap_kbm/business-knowledge/runs/<run-id>/`. Entregables en `business/`: `context-packs/`, `objectives/`, `stakeholders/`, `capabilities/`, `terms/`, `rules/` e `information-model/` (ver `assets/pathmap.md`).
 
 ## Contrato de conformidad documental
 - Antes de entregar Markdown conceptual, ejecutar `python scripts/validate_okf.py <archivo.md>` desde la raíz del plugin (o el wrapper `scripts/validate.py`).

@@ -8,7 +8,7 @@ description: >
   servidores", "revisa en el navegador", "¿pasa todo?" o antes de publicar. No escribe el
   cambio (usa angular-product-builder) ni lo publica (usa flujo-producto o flujo-ds).
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # Verificar la calidad

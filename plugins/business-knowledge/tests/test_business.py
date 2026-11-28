@@ -167,7 +167,7 @@ class WorkflowTests(unittest.TestCase):
     def run_dir(self, scenario="greenfield", just=None):
         d = tempfile.TemporaryDirectory()
         self.addCleanup(d.cleanup)
-        r = pathlib.Path(d.name) / ".comsatel/business-knowledge/runs/RUN-1"
+        r = pathlib.Path(d.name) / ".iap_kbm/business-knowledge/runs/RUN-1"
         wf.init(A(run=str(r), scenario=scenario, workspace=d.name, justification=just))
         (pathlib.Path(d.name) / "evidence.md").write_text("ok", encoding="utf-8")
         return r
@@ -193,11 +193,11 @@ class WorkflowTests(unittest.TestCase):
     def test_omit_g5_exige_justificacion_y_ajusta_el_encadenamiento(self):
         # D-24a: --omit G5 + --justification omite T05/G5; T06 pasa a depender de G4
         with tempfile.TemporaryDirectory() as d:
-            r = pathlib.Path(d) / ".comsatel/business-knowledge/runs/R"
+            r = pathlib.Path(d) / ".iap_kbm/business-knowledge/runs/R"
             with self.assertRaises(ValueError):
                 wf.init(A(run=str(r), scenario="evolution", workspace=d, justification=None, omit=["G5"]))
         with tempfile.TemporaryDirectory() as d:
-            r = pathlib.Path(d) / ".comsatel/business-knowledge/runs/R"
+            r = pathlib.Path(d) / ".iap_kbm/business-knowledge/runs/R"
             wf.init(A(run=str(r), scenario="evolution", workspace=d, justification="solo cambia una regla y un término", omit=["G5"]))
             p = wf.check(r)[0]
             self.assertEqual(p["omitted_gates"], ["G5"])
@@ -242,7 +242,7 @@ class WorkflowTests(unittest.TestCase):
 
     def test_incremental_needs_justification_and_skips_g1_g2(self):
         with tempfile.TemporaryDirectory() as d:
-            r = pathlib.Path(d) / ".comsatel/business-knowledge/runs/R"
+            r = pathlib.Path(d) / ".iap_kbm/business-knowledge/runs/R"
             with self.assertRaises(ValueError):
                 wf.init(A(run=str(r), scenario="incremental", workspace=d, justification=None))
         p = wf.check(self.run_dir("incremental", "actualiza glosario y reglas"))[0]

@@ -17,7 +17,7 @@
     "component-inventory": {"type": "CTLG", "path": "design/components/", "indexes": "CMP"}
   },
   "operational_artifacts": {
-    "orchestrator_root": ".comsatel/ux-design/runs/",
+    "orchestrator_root": ".iap_kbm/ux-design/runs/",
     "run_contents": ["run-manifest.json", "execution-plan.json", "plan-status.json", "gate-register.json", "task-results/", "evidence/"],
     "okf": false
   },

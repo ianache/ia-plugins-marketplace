@@ -2,7 +2,7 @@
 name: mgt-progress-reporting-analyst
 description: Medir avance, esfuerzo (horas /spend) y KPI contra el plan y emitir el informe de estado del periodo. Usar para STR; informe de estado; avance; KPI; horas.
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # Progress & Reporting Analyst
@@ -24,7 +24,7 @@ Plan e iteraciones (`SSP`), riesgos y cambios (`RSK`, `CHG`) con G4 aprobado, y 
 8. Ejecutar `scripts/validate.py`, emitir readiness y solicitar aprobación humana del gate G5.
 
 ## Salidas
-STR. `management/status-reports/STR-NNN-<periodo>.md`, uno por periodo. Los entregables van en `management/` (no en `.comsatel/`); las evidencias de ejecución y de gate, en `.comsatel/project-management/runs/<run-id>/`.
+STR. `management/status-reports/STR-NNN-<periodo>.md`, uno por periodo. Los entregables van en `management/` (no en `.iap_kbm/`); las evidencias de ejecución y de gate, en `.iap_kbm/project-management/runs/<run-id>/`.
 
 ## Cadencia
 Es el gate que más se repite: semanal o mensual según la cadencia. El escenario `cadence` del orchestrator ejecuta solo G4 y G5 para un periodo nuevo.
@@ -44,8 +44,8 @@ READY, CONDITIONAL y NOT_READY **no equivalen a aprobación**. Una persona autor
 
 ## Contrato de conformidad documental
 - Antes de entregar Markdown conceptual, ejecutar `python scripts/validate.py <archivo.md>` (usa `scripts/validate_okf.py` de la raíz del plugin).
-- La validación no equivale a aprobación humana ni a publicación. Con STD-OKF-001 v0.1.0-stable, `PCH RMP SSP STR RSK CHG CLS` son tipos aprobados; en `--publication` se rechazan los tipos no registrados en el catálogo.
-- Para JSON/YAML operativos en `.comsatel/` usar contratos operativos; no forzar frontmatter OKF.
+- La validación no equivale a aprobación humana ni a publicación. Con STD-OKF-001 v0.2.0-stable, `PCH RMP SSP STR RSK CHG CLS` son tipos aprobados; en `--publication` se rechazan los tipos no registrados en el catálogo.
+- Para JSON/YAML operativos en `.iap_kbm/` usar contratos operativos; no forzar frontmatter OKF.
 
 ## Mapeo obligatorio de rutas
 Leer `assets/pathmap.md` de la raíz del plugin. Antes de producir archivos, recibir del orchestrator `workspace_root`, `document_type`, `output_dir`, `pathmap_version`, `run_id` y `override`. Verificar `type` e `id` del frontmatter contra el contrato y guardar en el destino resuelto con `scripts/validate_pathmap.py`. Reportar rutas reales en el manifiesto de salida; detenerse ante tipo desconocido, ruta divergente o falta de contrato.

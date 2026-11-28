@@ -12,7 +12,7 @@ class Tests(unittest.TestCase):
     self.assertTrue((s.parent/rel).is_file(),(s,rel))
  def test_workflow(self):
   with tempfile.TemporaryDirectory() as t:
-   init(Path(t),'demo','brownfield');self.assertTrue((Path(t)/'.comsatel/architecture-design/runs/demo/state.json').exists());self.assertTrue((Path(t)/'architecture/adrs').exists());self.assertTrue((Path(t)/'architecture/asrs').exists());self.assertFalse((Path(t)/'architecture/demo').exists())
+   init(Path(t),'demo','brownfield');self.assertTrue((Path(t)/'.iap_kbm/architecture-design/runs/demo/state.json').exists());self.assertTrue((Path(t)/'architecture/adrs').exists());self.assertTrue((Path(t)/'architecture/asrs').exists());self.assertFalse((Path(t)/'architecture/demo').exists())
  def test_invalid_placeholder(self):
   self.assertTrue(validate(ROOT/'skills/architecture-decision-governor/templates/okf-artifact.md'))
 if __name__=='__main__':unittest.main()

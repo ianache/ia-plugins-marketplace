@@ -1,8 +1,8 @@
 ---
 name: bi-analytics-orchestrator
-description: Planifica, coordina y controla los seis skills de BI y analítica (contexto de decisiones, KPI, fuentes, modelo dimensional, dashboards y gobierno), sus contratos y dependencias; guarda la gestion del run en `.comsatel/bi-analytics/runs/<run-id>/` y los entregables de dominio bajo `./bi/`.
+description: Planifica, coordina y controla los seis skills de BI y analítica (contexto de decisiones, KPI, fuentes, modelo dimensional, dashboards y gobierno), sus contratos y dependencias; guarda la gestion del run en `.iap_kbm/bi-analytics/runs/<run-id>/` y los entregables de dominio bajo `./bi/`.
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # BI Analytics Orchestrator
@@ -14,7 +14,7 @@ Usar ante iniciativas Greenfield, Brownfield o Evolution de Business Intelligenc
 
 ## Responsabilidad
 1. Identificar modo (`GREENFIELD`, `BROWNFIELD`, `EVOLUTION`), producto, alcance, fuentes autorizadas y owner. Registrar la justificación del modo.
-2. Crear o reanudar `.comsatel/bi-analytics/runs/<run-id>/` con `plan.yaml`, `plan-status.yaml`, `tasks/<task-id>/task-status.yaml`, evidencias por gate y `run-summary.md`. Todo el estado operativo del orchestrator vive dentro del run.
+2. Crear o reanudar `.iap_kbm/bi-analytics/runs/<run-id>/` con `plan.yaml`, `plan-status.yaml`, `tasks/<task-id>/task-status.yaml`, evidencias por gate y `run-summary.md`. Todo el estado operativo del orchestrator vive dentro del run.
 3. Verificar G0 antes de despachar cualquier especialista (objetivo, alcance, fuentes, owner, DAG sin ciclos).
 4. Seleccionar tareas READY solo si todos sus predecesores están `COMPLETED` **y** su gate está `PASS`.
 5. Emitir la autorización de cada tarea (execution_id, task_id, skill, inputs, revisión del plan) y encargar el trabajo con el contrato de rutas de `assets/pathmap.md`.
@@ -65,5 +65,5 @@ Reglas por modo:
 - Las entradas de `business-knowledge` (TRM, BR, IMD) se consumen como fuentes; este pack no las modifica.
 
 ## Salidas
-Resumen operativo: `assets/run-summary-template.md`, guardado como `.comsatel/bi-analytics/runs/<run-id>/run-summary.md`; no lleva tipo OKF. El BIQ conceptual lo produce `bi-quality-governance-validator` en `./bi/governance/`.
-Plan, estado, tareas, evidencias y resumen operativo en `.comsatel/bi-analytics/runs/<run-id>/`; los entregables OKF permanecen en sus rutas canonicas de `./bi/` segun el pathmap.
+Resumen operativo: `assets/run-summary-template.md`, guardado como `.iap_kbm/bi-analytics/runs/<run-id>/run-summary.md`; no lleva tipo OKF. El BIQ conceptual lo produce `bi-quality-governance-validator` en `./bi/governance/`.
+Plan, estado, tareas, evidencias y resumen operativo en `.iap_kbm/bi-analytics/runs/<run-id>/`; los entregables OKF permanecen en sus rutas canonicas de `./bi/` segun el pathmap.

@@ -12,7 +12,7 @@ class ModRiskPatterns(unittest.TestCase):
 
     def test_readme_cita_archivos_que_existen(self):
         txt = (ROOT / "README.md").read_text(encoding="utf-8")
-        for rel in ("hooks/hooks.json", "hooks/register.js", "standards/STD-OKF-001-v0.1.0-stable.md", "tests/mod-risk-patterns.test.mjs"):
+        for rel in ("hooks/hooks.json", "hooks/register.js", "standards/STD-OKF-001-v0.2.0-stable.md", "tests/mod-risk-patterns.test.mjs"):
             self.assertIn(rel, txt, rel)
             self.assertTrue((ROOT / rel).is_file(), rel)
 
@@ -23,12 +23,12 @@ if __name__ == "__main__":
 
 class RutasDeSalida(unittest.TestCase):
     def test_skills_escriben_bajo_el_orchestrator_root_del_pathmap(self):
-        # D-20: las rutas de los SKILL salen de assets/pathmap.json (.comsatel/<plugin>/runs/), con punto
+        # D-20: las rutas de los SKILL salen de assets/pathmap.json (.iap_kbm/<plugin>/runs/), con punto
         import json, re
         root = json.loads((ROOT / "assets/pathmap.json").read_text(encoding="utf-8"))["orchestrator_root"]
-        self.assertEqual(root, ".comsatel/kb-quality-consistency-assurance/runs/")
+        self.assertEqual(root, ".iap_kbm/kb-quality-consistency-assurance/runs/")
         skills = list((ROOT / "skills").glob("*/SKILL.md"))
-        self.assertEqual(len(skills), 7)
+        self.assertEqual(len(skills), 8)  # 7 + kb-question-resolver
         for f in skills:
             t = f.read_text(encoding="utf-8")
             self.assertIn(root + "<run_id>/", t, f)

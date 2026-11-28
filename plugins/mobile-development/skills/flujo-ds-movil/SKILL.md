@@ -10,7 +10,7 @@ description: >
   pantallas de la app (usa flujo-app-movil), no cambia el Design System de Angular (usa flujo-ds)
   y no verifica en el emulador (usa verificar-movil).
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # Flujo de la biblioteca de componentes móvil

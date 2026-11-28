@@ -9,7 +9,7 @@ description: >
   pantalla?" o "compara con el piloto". No diseña (usa ux-ui-orchestrator), no construye la
   pantalla (usa angular-product-builder) ni publica (usa flujo-producto).
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # De UX a desarrollo
