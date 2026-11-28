@@ -2,7 +2,7 @@
 name: dm-design-orchestrator
 description: Coordinar diseño de datos Greenfield, Brownfield y Evolution mediante plan DAG, tareas, evidencias y gates.
 metadata:
-  version: "0.2.0"
+  version: "0.3.0"
 ---
 # dm-design-orchestrator
 
@@ -32,3 +32,13 @@ metadata:
 
 ## Gates
 La aprobación es una declaración registrada, no una verificación de identidad; integrar controles de GitLab antes de producción. Nunca autoaprobar. G6 requiere trazabilidad a FDT y fuentes, revisión de migraciones y rutas de handoff.
+
+## Promoción a `stable` y reapertura
+
+- Al ejecutar `approve-gate` con un actor `human:<id>`, el script pone `status: stable` en el frontmatter de los artefactos que cubre el gate, deja `x-condition` en `null` (si la clave existía) y registra los archivos y su hash en el registro del gate (`artifacts`). Solo cambia esas líneas del frontmatter; no toca el cuerpo ni escribe `verified`.
+- Las skills especialistas dejan sus artefactos en `draft`: nunca asignan `stable`.
+- `reopen-gate` (solo `human:`, con motivo) anula la aprobación: los artefactos del gate vuelven a `draft` y los gates posteriores ya aprobados quedan `at_risk` como señal. `accept-risk` (solo `human:`) registra que se acepta ese riesgo sin reabrirlos.
+- `reopen-task` reabre una tarea terminada; si su gate estaba aprobado, también se reabre.
+- Un artefacto aprobado que se edita después de la aprobación vuelve a `draft` y reabre su gate; el script lo detecta por hash en el siguiente comando.
+- `approve-gate` no autentica identidad: registra la declaración `human:` recibida. Ver `STD-OKF-001-v0.4.0-stable.md` y `scripts/workflow.py <comando> --help`.
+- Gates aprobados antes de esta regla no tienen `artifacts` en su registro y sus documentos siguen en `draft`: para promoverlos, un humano ejecuta `reopen-gate` y luego `approve-gate` con su propio actor `human:<id>` (los gates posteriores quedan `at_risk` y se resuelven con `accept-risk`). Ningún agente promueve sin esa decisión.

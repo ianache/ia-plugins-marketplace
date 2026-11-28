@@ -4,6 +4,14 @@ Versioned with SemVer 2.0.0. Current version is in `.claude-plugin/plugin.json`.
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-11-28
+
+### Cambiado
+
+- Estándar propagado: STD-OKF-001 v0.4.0-stable (maestro y copias sincronizados).
+- Instrucciones de skills: `stable` lo asigna solo la aprobación humana del gate, no la skill.
+- Skills con cambios, versión MINOR: bi-analytics-orchestrator 0.2.0→0.3.0, bi-dashboard-report-designer 0.3.0→0.4.0, bi-data-source-mapper 0.3.0→0.4.0, bi-decision-context-analyst 0.3.0→0.4.0, bi-dimensional-model-designer 0.3.0→0.4.0, bi-kpi-definition-designer 0.3.0→0.4.0, bi-quality-governance-validator 0.3.0→0.4.0.
+
 ## [0.3.0] - 2026-11-28
 
 ### Cambiado

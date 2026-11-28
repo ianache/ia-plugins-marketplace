@@ -4,6 +4,14 @@ Versioned with SemVer 2.0.0. Current version is in `.claude-plugin/plugin.json`.
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-11-28
+
+### Cambiado
+
+- Estándar propagado: STD-OKF-001 v0.4.0-stable (maestro y copias sincronizados).
+- Instrucciones de skills: `stable` lo asigna solo la aprobación humana del gate, no la skill.
+- Skills con cambios, versión MINOR: af-acceptance-quality-reviewer 0.3.0→0.4.0, af-evidence-context-designer 0.3.0→0.4.0, af-functional-impact-mapper 0.3.0→0.4.0, af-requirements-orchestrator 0.3.0→0.4.0, af-requirements-pack-publisher 0.3.0→0.4.0, af-user-story-designer 0.3.0→0.4.0.
+
 ## [0.3.0] - 2026-11-28
 
 ### Cambiado

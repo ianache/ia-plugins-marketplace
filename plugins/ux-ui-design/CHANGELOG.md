@@ -4,6 +4,14 @@ Versioned with SemVer 2.0.0. Current version is in `.claude-plugin/plugin.json`.
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-11-28
+
+### Cambiado
+
+- Estándar propagado: STD-OKF-001 v0.4.0-stable (maestro y copias sincronizados).
+- Instrucciones de skills: `stable` lo asigna solo la aprobación humana del gate, no la skill.
+- Skills con cambios, versión MINOR: ui-atomic-design-system-designer 0.2.0→0.3.0, ui-design-quality-validator 0.2.0→0.3.0, ui-prototype-generator 0.2.0→0.3.0, ui-screen-specification-designer 0.2.0→0.3.0, ux-requirements-flow-designer 0.2.0→0.3.0, ux-ui-design-orchestrator 0.2.0→0.3.0, ux-ui-development-handoff 0.2.0→0.3.0.
+
 ## [0.2.0] - 2026-11-28
 
 ### Cambiado

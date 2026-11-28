@@ -4,6 +4,14 @@ Versioned with SemVer 2.0.0. Current version is in `.claude-plugin/plugin.json`.
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-11-28
+
+### Cambiado
+
+- Estándar propagado: STD-OKF-001 v0.4.0-stable (maestro y copias sincronizados).
+- Instrucciones de skills: `stable` lo asigna solo la aprobación humana del gate, no la skill.
+- Skills con cambios, versión MINOR: biz-context-objectives-analyst 0.3.0→0.4.0, biz-glossary-curator 0.3.0→0.4.0, biz-information-model-designer 0.3.0→0.4.0, biz-knowledge-orchestrator 0.2.0→0.3.0, biz-pack-validator-publisher 0.3.0→0.4.0, biz-rules-modeler 0.3.0→0.4.0, biz-scenario-modeler 0.3.0→0.4.0, biz-stakeholder-capability-mapper 0.3.0→0.4.0.
+
 ## [0.3.0] - 2026-11-28
 
 ### Cambiado

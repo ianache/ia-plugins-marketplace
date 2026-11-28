@@ -2,7 +2,7 @@
 name: ddd-design-orchestrator
 description: Planifica, asigna, ejecuta y supervisa tareas del DDD Domain Design Pack desde DSP/SSP, con registro persistente de progreso y gates humanos.
 metadata:
-  version: "0.3.0"
+  version: "0.4.0"
 ---
 # DDD Design Orchestrator
 
@@ -44,12 +44,12 @@ Usar `python scripts/workflow.py init .iap_kbm/ddd-domain-design/runs/<run-id> -
 Estos scripts locales validan estructura y transiciones, pero no constituyen motor transaccional ni prueba criptográfica de aprobación. Para CI/CD multiusuario incorporar GitLab approvals, protección de ramas, locking y firmas/evidencias verificables.
 
 
-## Norma corporativa objetivo — STD-OKF-001 v0.3.0-stable
-- Antes de producir Markdown conceptual, leer `standards/STD-OKF-001-v0.3.0-stable.md` (ruta relativa a la raíz del plugin). Si no está disponible, bloquear publicación.
+## Norma corporativa objetivo — STD-OKF-001 v0.4.0-stable
+- Antes de producir Markdown conceptual, leer `standards/STD-OKF-001-v0.4.0-stable.md` (ruta relativa a la raíz del plugin). Si no está disponible, bloquear publicación.
 - Distinguir tres niveles: OKF mínimo, perfil COMSATEL y publicación. Ejecutar `python scripts/okf_validate.py <archivo> --level profile` antes de revisión y `--level publish --run <directorio-run>` antes de publicación.
 - Los documentos conceptuales deben usar exclusivamente los campos corporativos `type`, `id`, `title`, `description`, `version`, `status`, `owner`, `classification`, `tags`, `generated.by`, `generated.at`, `sources`, y condicionalmente `product`, `bounded_context_id`, `pack`, `skill`, `related`. No crear aliases `artifact_type`, `source_refs`, `reviewed_by`, `lifecycle_status`.
 - Usar `type: BC` para Bounded Context, `type: CTX` para Context Map y los tipos aprobados `AGG`, `VO`, `EVT` para especificaciones separadas. No crear otros tipos nuevos (incluido SSP) sin control de cambios. Documentos operativos YAML del orchestrator no son OKF.
-- `status: stable` no significa gate aprobado; nunca fabricar `verified`, `sources`, aprobaciones ni fechas históricas. `index.md` y `log.md` tienen tratamiento reservado.
+- `stable` lo asigna únicamente la aprobación humana del gate (`approve-gate`, actor `human:`); nunca fabricar `verified`, `sources`, aprobaciones ni fechas históricas. `index.md` y `log.md` tienen tratamiento reservado.
 - `related` requiere enlaces Markdown correspondientes en el cuerpo; preservar metadatos desconocidos al consumir documentos de terceros.
 
 ## Artefactos DDD v1.1.0
@@ -63,4 +63,14 @@ Generar especificaciones AGG/VO/EVT independientes cuando corresponda, con `boun
 - El orchestrator resuelve y entrega a cada skill `workspace_root`, `run_id`, `document_type`, `output_path`, `pathmap_version`, `gate`; el skill devuelve `actual_output_path` y evidencia.
 - Validar con `scripts/validate_pathmap.py verify --workspace <workspace> --kind <type-o-archivo> --file <ruta>` antes de declarar un output completo. Bloquear tipos no mapeados, rutas incorrectas y archivos inexistentes.
 - Solo aceptar rutas alternativas por instrucción explícita del usuario, registrando excepción y evidencia en el plan.
-- Los Markdown conceptuales deben cumplir `STD-OKF-001-v0.3.0-stable.md` antes de gate y publicación.
+- Los Markdown conceptuales deben cumplir `STD-OKF-001-v0.4.0-stable.md` antes de gate y publicación.
+
+## Promoción a `stable` y reapertura
+
+- Al ejecutar `approve-gate` con un actor `human:<id>`, el script pone `status: stable` en el frontmatter de los artefactos que cubre el gate, deja `x-condition` en `null` (si la clave existía) y registra los archivos y su hash en el registro del gate (`artifacts`). Solo cambia esas líneas del frontmatter; no toca el cuerpo ni escribe `verified`.
+- Las skills especialistas dejan sus artefactos en `draft`: nunca asignan `stable`.
+- `reopen-gate` (solo `human:`, con motivo) anula la aprobación: los artefactos del gate vuelven a `draft` y los gates posteriores ya aprobados quedan `at_risk` como señal. `accept-risk` (solo `human:`) registra que se acepta ese riesgo sin reabrirlos.
+- `reopen-task` reabre una tarea terminada; si su gate estaba aprobado, también se reabre.
+- Un artefacto aprobado que se edita después de la aprobación vuelve a `draft` y reabre su gate; el script lo detecta por hash en el siguiente comando.
+- `approve-gate` no autentica identidad: registra la declaración `human:` recibida. Ver `STD-OKF-001-v0.4.0-stable.md` y `scripts/workflow.py <comando> --help`.
+- Gates aprobados antes de esta regla no tienen `artifacts` en su registro y sus documentos siguen en `draft`: para promoverlos, un humano ejecuta `reopen-gate` y luego `approve-gate` con su propio actor `human:<id>` (los gates posteriores quedan `at_risk` y se resuelven con `accept-risk`). Ningún agente promueve sin esa decisión.

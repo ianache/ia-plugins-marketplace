@@ -4,6 +4,14 @@ Versioned with SemVer 2.0.0. Current version is in `.claude-plugin/plugin.json`.
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-11-28
+
+### Cambiado
+
+- Estándar propagado: STD-OKF-001 v0.4.0-stable (maestro y copias sincronizados).
+- Instrucciones de skills: `stable` lo asigna solo la aprobación humana del gate, no la skill.
+- Skills con cambios, versión MINOR: architecture-asr-and-solution-designer 0.2.0→0.3.0, architecture-conformance-assessor 0.2.0→0.3.0, architecture-context-and-evidence-designer 0.2.0→0.3.0, architecture-decision-governor 0.2.0→0.3.0, architecture-design-orchestrator 0.2.0→0.3.0, architecture-development-handoff 0.2.0→0.3.0, architecture-evolution-governor 0.2.0→0.3.0.
+
 ## [0.2.0] - 2026-11-28
 
 ### Cambiado

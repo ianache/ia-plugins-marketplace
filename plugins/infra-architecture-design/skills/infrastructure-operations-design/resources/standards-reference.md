@@ -1,1 +1,1 @@
-Reference: `../../../standards/STD-OKF-001-v0.3.0-stable.md`. Draft standard; document types not in approved registry must not be published as stable.
+Reference: `../../../standards/STD-OKF-001-v0.4.0-stable.md`. Draft standard; document types not in approved registry must not be published as stable.

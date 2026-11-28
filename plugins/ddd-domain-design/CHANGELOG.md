@@ -4,6 +4,14 @@ Versioned with SemVer 2.0.0. Current version is in `.claude-plugin/plugin.json`.
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-11-28
+
+### Cambiado
+
+- Estándar propagado: STD-OKF-001 v0.4.0-stable (maestro y copias sincronizados).
+- Instrucciones de skills: `stable` lo asigna solo la aprobación humana del gate, no la skill.
+- Skills con cambios, versión MINOR: ddd-bounded-context-designer 0.3.0→0.4.0, ddd-context-map-designer 0.3.0→0.4.0, ddd-design-orchestrator 0.3.0→0.4.0, ddd-domain-contract-validator 0.3.0→0.4.0, ddd-domain-discovery 0.3.0→0.4.0, ddd-domain-event-designer 0.3.0→0.4.0, ddd-tactical-model-designer 0.3.0→0.4.0.
+
 ## [0.3.0] - 2026-11-28
 
 ### Cambiado

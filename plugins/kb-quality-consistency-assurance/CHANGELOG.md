@@ -2,6 +2,17 @@
 
 Versioned with SemVer 2.0.0. Current version is in `.claude-plugin/plugin.json`.
 
+## [0.5.0] - 2026-11-28
+
+### Añadido
+
+- Promoción a `status: stable` al aprobar el gate (actor `human:`) y reapertura a `draft`; `x-condition` queda en `null` al promover.
+
+### Cambiado
+
+- Estándar propagado: STD-OKF-001 v0.4.0-stable (maestro y copias sincronizados).
+- Instrucciones de skills: `stable` lo asigna solo la aprobación humana del gate, no la skill.
+
 ## [0.4.0] - 2026-11-28
 
 ### Cambiado

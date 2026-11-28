@@ -4,6 +4,14 @@ Versioned with SemVer 2.0.0. Current version is in `.claude-plugin/plugin.json`.
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-11-28
+
+### Cambiado
+
+- Estándar propagado: STD-OKF-001 v0.4.0-stable (maestro y copias sincronizados).
+- Instrucciones de skills: `stable` lo asigna solo la aprobación humana del gate, no la skill.
+- Skills con cambios, versión MINOR: mgt-backlog-iteration-planner 0.3.0→0.4.0, mgt-charter-roadmap-planner 0.3.0→0.4.0, mgt-delivery-orchestrator 0.2.0→0.3.0, mgt-progress-reporting-analyst 0.3.0→0.4.0, mgt-release-closure-auditor 0.3.0→0.4.0, mgt-risk-change-controller 0.3.0→0.4.0, mgt-work-publisher-synchronizer 0.3.0→0.4.0.
+
 ## [0.3.0] - 2026-11-28
 
 ### Cambiado

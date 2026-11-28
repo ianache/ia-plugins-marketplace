@@ -2,7 +2,7 @@
 name: kb-question-resolver
 description: "Responder preguntas del agente explorando la KB, proponer respuestas candidatas y evaluar el impacto de la respuesta del HIL antes de aplicarla. Usar cuando se requiera responder una pregunta del agente sobre la KB, comparar respuestas candidatas o evaluar impacto de una decisión humana en un workflow de aseguramiento de KB (palabras clave: pregunta, HIL, respuesta, impacto, consistencia)."
 metadata:
-  version: "0.3.0"
+  version: "0.4.0"
 ---
 # kb-question-resolver
 
@@ -44,7 +44,7 @@ Todos los artefactos se guardan en `.iap_kbm/kb-quality-consistency-assurance/ru
 - Fail-closed: sin evidencia, el resultado es `UNCERTAIN` o `NOT_READY`, nunca `READY_FOR_APPROVAL`.
 - No alterar archivos gobernados, no hacer commit, merge, MR ni publicación.
 - Este skill no lanza otros skills ni edita el plan ni el registro de gates.
-- Tratar `STD-OKF-001` como perfil corporativo versionado; la copia vigente es `standards/STD-OKF-001-v0.3.0-stable.md`.
+- Tratar `STD-OKF-001` como perfil corporativo versionado; la copia vigente es `standards/STD-OKF-001-v0.4.0-stable.md`.
 
 ## Recursos
 - `references/contract.md`

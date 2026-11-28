@@ -2,9 +2,9 @@
 name: architecture-design-orchestrator
 description: Use when planificar, encadenar y controlar gates g0–g6 is required in
   a governed architecture workflow; consumes evidence and produces traceable architecture
-  artifacts under STD-OKF-001 v0.3.0-stable.
+  artifacts under STD-OKF-001 v0.4.0-stable.
 metadata:
-  version: "0.2.0"
+  version: "0.3.0"
 ---
 
 # architecture-design-orchestrator
@@ -54,3 +54,13 @@ Leer `assets/pathmap.md` y `OUTPUT-PATH-POLICY.md` en la raíz del plugin. **No 
 ### Obligaciones específicas del orchestrator
 
 En G0 leer `assets/pathmap.md`, registrar versión y generar `routing-contracts.json` en `.iap_kbm/architecture-design/runs/<run-id>/`, con `document_type` y `output_dir` para cada tarea/artefacto. Antes de invocar cada skill, entregar su contrato de rutas y bloquear tipos no mapeados. En G1–G6 comprobar manifest, rutas reales, OKF y aprobación humana; registrar excepciones solicitadas explícitamente por el usuario. Solo el orchestrator escribe planes, estados y registros de gates en `.iap_kbm/architecture-design/runs/<run-id>/`. No modificar el pathmap unilateralmente.
+
+## Promoción a `stable` y reapertura
+
+- Al ejecutar `approve-gate` con un actor `human:<id>`, el script pone `status: stable` en el frontmatter de los artefactos que cubre el gate, deja `x-condition` en `null` (si la clave existía) y registra los archivos y su hash en el registro del gate (`artifacts`). Solo cambia esas líneas del frontmatter; no toca el cuerpo ni escribe `verified`.
+- Las skills especialistas dejan sus artefactos en `draft`: nunca asignan `stable`.
+- `reopen-gate` (solo `human:`, con motivo) anula la aprobación: los artefactos del gate vuelven a `draft` y los gates posteriores ya aprobados quedan `at_risk` como señal. `accept-risk` (solo `human:`) registra que se acepta ese riesgo sin reabrirlos.
+- `reopen-task` reabre una tarea terminada; si su gate estaba aprobado, también se reabre.
+- Un artefacto aprobado que se edita después de la aprobación vuelve a `draft` y reabre su gate; el script lo detecta por hash en el siguiente comando.
+- `approve-gate` no autentica identidad: registra la declaración `human:` recibida. Ver `STD-OKF-001-v0.4.0-stable.md` y `scripts/workflow.py <comando> --help`.
+- Gates aprobados antes de esta regla no tienen `artifacts` en su registro y sus documentos siguen en `draft`: para promoverlos, un humano ejecuta `reopen-gate` y luego `approve-gate` con su propio actor `human:<id>` (los gates posteriores quedan `at_risk` y se resuelven con `accept-risk`). Ningún agente promueve sin esa decisión.

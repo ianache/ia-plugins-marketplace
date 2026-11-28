@@ -2,7 +2,7 @@
 name: dm-data-boundary-designer
 description: Establecer ownership de datos por BC y servicio, esquema, multitenancy, integración entre contextos y excepciones ADR.
 metadata:
-  version: "0.2.0"
+  version: "0.3.0"
 ---
 # dm-data-boundary-designer
 
@@ -26,6 +26,6 @@ Establecer ownership de datos por BC y servicio, esquema, multitenancy, integrac
 - Referencias trazables, riesgos, incertidumbres, preguntas y propuesta de gate.
 
 ## Reglas
-- Documentos OKF (`STD-OKF-001 v0.3.0-stable`): metadatos obligatorios, SemVer, `generated.by`, `generated.at`, `sources`, `pack`, `skill`, `bounded_context_id` y `schema_id` cuando apliquen.
+- Documentos OKF (`STD-OKF-001 v0.4.0-stable`): metadatos obligatorios, SemVer, `generated.by`, `generated.at`, `sources`, `pack`, `skill`, `bounded_context_id` y `schema_id` cuando apliquen.
 - No publicar ni modificar repositorios sin aprobación humana; no asumir BC=esquema ni AGG=tabla.
 - La ubicación final de migraciones depende de ADR y convenciones verificadas de la codebase.

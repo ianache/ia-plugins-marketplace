@@ -2,7 +2,7 @@
 name: mobile-design-orchestrator
 description: Usar cuando se requiera planificar, delegar, supervisar gates y encadenar skills de dtc-105 sin aprobarse a sí mismo en DTC-105 Mobile Flutter, bajo control del orchestrator y gates humanos.
 metadata:
-  version: "0.2.0"
+  version: "0.3.0"
 ---
 # mobile-design-orchestrator
 
@@ -36,8 +36,8 @@ Los outputs operativos son exclusivamente comsatel/ y no son documentos OKF.
 
 ## Reglas de gobierno
 - `.iap_kbm/mobile-application-design/runs/<run-id>/`: plan, estado, evidencias, aprobaciones y bloqueos.
-- `design/mobile/<run-id>/`: entregables técnicos OKF v0.2; STD-OKF-001 v0.3.0-stable si está disponible en el workspace.
-- Usar `type: MOB` (Mobile Application Technical Design), aprobado en STD-OKF-001 v0.3.0-stable.
+- `design/mobile/<run-id>/`: entregables técnicos OKF v0.2; STD-OKF-001 v0.4.0-stable si está disponible en el workspace.
+- Usar `type: MOB` (Mobile Application Technical Design), aprobado en STD-OKF-001 v0.4.0-stable.
 - No generar ni modificar prototipos Stitch/Figma/Claude Design, pantallas visuales, Atomic Design o Design Tokens.
 - No equiparar automáticamente features Mobile con MicroUIs, Bounded Contexts, microservicios o APIs.
 - No inventar aprobación humana, resultados de tests, acceso a repositorios, publicación ni cumplimiento de stores.
@@ -45,3 +45,13 @@ Los outputs operativos son exclusivamente comsatel/ y no son documentos OKF.
 
 ## Gate
 G0-G6: secuenciación condicionada, evidencia de outputs, gates humanos, bloqueo por dependencias y reporte final. Solo el responsable humano designado puede autorizarlo; el orchestrator registra la decisión.
+
+## Promoción a `stable` y reapertura
+
+- Al ejecutar `approve-gate` con un actor `human:<id>`, el script pone `status: stable` en el frontmatter de los artefactos que cubre el gate, deja `x-condition` en `null` (si la clave existía) y registra los archivos y su hash en el registro del gate (`artifacts`). Solo cambia esas líneas del frontmatter; no toca el cuerpo ni escribe `verified`.
+- Las skills especialistas dejan sus artefactos en `draft`: nunca asignan `stable`.
+- `reopen-gate` (solo `human:`, con motivo) anula la aprobación: los artefactos del gate vuelven a `draft` y los gates posteriores ya aprobados quedan `at_risk` como señal. `accept-risk` (solo `human:`) registra que se acepta ese riesgo sin reabrirlos.
+- `reopen-task` reabre una tarea terminada; si su gate estaba aprobado, también se reabre.
+- Un artefacto aprobado que se edita después de la aprobación vuelve a `draft` y reabre su gate; el script lo detecta por hash en el siguiente comando.
+- `approve-gate` no autentica identidad: registra la declaración `human:` recibida. Ver `STD-OKF-001-v0.4.0-stable.md` y `scripts/workflow.py <comando> --help`.
+- Gates aprobados antes de esta regla no tienen `artifacts` en su registro y sus documentos siguen en `draft`: para promoverlos, un humano ejecuta `reopen-gate` y luego `approve-gate` con su propio actor `human:<id>` (los gates posteriores quedan `at_risk` y se resuelven con `accept-risk`). Ningún agente promueve sin esa decisión.
