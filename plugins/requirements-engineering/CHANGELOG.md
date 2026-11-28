@@ -4,6 +4,30 @@ Versioned with SemVer 2.0.0. Current version is in `.claude-plugin/plugin.json`.
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-11-28
+
+### Cambiado
+
+- **ROMPE_COMPATIBILIDAD (STD-RUN-001 v0.1.0):** `scripts/workflow.py` pasa a ser un script delgado sobre el núcleo común `run_core.py`. Los registros del run se escriben en YAML (`run.yaml`, `plan.yaml`, `ledger.yaml`, `gates.yaml`, `scope.yaml` opcional) y solo `events.jsonl` queda como log; sustituyen a `execution-plan.json`, `task-ledger.json` y `gate-register.json`.
+- Layout unificado: `tasks/<Tx>/{result.yaml,evidence/}` y `gates/<Gx>/{proposal.yaml,decision.yaml,evidence/}`; la evidencia se copia al run con `sha256`.
+- Estados unificados de tarea (PENDING, IN_PROGRESS, IN_REVIEW, DONE, BLOCKED, FAILED, SKIPPED) y de gate (PENDING, PROPOSED, APPROVED, OMITTED, REOPENED). `NEEDS_REVIEW` pasa a `IN_REVIEW` y `READY` es derivado.
+- CLI: `transition` se divide en `start`, `review` y `complete`; `init` usa `--workspace` y `--run-id`. Se mantienen `approve-gate`, `reopen-gate`, `reopen-task`, `accept-risk`, `check` y `status`.
+- Pruebas del ciclo del run reemplazadas por `plugins/scripts/test_family_a.py` (esquema, evidencia, orden de gates, ciclos, promoción a `stable`, reapertura y migración).
+- Skill `af-requirements-orchestrator` 0.4.0→0.5.0.
+
+### Añadido
+
+- `migrate-run --workspace <raíz> --run-id <id>`: convierte in situ un run con registros JSON anteriores (los archivos originales se conservan en `legacy/` y se escribe `migration.yaml`).
+- `check` detecta ciclos de gates y de dependencias y valida la versión de pathmap del run.
+
+## [0.4.0] - 2026-11-28
+
+### Cambiado
+
+- Estándar propagado: STD-OKF-001 v0.4.0-stable (maestro y copias sincronizados).
+- Instrucciones de skills: `stable` lo asigna solo la aprobación humana del gate, no la skill.
+- Skills con cambios, versión MINOR: af-acceptance-quality-reviewer 0.3.0→0.4.0, af-evidence-context-designer 0.3.0→0.4.0, af-functional-impact-mapper 0.3.0→0.4.0, af-requirements-orchestrator 0.3.0→0.4.0, af-requirements-pack-publisher 0.3.0→0.4.0, af-user-story-designer 0.3.0→0.4.0.
+
 ## [0.3.0] - 2026-11-28
 
 ### Cambiado

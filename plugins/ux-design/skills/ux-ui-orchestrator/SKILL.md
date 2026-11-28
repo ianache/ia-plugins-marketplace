@@ -2,7 +2,7 @@
 name: ux-ui-orchestrator
 description: Orquesta los skills UX/UI (ux-requirements-analyzer, user-flow-designer, ui-spec-writer, stitch-ui-generator, claude-design-orchestrator, figma-design-validator, accessibility-reviewer, ux-development-handoff) para llevar User Stories validadas hasta un diseño gobernado y un handoff DESIGN_READY_FOR_DEV, con trazabilidad US→UXR→FLW→SCR→DTM y compuertas humanas. Úsalo siempre que el usuario pida gestionar, completar, auditar o retomar el diseño UX/UI de punta a punta, preparar pantallas para Stitch/Figma/Desarrollo, evaluar si un SCR está listo, resolver una divergencia Stitch↔Figma, o decida qué skill UX/UI ejecutar y en qué orden, aunque no nombre ningún skill.
 metadata:
-  version: "0.2.0"
+  version: "0.3.0"
 ---
 
 # ux-ui-orchestrator
@@ -21,8 +21,8 @@ Es el equivalente de `af-requirements-orchestrator` para la etapa siguiente: aqu
 | `user-flow-designer` | User Flow `FLW-*` (declara `screens`) | `user-flows/` |
 | `ui-spec-writer` | Screen `SCR-*`, Component `CMP-*`, Token `TKN-*`, AC | `screens/`, `components/`, `tokens/`, `acceptance-criteria/` |
 | `web-atomic-component-designer` | Especificaciones `CMP` y catálogo `CTLG` de componentes (opcional, cuando hay librería Angular) | `components/` |
-| `stitch-ui-generator` | Payloads operativos de proyecto/prompt y entrada `exploration_design` en el DTM | `.iap_kbm/ux-design/runs/<run-id>/task-results/`, `traceability/` |
-| `claude-design-orchestrator` | Payload de brief/alternativas; `ADR` en draft para decisión humana | `.iap_kbm/ux-design/runs/<run-id>/task-results/`, `decisions/` |
+| `stitch-ui-generator` | Payloads operativos de proyecto/prompt y entrada `exploration_design` en el DTM | `.iap_kbm/ux-design/runs/<run-id>/tasks/T-04/evidence/`, `traceability/` |
+| `claude-design-orchestrator` | Payload de brief/alternativas; `ADR` en draft para decisión humana | `.iap_kbm/ux-design/runs/<run-id>/tasks/T-04/evidence/`, `decisions/` |
 | `figma-design-validator` | Informe `CFR` de conformidad + `governed_design` en el DTM | `reports/`, `traceability/` |
 | `accessibility-reviewer` | Informe `CFR` de accesibilidad (ID de informe `ARP-*`) | `reports/` |
 | `ux-development-handoff` | Handoff `HOF-*` y gate `DESIGN_READY_FOR_DEV` | `handoff/` |
@@ -72,7 +72,7 @@ Greenfield significa que no existe baseline UX del alcance. Brownfield exige inv
 
 ### 2. Planificar
 
-Presenta un plan corto: modo, escenario UX, skills en orden, artefactos que se crearán o actualizarán, qué se paraleliza y qué decisiones humanas se esperan. Inicializa `.iap_kbm/ux-design/runs/<run-id>/` con `python scripts/workflow.py init <run-id> --root <workspace> --initiative <id> --mode <greenfield|brownfield|evolution> --scenario <A-G> [--baseline <ref>]`. El run contiene `run-manifest.json`, `execution-plan.json`, `plan-status.json`, `gate-register.json`, `task-results/` y `evidence/`. Solo el orchestrator modifica esos archivos de gestión. La creación del proyecto Stitch y la escritura en Figma requieren autorización humana explícita.
+Presenta un plan corto: modo, escenario UX, skills en orden, artefactos que se crearán o actualizarán, qué se paraleliza y qué decisiones humanas se esperan. Inicializa `.iap_kbm/ux-design/runs/<run-id>/` con `python scripts/workflow.py init --workspace <workspace> --run-id <run-id> --initiative <id> --mode <greenfield|brownfield|evolution> --scenario <A-G> [--baseline <ref>]`. El run (STD-RUN-001, todo en YAML) contiene `run.yaml`, `plan.yaml`, `ledger.yaml`, `gates.yaml`, `events.jsonl`, `tasks/<T-NN>/` y `gates/<Gx>/`; cada tarea pasa por `start` → `review --evidence` → `complete --evidence` y cada gate exige su tarea `DONE`, una propuesta READY y la aprobación humana; `migrate-run` convierte un run anterior en JSON. Solo el orchestrator modifica esos archivos de gestión. La creación del proyecto Stitch y la escritura en Figma requieren autorización humana explícita.
 
 ### 2b. Aislar en un worktree
 
@@ -128,7 +128,7 @@ Tope: tres pasadas. Si tras la tercera siguen apareciendo brechas, detente y rep
 
 ### 6. Consolidar la UXS y emitir veredictos
 
-Crea o actualiza `task-results/run-summary.md` bajo `.iap_kbm/ux-design/runs/<run-id>/` desde `templates/run-summary-template.md`. El resumen no es documento conceptual ni lleva `type`: indexa los artefactos por ID, resume calidad, expone la matriz de trazabilidad por pantalla, lista bloqueos y emite veredicto por **etapa/consumidor** según `references/role-readiness.md`:
+Crea o actualiza `tasks/T-00/evidence/run-summary.md` bajo `.iap_kbm/ux-design/runs/<run-id>/` desde `templates/run-summary-template.md`. El resumen no es documento conceptual ni lleva `type`: indexa los artefactos por ID, resume calidad, expone la matriz de trazabilidad por pantalla, lista bloqueos y emite veredicto por **etapa/consumidor** según `references/role-readiness.md`:
 
 | Consumidor | Qué puede hacer cuando está READY | Skill siguiente |
 |---|---|---|
@@ -176,3 +176,13 @@ Cierra con un resumen breve, en este orden: escenario y ruta ejecutada; artefact
 - `references/worktree-protocol.md` — aislamiento con git worktree (rama `ux/<slug>`), integración y limpieza.
 - `templates/run-summary-template.md` — plantilla operativa del resumen del run, no un documento OKF.
 - `scripts/audit_ux.py` — auditoría determinista (`--json` para salida estructurada).
+
+## Promoción a `stable` y reapertura
+
+- Al ejecutar `approve-gate` con un actor `human:<id>`, el script pone `status: stable` en el frontmatter de los artefactos que cubre el gate, deja `x-condition` en `null` (si la clave existía) y registra los archivos y su hash en el registro del gate (`artifacts`). Solo cambia esas líneas del frontmatter; no toca el cuerpo ni escribe `verified`.
+- Las skills especialistas dejan sus artefactos en `draft`: nunca asignan `stable`.
+- `reopen-gate` (solo `human:`, con motivo) anula la aprobación: los artefactos del gate vuelven a `draft` y los gates posteriores ya aprobados quedan `at_risk` como señal. `accept-risk` (solo `human:`) registra que se acepta ese riesgo sin reabrirlos.
+- Este plugin no tiene `reopen-task`: reabrir un gate es la forma de rehacer su trabajo.
+- Un artefacto aprobado que se edita después de la aprobación vuelve a `draft` y reabre su gate; el script lo detecta por hash en el siguiente comando.
+- `approve-gate` no autentica identidad: registra la declaración `human:` recibida. Ver `STD-OKF-001-v0.4.0-stable.md` y `scripts/workflow.py <comando> --help`.
+- Gates aprobados antes de esta regla no tienen `artifacts` en su registro y sus documentos siguen en `draft`: para promoverlos, un humano ejecuta `reopen-gate` y luego `approve-gate` con su propio actor `human:<id>` (los gates posteriores quedan `at_risk` y se resuelven con `accept-risk`). Ningún agente promueve sin esa decisión.

@@ -14,7 +14,7 @@
 
 La planificación, escenarios, modo de ciclo de vida, ledger, estados, gates, referencias externas Stitch/Figma, prompts, briefs de exploración y propuestas de gate se guardan bajo `.iap_kbm/ux-design/runs/<run-id>/`. Estos datos son operativos, no llevan frontmatter OKF y no sustituyen los documentos conceptuales en `design/`.
 
-Los skills especialistas escriben documentos únicamente en la ruta canónica del `type` resuelta por este mapa. Sus payloads operativos solo se guardan en el run cuando el contrato del orchestrator lo indica. Ningún skill modifica el `gate-register.json` ni aprueba gates.
+Los skills especialistas escriben documentos únicamente en la ruta canónica del `type` resuelta por este mapa. Sus payloads operativos solo se guardan en el run cuando el contrato del orchestrator lo indica. Ningún skill modifica `gates.yaml` ni aprueba gates. Los payloads de tarea (HTML/PNG de exploración, resumen del run) van en `tasks/<T-NN>/evidence/` del run y sus rutas están en `operational_artifacts.outputs` de `pathmap.json`.
 
 ## Excepciones
 

@@ -13,17 +13,48 @@
     "HOF": "design/handoff/"
   },
   "catalog_role_routes": {
-    "design-traceability-map": {"type": "CTLG", "path": "design/traceability/", "indexes": "SCR"},
-    "component-inventory": {"type": "CTLG", "path": "design/components/", "indexes": "CMP"}
+    "design-traceability-map": {
+      "type": "CTLG",
+      "path": "design/traceability/",
+      "indexes": "SCR"
+    },
+    "component-inventory": {
+      "type": "CTLG",
+      "path": "design/components/",
+      "indexes": "CMP"
+    }
   },
   "operational_artifacts": {
     "orchestrator_root": ".iap_kbm/ux-design/runs/",
-    "run_contents": ["run-manifest.json", "execution-plan.json", "plan-status.json", "gate-register.json", "task-results/", "evidence/"],
-    "okf": false
+    "run_contents": [
+      "run.yaml",
+      "plan.yaml",
+      "ledger.yaml",
+      "gates.yaml",
+      "events.jsonl",
+      "tasks/",
+      "gates/"
+    ],
+    "okf": false,
+    "outputs": {
+      "exploration-payloads": "tasks/T-04/evidence/",
+      "run-summary.md": "tasks/T-00/evidence/run-summary.md",
+      "gate-proposal": "gates/<GATE>/proposal.yaml"
+    }
   },
   "read_only_inputs": {
     "US": "requirements/context-packs/user-stories/",
     "RCP": "requirements/context-packs/"
   },
-  "approved_types": ["ADR", "CFR", "CMP", "CTLG", "FLW", "HOF", "SCR", "TKN", "UXR"]
+  "approved_types": [
+    "ADR",
+    "CFR",
+    "CMP",
+    "CTLG",
+    "FLW",
+    "HOF",
+    "SCR",
+    "TKN",
+    "UXR"
+  ]
 }

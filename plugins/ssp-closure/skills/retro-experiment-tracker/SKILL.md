@@ -20,7 +20,7 @@ Invocar solo para acciones acordadas explícitamente durante una retrospectiva. 
 ## Procedimiento
 
 1. Validar los tres campos obligatorios y la evidencia del acuerdo.
-2. Preparar un payload de issue por experimento en `.iap_kbm/ssp-closure/runs/<run-id>/task-results/T4/`.
+2. Preparar un payload de issue por experimento en `.iap_kbm/ssp-closure/runs/<run-id>/tasks/T4/evidence/`.
 3. Crear issues únicamente con autorización explícita y una integración autenticada disponible; si no, devolver payloads listos para publicación y marcar `NOT_PUBLISHED`.
 4. Registrar IID/URL/estado devuelto, o motivo del bloqueo, como evidencia operativa.
 5. Emitir `RETRO_TRACKER_GATE` con checks por experimento y referencias.

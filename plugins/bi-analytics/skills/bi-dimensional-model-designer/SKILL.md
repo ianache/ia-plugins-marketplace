@@ -2,7 +2,7 @@
 name: bi-dimensional-model-designer
 description: Diseña hechos, dimensiones, grano, jerarquías y reglas de cambio histórico a partir de KPI y DSM. Produce DMD.
 metadata:
-  version: "0.3.0"
+  version: "0.4.0"
 ---
 
 # BI Dimensional Model Designer

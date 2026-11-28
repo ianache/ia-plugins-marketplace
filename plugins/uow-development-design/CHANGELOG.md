@@ -4,6 +4,14 @@ Versioned with SemVer 2.0.0. Current version is in `.claude-plugin/plugin.json`.
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-11-28
+
+### Cambiado
+
+- Estándar propagado: STD-OKF-001 v0.4.0-stable (maestro y copias sincronizados).
+- Instrucciones de skills: `stable` lo asigna solo la aprobación humana del gate, no la skill.
+- Skills con cambios, versión MINOR: uow-agent-execution-planner 0.3.0→0.4.0, uow-codebase-mapper 0.3.0→0.4.0, uow-context-assembler 0.3.0→0.4.0, uow-contract-binder 0.3.0→0.4.0, uow-orchestrator 0.3.0→0.4.0, uow-readiness-reviewer 0.3.0→0.4.0, uow-slice-designer 0.3.0→0.4.0.
+
 ## [0.3.0] - 2026-11-28
 
 ### Cambiado

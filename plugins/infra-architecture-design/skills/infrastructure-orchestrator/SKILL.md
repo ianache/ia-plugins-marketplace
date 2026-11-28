@@ -2,7 +2,7 @@
 name: infrastructure-orchestrator
 description: Entry point for infrastructure architecture work. Use when the user asks to design, assess, review, migrate or evolve infrastructure (cloud, on-premise or hybrid, covering topology, networking, Kubernetes, security, observability, DR, IaC and CI/CD, costs) for a greenfield, brownfield or evolution initiative. Plans the workflow, dispatches the six specialist skills, validates results, enforces human gates and recovers.
 metadata:
-  version: "0.2.0"
+  version: "0.3.0"
 ---
 # infrastructure-orchestrator
 
@@ -58,3 +58,12 @@ python scripts/workflow.py approve-gate --run-id <run-id> --gate G1_BASELINE_APP
 
 Rules: a gate can only be approved by `human:<id>` after every task in its `after` list is COMPLETED; a task cannot become READY until its dependencies are COMPLETED and its `requires_gates` are APPROVED; a specialist never reports COMPLETED.
 
+## Promoción a `stable` y reapertura
+
+- Al ejecutar `approve-gate` con un actor `human:<id>`, el script pone `status: stable` en el frontmatter de los artefactos que cubre el gate, deja `x-condition` en `null` (si la clave existía) y registra los archivos y su hash en el registro del gate (`artifacts`). Solo cambia esas líneas del frontmatter; no toca el cuerpo ni escribe `verified`.
+- Las skills especialistas dejan sus artefactos en `draft`: nunca asignan `stable`.
+- `reopen-gate` (solo `human:`, con motivo) anula la aprobación: los artefactos del gate vuelven a `draft` y los gates posteriores ya aprobados quedan `at_risk` como señal. `accept-risk` (solo `human:`) registra que se acepta ese riesgo sin reabrirlos.
+- Este plugin no tiene `reopen-task`: reabrir un gate es la forma de rehacer su trabajo (el estado `COMPLETED` es terminal).
+- Un artefacto aprobado que se edita después de la aprobación vuelve a `draft` y reabre su gate; el script lo detecta por hash en el siguiente comando.
+- `approve-gate` no autentica identidad: registra la declaración `human:` recibida. Ver `STD-OKF-001-v0.4.0-stable.md` y `scripts/workflow.py <comando> --help`.
+- Gates aprobados antes de esta regla no tienen `artifacts` en su registro y sus documentos siguen en `draft`: para promoverlos, un humano ejecuta `reopen-gate` y luego `approve-gate` con su propio actor `human:<id>` (los gates posteriores quedan `at_risk` y se resuelven con `accept-risk`). Ningún agente promueve sin esa decisión.

@@ -2,7 +2,7 @@
 
 Plugin de Claude Code que diseña microservicios y sus APIs en tres escenarios (Greenfield, Brownfield y Evolution): reconstrucción As-Is, límites y arquitectura hexagonal To-Be, contratos OpenAPI/AsyncAPI, fichas de diseño por funcionalidad (FDT), análisis de impacto y handoff a la KB y al código. Usa **un orquestador y seis skills especialistas**, con gates de aprobación humana.
 
-- **Versión:** 1.2.0 (pathmap 0.7.0) · **Documentos:** STD-OKF-001 v0.3.0-stable
+- **Versión:** 1.2.0 (pathmap 0.7.0) · **Documentos:** STD-OKF-001 v0.4.0-stable
 - **Invocación:** `/microservice-api-design:microservice-design-orchestrator`
 - **Entrada:** DDD aprobado (`BC`, `CTX`, `AGG`, `VO`, `EVT`), ADR, DSP/SSP, KB `codebase/<MICROSERVICIO>` y repositorios.
 
@@ -68,7 +68,7 @@ Cada tarea tiene un **gate de entrada**: debe estar aprobado para iniciarla. Apr
 | T05 | evolution-planner (impacto y migración) | T04F | G2 |
 | T06 | codebase-handoff | T05 | G3 |
 
-Estados de tarea: `PENDING`, `READY`, `IN_PROGRESS`, `NEEDS_REVIEW`, `DONE`, `BLOCKED`, `FAILED`. Una tarea llega a `DONE` solo desde `NEEDS_REVIEW`, con evidencia y con sus salidas existentes.
+Estados de tarea (STD-RUN-001): `PENDING`, `IN_PROGRESS`, `IN_REVIEW`, `DONE`, `BLOCKED`, `FAILED`, `SKIPPED` (`READY` es derivado). Una tarea llega a `DONE` solo desde `IN_REVIEW` (`review` y luego `complete`), con evidencia copiada a `tasks/<Tx>/evidence/` y con sus salidas existentes.
 
 ---
 
@@ -87,7 +87,7 @@ Estados de tarea: `PENDING`, `READY`, `IN_PROGRESS`, `NEEDS_REVIEW`, `DONE`, `BL
 | `IMP` | Impact and Evolution Analysis | evolution-planner | `design/microservices/<servicio>/evolution/` |
 | `HCB` | Codebase Handoff Contract | codebase-handoff | `design/microservices/<servicio>/handoff/` |
 
-`ASIS`, `SVC`, `IMP` y `HCB` están aprobadas en STD-OKF-001 v0.3.0-stable. `FDT` sí es tipo oficial desde v1.2.0. Un tipo sin mapeo queda bloqueado.
+`ASIS`, `SVC`, `IMP` y `HCB` están aprobadas en STD-OKF-001 v0.4.0-stable. `FDT` sí es tipo oficial desde v1.2.0. Un tipo sin mapeo queda bloqueado.
 
 ### 3.2 Archivos del workflow
 
@@ -109,7 +109,7 @@ La publicación de las FDT aprobadas a la KB `codebase/<MICROSERVICIO>/docs/func
 
 ### 3.3 Registros del orquestador
 
-En `.iap_kbm/microservice-api-design/runs/<run-id>/`: `execution-plan.yaml`, `task-ledger.yaml`, `gate-register.yaml`, `scope-manifest.yaml` y `run-status.md`.
+En `.iap_kbm/microservice-api-design/runs/<run-id>/`: `run.yaml`, `plan.yaml`, `ledger.yaml`, `gates.yaml`, `scope.yaml`, `events.jsonl`, `tasks/<Tx>/{result.yaml,evidence/}` y `gates/<Gx>/{proposal.yaml,decision.yaml,evidence/}`. Cada salida de `plan.yaml` declara su `type` y su `path` resuelto por `assets/pathmap.json`.
 
 ---
 
@@ -117,7 +117,7 @@ En `.iap_kbm/microservice-api-design/runs/<run-id>/`: `execution-plan.yaml`, `ta
 
 | Código | Significado | Se aprueba cuando |
 | :-: | :--- | :--- |
-| `G0` | **Fuentes y alcance:** plan, fuentes, repositorio, ref/commit, ADR y KB definidos. | `scope-manifest.yaml` con fuentes y sin `missing_sources`. |
+| `G0` | **Fuentes y alcance:** plan, fuentes, repositorio, ref/commit, ADR y KB definidos. | `scope.yaml` con fuentes y sin `missing_sources`. |
 | `G1` | **As-Is y límites:** reconstrucción y límites de servicio aceptados (en Greenfield, límites y arquitectura). | Tareas con entrada G0 en `DONE` y G0 aprobado. |
 | `G2` | **Arquitectura y contratos:** arquitectura To-Be y contratos de API/eventos aceptados. | Tareas con entrada G1 en `DONE` y G1 aprobado. |
 | `G3` | **Impacto y compatibilidad:** FDT, análisis de impacto y migración aceptados. | Tareas con entrada G2 en `DONE` y G2 aprobado. |
@@ -145,13 +145,15 @@ Antes de aprobar G4, el CLI ejecuta `validate-handoff`. Exige `service_id`, `sce
 ## 5. Uso
 
 ```bash
-python scripts/workflow.py init <run> --scope DSP-001 --scenario evolution --service <servicio> --workspace-root <workspace>
-python scripts/workflow.py check <run>
-python scripts/workflow.py approve-gate <run> --gate G0 --actor 'human:<aprobador>' --evidence '<referencia>'
-python scripts/workflow.py transition <run> --task T01 --to READY --actor orchestrator --reason 'G0 aprobado'
-python scripts/workflow.py status <run>
-python scripts/workflow.py validate-contract <contrato>.yaml
-python scripts/workflow.py validate-handoff <codebase-handoff>.yaml
+python scripts/workflow.py init --workspace <workspace> --run-id <run> --scope DSP-001 --scenario evolution --service <servicio>
+python scripts/workflow.py check --workspace <workspace> --run-id <run>
+python scripts/workflow.py approve-gate --workspace <workspace> --run-id <run> --gate G0 --actor 'human:<aprobador>' --evidence '<archivo o referencia>'
+python scripts/workflow.py start --workspace <workspace> --run-id <run> --task T01 --actor agent:orchestrator
+python scripts/workflow.py review --workspace <workspace> --run-id <run> --task T01 --evidence <archivo>
+python scripts/workflow.py complete --workspace <workspace> --run-id <run> --task T01 --evidence <archivo>
+python scripts/workflow.py status --workspace <workspace> --run-id <run>
+python scripts/workflow.py validate-contract --workspace <workspace> --run-id <run> --file <contrato>.yaml
+python scripts/workflow.py validate-handoff --workspace <workspace> --run-id <run> --file <codebase-handoff>.yaml
 python scripts/fdt_validate.py <FDT>.md
 python scripts/fdt_validate.py <fdt-manifest>.yaml --manifest
 ```
@@ -164,13 +166,13 @@ Requiere PyYAML. No hay ejecución automática de Claude ni integración con Git
 
 ## 6. Observaciones detectadas al documentar
 
-1. **Resuelto:** se copió `STD-OKF-001-v0.3.0-stable.md` a `standards/` desde otro plugin (copia idéntica en cinco plugins).
+1. **Resuelto:** se copió `STD-OKF-001-v0.4.0-stable.md` a `standards/` desde otro plugin (copia idéntica en cinco plugins).
 2. **Resuelto:** versiones alineadas con `plugin.json`; el pathmap tiene su propia versión (`pathmap.json` → `version`).
-3. **Resuelto:** el `README.md` usa `--workspace-root` y documenta `validate-contract` y `validate-handoff`.
-4. **Resuelto:** `tests/test_smoke.py` se actualizó a la versión 0.4.0, a `--workspace-root` y a las FDT del manifiesto.
+3. **Resuelto:** el `README.md` usa `--workspace` y documenta `validate-contract` y `validate-handoff`.
+4. **Resuelto:** `tests/test_smoke.py` se actualizó a la versión 0.4.0, a `--workspace` y a las FDT del manifiesto.
 5. **Resuelto:** `C4` y `EVT` tienen tarea propia en los tres escenarios (`docs/c4-architecture.md` → `codebase/<servicio>/docs/`; `events/event-contracts.md`). Por el C4, Brownfield también requiere `codebase/<servicio>`.
 6. **Gates distintos por escenario.** El mismo código cubre trabajo diferente según el escenario. Por ejemplo, G1 es "As-Is y límites" en Brownfield y Evolution, pero en Greenfield cubre límites y arquitectura.
-7. **Resuelto:** la familia de rutas `HOF` colisionaba con el tipo aprobado `HOF` (UX/UI Development Handoff Contract) de STD-OKF-001 v0.3.0-stable. Se renombró a `HCB` en el pathmap y en las políticas de rutas.
+7. **Resuelto:** la familia de rutas `HOF` colisionaba con el tipo aprobado `HOF` (UX/UI Development Handoff Contract) de STD-OKF-001 v0.4.0-stable. Se renombró a `HCB` en el pathmap y en las políticas de rutas.
 8. **Compatibilidad con v1.3.0 verificada.** v1.3.0 es aditiva: agrega ocho tipos de UX/UI, Web y Mobile y no cambia el perfil de `FDT` ni las reglas de metadatos. `okf_validate.py` y `fdt_validate.py` aplican las reglas vigentes de ambas versiones, y `templates/fdt-functionality.md` pasa los dos validadores. El docstring de `okf_validate.py` ya lo indica.
 
 ## Contrato OpenAPI y C4 en el codebase

@@ -2,7 +2,7 @@
 name: ux-ui-design-orchestrator
 description: Usar cuando se necesite coordinar el workflow ux/ui y sus gates g0–g6 en el proceso UX/UI gobernado de COMSATEL; coordinar con el orchestrator y aprobación humana G0–G6.
 metadata:
-  version: "0.2.0"
+  version: "0.3.0"
 ---
 # ux-ui-design-orchestrator
 
@@ -34,10 +34,20 @@ Coordinar el workflow UX/UI y sus gates G0–G6. Ejecutar: planificar, activar s
 
 ## Restricciones
 - Gestionar plan, gates, evidencias y estado exclusivamente en `.iap_kbm/ux-ui-design/runs/<run-id>/`.
-- Producir documentos con STD-OKF-001 v0.3.0-stable; nunca inventar `verified`, fuentes, aprobación o acceso a Figma/Stitch/Claude Design.
-- Tipos UXR/FLW/SCR/CMP/TKN/HOF están **aprobados** en STD-OKF-001 v0.3.0-stable.
+- Producir documentos con STD-OKF-001 v0.4.0-stable; nunca inventar `verified`, fuentes, aprobación o acceso a Figma/Stitch/Claude Design.
+- Tipos UXR/FLW/SCR/CMP/TKN/HOF están **aprobados** en STD-OKF-001 v0.4.0-stable.
 - El diseño es multiplataforma; Web y Mobile realizan el mapeo técnico posterior.
 - Si hay contradicción de fuentes o falta evidencia crítica, registrar pregunta abierta y bloquear gate.
 
 ## Gate
 G0–G6: G0 alcance; G1 requerimientos; G2 pantallas; G3 sistema visual; G4 prototipo; G5 calidad; G6 handoff. El skill propone; un humano autorizado aprueba y el orchestrator registra.
+
+## Promoción a `stable` y reapertura
+
+- Al ejecutar `approve-gate` con un actor `human:<id>`, el script pone `status: stable` en el frontmatter de los artefactos que cubre el gate, deja `x-condition` en `null` (si la clave existía) y registra los archivos y su hash en el registro del gate (`artifacts`). Solo cambia esas líneas del frontmatter; no toca el cuerpo ni escribe `verified`.
+- Las skills especialistas dejan sus artefactos en `draft`: nunca asignan `stable`.
+- `reopen-gate` (solo `human:`, con motivo) anula la aprobación: los artefactos del gate vuelven a `draft` y los gates posteriores ya aprobados quedan `at_risk` como señal. `accept-risk` (solo `human:`) registra que se acepta ese riesgo sin reabrirlos.
+- `reopen-task` reabre una tarea terminada; si su gate estaba aprobado, también se reabre.
+- Un artefacto aprobado que se edita después de la aprobación vuelve a `draft` y reabre su gate; el script lo detecta por hash en el siguiente comando.
+- `approve-gate` no autentica identidad: registra la declaración `human:` recibida. Ver `STD-OKF-001-v0.4.0-stable.md` y `scripts/workflow.py <comando> --help`.
+- Gates aprobados antes de esta regla no tienen `artifacts` en su registro y sus documentos siguen en `draft`: para promoverlos, un humano ejecuta `reopen-gate` y luego `approve-gate` con su propio actor `human:<id>` (los gates posteriores quedan `at_risk` y se resuelven con `accept-risk`). Ningún agente promueve sin esa decisión.

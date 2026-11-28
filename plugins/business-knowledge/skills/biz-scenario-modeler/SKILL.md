@@ -2,7 +2,7 @@
 name: biz-scenario-modeler
 description: Modelar escenarios de negocio (BSN) como secuencias de reglas BR con precondiciones, pasos, excepciones y resultado, trazados a BR, TRM, BCAP y BO. Usar para BSN; escenario de negocio; business scenario.
 metadata:
-  version: "0.3.0"
+  version: "0.4.0"
 ---
 
 # Business Scenario Modeler
@@ -29,13 +29,13 @@ Cada paso del escenario referencia una `BR` por ID. El escenario declara en `rel
 
 ## Restricciones
 - No inventar actores, reglas, estados ni excepciones que no estén en las fuentes.
-- No asignar `verified` ni `stable` sin autorización explícita.
+- No asignar `verified` y dejar `status: draft`; `stable` lo asigna únicamente la aprobación humana del gate (`approve-gate`, actor `human:`), nunca la skill.
 - `ciclo de vida: draft` mientras no haya aprobación humana.
 - No crear commits, MR ni publicar sin autorización explícita.
 - Si falta un insumo, registrar el bloqueo y una pregunta.
 
 ## Contrato de conformidad documental
-- El tipo `BSN` está registrado en STD-OKF-001 v0.3.0-stable.
+- El tipo `BSN` está registrado en STD-OKF-001 v0.4.0-stable.
 - La validación no equivale a aprobación humana ni a publicación.
 
 ## Mapeo obligatorio de rutas

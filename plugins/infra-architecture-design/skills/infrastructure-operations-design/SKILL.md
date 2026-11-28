@@ -2,7 +2,7 @@
 name: infrastructure-operations-design
 description: Observability, SLO, reliability, HA and DR. Internal specialist. Use only when dispatched by infrastructure-orchestrator with a task contract (task_id, execution_id, mode). For a user request to design or review infrastructure, use infrastructure-orchestrator instead.
 metadata:
-  version: "0.2.0"
+  version: "0.3.0"
 ---
 # infrastructure-operations-design
 

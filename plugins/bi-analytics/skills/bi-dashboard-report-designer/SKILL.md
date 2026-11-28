@@ -2,7 +2,7 @@
 name: bi-dashboard-report-designer
 description: Especifica dashboards e informes con audiencia, visualizaciones, filtros, drill-down y KPI mostrados. Produce DSH.
 metadata:
-  version: "0.3.0"
+  version: "0.4.0"
 ---
 
 # BI Dashboard and Report Designer

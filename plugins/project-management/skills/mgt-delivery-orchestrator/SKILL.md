@@ -2,7 +2,7 @@
 name: mgt-delivery-orchestrator
 description: Planifica, coordina y controla los seis skills de gestión de entrega (acta y roadmap, backlog e iteraciones, publicación en GitLab, riesgos y cambios, avance e informes, cierre), sus contratos, dependencias, gates y rutas bajo ./management.
 metadata:
-  version: "0.2.0"
+  version: "0.4.0"
 ---
 
 # Delivery Management Orchestrator
@@ -28,7 +28,7 @@ Riesgos y cambios van antes del informe porque este último los cita. G4 y G5 so
 - `cadence`: ciclo periódico; ejecuta solo G4 y G5 (omite G1, G2, G3 y G6; exige `--justification`). Usar un run nuevo por periodo (por ejemplo `2026-W43`).
 
 ## Control del run
-Evidencia de `transition`: archivo existente; de `approve-gate`: archivo existente o referencia (URL o ID tipo `MR-12`). `python scripts/workflow.py init <run> --scenario initiative|iteration|cadence --workspace <raíz>`. El gate de entrada de cada tarea es el gate previo incluido; el de cierre es el propio. Cada gate se aprueba con `approve-gate --actor human:<nombre> --evidence <ref>`; los scripts no autentican identidad.
+Evidencia de `review` y `complete`: archivo existente; de `approve-gate`: archivo existente o referencia (URL o ID tipo `MR-12`). `python scripts/workflow.py init --workspace <raíz> --run-id <id> --scenario initiative|iteration|cadence`. Ciclo por tarea: `start` → `review --evidence` → `complete --evidence`; los registros del run son YAML (STD-RUN-001) y los runs JSON anteriores se convierten con `migrate-run`. El gate de entrada de cada tarea es el gate previo incluido; el de cierre es el propio. Cada gate se aprueba con `approve-gate --actor human:<nombre> --evidence <ref>`; los scripts no autentican identidad.
 
 ## Relación con otros packs
 - **Entradas:** `business-knowledge` (BCP, BO, BCAP, BRISK), `requirements-engineering` (US, RCP, DSP, IMP), `architecture-design` (ASR, ADR) y `qa-design` (QDC).
@@ -48,3 +48,13 @@ Operativo: `.iap_kbm/project-management/runs/<run-id>/`. Entregables en `managem
 
 ## Enrutamiento obligatorio por `assets/pathmap.md` (v1.0.0)
 Al iniciar G0, leer `assets/pathmap.md` y registrar la versión en el run. Para cada tarea, identificar `document_type`, resolver `output_dir`, emitir el contrato individual (`workspace_root`, `run_id`, `skill`, `document_type`, `output_dir`, `pathmap_version`, `override`, `gate`, `inputs`, `required_standard`) y entregarlo al skill. Comprobar con `scripts/validate_pathmap.py` los manifiestos reales y el frontmatter antes de dar por buena la salida técnica de G1 a G6. Bloquear tipos desconocidos, divergencias y cambios no autorizados.
+
+## Promoción a `stable` y reapertura
+
+- Al ejecutar `approve-gate` con un actor `human:<id>`, el script pone `status: stable` en el frontmatter de los artefactos que cubre el gate, deja `x-condition` en `null` (si la clave existía) y registra los archivos y su hash en el registro del gate (`artifacts`). Solo cambia esas líneas del frontmatter; no toca el cuerpo ni escribe `verified`.
+- Las skills especialistas dejan sus artefactos en `draft`: nunca asignan `stable`.
+- `reopen-gate` (solo `human:`, con motivo) anula la aprobación: los artefactos del gate vuelven a `draft` y los gates posteriores ya aprobados quedan `at_risk` como señal. `accept-risk` (solo `human:`) registra que se acepta ese riesgo sin reabrirlos.
+- `reopen-task` reabre una tarea terminada; si su gate estaba aprobado, también se reabre.
+- Un artefacto aprobado que se edita después de la aprobación vuelve a `draft` y reabre su gate; el script lo detecta por hash en el siguiente comando.
+- `approve-gate` no autentica identidad: registra la declaración `human:` recibida. Ver `STD-OKF-001-v0.4.0-stable.md` y `scripts/workflow.py <comando> --help`.
+- Gates aprobados antes de esta regla no tienen `artifacts` en su registro y sus documentos siguen en `draft`: para promoverlos, un humano ejecuta `reopen-gate` y luego `approve-gate` con su propio actor `human:<id>` (los gates posteriores quedan `at_risk` y se resuelven con `accept-risk`). Ningún agente promueve sin esa decisión.

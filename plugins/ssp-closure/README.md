@@ -1,7 +1,7 @@
 # ssp-closure — Plugin de cierre de Sprint
 
 **Versión:** 1.0.0
-**Estándar:** STD-OKF-001 v0.3.0-stable
+**Estándar:** STD-OKF-001 v0.4.0-stable
 
 Prepara Sprint Review, Sprint Retrospective y resumen de readiness para un SSP existente. El pack contiene **un orchestrator y cinco skills especializados**, dentro del máximo recomendado de seis: cada especialista tiene una función separada y sus contratos se documentan en su `SKILL.md`.
 
@@ -27,7 +27,7 @@ El plugin soporta los **ámbitos de ceremonia** Review, Retrospective y Release 
 - Documento de estado del periodo: `STR`, en `management/status-reports/`.
 - Documento de cierre del Sprint (resultado, desviaciones y lecciones): `CLS`, en `management/closure/`.
 - Agendas, propuestas de gate, resultados de tarea y payloads de integración se guardan como información operativa del run; no se etiquetan con tipos OKF inventados.
-- Los tipos provienen del catálogo aprobado de STD-OKF-001 v0.3.0-stable. El plugin no crea alias para reuniones, experimentos o readiness.
+- Los tipos provienen del catálogo aprobado de STD-OKF-001 v0.4.0-stable. El plugin no crea alias para reuniones, experimentos o readiness.
 
 Consultar `assets/pathmap.json` y `assets/pathmap.md` para rutas. Las plantillas `skills/ssp-closure-orchestrator/templates/status-report.md` (STR) y `skills/retro-agenda/templates/closure-report.md` (CLS) contienen los metadatos OKF requeridos.
 
@@ -36,16 +36,19 @@ Consultar `assets/pathmap.json` y `assets/pathmap.md` para rutas. Las plantillas
 Desde la raíz del plugin:
 
 ```powershell
-python scripts/workflow.py init SSP-2026-04 --root <workspace> --project-id <gitlab-project-id> --ssp-id SSP-2026-04 --period 2026-W46
-python scripts/workflow.py status SSP-2026-04 --root <workspace>
-python scripts/workflow.py propose-gate SSP-2026-04 --gate REVIEW_AGENDA_GATE --result READY --check "agenda completa" --evidence task-results/T1/review-agenda.md --root <workspace>
-python scripts/workflow.py approve-gate SSP-2026-04 --gate REVIEW_AGENDA_GATE --actor human:<nombre> --evidence <ruta-o-referencia> --root <workspace>
+python scripts/workflow.py init --workspace <workspace> --run-id SSP-2026-04 --project-id <gitlab-project-id> --ssp-id SSP-2026-04 --period 2026-W46
+python scripts/workflow.py status --workspace <workspace> --run-id SSP-2026-04
+python scripts/workflow.py start --workspace <workspace> --run-id SSP-2026-04 --task T1 --actor agent:review-agenda
+python scripts/workflow.py review --workspace <workspace> --run-id SSP-2026-04 --task T1 --evidence .iap_kbm/ssp-closure/runs/SSP-2026-04/tasks/T1/evidence/review-agenda.md
+python scripts/workflow.py complete --workspace <workspace> --run-id SSP-2026-04 --task T1 --evidence .iap_kbm/ssp-closure/runs/SSP-2026-04/tasks/T1/evidence/review-agenda.md
+python scripts/workflow.py propose-gate --workspace <workspace> --run-id SSP-2026-04 --gate REVIEW_AGENDA_GATE --result READY --check "agenda completa" --evidence tasks/T1/evidence/review-agenda.md
+python scripts/workflow.py approve-gate --workspace <workspace> --run-id SSP-2026-04 --gate REVIEW_AGENDA_GATE --actor human:<nombre> --evidence <ruta-o-referencia>
 python scripts/check_closure.py status-report management/status-reports/<STR-ID>.md
 python scripts/check_closure.py closure-report management/closure/<CLS-ID>.md
 python scripts/validate_pathmap.py
 ```
 
-`workflow.py` guarda manifiesto, plan, registro de gates, evidencia y resultados operativos en `.iap_kbm/ssp-closure/runs/<run-id>/`. El actor local es una declaración y no se autentica con el script. La integración GitLab requiere acceso externo y no está implementada por este plugin.
+`workflow.py` (STD-RUN-001, todo en YAML) guarda `run.yaml`, `plan.yaml`, `ledger.yaml`, `gates.yaml`, `events.jsonl`, `tasks/<Tx>/` y `gates/<Gx>/` en `.iap_kbm/ssp-closure/runs/<run-id>/`; `migrate-run` convierte un run anterior en JSON. Cada gate exige que su tarea esté `DONE` (`start` → `review` → `complete`) antes de aprobarse. El actor local es una declaración y no se autentica con el script. La integración GitLab requiere acceso externo y no está implementada por este plugin.
 
 ## Gobierno
 

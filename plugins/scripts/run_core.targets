@@ -1,0 +1,13 @@
+# Carpetas (relativas a plugins/) que reciben run_core.py. Se agregan al migrar cada plugin.
+requirements-engineering/scripts
+requirements-engineering/skills/af-requirements-orchestrator/scripts
+business-knowledge/scripts
+business-knowledge/skills/biz-knowledge-orchestrator/scripts
+project-management/scripts
+project-management/skills/mgt-delivery-orchestrator/scripts
+ddd-domain-design/scripts
+microservice-api-design/scripts
+ssp-closure/scripts
+ux-design/scripts
+architecture-design/scripts
+data-modeling-database-design/scripts

@@ -24,83 +24,83 @@ def _filled_handoff(scenario):
         'controls': {'require_human_approval': True, 'publish_via_merge_request': True,
                      'require_adr_compliance': True, 'require_backward_compatibility': True}}})
 
+WF = str(ROOT / 'scripts/workflow.py')
+
+
+def _cli(ws, run_id, *args):
+    return subprocess.run([sys.executable, WF, args[0], '--workspace', str(ws), '--run-id', run_id, *map(str, args[1:])], capture_output=True, text=True)
+
+
+def _init(ws, run_id, scenario, scope='DSP-001', service='tracking-svc'):
+    return _cli(ws, run_id, 'init', '--scope', scope, '--scenario', scenario, '--service', service)
+
+
 @pytest.mark.parametrize("scenario", ["greenfield", "brownfield", "evolution"])
 def test_workflow_scenario(scenario):
     with tempfile.TemporaryDirectory() as tmp:
-      cmd=[sys.executable,str(ROOT/'scripts/workflow.py')]
-      def call(*args):
-        p=subprocess.run([*cmd,*map(str,args)],capture_output=True,text=True)
-        return p
-    
       ws=pathlib.Path(tmp)/scenario; run=ws/'.iap_kbm'/'microservice-api-design'/'runs'/'test'
-      (ws/'codebase'/'tracking-svc').mkdir(parents=True)
-      assert call('init',run,'--scope','DSP-001','--scenario',scenario,'--service','tracking-svc','--workspace-root',ws).returncode==0
-      assert call('check',run).returncode==0
-      assert call('approve-gate',run,'--gate','G0','--actor','human:test','--evidence','MR-1').returncode!=0
-      manifest=yaml.safe_load((run/'scope-manifest.yaml').read_text());manifest['sources']=['DSP-001'];manifest['missing_sources']=[]
-      (run/'scope-manifest.yaml').write_text(yaml.safe_dump(manifest))
-      assert call('approve-gate',run,'--gate','G0','--actor','human:test','--evidence','MR-1').returncode==0
-      plan=yaml.safe_load((run/'execution-plan.yaml').read_text())
-      for gate, nextgate in [('G0','G1'),('G1','G2'),('G2','G3'),('G3','G4')]:
+      (ws/'codebase'/'tracking-svc').mkdir(parents=True); (ws/'review-1.md').write_text('revisión', encoding='utf-8'); (ws/'MR.md').write_text('decisión', encoding='utf-8')
+      assert _init(ws,'test',scenario).returncode==0
+      assert _cli(ws,'test','check').returncode==0
+      assert _cli(ws,'test','approve-gate','--gate','G0','--actor','human:test','--evidence','MR.md').returncode!=0
+      manifest=yaml.safe_load((run/'scope.yaml').read_text());manifest['sources']=['DSP-001'];manifest['missing_sources']=[]
+      (run/'scope.yaml').write_text(yaml.safe_dump(manifest))
+      assert _cli(ws,'test','approve-gate','--gate','G0','--actor','human:test','--evidence','MR.md').returncode==0
+      plan=yaml.safe_load((run/'plan.yaml').read_text())
+      for gate in ['G1','G2','G3','G4']:
         for task in [t for t in plan['tasks'] if t['gate']==gate]:
-          for state in ('READY','IN_PROGRESS'):
-            r=call('transition',run,'--task',task['id'],'--to',state,'--actor','agent:test','--reason','test')
-            assert r.returncode==0,r.stderr
-          for output in task['outputs']:
-            f=pathlib.Path(output);f.parent.mkdir(parents=True,exist_ok=True)
+          r=_cli(ws,'test','start','--task',task['id'],'--actor','agent:test'); assert r.returncode==0,r.stdout+r.stderr
+          for out in task['outputs']:
+            output=out['path']; f=ws/output;f.parent.mkdir(parents=True,exist_ok=True)
             f.write_text(_filled_handoff(scenario) if output.endswith('codebase-handoff.yaml') else (ROOT/'templates/fdt-manifest.yaml').read_text() if output.endswith('fdt-manifest.yaml') else 'test evidence')
             if output.endswith('fdt-manifest.yaml'):(f.parent/'CL2-FDT-001-registrar-distribuidor.md').write_text((ROOT/'templates/fdt-functionality.md').read_text())
-          for state in ('NEEDS_REVIEW','DONE'):
-            r=call('transition',run,'--task',task['id'],'--to',state,'--actor','human:test','--reason','reviewed','--evidence','review-1')
-            assert r.returncode==0,r.stderr
-        r=call('approve-gate',run,'--gate',nextgate,'--actor','human:test','--evidence','MR-1')
-        assert r.returncode==0,r.stderr
-      assert call('status',run).returncode==0
+          for step in ('review','complete'):
+            r=_cli(ws,'test',step,'--task',task['id'],'--actor','human:test','--evidence','review-1.md'); assert r.returncode==0,r.stdout+r.stderr
+        r=_cli(ws,'test','approve-gate','--gate',gate,'--actor','human:test','--evidence','MR.md')
+        assert r.returncode==0,r.stdout+r.stderr
+      assert _cli(ws,'test','status').returncode==0 and _cli(ws,'test','check').returncode==0
 
 
 def test_init_fallido_es_atomico():
     # D-02: un init que falla por falta de codebase/<servicio> no deja carpeta; el reintento con el mismo run-id funciona
     with tempfile.TemporaryDirectory() as tmp:
         ws=pathlib.Path(tmp); run=ws/'.iap_kbm'/'microservice-api-design'/'runs'/'RUN-X'
-        args=[sys.executable,str(ROOT/'scripts/workflow.py'),'init',str(run),'--scope','DSP-001','--scenario','greenfield','--service','svc','--workspace-root',str(ws)]
-        p=subprocess.run(args,capture_output=True,text=True)
+        p=_init(ws,'RUN-X','greenfield','DSP-001','svc')
         assert p.returncode!=0 and 'codebase/svc' in (p.stdout+p.stderr)
         assert not run.exists() and not (ws/'design').exists()
         (ws/'codebase'/'svc').mkdir(parents=True)
-        p=subprocess.run(args,capture_output=True,text=True)
+        p=_init(ws,'RUN-X','greenfield','DSP-001','svc')
         assert p.returncode==0,p.stderr
-        assert (run/'execution-plan.yaml').exists()
+        assert (run/'plan.yaml').exists()
 
 
 def test_rutas_documentadas_coinciden_con_el_plan():
-    # D-03: la tabla 3.2 de DOCUMENTACION debe coincidir con output_path de cada tarea; ningún SKILL conserva el artefacto de plantilla
+    # D-03: la tabla 3.2 de DOCUMENTACION debe coincidir con la ruta de cada tarea; ningún SKILL conserva el artefacto de plantilla
     doc=(ROOT/'DOCUMENTACION.md').read_text(encoding='utf-8')
     tabla=set(re.findall(r'^\| `([\w\-/]+\.(?:md|yaml))`',doc.split('### 3.2')[1].split('###')[0],re.M))
     for f in (ROOT/'skills').glob('*/SKILL.md'):
         assert '(ruta exacta' not in f.read_text(encoding='utf-8'),f
     with tempfile.TemporaryDirectory() as tmp:
         ws=pathlib.Path(tmp); (ws/'codebase'/'svc').mkdir(parents=True); run=ws/'.iap_kbm'/'microservice-api-design'/'runs'/'R'
-        p=subprocess.run([sys.executable,str(ROOT/'scripts/workflow.py'),'init',str(run),'--scope','D','--scenario','evolution','--service','svc','--workspace-root',str(ws)],capture_output=True,text=True)
+        p=_init(ws,'R','evolution','D','svc')
         assert p.returncode==0,p.stderr
-        plan=yaml.safe_load((run/'execution-plan.yaml').read_text())
+        plan=yaml.safe_load((run/'plan.yaml').read_text())
         base=(ws/'design'/'microservices'/'svc').resolve(); docs=(ws/'codebase'/'svc'/'docs').resolve()
         for t in plan['tasks']:
-            out=pathlib.Path(t['output_path']).resolve()
-            rel=out.relative_to(docs).as_posix() if t['document_type']=='C4' else out.relative_to(base).as_posix()
+            o=t['outputs'][0]; out=(ws/o['path']).resolve()
+            rel=out.relative_to(docs).as_posix() if o['type']=='C4' else out.relative_to(base).as_posix()
             assert rel in tabla,(rel,tabla)
         # D-10: EVT y C4 tienen tarea propia en los tres escenarios
         for sc in ('greenfield','brownfield','evolution'):
-            r2=ws/'.iap_kbm'/'microservice-api-design'/'runs'/sc
-            assert subprocess.run([sys.executable,str(ROOT/'scripts/workflow.py'),'init',str(r2),'--scope','D','--scenario',sc,'--service','svc','--workspace-root',str(ws)],capture_output=True,text=True).returncode==0
-            tipos={t['document_type'] for t in yaml.safe_load((r2/'execution-plan.yaml').read_text())['tasks']}
+            assert _init(ws,sc,sc,'D','svc').returncode==0
+            tipos={t['outputs'][0]['type'] for t in yaml.safe_load((ws/'.iap_kbm'/'microservice-api-design'/'runs'/sc/'plan.yaml').read_text())['tasks']}
             assert {'EVT','C4'}<=tipos,(sc,tipos)
 
 
 def test_approve_gate_exige_prefijo_human():
     # D-07: --actor sin prefijo human: se rechaza
     with tempfile.TemporaryDirectory() as tmp:
-        ws=pathlib.Path(tmp); (ws/'codebase'/'svc').mkdir(parents=True); run=ws/'.iap_kbm'/'microservice-api-design'/'runs'/'R'
-        base=[sys.executable,str(ROOT/'scripts/workflow.py')]
-        assert subprocess.run([*base,'init',str(run),'--scope','D','--scenario','greenfield','--service','svc','--workspace-root',str(ws)],capture_output=True,text=True).returncode==0
-        p=subprocess.run([*base,'approve-gate',str(run),'--gate','G0','--actor','reviewer','--evidence','MR-1'],capture_output=True,text=True)
+        ws=pathlib.Path(tmp); (ws/'codebase'/'svc').mkdir(parents=True)
+        assert _init(ws,'R','greenfield','D','svc').returncode==0
+        p=_cli(ws,'R','approve-gate','--gate','G0','--actor','reviewer','--evidence','MR-1')
         assert p.returncode!=0 and 'human:' in (p.stdout+p.stderr)

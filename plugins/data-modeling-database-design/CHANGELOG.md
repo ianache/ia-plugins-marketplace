@@ -4,6 +4,29 @@ Versioned with SemVer 2.0.0. Current version is in `.claude-plugin/plugin.json`.
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-11-28
+
+### Cambiado
+
+- **ROMPE_COMPATIBILIDAD (STD-RUN-001 v0.1.0):** el run pasa al layout unificado y todo en YAML (`run.yaml`, `plan.yaml`, `ledger.yaml`, `gates.yaml`, `scope.yaml`, `events.jsonl`, `tasks/<Tx>/{result.yaml,evidence/}`, `gates/<Gx>/{proposal.yaml,decision.yaml,evidence/}`) sobre el núcleo común `run_core.py`.
+- CLI unificada (`init|status|check|start|review|complete|update|submit-result|propose-gate|approve-gate|reopen-gate|reopen-task|accept-risk|migrate-run`, con `--workspace` y `--run-id`); `transition`, `--root` y los estados `READY`/`NEEDS_REVIEW` desaparecen (ahora `start`, `--workspace`, `IN_REVIEW`).
+- Evidencia copiada al run con sha256.
+- Los entregables de cada tarea se declaran en `plan.yaml` (`outputs`, con tipo OKF por archivo vía `output_types` del pathmap); `review`/`complete` exigen que existan y no estén vacíos.
+
+### Añadido
+
+- `migrate-run`: convierte runs en el formato anterior (JSON).
+- Rutas operativas del run declaradas en `operational_artifacts` de `assets/pathmap.json`.
+- Pruebas del flujo completo del orchestrator.
+
+## [0.3.0] - 2026-11-28
+
+### Cambiado
+
+- Estándar propagado: STD-OKF-001 v0.4.0-stable (maestro y copias sincronizados).
+- Instrucciones de skills: `stable` lo asigna solo la aprobación humana del gate, no la skill.
+- Skills con cambios, versión MINOR: dm-data-boundary-designer 0.2.0→0.3.0, dm-data-design-validator 0.2.0→0.3.0, dm-database-migration-designer 0.2.0→0.3.0, dm-design-orchestrator 0.2.0→0.3.0, dm-logical-model-designer 0.2.0→0.3.0, dm-physical-model-designer 0.2.0→0.3.0, dm-schema-reconstruction-analyzer 0.2.0→0.3.0.
+
 ## [0.2.0] - 2026-11-28
 
 ### Cambiado

@@ -4,6 +4,30 @@ Versioned with SemVer 2.0.0. Current version is in `.claude-plugin/plugin.json`.
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-11-28
+
+### Cambiado
+
+- **ROMPE_COMPATIBILIDAD (STD-RUN-001 v0.1.0):** el run pasa al layout unificado y todo en YAML (`run.yaml`, `plan.yaml`, `ledger.yaml`, `gates.yaml`, `scope.yaml`, `events.jsonl`, `tasks/<Tx>/{result.yaml,evidence/}`, `gates/<Gx>/{proposal.yaml,decision.yaml,evidence/}`) sobre el núcleo común `run_core.py`.
+- CLI unificada (`init|status|check|start|review|complete|update|submit-result|propose-gate|approve-gate|reopen-gate|reopen-task|accept-risk|migrate-run`, con `--workspace` y `--run-id`); `transition`, `--root` y los estados `READY`/`NEEDS_REVIEW` desaparecen (ahora `start`, `--workspace`, `IN_REVIEW`).
+- Evidencia copiada al run con sha256.
+- Los entregables de cada tarea se declaran en su `output-manifest.json` (evidencia de `review`/`complete`); el enrutamiento por tipo vive en `run.yaml` → `meta.document_type_paths`.
+- `justify-omission` se conserva; G6 sigue exigiendo justificar los gates condicionales omitidos.
+
+### Añadido
+
+- `migrate-run`: convierte runs en el formato anterior (JSON).
+- Rutas operativas del run declaradas en `operational_artifacts` de `assets/pathmap.json`.
+- Pruebas del flujo completo del orchestrator.
+
+## [0.3.0] - 2026-11-28
+
+### Cambiado
+
+- Estándar propagado: STD-OKF-001 v0.4.0-stable (maestro y copias sincronizados).
+- Instrucciones de skills: `stable` lo asigna solo la aprobación humana del gate, no la skill.
+- Skills con cambios, versión MINOR: architecture-asr-and-solution-designer 0.2.0→0.3.0, architecture-conformance-assessor 0.2.0→0.3.0, architecture-context-and-evidence-designer 0.2.0→0.3.0, architecture-decision-governor 0.2.0→0.3.0, architecture-design-orchestrator 0.2.0→0.3.0, architecture-development-handoff 0.2.0→0.3.0, architecture-evolution-governor 0.2.0→0.3.0.
+
 ## [0.2.0] - 2026-11-28
 
 ### Cambiado

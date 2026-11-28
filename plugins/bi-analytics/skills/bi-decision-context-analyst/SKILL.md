@@ -2,7 +2,7 @@
 name: bi-decision-context-analyst
 description: Define preguntas de negocio, decisiones soportadas, audiencias y alcance analítico. Produce BIC.
 metadata:
-  version: "0.3.0"
+  version: "0.4.0"
 ---
 
 # BI Decision Context Analyst
@@ -36,5 +36,5 @@ Secciones mínimas: propósito, alcance, insumos, preguntas de negocio con decis
 
 ## Restricciones
 - No inventar decisiones, audiencias ni objetivos que no aparezcan en las fuentes.
-- No asignar `verified` ni `stable`; el estado documental lo decide una persona.
+- No asignar `verified` y dejar `status: draft`; `stable` lo asigna únicamente la aprobación humana del gate (`approve-gate`, actor `human:`), nunca la skill.
 - Sin aprobación del gate G1, los skills dependientes no arrancan.

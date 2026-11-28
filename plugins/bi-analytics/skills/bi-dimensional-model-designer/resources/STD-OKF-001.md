@@ -18,7 +18,7 @@ sources:
 ---
 # STD-OKF-001 — Perfil COMSATEL de metadatos Markdown
 
-**Estado de esta revision:** `v0.3.0-stable`. Esta es la linea base vigente; se retiraron los historiales previos para iniciar desde cero.
+**Estado de esta revision:** `v0.4.0-stable`. Esta es la linea base vigente; se retiraron los historiales previos para iniciar desde cero.
 
 **Decisión de gobierno (2026-10-18):** catálogo inicial aprobado y estado documental establecido en `stable` por autorización del responsable. La publicación en repositorio y la homologación de tipos históricos son actividades independientes.
 
@@ -65,7 +65,15 @@ Aplica a los documentos conceptuales Markdown de todos los packs y KB. Google OK
 
 No usar `artifact_type`, `source_refs`, `reviewed_by`, `lifecycle_status` como alias nuevos. No inventar fechas históricas ni entradas `verified`. `status: stable` no demuestra verificación humana.
 
-**Regla de `status` (propuesta, pendiente de propagación):** `status` aparece solo como campo del frontmatter de cada documento OKF y toma solo los valores de la tabla anterior. Un documento Markdown no asigna `status` en su cuerpo: ni en línea (`status: ...`, `**Status:** ...`), ni en filas de tabla de contenido, ni en bloques de código que no sean ejemplos de frontmatter, ni en prosa que indique el valor vigente de un documento. Los estados operativos de un documento (preparación, veredictos, bloqueos) no usan la clave `status`; se expresan con la clave `condition` del frontmatter o en registros operativos YAML sin `type`.
+**Regla de `status` (propuesta, pendiente de propagación):** `status` aparece solo como campo del frontmatter de cada documento OKF y toma solo los valores de la tabla anterior. Un documento Markdown no asigna `status` en su cuerpo: ni en línea (`status: ...`, `**Status:** ...`), ni en filas de tabla de contenido, ni en bloques de código que no sean ejemplos de frontmatter, ni en prosa que indique el valor vigente de un documento. Los estados operativos de un documento (preparación, veredictos, bloqueos) no usan la clave `status`; se expresan con la clave `x-condition` del frontmatter (extensión `x-<productor>-<nombre>` de OKF v0.3) o en registros operativos YAML sin `type`.
+
+**Regla de promoción a `stable` y de `x-condition`:**
+
+- `status: stable` se asigna únicamente cuando se aprueba el gate que cubre el documento, con decisión de un actor `human:<id>`. Un `process:` o `team:` no puede aprobar. Mientras no hay aprobación, el documento permanece en `draft`.
+- La aprobación solo cambia `status` en el frontmatter (y deja `x-condition` en `null`); no modifica el cuerpo ni ninguna otra clave, y no escribe `verified`. `verified` exige una verificación real y es independiente de `status`.
+- `x-condition` solo tiene valor mientras el documento está en `draft`. Con `stable` o `deprecated` la clave, si existe, vale `null`; no se crea si el documento no la tenía. Un documento `stable` con `x-condition` distinto de `null` es una inconsistencia.
+- Reapertura: si el gate se reabre o el documento se edita después de la aprobación, vuelve a `draft` (la aprobación deja de valer). `x-condition` no se restituye automáticamente; la reescribe la skill productora. Los gates posteriores ya aprobados se marcan `at_risk` como señal y solo un humano puede aceptar el riesgo.
+- El script de workflow que aplica la aprobación no autentica identidad: registra la declaración `human:` recibida.
 
 ## Plantilla común
 
@@ -371,6 +379,7 @@ Inventariar metadatos reales; mapear `artifact_type` a `type` sin sobrescribir v
 | Version | Estado | Registro |
 |---|---|---|
 | 0.1.0 | stable | Inicio de la linea base vigente |
+| 0.4.0 | stable | Promoción a `stable` solo al aprobar el gate (actor `human:`), reapertura a `draft` y clave `x-condition` válida solo en `draft` (`null` al promover) |
 
 ## Perfiles de arquitectura
 

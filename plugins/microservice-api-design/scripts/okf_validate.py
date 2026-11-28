@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""STD-OKF-001 v1.2.0/v0.3.0-stable validator (v1.3.0 adds types only; this plugin does not produce them). Profile checks are deterministic; publication checks are conservative."""
+"""STD-OKF-001 v1.2.0/v0.4.0-stable validator (v1.3.0 adds types only; this plugin does not produce them). Profile checks are deterministic; publication checks are conservative."""
 import argparse,datetime,pathlib,re,sys
 import yaml
 APPROVED=set('ACP ADH ADR AGG API ASIS ASR AT BC BCAP BCP BIC BIQ BO BR BSN C4 CFR CHG CLS CMP CTLG CTX DBM DBR DDR DMD DSH DSM DSP ENT EPC EPS ERR EVD EVT EXEC FDT FLW GOV HCB HOF IAC IAR IBL ICM ICP IDP IDS IFO IGR IHO IIA IMD IMP IOB IRB IRL IRP IRQ ISA ISD ITA ITP IXL IXP KPI LDM MOB PCH PDM QAR QDC QER QFA QQI QTD QTE QTP QTR QTS RCP RMP RSK RUN SCR SEQ SOL SSP STD STK STR SVC TC TDA TDR TKN TRM TSN UAP UCB UCM UCX UOW US UWR UXR VO WEB'.split())
-PROPOSED=set()  # STD-OKF-001 v0.3.0-stable aprueba todos los tipos; se conserva la rama por compatibilidad
+PROPOSED=set()  # STD-OKF-001 v0.4.0-stable aprueba todos los tipos; se conserva la rama por compatibilidad
 REQUIRED='type id title description version status owner classification tags generated sources'.split()
 SEMVER=re.compile(r'^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$')
 ACTOR=re.compile(r'^(human:[^\s/]+|process:[^\s/]+|[^\s/]+/\d+\.\d+\.\d+(?:-[\w.-]+)?)$')
@@ -27,7 +27,7 @@ def validate(path,level='profile',run=None):
  for k in ('artifact_type','source_refs','reviewed_by','lifecycle_status'):
   if k in meta:errors.append('Forbidden alias '+k)
  if meta.get('type') in PROPOSED:
-  if level=='publish':errors.append('Proposed type pending approval (STD-OKF-001 v0.3.0-stable): '+str(meta.get('type')))
+  if level=='publish':errors.append('Proposed type pending approval (STD-OKF-001 v0.4.0-stable): '+str(meta.get('type')))
  elif meta.get('type') not in APPROVED:errors.append('Unregistered type (corporate catalog): '+str(meta.get('type')))
  for k in ('id','title','description','owner'):
   if not isinstance(meta.get(k),str) or not meta[k].strip():errors.append(k+' must be nonempty string')
@@ -67,11 +67,11 @@ def validate(path,level='profile',run=None):
   if not sources:errors.append('publication requires provenance sources')
   if run is None:errors.append('publication requires --run for gate evidence')
   else:
-   gr=run/'gate-register.yaml'
-   if not gr.exists():errors.append('missing gate-register.yaml')
+   gr=run/'gates.yaml'
+   if not gr.exists():errors.append('missing gates.yaml (STD-RUN-001)')
    else:
-    gates=yaml.safe_load(gr.read_text()).get('gates',[])
-    if not gates or any(g.get('status')!='APPROVED' or not g.get('approver') or not g.get('evidence') for g in gates):errors.append('all required gates need approved status, approver and evidence')
+    gates=[g for g in (yaml.safe_load(gr.read_text()) or {}).values() if g.get('status')!='OMITTED']
+    if not gates or any(g.get('status')!='APPROVED' or not (g.get('decision') or {}).get('actor') or not (g.get('decision') or {}).get('evidence') for g in gates):errors.append('all required gates need approved status, approver and evidence')
   if '```mermaid' in body and not re.search(r'```mermaid\s*\n(?:flowchart|graph|sequenceDiagram|classDiagram|stateDiagram|erDiagram|C4Context|C4Container)',body):errors.append('Mermaid block syntax not recognized; render verification required')
   if not isinstance(meta.get('verified'),list) or not meta.get('verified'):errors.append('publication requires actual review evidence in verified')
  return errors

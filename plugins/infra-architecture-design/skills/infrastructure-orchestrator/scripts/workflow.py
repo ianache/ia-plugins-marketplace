@@ -36,6 +36,124 @@ def _atomic(path,data):
 def _event(path,**kw):
     with Path(str(path)+".events.jsonl").open("a",encoding="utf8") as f:f.write(json.dumps(dict(kw,at=utc()))+"\n")
 def _sha(p): return hashlib.sha256(Path(p).read_bytes()).hexdigest()
+# BEGIN okf-promote
+# Bloque común (fuente: plugins/scripts/okf_promote_block.py; se copia con plugins/scripts/sync_promote.py; no editar a mano).
+# Regla STD-OKF-001: un artefacto pasa a `status: stable` solo al aprobar el gate que lo cubre; vuelve a `draft` si el
+# gate se reabre o si el archivo se edita después de la aprobación. Solo biblioteca estándar.
+import hashlib as _okf_hl, re as _okf_re, pathlib as _okf_pl, datetime as _okf_dt
+_OKF_FM = _okf_re.compile(rb'\A---\r?\n(.*?)\r?\n---[ \t]*(?:\r?\n|\Z)', _okf_re.S)
+_OKF_STATUS_LINE = _okf_re.compile(r'^(status:[ \t]*)(["\']?)[A-Za-z_-]*\2([ \t]*(?:#.*?)?)(\r?)$')
+
+
+def okf_meta(path):
+    """(type, status) del frontmatter. (None, None) si no hay frontmatter; status '' si falta la clave."""
+    try: b = _okf_pl.Path(path).read_bytes()
+    except OSError: return None, None
+    m = _OKF_FM.match(b)
+    if not m: return None, None
+    fm = m.group(1).decode('utf-8', 'replace')
+    t = _okf_re.search(r'^type:[ \t]*["\']?([^\s"\'#]+)', fm, _okf_re.M)
+    s = _okf_re.search(r'^status:[ \t]*["\']?([A-Za-z_-]+)', fm, _okf_re.M)
+    return (t.group(1) if t else None), (s.group(1) if s else '')
+
+
+def okf_set_status(path, value):
+    """Cambia solo la clave `status` del frontmatter (la crea si falta). Devuelve False si no hay frontmatter."""
+    p = _okf_pl.Path(path); b = p.read_bytes(); m = _OKF_FM.match(b)
+    if not m: return False
+    lines = m.group(1).decode('utf-8').split('\n'); done = False
+    for i, l in enumerate(lines):
+        mm = _OKF_STATUS_LINE.match(l)
+        if mm:
+            lines[i] = mm.group(1) + value + mm.group(3) + mm.group(4); done = True; break
+    if not done:
+        cr = '\r' if lines and lines[0].endswith('\r') else ''
+        lines.append('status: ' + value + cr)
+    p.write_bytes(b[:m.start(1)] + '\n'.join(lines).encode('utf-8') + b[m.end(1):])
+    return True
+
+
+def okf_sha(path): return _okf_hl.sha256(_okf_pl.Path(path).read_bytes()).hexdigest()
+
+
+def okf_since(isos):
+    """Época mínima (con 2 s de tolerancia del sistema de archivos) de una lista de instantes ISO 8601; None si no hay."""
+    ts = [_okf_dt.datetime.fromisoformat(x).timestamp() for x in isos if x]
+    return (min(ts) - 2) if ts else None
+
+
+def okf_collect(targets, since=None, statuses=('', 'draft')):
+    """Archivos candidatos. targets: [(ruta de archivo o carpeta, tipo OKF esperado)].
+    Solo `.md` con frontmatter, `type` igual al esperado, `status` en `statuses` (None = cualquiera) y modificados desde `since`."""
+    out, seen = [], set()
+    for loc, typ in targets:
+        loc = _okf_pl.Path(loc)
+        files = [loc] if loc.is_file() else (sorted(loc.rglob('*.md')) if loc.is_dir() else [])
+        for f in files:
+            t, s = okf_meta(f)
+            if t is None or (typ and t.casefold() != str(typ).casefold()) or (statuses is not None and s not in statuses): continue
+            if since is not None and f.stat().st_mtime < since: continue
+            if f not in seen: seen.add(f); out.append(f)
+    return out
+
+
+def _okf_rel(ws, f):
+    f = _okf_pl.Path(f).resolve(); ws = _okf_pl.Path(ws).resolve()
+    return f.relative_to(ws).as_posix() if f.is_relative_to(ws) else f.as_posix()
+
+
+_OKF_COND_LINE = _okf_re.compile(r'^(x-condition:[ \t]*)(?!null[ \t]*(?:#.*)?\r?$)[^#\r\n]*?([ \t]*(?:#.*?)?)(\r?)$')
+
+
+def okf_null_condition(path):
+    """Al pasar a `stable`, `x-condition` (estado operativo, solo válido en draft) queda en null si existía."""
+    p = _okf_pl.Path(path); b = p.read_bytes(); m = _OKF_FM.match(b)
+    if not m: return False
+    lines = m.group(1).decode('utf-8').split('\n'); chg = False
+    for i, l in enumerate(lines):
+        mm = _OKF_COND_LINE.match(l)
+        if mm: lines[i] = 'x-condition: null' + (mm.group(2) if mm.group(2).strip() else '') + mm.group(3); chg = True; break
+    if chg: p.write_bytes(b[:m.start(1)] + '\n'.join(lines).encode('utf-8') + b[m.end(1):])
+    return chg
+
+
+def okf_promote(ws, files):
+    """Pone `status: stable`, deja `x-condition` en null y devuelve los registros [{path, sha256}] del contenido aprobado."""
+    recs = []
+    for f in files:
+        if okf_set_status(f, 'stable'): okf_null_condition(f); recs.append({'path': _okf_rel(ws, f), 'sha256': okf_sha(f)})
+    return recs
+
+
+def _okf_abs(ws, r): p = _okf_pl.Path(r['path']); return p if p.is_absolute() else _okf_pl.Path(ws) / p
+
+
+def okf_demote(ws, recs):
+    """Vuelve a `draft` los archivos registrados que sigan en `stable`. Devuelve las rutas cambiadas."""
+    ch = []
+    for r in recs or []:
+        f = _okf_abs(ws, r)
+        if f.is_file() and okf_meta(f)[1] == 'stable' and okf_set_status(f, 'draft'): ch.append(r['path'])
+    return ch
+
+
+def okf_demote_overlap(ws, produced, items):
+    """Al reabrir un gate: lo que sus tareas producen y otro gate (`items`, con clave `artifacts`) ya tenía registrado
+    vuelve a draft y se retira de ese registro. Devuelve las rutas degradadas."""
+    ps = {_okf_pl.Path(x).resolve() for x in produced}; ch = []
+    for it in items:
+        keep = []
+        for r in it.get('artifacts') or []:
+            if _okf_abs(ws, r).resolve() in ps: ch += okf_demote(ws, [r])
+            else: keep.append(r)
+        it['artifacts'] = keep
+    return ch
+
+
+def okf_drift(ws, recs):
+    """Rutas registradas cuyo contenido cambió (o ya no existe) desde la aprobación."""
+    return [r['path'] for r in recs or [] if not _okf_abs(ws, r).is_file() or okf_sha(_okf_abs(ws, r)) != r['sha256']]
+# END okf-promote
 def default_graph(mode):
     if mode not in MODES: raise ValueError("mode")
     data=_yaml("assets/dependency-map.yaml")
@@ -113,7 +231,8 @@ def approve_gate(path,gate,actor,evidence):
     if gate not in plan["gates"]:raise ValueError("unknown gate")
     pending=[t for t in plan["gates"][gate]["after"] if plan["tasks"][t]["status"]!="COMPLETED"]
     if pending:raise ValueError("tasks not completed: "+", ".join(pending))
-    plan["gates"][gate].update(status="APPROVED",actor=actor,evidence=evidence,at=utc())
+    ws=_ws(path);plan["gates"][gate].update(status="APPROVED",actor=actor,evidence=evidence,at=utc());plan["gates"][gate].pop("at_risk",None)
+    files=_gate_files(plan,gate);plan["gates"][gate]["artifacts"]=okf_promote(ws,files);_resync(plan,ws,files)
     plan["revision"]+=1;plan["updated_at"]=utc();_atomic(path,plan)
     _event(path,gate=gate,actor=actor,revision=plan["revision"])
     return plan
@@ -137,6 +256,62 @@ def submit_result(path,result_path):
     return update(path,r["task_id"],r["status"],execution_id=r["execution_id"],reason=reason)
 def _evidence(specs):
     return [{"path":p,"sha256":_sha(p)} for p in specs]
+def _ws(path):
+    """Raíz del proyecto: <raíz>/<orchestrator_root>/<run-id>/plan.json."""
+    ps=Path(path).resolve().parents;n=len(Path(ORCH_ROOT).parts)+1
+    return ps[n] if len(ps)>n else ps[0]
+def _gate_files(plan,gate):
+    """Archivos OKF de la evidencia de las tareas COMPLETED del gate (los declara la propia tarea, no se infieren por carpeta)."""
+    return okf_collect([(Path(e["path"]).resolve(),None) for tid in plan["gates"][gate]["after"] for e in plan["tasks"][tid].get("evidence") or []])
+def _resync(plan,ws,paths):
+    """Cambiar `status` altera el hash del archivo: se actualiza el hash registrado en evidencia y entregas (sha256_at_completion conserva el original)."""
+    ps={str(Path(p).resolve()) for p in paths}
+    for t in plan["tasks"].values():
+        for e in list(t.get("evidence") or [])+list((t.get("submitted") or {}).get("artifacts") or []):
+            if str(Path(e["path"]).resolve()) in ps and Path(e["path"]).is_file():
+                e.setdefault("sha256_at_completion",e.get("sha256")); e["sha256"]=_sha(e["path"])
+def _downstream(plan,gate):
+    ts={k for k,t in plan["tasks"].items() if gate in t.get("requires_gates",[])}
+    while True:
+        more={k for k,t in plan["tasks"].items() if k not in ts and set(t.get("depends_on",[]))&ts}
+        if not more:return ts
+        ts|=more
+def _reopen(plan,ws,gate,actor,reason):
+    """Anula la aprobación del gate: sus artefactos vuelven a draft y lo que depende de él queda en riesgo."""
+    g=plan["gates"][gate];prev={k:g.get(k) for k in("actor","evidence","at")};demoted=okf_demote(ws,g.get("artifacts"))
+    plan["gates"][gate]={"title":g.get("title",gate),"after":g.get("after",[]),"status":"PENDING","artifacts":[],"reopened":{"by":actor,"at":utc(),"reason":reason,"demoted":demoted,"previous":prev}}
+    down=_downstream(plan,gate);risk={"since":utc(),"because":gate,"reason":reason}
+    for k in down:
+        if plan["tasks"][k]["status"]=="COMPLETED":plan["tasks"][k]["at_risk"]=risk
+    for k,x in plan["gates"].items():
+        if k!=gate and x["status"]=="APPROVED" and set(x.get("after",[]))&down:x["at_risk"]=risk
+    _resync(plan,ws,[_okf_abs(ws,{"path":r}) for r in demoted])
+    return demoted
+def _sweep(path):
+    """Un artefacto aprobado que se editó después de la aprobación invalida el gate que lo aprobó."""
+    plan=load(path);ws=_ws(path);chg=False
+    for k,x in list(plan["gates"].items()):
+        if x["status"]=="APPROVED" and x.get("artifacts"):
+            d=okf_drift(ws,x["artifacts"])
+            if d:
+                _reopen(plan,ws,k,"process:okf-drift","edición posterior a la aprobación: "+", ".join(d));chg=True
+                print(f"AVISO: {k} reabierto por edición posterior a la aprobación: "+", ".join(d),file=sys.stderr)
+    if chg:plan["revision"]+=1;plan["updated_at"]=utc();_atomic(path,plan)
+def _human(actor,reason):
+    if not str(actor or "").startswith("human:"):raise ValueError("gate actor must be human:<id>")
+    if not reason or not str(reason).strip():raise ValueError("reason required")
+def reopen_gate(path,gate,actor,reason):
+    _human(actor,reason);plan=load(path)
+    if plan["gates"].get(gate,{}).get("status")!="APPROVED":raise ValueError("only an APPROVED gate can be reopened")
+    n=len(_reopen(plan,_ws(path),gate,actor,reason))
+    plan["revision"]+=1;plan["updated_at"]=utc();_atomic(path,plan);_event(path,gate=gate,reopened_by=actor,revision=plan["revision"])
+    return plan,n
+def accept_risk(path,gate,actor,reason):
+    _human(actor,reason);plan=load(path);x=plan["gates"].get(gate,{})
+    if not x.get("at_risk"):raise ValueError("gate is not at risk")
+    x["risk_accepted"]={"by":actor,"at":utc(),"reason":reason,"because":x["at_risk"]["because"]};x.pop("at_risk")
+    plan["revision"]+=1;plan["updated_at"]=utc();_atomic(path,plan);_event(path,gate=gate,risk_accepted_by=actor,revision=plan["revision"])
+    return plan
 def main(argv=None):
     ap=argparse.ArgumentParser(prog="workflow.py",description=__doc__)
     sub=ap.add_subparsers(dest="cmd",required=True)
@@ -152,11 +327,14 @@ def main(argv=None):
     cmd("update",("--task",dict(required=True)),("--to",dict(required=True,choices=sorted(STATES))),("--execution-id",dict()),("--reason",dict()),("--expected-revision",dict(type=int)),("--evidence",dict(nargs="*",default=[],help="paths; sha256 is computed")),("--use-submitted",dict(action="store_true",help="COMPLETED with the artifacts the specialist submitted")))
     cmd("submit-result",("--result",dict(required=True)))
     cmd("approve-gate",("--gate",dict(required=True)),("--actor",dict(required=True,help="human:<id>")),("--evidence",dict(required=True,help="approval reference, e.g. MR-42")))
+    cmd("reopen-gate",("--gate",dict(required=True)),("--actor",dict(required=True,help="human:<id>")),("--reason",dict(required=True)))
+    cmd("accept-risk",("--gate",dict(required=True)),("--actor",dict(required=True,help="human:<id>")),("--reason",dict(required=True)))
     a=ap.parse_args(argv)
     try:
         if a.run_id: a.plan=str(run_dir(a.run_id,a.root)/"plan.json")
         elif a.plan: check_layout(a.plan)
         else: raise ValueError("--run-id or --plan is required")
+        if a.cmd!="create":_sweep(a.plan)
         if a.cmd=="submit-result" and Path(a.plan).resolve().parent not in Path(a.result).resolve().parents:
             raise ValueError("task result must be stored inside the run folder (e.g. <run>/task-results/)")
         if a.cmd=="create":
@@ -166,7 +344,7 @@ def main(argv=None):
         elif a.cmd=="status":
             plan=load(a.plan); print(f"{plan['id']} mode={plan['mode']} revision={plan['revision']}")
             for tid,t in plan["tasks"].items():print(f"  {tid:<20} {t['status']:<12} {t.get('skill') or '-':<36} blockers={_blockers(plan,t) or '-'}")
-            for gid,g in plan["gates"].items():print(f"  gate {gid:<34} {g['status']}")
+            for gid,g in plan["gates"].items():print(f"  gate {gid:<34} {g['status']}"+(f" at_risk={g['at_risk']['because']}" if g.get("at_risk") else ""))
         elif a.cmd=="ready": print(json.dumps(ready(a.plan)))
         elif a.cmd=="refresh": print(json.dumps(refresh(a.plan)))
         elif a.cmd=="update":
@@ -177,6 +355,10 @@ def main(argv=None):
             plan=submit_result(a.plan,a.result); print(json.dumps({"revision":plan["revision"]}))
         elif a.cmd=="approve-gate":
             plan=approve_gate(a.plan,a.gate,a.actor,a.evidence); print(json.dumps({"gate":a.gate,"status":plan["gates"][a.gate]["status"],"revision":plan["revision"]}))
+        elif a.cmd=="reopen-gate":
+            plan,n=reopen_gate(a.plan,a.gate,a.actor,a.reason); print(json.dumps({"gate":a.gate,"status":plan["gates"][a.gate]["status"],"demoted":n,"revision":plan["revision"]}))
+        elif a.cmd=="accept-risk":
+            plan=accept_risk(a.plan,a.gate,a.actor,a.reason); print(json.dumps({"gate":a.gate,"risk_accepted":True,"revision":plan["revision"]}))
     except (ValueError,KeyError,FileNotFoundError) as e:
         print("ERROR: "+str(e),file=sys.stderr); return 1
     return 0

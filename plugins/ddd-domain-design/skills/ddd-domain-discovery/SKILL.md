@@ -2,7 +2,7 @@
 name: ddd-domain-discovery
 description: Descubrir dominios y subdominios a partir de DSP/SSP, contexto gobernado y outputs DDD previos, con trazabilidad y revisión humana.
 metadata:
-  version: "0.3.0"
+  version: "0.5.0"
 ---
 # ddd-domain-discovery
 
@@ -10,17 +10,17 @@ metadata:
 Descubrir dominios y subdominios. Domain landscape, Core/Supporting/Generic, ubiquitous language, evidencias y preguntas abiertas.
 
 ## Contrato de entrada
-Recibir `task-id`, `run-id`, `scope-manifest.yaml`, `execution-plan.yaml`, referencias versionadas y los outputs aprobados de predecesores según DAG. Si faltan insumos críticos: BLOCKED.
+Recibir `task-id`, `run-id`, `scope.yaml`, `plan.yaml`, referencias versionadas y los outputs aprobados de predecesores según DAG. Si faltan insumos críticos: BLOCKED.
 
 ## Procedimiento
 1. Verificar entradas y fuentes con provenance.
 2. Identificar hechos, inferencias, contradicciones y decisiones pendientes.
 3. Elaborar diseño con alternativas y trade-offs, sin exceder alcance.
 4. Revisar coherencia con bounded contexts, ubiquitous language, invariantes y contratos.
-5. Guardar salida tipada `domain-discovery.md` (type `ACP`) en la ruta resuelta por `assets/pathmap.json` y reporte en `.iap_kbm/ddd-domain-design/runs/<run-id>/task-results/<task-id>.yaml`.
+5. Guardar salida tipada `domain-discovery.md` (type `ACP`) en la ruta resuelta por `assets/pathmap.json` y reporte en `.iap_kbm/ddd-domain-design/runs/<run-id>/tasks/<task-id>/result.yaml`.
 
 ## Contrato de salida
-Documento OKF `domain-discovery.md` con `type: ACP`, `id` estable, evidencias y trazabilidad; `task-results` con `task_id`, `skill`, `status`, `inputs`, `outputs`, `evidence`, `findings`, `questions`, `started_at`, `finished_at`. Estados: DONE, BLOCKED, FAILED. DONE no significa aprobado.
+Documento OKF `domain-discovery.md` con `type: ACP`, `id` estable, evidencias y trazabilidad; `result.yaml` de la tarea con `task_id`, `skill`, `status`, `inputs`, `outputs`, `evidence`, `findings`, `questions`, `started_at`, `finished_at`. Estados: DONE, BLOCKED, FAILED. DONE no significa aprobado.
 
 ## Gate
 Requiere revisión humana cuando haya cambio de límite, contrato o regla; no autoaprobar.
@@ -34,19 +34,19 @@ Requiere revisión humana cuando haya cambio de límite, contrato o regla; no au
 - Registrar ejecución con estado y evidencias en el plan gestionado por orchestrator.
 
 
-## Norma corporativa objetivo — STD-OKF-001 v0.3.0-stable
-- Antes de producir Markdown conceptual, leer `standards/STD-OKF-001-v0.3.0-stable.md` (ruta relativa a la raíz del plugin). Si no está disponible, bloquear publicación.
+## Norma corporativa objetivo — STD-OKF-001 v0.4.0-stable
+- Antes de producir Markdown conceptual, leer `standards/STD-OKF-001-v0.4.0-stable.md` (ruta relativa a la raíz del plugin). Si no está disponible, bloquear publicación.
 - Distinguir tres niveles: OKF mínimo, perfil COMSATEL y publicación. Ejecutar `python scripts/okf_validate.py <archivo> --level profile` antes de revisión y `--level publish --run <directorio-run>` antes de publicación.
 - Los documentos conceptuales deben usar exclusivamente los campos corporativos `type`, `id`, `title`, `description`, `version`, `status`, `owner`, `classification`, `tags`, `generated.by`, `generated.at`, `sources`, y condicionalmente `product`, `bounded_context_id`, `pack`, `skill`, `related`. No crear aliases `artifact_type`, `source_refs`, `reviewed_by`, `lifecycle_status`.
 - Usar `type: BC` para Bounded Context, `type: CTX` para Context Map y los tipos aprobados `AGG`, `VO`, `EVT` para especificaciones separadas. No crear otros tipos nuevos (incluido SSP) sin control de cambios. Documentos operativos YAML del orchestrator no son OKF.
-- `ciclo de vida: stable` no significa gate aprobado; nunca fabricar `verified`, `sources`, aprobaciones ni fechas históricas. `index.md` y `log.md` tienen tratamiento reservado.
+- `stable` lo asigna únicamente la aprobación humana del gate (nunca la skill, que deja `draft`); nunca fabricar `verified`, `sources`, aprobaciones ni fechas históricas. `index.md` y `log.md` tienen tratamiento reservado.
 - `related` requiere enlaces Markdown correspondientes en el cuerpo; preservar metadatos desconocidos al consumir documentos de terceros.
 
 ## Artefactos DDD v1.1.0
 Generar especificaciones AGG/VO/EVT independientes cuando corresponda, con `bounded_context_id`, `pack`, `skill`, fuentes y relaciones BC/CTX. Validar cada artefacto con `scripts/okf_validate.py` antes de marcar la tarea como completada.
 
 ## Destino obligatorio v0.4.2
-- Publicar todos los resultados propios del skill en `<workspace>/architecture/<ruta-por-tipo>/`, organizados por `run-id` para evitar colisiones: `architecture/<ruta-por-tipo>/`. El reporte operativo de tarea se conserva en `.iap_kbm/ddd-domain-design/runs/<run-id>/task-results/`.
+- Publicar todos los resultados propios del skill en `<workspace>/architecture/<ruta-por-tipo>/`, organizados por `run-id` para evitar colisiones: `architecture/<ruta-por-tipo>/`. El reporte operativo de tarea se conserva en `.iap_kbm/ddd-domain-design/runs/<run-id>/tasks/<task-id>/`.
 - No escribir resultados conceptuales en `.iap_kbm/ddd-domain-design/runs/<run-id>/artifacts/`; registrar en el ledger las rutas efectivas.
 
 ## Contrato obligatorio de rutas (pathmap v1.0.0)
@@ -56,9 +56,9 @@ Generar especificaciones AGG/VO/EVT independientes cuando corresponda, con `boun
 - El orchestrator resuelve y entrega a cada skill `workspace_root`, `run_id`, `document_type`, `output_path`, `pathmap_version`, `gate`; el skill devuelve `actual_output_path` y evidencia.
 - Validar con `scripts/validate_pathmap.py verify --workspace <workspace> --kind <type-o-archivo> --file <ruta>` antes de declarar un output completo. Bloquear tipos no mapeados, rutas incorrectas y archivos inexistentes.
 - Solo aceptar rutas alternativas por instrucción explícita del usuario, registrando excepción y evidencia en el plan.
-- Los Markdown conceptuales deben cumplir `STD-OKF-001-v0.3.0-stable.md` antes de gate y publicación.
+- Los Markdown conceptuales deben cumplir `STD-OKF-001-v0.4.0-stable.md` antes de gate y publicación.
 
 ## Plantilla de salida (v2.2.0)
 - Las plantillas de este skill están en su propia carpeta: `skills/ddd-domain-discovery/templates/` (en las rutas de abajo, `templates/` es esa carpeta).
 - Usar `templates/domain-discovery-acp.md` para `domain-discovery.md`. El documento es OKF `type: ACP` (tipo asignado por `assets/pathmap.json`, `typed_outputs`) y lleva el frontmatter del perfil corporativo; completar todos los campos con datos reales, sin inventar `sources`, `owner` ni fechas.
-- Validar con `scripts/validate_pathmap.py verify --kind domain-discovery.md` y `scripts/okf_validate.py --level profile` antes de pasar la tarea a NEEDS_REVIEW.
+- Validar con `scripts/validate_pathmap.py verify --kind domain-discovery.md` y `scripts/okf_validate.py --level profile` antes de pasar la tarea a revisión (`review`).

@@ -8,10 +8,10 @@ Desde la raÃ­z del plugin:
 python scripts/check_closure.py status-report <STR.md>
 python scripts/check_closure.py closure-report <CLS.md>
 python scripts/validate_pathmap.py
-python scripts/workflow.py init <run-id> --root <workspace> --project-id <id> --ssp-id <ssp> --period <periodo>
-python scripts/workflow.py status <run-id> --root <workspace>
-python scripts/workflow.py propose-gate <run-id> --gate <GATE> --result READY --check <check> --evidence <ref> --root <workspace>
-python scripts/workflow.py approve-gate <run-id> --gate <GATE> --actor human:<nombre> --evidence <ref> --root <workspace>
+python scripts/workflow.py init --workspace <workspace> --run-id <run-id> --project-id <id> --ssp-id <ssp> --period <periodo>
+python scripts/workflow.py status --workspace <workspace> --run-id <run-id>
+python scripts/workflow.py propose-gate --workspace <workspace> --run-id <run-id> --gate <GATE> --result READY --check <check> --evidence <ref>
+python scripts/workflow.py approve-gate --workspace <workspace> --run-id <run-id> --gate <GATE> --actor human:<nombre> --evidence <ref>
 ```
 
 ## Cobertura declarada

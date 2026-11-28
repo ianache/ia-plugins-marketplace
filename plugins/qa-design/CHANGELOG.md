@@ -4,6 +4,14 @@ Versioned with SemVer 2.0.0. Current version is in `.claude-plugin/plugin.json`.
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-11-28
+
+### Cambiado
+
+- Estándar propagado: STD-OKF-001 v0.4.0-stable (maestro y copias sincronizados).
+- Instrucciones de skills: `stable` lo asigna solo la aprobación humana del gate, no la skill.
+- Skills con cambios, versión MINOR: loadtest-automation 0.2.0→0.4.0, postman-automation 0.2.0→0.4.0, qa-agentic-test-engineer 0.3.0→0.4.0, qa-agentic-test-reviewer 0.3.0→0.4.0, qa-feature-analyzer 0.3.0→0.4.0, qa-quality-intelligence 0.3.0→0.4.0, qa-sdlc-orchestrator 0.3.0→0.4.0, qa-test-design 0.3.0→0.4.0, qa-test-design-reviewer 0.3.0→0.4.0, web-automation 0.2.0→0.4.0.
+
 ## [0.3.0] - 2026-11-28
 
 ### Cambiado
