@@ -18,7 +18,7 @@ sources:
 ---
 # STD-OKF-001 — Perfil COMSATEL de metadatos Markdown
 
-**Estado de esta revision:** `v0.2.0-stable`. Esta es la linea base vigente; se retiraron los historiales previos para iniciar desde cero.
+**Estado de esta revision:** `v0.3.0-stable`. Esta es la linea base vigente; se retiraron los historiales previos para iniciar desde cero.
 
 **Decisión de gobierno (2026-10-18):** catálogo inicial aprobado y estado documental establecido en `stable` por autorización del responsable. La publicación en repositorio y la homologación de tipos históricos son actividades independientes.
 
@@ -64,6 +64,8 @@ Aplica a los documentos conceptuales Markdown de todos los packs y KB. Google OK
 | `runtime`, `parameters`, `computation`, `executor`, `attester` | variable | Condicional | Contrato especial OKF §10 para `Attested Computation` |
 
 No usar `artifact_type`, `source_refs`, `reviewed_by`, `lifecycle_status` como alias nuevos. No inventar fechas históricas ni entradas `verified`. `status: stable` no demuestra verificación humana.
+
+**Regla de `status` (propuesta, pendiente de propagación):** `status` aparece solo como campo del frontmatter de cada documento OKF y toma solo los valores de la tabla anterior. Un documento Markdown no asigna `status` en su cuerpo: ni en línea (`status: ...`, `**Status:** ...`), ni en filas de tabla de contenido, ni en bloques de código que no sean ejemplos de frontmatter, ni en prosa que indique el valor vigente de un documento. Los estados operativos de un documento (preparación, veredictos, bloqueos) no usan la clave `status`; se expresan con la clave `condition` del frontmatter o en registros operativos YAML sin `type`.
 
 ## Plantilla común
 
@@ -315,7 +317,7 @@ Las rutas son convenciones de trabajo, no IDs OKF ni garantías de publicación.
 
 1. Inventariar documentos existentes, detectar colisiones de siglas y distinguir tipos de etiquetas informales.
 2. Las nuevas siglas y perfiles condicionales requieren aprobación y actualización coordinada del catálogo, validadores y templates.
-3. Usar `v0.2.0-stable` como baseline normativa vigente y mantener compatibilidad de lectura para documentos existentes.
+3. Usar `v0.3.0-stable` como baseline normativa vigente y mantener compatibilidad de lectura para documentos existentes.
 4. Permitir lectura de tipos desconocidos por consumidores OKF; exigir catálogo aprobado solo en pipelines de publicación COMSATEL.
 5. No migrar automáticamente documentos históricos ni fabricar `verified`, `sources` o decisiones humanas.
 6. Versionar cambios a `HOF` y comprobar impacto en handoffs consumidos por Web/Mobile.

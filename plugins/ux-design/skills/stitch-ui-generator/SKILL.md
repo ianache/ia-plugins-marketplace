@@ -2,7 +2,7 @@
 name: stitch-ui-generator
 description: Usar cuando haya que generar o regenerar UI en Google Stitch para pantallas SCR-* ya especificadas de un flujo FLW-*, o cuando un agente vaya a crear, buscar o reutilizar un proyecto Stitch. No usar para inventar pantallas o flujos.
 metadata:
-  version: "0.2.0"
+  version: "0.3.0"
 ---
 
 # stitch-ui-generator
@@ -23,7 +23,7 @@ UX-104
 - Entrada `exploration_design` en el Design Traceability Map (DTM): `project_ref` (STP), `artifact_ref`, `version`, `status`. Esa entrada es la **única** fuente del vínculo SCR↔Stitch (no se copia al SCR).
 - `GEN-*` (Generation Prompt): prompts, variantes y revisión crítica. Referencia al DTM; no duplica el lineage.
 - Si hubo creación autorizada: concepto `STP-*` (tipo `Design Project`).
-- OKF v0.2: `status: draft`, `generated.by: stitch-ui-generator/2.0`, nunca `verified`. Plantillas en `templates/`.
+- OKF v0.2: `ciclo de vida: draft`, `generated.by: stitch-ui-generator/2.0`, nunca `verified`. Plantillas en `templates/`.
 - Contratos y esquemas: `references/stitch-project-governance.md`. Spec de componentes para Dev: `references/implementation-requirements.md`.
 
 ## Preconditions

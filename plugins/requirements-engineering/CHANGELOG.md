@@ -4,6 +4,12 @@ Versioned with SemVer 2.0.0. Current version is in `.claude-plugin/plugin.json`.
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-11-28
+
+### Cambiado
+- `status` solo como campo del frontmatter OKF; asignaciones de `status` en el cuerpo Markdown sustituidas: ciclo de vida en prosa y ejemplos, `condition` para estados operativos.
+- Skills con cambios, versión MINOR: af-acceptance-quality-reviewer, af-evidence-context-designer, af-functional-impact-mapper, af-requirements-orchestrator, af-requirements-pack-publisher, af-user-story-designer.
+
 ## [0.2.0] - 2026-11-28
 
 ### Cambiado

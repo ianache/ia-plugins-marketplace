@@ -1,5 +1,5 @@
 ---
-type: WEB # aprobado en STD-OKF-001 v0.2.0-stable
+type: WEB # aprobado en STD-OKF-001 v0.3.0-stable
 id: WEB-EXAMPLE
 title: "<Título>"
 description: "<Propósito>"

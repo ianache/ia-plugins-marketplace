@@ -2,7 +2,7 @@
 name: figma-design-validator
 description: Usar cuando un diseño en Figma deba validarse contra el bundle OKF y registrarse como diseño gobernado de un SCR-*, o cuando Stitch y Figma difieran para una misma pantalla.
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # figma-design-validator
@@ -19,7 +19,7 @@ UX-105
 - MUST receive a governed Context Pack or canonical source artifacts.
 
 ## Output contract
-- Informe `CFR` de conformidad según STD-OKF-001 v1.9.0, `status: draft`, autoría real en `generated.by`, nunca `verified`.
+- Informe `CFR` de conformidad según STD-OKF-001 v1.9.0, `ciclo de vida: draft`, autoría real en `generated.by`, nunca `verified`.
 - Entrada `governed_design` y `stitch_figma` en el Design Traceability Map (DTM), escrita con `validators/cli.py register-governed` (ver `references/governed-design.md`).
 - Divergencias Stitch↔Figma listadas con su SCR; sin DD humano quedan `open`.
 
@@ -27,7 +27,7 @@ UX-105
 El SCR existe con `flow`, requisitos, `required_states`, `responsive`, componentes y tokens. Cada nodo Figma corresponde a un SCR; un nodo sin SCR es huérfano y no se registra.
 
 ## Invariants
-- `governed_design.status: approved` solo si hay `approved_by: human:<id>` y la divergencia con Stitch no está `open`.
+- `governed_design.condition: approved` solo si hay `approved_by: human:<id>` y la divergencia con Stitch no está `open`.
 - Registrar `states_covered` y `responsive_covered` solo con lo que se observó en Figma.
 - Al aprobar Figma, `exploration_design` pasa a `superseded` y se conserva.
 - Referencias Figma: `file_ref`, `node_ref` y `version` reales. Si Figma no expone versión, documentar la limitación; no inventar.

@@ -35,4 +35,4 @@ The legacy Component Inventory / checklist (`implementation-requirements.md`) re
 `FAILED` prevails over `BLOCKED`. Table of every code: `docs/skills-regeneration/DESIGN-READY-FOR-DEV-GATE.md`.
 
 ## Human decision
-`gate.human_review: {status: pending|approved|rejected, reviewer: human:<id>, at: …}`. An `approved` status written without a `human:` reviewer is read as `pending`.
+`gate.human_review: {condition: pending|approved|rejected, reviewer: human:<id>, at: …}`. An `approved` status written without a `human:` reviewer is read as `pending`.

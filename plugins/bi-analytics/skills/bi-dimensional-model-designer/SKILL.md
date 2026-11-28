@@ -2,7 +2,7 @@
 name: bi-dimensional-model-designer
 description: Diseña hechos, dimensiones, grano, jerarquías y reglas de cambio histórico a partir de KPI y DSM. Produce DMD.
 metadata:
-  version: "0.2.0"
+  version: "0.3.0"
 ---
 
 # BI Dimensional Model Designer
@@ -36,7 +36,7 @@ Aplicar de forma obligatoria [`resources/fact-dim-modelling-standard.md`](../../
 
 ## Salida
 Plantilla obligatoria: `assets/artifact.md` (estructura, definición y contenido mínimo de cada sección).
-`BI-DMD-NNN-<slug>.md` en `./bi/model/`, con frontmatter OKF (`type: DMD`, `status: draft`, `id: BI-DMD-NNN`).
+`BI-DMD-NNN-<slug>.md` en `./bi/model/`, con frontmatter OKF (`type: DMD`, `ciclo de vida: draft`, `id: BI-DMD-NNN`).
 
 Secciones mínimas: propósito, procesos y grano, tablas de hechos, dimensiones, jerarquías, SCD, matriz KPI-medida-fuente, reglas de carga, nombres y objetos, gaps, diagrama y validación.
 

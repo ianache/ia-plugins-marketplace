@@ -14,7 +14,7 @@ DSP/SSP/RCP, US y criterios de aceptación, BR, BC/AGG/VO/EVT, ADR, C4, contrato
 
 ## Procedimiento
 1. Inventariar funcionalidades dentro del scope, IDs estables, operaciones y consumidores.
-2. Para cada funcionalidad producir `functionalities/<FDT-ID>-<slug>.md` con STD-OKF-001 v0.2.0-stable, `type: FDT`, `service_id`, `bounded_context_id`, `pack`, `skill`, `sources` reales.
+2. Para cada funcionalidad producir `functionalities/<FDT-ID>-<slug>.md` con STD-OKF-001 v0.3.0-stable, `type: FDT`, `service_id`, `bounded_context_id`, `pack`, `skill`, `sources` reales.
 3. Especificar entradas, salidas, errores, reglas e invariantes, operaciones de datos requeridas, seguridad/tenant, transacciones/idempotencia, observabilidad, escenarios y casos de prueba.
 4. Dibujar secuencia Mermaid entre consumidor, inbound adapter, application layer, domain, outbound ports y adapters/proveedores; documentar flujos alternos y fallos. Reutilizar SEQ con enlace si corresponde.
 5. Para Brownfield distinguir comportamiento observado de comportamiento requerido; para Evolution registrar delta, compatibilidad y pruebas de regresión.
@@ -33,4 +33,4 @@ Cada funcionalidad de alcance tiene FDT; ninguna referencia obligatoria sin reso
 - Escribir entregables especializados en la ruta asignada por el pathmap (`design/` o `codebase/<servicio>/`); reportar `document_type`, `output_path`, `pathmap_version` y evidencia de validación.
 - Una ruta diferente solo procede por instrucción explícita del usuario y debe quedar registrada en el ledger.
 - El orchestrator mantiene planes, gates y ledger bajo `.iap_kbm/microservice-api-design/runs/<run-id>/`.
-- Los Markdown generados requieren frontmatter conforme a `STD-OKF-001 v0.2.0-stable`, sin inventar tipos documentales aprobados.
+- Los Markdown generados requieren frontmatter conforme a `STD-OKF-001 v0.3.0-stable`, sin inventar tipos documentales aprobados.
