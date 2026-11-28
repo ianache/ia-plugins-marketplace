@@ -12,7 +12,7 @@ SCR, estándares corporativos, librerías Figma y restricciones de plataforma.
 design-system/atomic-component-catalog.md; design-system/design-tokens.md; design-system/platform-adaptation.md.
 
 - Cada documento conceptual contiene frontmatter OKF y se ubica bajo `design/ux-ui/<run-id>/`.
-- El estado del gate, aprobaciones y plan pertenecen a `.comsatel/ux-ui-design/runs/<run-id>/`.
+- El estado del gate, aprobaciones y plan pertenecen a `.iap_kbm/ux-ui-design/runs/<run-id>/`.
 
 ## Resultado de ejecución
 Informar al orchestrator: `skill`, `run_id`, `inputs`, `outputs`, `gate`, `issues`, `decision_requested`. Nunca declarar aprobado sin evidencia del aprobador.

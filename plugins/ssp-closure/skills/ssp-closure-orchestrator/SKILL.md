@@ -1,8 +1,8 @@
 ---
 name: ssp-closure-orchestrator
-description: Coordina el cierre de un SSP: agenda Review, estado del periodo, Retrospective, seguimiento de experimentos y readiness, manteniendo plan, resultados, gates y evidencia bajo .comsatel/ssp-closure/runs/<run-id>.
+description: Coordina el cierre de un SSP: agenda Review, estado del periodo, Retrospective, seguimiento de experimentos y readiness, manteniendo plan, resultados, gates y evidencia bajo .iap_kbm/ssp-closure/runs/<run-id>.
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
   author: "COMSATEL"
   type: "orchestrator"
 ---
@@ -21,7 +21,7 @@ Usar para coordinar actividades de cierre de un SSP/milestone existente: Sprint 
 
 1. Leer `assets/pathmap.json` y `assets/pathmap.md`; validar identificadores y alcance solicitado.
 2. Inicializar el run con `python scripts/workflow.py init <run-id> --root <workspace> --project-id <id> --ssp-id <ssp> --period <periodo>`.
-3. Crear/usar únicamente `.comsatel/ssp-closure/runs/<run-id>/` como raíz operativa. El workflow genera `run-manifest.json`, `execution-plan.json`, `gate-register.json`, `task-results/` y `evidence/`.
+3. Crear/usar únicamente `.iap_kbm/ssp-closure/runs/<run-id>/` como raíz operativa. El workflow genera `run-manifest.json`, `execution-plan.json`, `gate-register.json`, `task-results/` y `evidence/`.
 4. Enrutar las tareas de `execution-plan.json` y pasar entradas, referencias de fuentes, precondiciones, tipo/ruta OKF y gate correspondiente.
 5. Conservar los payloads de agenda, estado y readiness bajo `task-results/<task-id>/`; las propuestas y referencias de evidencia van bajo `evidence/<gate-id>/`. Los especialistas no editan plan ni gate-register.
 6. Consolidar datos verificados en un único `STR` por periodo y un único `CLS` por SSP, usando `skills/ssp-closure-orchestrator/templates/status-report.md` y los destinos del pathmap. La consolidación no puede inferir aceptaciones, mediciones o decisiones.
@@ -40,7 +40,7 @@ El alcance se selecciona por actividad (`sprint-review`, `sprint-retrospective`,
 
 - `STR` en `management/status-reports/`, un informe por periodo.
 - `CLS` en `management/closure/`, un cierre por SSP.
-- Registros de run y payloads operativos bajo `.comsatel/ssp-closure/runs/<run-id>/`. El workflow crea subdirectorios `task-results/T1..T5/` y `evidence/<GATE>/`.
+- Registros de run y payloads operativos bajo `.iap_kbm/ssp-closure/runs/<run-id>/`. El workflow crea subdirectorios `task-results/T1..T5/` y `evidence/<GATE>/`.
 
 ## Restricciones y limitaciones
 

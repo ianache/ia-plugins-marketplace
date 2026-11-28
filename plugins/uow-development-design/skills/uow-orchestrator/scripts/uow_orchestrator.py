@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Controlador fail-closed del workflow uow-development-design. Stdlib + PyYAML.
 
-Único escritor autorizado del estado operativo en .comsatel/uow-development-design/runs/:
+Único escritor autorizado del estado operativo en .iap_kbm/uow-development-design/runs/:
   plan.yaml, plan-status.yaml, tasks/<id>/task-status.yaml, events.jsonl, evidence/.
 No ejecuta agentes ni calcula calidad: decide si una tarea puede despacharse y registra el resultado
 de gates evaluados con gate_governance.decide(). Un YAML por sí solo no impide invocaciones fuera de

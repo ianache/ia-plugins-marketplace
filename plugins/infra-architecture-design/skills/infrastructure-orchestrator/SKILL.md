@@ -2,7 +2,7 @@
 name: infrastructure-orchestrator
 description: Entry point for infrastructure architecture work. Use when the user asks to design, assess, review, migrate or evolve infrastructure (cloud, on-premise or hybrid, covering topology, networking, Kubernetes, security, observability, DR, IaC and CI/CD, costs) for a greenfield, brownfield or evolution initiative. Plans the workflow, dispatches the six specialist skills, validates results, enforces human gates and recovers.
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 # infrastructure-orchestrator
 
@@ -28,10 +28,10 @@ Workflow ownership, planning, dispatch, validation, gating and recovery
 - `templates/gate-register-okf.md`
 
 ## Storage layout (mandatory)
-Every file the orchestrator owns lives under the base path `.comsatel/` (the `orchestrator_root` field of `assets/pathmap.json`), per STD-OKF-001 ("Ubicación y relación con el orchestrator"):
+Every file the orchestrator owns lives under the base path `.iap_kbm/` (the `orchestrator_root` field of `assets/pathmap.json`), per STD-OKF-001 ("Ubicación y relación con el orchestrator"):
 
 ```
-.comsatel/infra-architecture-design/runs/<run-id>/
+.iap_kbm/infra-architecture-design/runs/<run-id>/
     plan.json                    # authoritative plan (only workflow.py writes it)
     plan.json.events.jsonl       # event log
     task-results/                # task-result.yaml returned by each specialist

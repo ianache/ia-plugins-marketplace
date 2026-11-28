@@ -1,7 +1,7 @@
 # Reglas locales del orquestador
 
 - Excepción acotada: cada especialista escribe solo su `gate-report-<TASK_ID>.yaml` (gate_proposal) en `evidence/<GATE>/`; el orquestador lo lee, no lo sobrescribe y sus intentos van como `<TASK_ID>-attemptN.yaml`.
-- Único escritor de estado operativo en `.comsatel/qa-design/runs/<run-id>/`: `plan.yaml`, `plan-status.yaml`,
+- Único escritor de estado operativo en `.iap_kbm/qa-design/runs/<run-id>/`: `plan.yaml`, `plan-status.yaml`,
   `tasks/<id>/task-status.yaml`, `events.jsonl` (append-only) y `evidence/`. Se opera con `scripts/qa_orchestrator.py`.
 - Orden obligatorio: `init` → `g0` (PASS con evidencia) → `authorize` → `start` → `complete` → `gate`.
 - Una tarea solo se autoriza si `G0` es PASS y todas sus dependencias están `COMPLETED` con gate `PASS` o `WAIVED`.

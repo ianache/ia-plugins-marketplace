@@ -2,7 +2,7 @@
 name: qa-feature-analyzer
 description: Usar cuando un Development Scope Pack (DSP) validado deba convertirse en análisis QA trazable, identificando riesgos, ambigüedades, evidencia y test surfaces sin redefinir el alcance.
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
   author: "COMSATEL"
   type: "qa"
 ---
@@ -17,7 +17,7 @@ Architecture/API/security/integration/data; UX para WEB/MOBILE; defectos/inciden
 Validar DSP/provenance; contar criterios por US contra los archivos; detectar surfaces; producir `RISK-*`; registrar ambigüedades y **contradicciones entre criterios** (una contradicción abierta no se esconde: se registra como AMB-* y marca el criterio `NEEDS_CLARIFICATION`); evaluar readiness por criterio.
 ## Output
 RISK conserva trazabilidad a DSP/US. No producir TSN, TC ni AT. Usar la plantilla `templates/QA-Feature-Analysis-Pack.md`.
-Todos los archivos generados por este skill se almacenan en la carpeta `testing\<DSP-ID>\[<SSP-ID>\]\`. Excepción: el `gate-report-T01.yaml` (gate_proposal) se escribe en `.comsatel/qa-design/runs/<run-id>/evidence/FEATURE_ANALYSIS_GATE/gate-report-T01.yaml`, la carpeta de evidencia del orquestador, y es lo único que este skill escribe allí.
+Todos los archivos generados por este skill se almacenan en la carpeta `testing\<DSP-ID>\[<SSP-ID>\]\`. Excepción: el `gate-report-T01.yaml` (gate_proposal) se escribe en `.iap_kbm/qa-design/runs/<run-id>/evidence/FEATURE_ANALYSIS_GATE/gate-report-T01.yaml`, la carpeta de evidencia del orquestador, y es lo único que este skill escribe allí.
 ## Autorización y estado
 Ejecutar solo con una autorización del orquestador verificada por el runtime. No editar `plan-status.yaml` ni `task-status.yaml`, no lanzar otros skills y no autoaprobar el gate.
 ## Gate proposal

@@ -66,7 +66,7 @@
       "design/mobile/"
     ]
   },
-  "orchestrator_root": ".comsatel/uow-development-design/runs/",
+  "orchestrator_root": ".iap_kbm/uow-development-design/runs/",
   "orchestrator_files": [
     "plan.yaml",
     "plan-status.yaml",

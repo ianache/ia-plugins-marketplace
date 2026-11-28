@@ -3,8 +3,8 @@
   "skill": "web-design-orchestrator",
   "status": "awaiting_human_gate",
   "artifacts": [
-    ".comsatel/web-platform-design/runs/<run-id>/execution-plan.json",
-    ".comsatel/web-platform-design/runs/<run-id>/gate-register.json"
+    ".iap_kbm/web-platform-design/runs/<run-id>/execution-plan.json",
+    ".iap_kbm/web-platform-design/runs/<run-id>/gate-register.json"
   ],
   "gate": "G0-G6",
   "approved": false

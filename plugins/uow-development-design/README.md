@@ -5,7 +5,7 @@ Plugin de Claude Code que convierte una **User Story**, el **diseño de API** y 
 - **Versión:** 1.0.0 · **Autor:** COMSATEL
 - **Skills:** 1 orquestador y 6 especialistas.
 - **Modalidades:** `GREENFIELD`, `BROWNFIELD`, `EVOLUTION`.
-- **Salida:** `./management/uows/` (documentos OKF) y `.comsatel/uow-development-design/runs/` (estado operativo).
+- **Salida:** `./management/uows/` (documentos OKF) y `.iap_kbm/uow-development-design/runs/` (estado operativo).
 
 ## Qué es una UOW
 Un slice vertical de una US (API, datos y lógica de un comportamiento completo) que un solo developer con su agente puede completar. Una US puede dar una o varias UOW. La UOW **referencia** por ID y versión lo que producen los demás plugins (`US`, `DSP`, `SSP`, `FDT`, `API`, `LDM`, `PDM`, `DBM`, `HOF`, `WEB`, `MOB`, `HCB`, `ADR`); no lo copia ni lo redefine.
@@ -47,4 +47,4 @@ python skills/uow-orchestrator/scripts/uow_package.py build --root ./management/
 
 Los checks deterministas de cada gate: `python skills/<skill>/scripts/check_uow_package.py --root <dir> --profile <context|slice|binding|codebase|agent-plan|readiness|ready> [--uow UOW-001]`.
 
-Más detalle en [DOCUMENTACION.md](DOCUMENTACION.md). Estándar: `standards/STD-OKF-001-v0.1.0-stable.md` (los tipos `UOW`, `UCX`, `UCB`, `UCM`, `UAP` y `UWR` están aprobados en v0.1.0-stable).
+Más detalle en [DOCUMENTACION.md](DOCUMENTACION.md). Estándar: `standards/STD-OKF-001-v0.2.0-stable.md` (los tipos `UOW`, `UCX`, `UCB`, `UCM`, `UAP` y `UWR` están aprobados en v0.2.0-stable).

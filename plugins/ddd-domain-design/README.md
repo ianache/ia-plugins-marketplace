@@ -17,13 +17,13 @@ Invoke `/ddd-domain-design:ddd-design-orchestrator` (plugin name is defined in `
 
 ## Local workflow CLI
 ```bash
-python scripts/workflow.py init .comsatel/ddd-domain-design/runs/RUN-001 --scope DSP-001 --workspace .
-# Edit .comsatel/ddd-domain-design/runs/RUN-001/scope-manifest.yaml with verified approved sources
-python scripts/workflow.py check .comsatel/ddd-domain-design/runs/RUN-001
-python scripts/workflow.py approve-gate .comsatel/ddd-domain-design/runs/RUN-001 --gate G0 --actor 'human:reviewer' --evidence 'approval-reference'
-python scripts/workflow.py transition .comsatel/ddd-domain-design/runs/RUN-001 --task T01 --to READY --actor orchestrator --reason 'G0 approved'
-python scripts/workflow.py status .comsatel/ddd-domain-design/runs/RUN-001
-python scripts/workflow.py validate-contract .comsatel/ddd-domain-design/runs/RUN-001/artifacts/domain-design-contract.yaml --run .comsatel/ddd-domain-design/runs/RUN-001
+python scripts/workflow.py init .iap_kbm/ddd-domain-design/runs/RUN-001 --scope DSP-001 --workspace .
+# Edit .iap_kbm/ddd-domain-design/runs/RUN-001/scope-manifest.yaml with verified approved sources
+python scripts/workflow.py check .iap_kbm/ddd-domain-design/runs/RUN-001
+python scripts/workflow.py approve-gate .iap_kbm/ddd-domain-design/runs/RUN-001 --gate G0 --actor 'human:reviewer' --evidence 'approval-reference'
+python scripts/workflow.py transition .iap_kbm/ddd-domain-design/runs/RUN-001 --task T01 --to READY --actor orchestrator --reason 'G0 approved'
+python scripts/workflow.py status .iap_kbm/ddd-domain-design/runs/RUN-001
+python scripts/workflow.py validate-contract .iap_kbm/ddd-domain-design/runs/RUN-001/artifacts/domain-design-contract.yaml --run .iap_kbm/ddd-domain-design/runs/RUN-001
 ```
 
 `approve-gate` records a human approval claim but does not verify identity. Never invoke without explicit approval. Workflow scripts are advisory/local, not concurrency-safe. Gate ordering is G0 scope, G1 context boundaries, G2 tactical/event model, G3 contracts, G4 handoff. The baseline DAG can be customized before G0, and should be checked after changes.
@@ -47,4 +47,4 @@ Actualización v0.4.0: catálogo AGG/VO/EVT aprobado; plantillas y validación d
 
 ## Output Pathmap (pathmap_version 1.0.0)
 
-El orchestrator consulta `assets/pathmap.md`/`assets/pathmap.json` en G0 y transmite rutas absolutas derivadas de `workspace_root` a cada skill. Los artefactos de dominio van a `./architecture/` por tipo; los registros operativos a `.comsatel/ddd-domain-design/runs/<run-id>/`. Ejemplo: `python scripts/workflow.py init <workspace>/.comsatel/ddd-domain-design/runs/RUN-001 --scope DSP-001 --workspace <workspace>`. Los gates siguen sujetos a aprobación humana.
+El orchestrator consulta `assets/pathmap.md`/`assets/pathmap.json` en G0 y transmite rutas absolutas derivadas de `workspace_root` a cada skill. Los artefactos de dominio van a `./architecture/` por tipo; los registros operativos a `.iap_kbm/ddd-domain-design/runs/<run-id>/`. Ejemplo: `python scripts/workflow.py init <workspace>/.iap_kbm/ddd-domain-design/runs/RUN-001 --scope DSP-001 --workspace <workspace>`. Los gates siguen sujetos a aprobación humana.

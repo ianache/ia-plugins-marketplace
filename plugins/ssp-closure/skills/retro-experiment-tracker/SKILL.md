@@ -2,7 +2,7 @@
 name: retro-experiment-tracker
 description: Convertir acciones de mejora aprobadas en payloads de issues de GitLab y seguir sus referencias, exigiendo dueño, métrica y fecha de cierre.
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
   author: "COMSATEL"
   type: "specialist"
 ---
@@ -20,7 +20,7 @@ Invocar solo para acciones acordadas explícitamente durante una retrospectiva. 
 ## Procedimiento
 
 1. Validar los tres campos obligatorios y la evidencia del acuerdo.
-2. Preparar un payload de issue por experimento en `.comsatel/ssp-closure/runs/<run-id>/task-results/T4/`.
+2. Preparar un payload de issue por experimento en `.iap_kbm/ssp-closure/runs/<run-id>/task-results/T4/`.
 3. Crear issues únicamente con autorización explícita y una integración autenticada disponible; si no, devolver payloads listos para publicación y marcar `NOT_PUBLISHED`.
 4. Registrar IID/URL/estado devuelto, o motivo del bloqueo, como evidencia operativa.
 5. Emitir `RETRO_TRACKER_GATE` con checks por experimento y referencias.

@@ -34,7 +34,7 @@
     "on_missing_codebase_service": "Solicitar al humano la carpeta del servicio dentro de codebase/ y pasarla con init --codebase-service <carpeta>; no inventar la ruta.",
     "note": "El diseño (api-integration-design.md) va en el tipo API; este bloque solo fija dónde se escribe el contrato OpenAPI."
   },
-  "orchestrator_root": ".comsatel/microservice-api-design/runs/",
+  "orchestrator_root": ".iap_kbm/microservice-api-design/runs/",
   "notes": {
     "C4": "Siempre en codebase/<servicio>/docs/; exige que exista codebase/<servicio> (misma regla que openapi.on_missing_codebase_service).",
     "service_placeholder": "{service} es el id del microservicio (init --service); {codebase_service} es la carpeta bajo codebase/ (por defecto el mismo id)."

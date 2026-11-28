@@ -1,4 +1,4 @@
-# Destino: .comsatel/qa-design/runs/<run-id>/evidence/<GATE>/gate-report-<TASK_ID>.yaml (carpeta de evidencia del orquestador; no se guarda en testing\)
+# Destino: .iap_kbm/qa-design/runs/<run-id>/evidence/<GATE>/gate-report-<TASK_ID>.yaml (carpeta de evidencia del orquestador; no se guarda en testing\)
 # Plantilla común de gate-report de los skills especialistas de qa-design. Los checks salen de resources/gates/<GATE>.yaml del skill productor.
 schema_version: "1.1"
 gate: <GATE>

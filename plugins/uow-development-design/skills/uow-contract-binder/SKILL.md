@@ -2,7 +2,7 @@
 name: uow-contract-binder
 description: "Usar cuando una UOW deba enlazarse con las operaciones API y los objetos de datos exactos (tablas, migraciones) que debe implementar, verificando que los contratos existen, están versionados y son coherentes entre API y BD, sin inventar nada."
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
   author: "COMSATEL"
   type: "development"
 ---
@@ -22,5 +22,5 @@ Enlaza una UOW con los contratos que debe implementar o consumir. **Solo enlaza 
 ## Autorización y estado
 Ejecutar solo con una autorización del orquestador verificada por el runtime. No editar `plan-status.yaml` ni `task-status.yaml`, no lanzar otros skills y no autoaprobar el gate.
 ## Gate proposal
-Entregar `gate_proposal` con los checks de `resources/gates/BINDING_GATE.yaml` (`{id, result, evidence_ref}`). Sin evidencia: `UNCERTAIN` o `FAIL`. El skill nunca emite `decision`/`PASS`; lo decide el orquestador. Sin PASS parcial. El `gate-report-T03.yaml` se escribe en `.comsatel/uow-development-design/runs/evidence/BINDING_GATE/` y es lo único que este skill escribe allí.
+Entregar `gate_proposal` con los checks de `resources/gates/BINDING_GATE.yaml` (`{id, result, evidence_ref}`). Sin evidencia: `UNCERTAIN` o `FAIL`. El skill nunca emite `decision`/`PASS`; lo decide el orquestador. Sin PASS parcial. El `gate-report-T03.yaml` se escribe en `.iap_kbm/uow-development-design/runs/evidence/BINDING_GATE/` y es lo único que este skill escribe allí.
 

@@ -2,7 +2,7 @@
 name: af-requirements-orchestrator
 description: Planifica, coordina y controla los cinco skills de ingeniería de requisitos, sus contratos, dependencias, gates y handoff, preservando cobertura AF-101/102/103.
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # Requirements Engineering Orchestrator
@@ -12,7 +12,7 @@ Usar ante iniciativas de requisitos Greenfield, Brownfield o Evolution, o para r
 
 ## Responsabilidad
 1. Identificar escenario, alcance, fuentes y resultados requeridos.
-2. Crear `.comsatel/requirements-engineering/runs/<run-id>/` con plan, estado y gate-register.
+2. Crear `.iap_kbm/requirements-engineering/runs/<run-id>/` con plan, estado y gate-register.
 3. Seleccionar pasos según escenario y entregables solicitados, sin omitir precondiciones.
 4. Encargar trabajo al skill correspondiente; validar outputs contra `references/workflow-contract.md`.
 5. Detener dependientes cuando gate previo esté pendiente o bloqueado. No aprobar gates.
@@ -36,13 +36,13 @@ Los IDs de US son `RCP-NNN-US-NNN` (RCP de origen) y globalmente únicos. Las é
 READY, CONDITIONAL y NOT_READY son resultados técnicos; solo `approved: true` por humano autorizado habilita dependientes. No afirmar que un registro JSON autentica identidad. No commit/merge/publicación automática.
 
 ## Rutas
-Operativo: `.comsatel/requirements-engineering/runs/<run-id>/`. Entregables: `requirements/` en KB de producto, preservando rutas canónicas existentes, particularmente `requirements/context-packs/user-stories/`.
+Operativo: `.iap_kbm/requirements-engineering/runs/<run-id>/`. Entregables: `requirements/` en KB de producto, preservando rutas canónicas existentes, particularmente `requirements/context-packs/user-stories/`.
 
 ## Contrato de conformidad documental
 - Antes de entregar Markdown conceptual, ejecutar `python scripts/validate_okf.py <archivo.md>` desde la raíz del plugin (o el wrapper local `scripts/validate.py`).
 - El resultado de validación no equivale a aprobación humana ni a publicación. En `--publication`, rechazar tipos no aprobados y metadatos inválidos.
-- Aplicar STD-OKF-001 v0.1.0-stable como perfil objetivo; usar el catálogo aprobado de la versión vigente.
-- Para outputs operativos JSON/YAML en `.comsatel/`, usar contratos operativos; no forzar frontmatter OKF.
+- Aplicar STD-OKF-001 v0.2.0-stable como perfil objetivo; usar el catálogo aprobado de la versión vigente.
+- Para outputs operativos JSON/YAML en `.iap_kbm/`, usar contratos operativos; no forzar frontmatter OKF.
 
 ## Enrutamiento obligatorio por `assets/pathmap.md` (v1.5.0)
-Al iniciar G0, leer `assets/pathmap.md` y registrar versión en `.comsatel/requirements-engineering/runs/<run-id>/`. Para cada tarea, identificar `document_type` OKF, resolver `output_dir`, emitir contrato individual (`workspace_root`, `run_id`, `skill`, `document_type`, `output_dir`, `pathmap_version`, `override`, `gate`, `inputs`, `required_standard`) y entregarlo al skill especializado. Comprobar con `scripts/validate_pathmap.py` los manifiestos reales y el frontmatter antes de aprobar la salida técnica de G1–G6. Bloquear tipos desconocidos, divergencias y cambios no autorizados. Solo una instrucción explícita del usuario habilita una excepción registrada. No inferir aprobaciones humanas ni tipos documentales.
+Al iniciar G0, leer `assets/pathmap.md` y registrar versión en `.iap_kbm/requirements-engineering/runs/<run-id>/`. Para cada tarea, identificar `document_type` OKF, resolver `output_dir`, emitir contrato individual (`workspace_root`, `run_id`, `skill`, `document_type`, `output_dir`, `pathmap_version`, `override`, `gate`, `inputs`, `required_standard`) y entregarlo al skill especializado. Comprobar con `scripts/validate_pathmap.py` los manifiestos reales y el frontmatter antes de aprobar la salida técnica de G1–G6. Bloquear tipos desconocidos, divergencias y cambios no autorizados. Solo una instrucción explícita del usuario habilita una excepción registrada. No inferir aprobaciones humanas ni tipos documentales.

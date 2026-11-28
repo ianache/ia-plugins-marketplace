@@ -53,7 +53,7 @@ class KbQuestionResolverContract(unittest.TestCase):
 
     def test_outputs_stay_under_run_root(self):
         text = (SKILL / "SKILL.md").read_text(encoding="utf-8")
-        self.assertIn(".comsatel/kb-quality-consistency-assurance/runs/<run_id>/", text)
+        self.assertIn(".iap_kbm/kb-quality-consistency-assurance/runs/<run_id>/", text)
         self.assertIsNone(re.search(r"(^|[^.\w])comsatel/kb-qca", text))
 
     def test_orchestrator_declares_question_response_mode(self):

@@ -32,7 +32,7 @@ def test_workflow_scenario(scenario):
         p=subprocess.run([*cmd,*map(str,args)],capture_output=True,text=True)
         return p
     
-      ws=pathlib.Path(tmp)/scenario; run=ws/'.comsatel'/'microservice-api-design'/'runs'/'test'
+      ws=pathlib.Path(tmp)/scenario; run=ws/'.iap_kbm'/'microservice-api-design'/'runs'/'test'
       (ws/'codebase'/'tracking-svc').mkdir(parents=True)
       assert call('init',run,'--scope','DSP-001','--scenario',scenario,'--service','tracking-svc','--workspace-root',ws).returncode==0
       assert call('check',run).returncode==0
@@ -61,7 +61,7 @@ def test_workflow_scenario(scenario):
 def test_init_fallido_es_atomico():
     # D-02: un init que falla por falta de codebase/<servicio> no deja carpeta; el reintento con el mismo run-id funciona
     with tempfile.TemporaryDirectory() as tmp:
-        ws=pathlib.Path(tmp); run=ws/'.comsatel'/'microservice-api-design'/'runs'/'RUN-X'
+        ws=pathlib.Path(tmp); run=ws/'.iap_kbm'/'microservice-api-design'/'runs'/'RUN-X'
         args=[sys.executable,str(ROOT/'scripts/workflow.py'),'init',str(run),'--scope','DSP-001','--scenario','greenfield','--service','svc','--workspace-root',str(ws)]
         p=subprocess.run(args,capture_output=True,text=True)
         assert p.returncode!=0 and 'codebase/svc' in (p.stdout+p.stderr)
@@ -79,7 +79,7 @@ def test_rutas_documentadas_coinciden_con_el_plan():
     for f in (ROOT/'skills').glob('*/SKILL.md'):
         assert '(ruta exacta' not in f.read_text(encoding='utf-8'),f
     with tempfile.TemporaryDirectory() as tmp:
-        ws=pathlib.Path(tmp); (ws/'codebase'/'svc').mkdir(parents=True); run=ws/'.comsatel'/'microservice-api-design'/'runs'/'R'
+        ws=pathlib.Path(tmp); (ws/'codebase'/'svc').mkdir(parents=True); run=ws/'.iap_kbm'/'microservice-api-design'/'runs'/'R'
         p=subprocess.run([sys.executable,str(ROOT/'scripts/workflow.py'),'init',str(run),'--scope','D','--scenario','evolution','--service','svc','--workspace-root',str(ws)],capture_output=True,text=True)
         assert p.returncode==0,p.stderr
         plan=yaml.safe_load((run/'execution-plan.yaml').read_text())
@@ -90,7 +90,7 @@ def test_rutas_documentadas_coinciden_con_el_plan():
             assert rel in tabla,(rel,tabla)
         # D-10: EVT y C4 tienen tarea propia en los tres escenarios
         for sc in ('greenfield','brownfield','evolution'):
-            r2=ws/'.comsatel'/'microservice-api-design'/'runs'/sc
+            r2=ws/'.iap_kbm'/'microservice-api-design'/'runs'/sc
             assert subprocess.run([sys.executable,str(ROOT/'scripts/workflow.py'),'init',str(r2),'--scope','D','--scenario',sc,'--service','svc','--workspace-root',str(ws)],capture_output=True,text=True).returncode==0
             tipos={t['document_type'] for t in yaml.safe_load((r2/'execution-plan.yaml').read_text())['tasks']}
             assert {'EVT','C4'}<=tipos,(sc,tipos)
@@ -99,7 +99,7 @@ def test_rutas_documentadas_coinciden_con_el_plan():
 def test_approve_gate_exige_prefijo_human():
     # D-07: --actor sin prefijo human: se rechaza
     with tempfile.TemporaryDirectory() as tmp:
-        ws=pathlib.Path(tmp); (ws/'codebase'/'svc').mkdir(parents=True); run=ws/'.comsatel'/'microservice-api-design'/'runs'/'R'
+        ws=pathlib.Path(tmp); (ws/'codebase'/'svc').mkdir(parents=True); run=ws/'.iap_kbm'/'microservice-api-design'/'runs'/'R'
         base=[sys.executable,str(ROOT/'scripts/workflow.py')]
         assert subprocess.run([*base,'init',str(run),'--scope','D','--scenario','greenfield','--service','svc','--workspace-root',str(ws)],capture_output=True,text=True).returncode==0
         p=subprocess.run([*base,'approve-gate',str(run),'--gate','G0','--actor','reviewer','--evidence','MR-1'],capture_output=True,text=True)

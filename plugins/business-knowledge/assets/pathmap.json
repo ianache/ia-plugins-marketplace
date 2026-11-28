@@ -74,7 +74,7 @@
       "dir": "business/rules/"
     }
   },
-  "orchestrator_root": ".comsatel/business-knowledge/runs/",
+  "orchestrator_root": ".iap_kbm/business-knowledge/runs/",
   "indexed_types": [
     "BR",
     "TRM"

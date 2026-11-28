@@ -17,5 +17,5 @@ checks:
   required: true
 evidence:
   required: true
-  path: .comsatel/uow-development-design/runs/evidence/UOW_READY_GATE/
+  path: .iap_kbm/uow-development-design/runs/evidence/UOW_READY_GATE/
 note: El orquestador evalúa este gate con gate_governance.decide(); exige aprobación humana ligada al digest del paquete.

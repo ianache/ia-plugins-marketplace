@@ -2,7 +2,7 @@
 
 - [ ] Inputs y versiones identificados
 - [ ] Fuentes reales y afirmaciones clasificadas
-- [ ] Artefactos Markdown pasan validador STD-OKF-001 v0.1.0-stable
+- [ ] Artefactos Markdown pasan validador STD-OKF-001 v0.2.0-stable
 - [ ] Contradicciones, riesgos y preguntas abiertas visibles
 - [ ] Dependencias y decisiones humanas registradas
 - [ ] Cada ADR tiene diagrama Mermaid o "Visual: no aplica — <motivo>" aceptado por el arquitecto
@@ -14,4 +14,4 @@
 - [ ] Aprobación humana documentada; nunca inferida del script
 
 ## Política de rutas
-Consultar `assets/pathmap.md` de la raíz del plugin: entregables especializados en `./architecture/` (ADR `adrs/`, ASR `asrs/`); solo el orchestrator escribe control en `.comsatel/architecture-design/runs/<run-id>/`. Overrides únicamente por instrucción explícita.
+Consultar `assets/pathmap.md` de la raíz del plugin: entregables especializados en `./architecture/` (ADR `adrs/`, ASR `asrs/`); solo el orchestrator escribe control en `.iap_kbm/architecture-design/runs/<run-id>/`. Overrides únicamente por instrucción explícita.

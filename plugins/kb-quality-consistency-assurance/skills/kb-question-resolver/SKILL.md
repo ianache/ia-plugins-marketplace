@@ -2,7 +2,7 @@
 name: kb-question-resolver
 description: "Responder preguntas del agente explorando la KB, proponer respuestas candidatas y evaluar el impacto de la respuesta del HIL antes de aplicarla. Usar cuando se requiera responder una pregunta del agente sobre la KB, comparar respuestas candidatas o evaluar impacto de una decisión humana en un workflow de aseguramiento de KB (palabras clave: pregunta, HIL, respuesta, impacto, consistencia)."
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 # kb-question-resolver
 
@@ -33,7 +33,7 @@ Si falta una entrada, se registra como `BLOCKED` con el motivo. No se inventa ev
 - Fase 2: `answer-candidates.yaml`.
 - Fase 3: `answer-impact-report.md` (documento Markdown con frontmatter OKF y tipo aprobado en STD-OKF-001 vigente) y `answer-impact-gate.yaml` (registro operativo, sin `type`).
 
-Todos los artefactos se guardan en `.comsatel/kb-quality-consistency-assurance/runs/<run_id>/questions/<question_id>/`. Los registros operativos los mantiene el orquestador según `references/contract.md`.
+Todos los artefactos se guardan en `.iap_kbm/kb-quality-consistency-assurance/runs/<run_id>/questions/<question_id>/`. Los registros operativos los mantiene el orquestador según `references/contract.md`.
 
 ## Reglas obligatorias
 - Respetar la fuente de verdad Git; MCP y WebDAV son vistas de lectura, no fuentes autoritativas.
@@ -44,7 +44,7 @@ Todos los artefactos se guardan en `.comsatel/kb-quality-consistency-assurance/r
 - Fail-closed: sin evidencia, el resultado es `UNCERTAIN` o `NOT_READY`, nunca `READY_FOR_APPROVAL`.
 - No alterar archivos gobernados, no hacer commit, merge, MR ni publicación.
 - Este skill no lanza otros skills ni edita el plan ni el registro de gates.
-- Tratar `STD-OKF-001` como perfil corporativo versionado; la copia vigente es `standards/STD-OKF-001-v0.1.0-stable.md`.
+- Tratar `STD-OKF-001` como perfil corporativo versionado; la copia vigente es `standards/STD-OKF-001-v0.2.0-stable.md`.
 
 ## Recursos
 - `references/contract.md`

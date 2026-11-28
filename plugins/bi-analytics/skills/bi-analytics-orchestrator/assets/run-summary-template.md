@@ -1,6 +1,6 @@
 # BI Analytics run summary
 
-> Operational orchestrator record. This is not an OKF document and has no `type`. Save it as `.comsatel/bi-analytics/runs/<run-id>/run-summary.md`.
+> Operational orchestrator record. This is not an OKF document and has no `type`. Save it as `.iap_kbm/bi-analytics/runs/<run-id>/run-summary.md`.
 
 ## Run identity
 

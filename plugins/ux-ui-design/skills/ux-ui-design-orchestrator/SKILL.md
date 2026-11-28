@@ -2,7 +2,7 @@
 name: ux-ui-design-orchestrator
 description: Usar cuando se necesite coordinar el workflow ux/ui y sus gates g0–g6 en el proceso UX/UI gobernado de COMSATEL; coordinar con el orchestrator y aprobación humana G0–G6.
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 # ux-ui-design-orchestrator
 
@@ -22,7 +22,7 @@ Coordinar el workflow UX/UI y sus gates G0–G6. Ejecutar: planificar, activar s
 ## Contrato
 **Entradas:** solicitud de diseño, escenario, fuentes, roles aprobadores.
 
-**Salidas:** .comsatel/ux-ui-design/runs/<run-id>/plan.yaml; .comsatel/ux-ui-design/runs/<run-id>/gate-register.json. Salvo los archivos operativos del orchestrator, guardar bajo `design/ux-ui/<run-id>/`.
+**Salidas:** .iap_kbm/ux-ui-design/runs/<run-id>/plan.yaml; .iap_kbm/ux-ui-design/runs/<run-id>/gate-register.json. Salvo los archivos operativos del orchestrator, guardar bajo `design/ux-ui/<run-id>/`.
 
 ## Ejecución
 1. Leer `references/contract.md`, `references/technical-guidance.md` y las fuentes existentes.
@@ -33,9 +33,9 @@ Coordinar el workflow UX/UI y sus gates G0–G6. Ejecutar: planificar, activar s
 6. Informar al orchestrator rutas, cambios, riesgos, evidencias y dependencias posteriores.
 
 ## Restricciones
-- Gestionar plan, gates, evidencias y estado exclusivamente en `.comsatel/ux-ui-design/runs/<run-id>/`.
-- Producir documentos con STD-OKF-001 v0.1.0-stable; nunca inventar `verified`, fuentes, aprobación o acceso a Figma/Stitch/Claude Design.
-- Tipos UXR/FLW/SCR/CMP/TKN/HOF están **aprobados** en STD-OKF-001 v0.1.0-stable.
+- Gestionar plan, gates, evidencias y estado exclusivamente en `.iap_kbm/ux-ui-design/runs/<run-id>/`.
+- Producir documentos con STD-OKF-001 v0.2.0-stable; nunca inventar `verified`, fuentes, aprobación o acceso a Figma/Stitch/Claude Design.
+- Tipos UXR/FLW/SCR/CMP/TKN/HOF están **aprobados** en STD-OKF-001 v0.2.0-stable.
 - El diseño es multiplataforma; Web y Mobile realizan el mapeo técnico posterior.
 - Si hay contradicción de fuentes o falta evidencia crítica, registrar pregunta abierta y bloquear gate.
 

@@ -2,9 +2,9 @@
 name: architecture-conformance-assessor
 description: Use when reglas de conformidad, evidencias, fitness y drift is required
   in a governed architecture workflow; consumes evidence and produces traceable architecture
-  artifacts under STD-OKF-001 v0.1.0-stable.
+  artifacts under STD-OKF-001 v0.2.0-stable.
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # architecture-conformance-assessor
@@ -22,7 +22,7 @@ Reglas de conformidad, evidencias, fitness y drift. No asumir aprobación, no in
 2. Inspeccionar las capacidades originales listadas abajo y ejecutar sus procedimientos especializados según el escenario, sin omitir criterios de aceptación.
 3. Separar FACT / INFERENCE / ASSUMPTION / UNKNOWN, con procedencia trazable.
 4. Generar entregables conceptuales en `architecture/`; utilizar `templates/okf-artifact.md` para cada Markdown conceptual.
-5. Registrar decisiones operativas, tareas y evidencias de gate en `.comsatel/architecture-design/runs/<run-id>/`.
+5. Registrar decisiones operativas, tareas y evidencias de gate en `.iap_kbm/architecture-design/runs/<run-id>/`.
 6. Ejecutar `scripts/validate.py` sobre los Markdown; detener publicación ante incumplimientos.
 7. Solicitar revisión humana de G4; el skill no se autoaprueba.
 

@@ -3,7 +3,7 @@
 - Gate de cierre: G3 (gate de entrada: G2)
 - Inputs: `SSP` con gate G2 aprobado, User Stories OKF aprobadas, configuración de producto-proyecto de GitLab y `GITLAB_PAT` en el entorno (solo se verifica que exista; nunca se imprime ni se guarda).
 - Precondición: insumos autorizados, con versión y provenance; gate previo aprobado.
-- Outputs: resultado estructurado de publicación devuelto al orchestrator en `.comsatel/project-management/runs/<run-id>/`.
+- Outputs: resultado estructurado de publicación devuelto al orchestrator en `.iap_kbm/project-management/runs/<run-id>/`.
 - Postcondición: entregables con origen, preguntas abiertas y owners.
 - Readiness: READY / CONDITIONAL / NOT_READY.
 - Evidence: fuente, ubicación, fecha o versión, clasificación, confianza, owner.

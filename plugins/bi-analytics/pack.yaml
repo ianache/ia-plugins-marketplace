@@ -15,7 +15,7 @@ skills:
 - name: bi-analytics-orchestrator
   role: orchestrator
   description: Planifica, coordina y controla los seis skills de BI y analítica, sus
-    contratos, dependencias, gates y entregables de dominio bajo ./bi; la gestion operativa de cada ejecucion vive en .comsatel/bi-analytics/runs/<run-id>.
+    contratos, dependencias, gates y entregables de dominio bajo ./bi; la gestion operativa de cada ejecucion vive en .iap_kbm/bi-analytics/runs/<run-id>.
 - name: bi-decision-context-analyst
   role: specialist
   description: Define preguntas de negocio, decisiones soportadas, audiencias y alcance

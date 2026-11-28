@@ -1,4 +1,4 @@
-# COMSATEL Infrastructure Plugin v1.4.0
+# COMSATEL Infrastructure Plugin v0.2.0
 
 Seven Skills: one orchestrator (user entry point) and six specialists (dispatched only by the orchestrator). Self-contained assets, templates, scripts, resources, examples. Modes greenfield, brownfield, evolution. Corporate OKF draft standard is not a stable approval.
 

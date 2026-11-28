@@ -3,7 +3,7 @@
   "plugin": "web-platform-design",
   "workspace_relative": true,
   "deliverable_root": "design/web/{run_id}/",
-  "orchestrator_root": ".comsatel/web-platform-design/runs/",
+  "orchestrator_root": ".iap_kbm/web-platform-design/runs/",
   "output_files": {
     "as-is/application-inventory.md": "web-application-reconstruction-analyzer",
     "as-is/architecture.md": "web-application-reconstruction-analyzer",

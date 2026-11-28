@@ -2,12 +2,12 @@
 name: qa-sdlc-orchestrator
 description: Usar para planificar, controlar y reanudar un workflow QA completo sobre un DSP, resolviendo contratos, gates fail-closed, dependencias, paralelismo, intervención humana y publicación de Test Cases en GitLab sin ejecutar lógica QA de dominio.
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
   author: "COMSATEL"
   type: "qa"
 ---
 # QA SDLC Orchestrator
-Planner + execution controller. **Único escritor** del estado operativo en `.comsatel/qa-design/runs/<run-id>/` (`plan.yaml`, `plan-status.yaml`, `tasks/<id>/task-status.yaml`, `events.jsonl`, `evidence/`). Excepción acotada: los especialistas escriben solo su `gate-report-<TASK_ID>.yaml` (gate_proposal) en `evidence/<GATE>/`; el orquestador no lo sobrescribe y registra sus intentos como `<TASK_ID>-attemptN.yaml`. No ejecuta lógica QA especializada. Lee `resources/orchestration.md`.
+Planner + execution controller. **Único escritor** del estado operativo en `.iap_kbm/qa-design/runs/<run-id>/` (`plan.yaml`, `plan-status.yaml`, `tasks/<id>/task-status.yaml`, `events.jsonl`, `evidence/`). Excepción acotada: los especialistas escriben solo su `gate-report-<TASK_ID>.yaml` (gate_proposal) en `evidence/<GATE>/`; el orquestador no lo sobrescribe y registra sus intentos como `<TASK_ID>-attemptN.yaml`. No ejecuta lógica QA especializada. Lee `resources/orchestration.md`.
 ## Required
 objective, DSP id/versión/ruta, gitlab_id, surfaces, available_artifacts y decisiones upstream. Para publicar: `GITLAB_PAT` solo en runtime, `kb_local_path` y `kb_gitlab_url` por TC.
 ## Canonical entities

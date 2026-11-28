@@ -9,7 +9,7 @@ description: >
   el DS a los productos". No construye pantallas de producto (usa flujo-producto) ni audita
   tokens (usa comsatel-design-system).
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # Flujo del Design System

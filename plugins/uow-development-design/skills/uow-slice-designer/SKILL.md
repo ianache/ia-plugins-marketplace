@@ -2,7 +2,7 @@
 name: uow-slice-designer
 description: "Usar cuando un UCX aprobado deba partirse en una o más Unidades de Trabajo (slice vertical por US) que un solo developer con su agente pueda completar, con alcance, límites, dependencias, criterios cubiertos y dimensión."
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
   author: "COMSATEL"
   type: "development"
 ---
@@ -22,5 +22,5 @@ Una `UOW` por slice (plantilla `templates/UOW-OKF.md`) con: objetivo, alcance (q
 ## Autorización y estado
 Ejecutar solo con una autorización del orquestador verificada por el runtime. No editar `plan-status.yaml` ni `task-status.yaml`, no lanzar otros skills y no autoaprobar el gate.
 ## Gate proposal
-Entregar `gate_proposal` con los checks de `resources/gates/SLICE_GATE.yaml` (`{id, result, evidence_ref}`). Sin evidencia: `UNCERTAIN` o `FAIL`. El skill nunca emite `decision`/`PASS`; lo decide el orquestador. Sin PASS parcial. El `gate-report-T02.yaml` se escribe en `.comsatel/uow-development-design/runs/evidence/SLICE_GATE/` y es lo único que este skill escribe allí.
+Entregar `gate_proposal` con los checks de `resources/gates/SLICE_GATE.yaml` (`{id, result, evidence_ref}`). Sin evidencia: `UNCERTAIN` o `FAIL`. El skill nunca emite `decision`/`PASS`; lo decide el orquestador. Sin PASS parcial. El `gate-report-T02.yaml` se escribe en `.iap_kbm/uow-development-design/runs/evidence/SLICE_GATE/` y es lo único que este skill escribe allí.
 

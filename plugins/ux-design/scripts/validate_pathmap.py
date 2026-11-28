@@ -9,7 +9,7 @@ PLUGIN = Path(__file__).resolve().parents[1]
 def main() -> int:
     try:
         pathmap = json.loads((PLUGIN / "assets/pathmap.json").read_text(encoding="utf-8-sig"))
-        standard = (PLUGIN / "standards/STD-OKF-001-v0.1.0-stable.md").read_text(encoding="utf-8-sig")
+        standard = (PLUGIN / "standards/STD-OKF-001-v0.2.0-stable.md").read_text(encoding="utf-8-sig")
         approved = set(re.findall(r"(?m)^\| `?([A-Z]{2,5})`? \|", standard))
         mapped = set(pathmap["document_types"])
         for role, mapping in pathmap["catalog_role_routes"].items():
@@ -20,8 +20,8 @@ def main() -> int:
             raise ValueError(f"tipos no registrados en STD-OKF-001: {sorted(mapped - approved)}")
         if set(pathmap["approved_types"]) != mapped or len(pathmap["approved_types"]) != len(set(pathmap["approved_types"])):
             raise ValueError("approved_types y rutas documentales no coinciden")
-        if pathmap["operational_artifacts"]["orchestrator_root"] != ".comsatel/ux-design/runs/":
-            raise ValueError("orchestrator_root debe ser .comsatel/ux-design/runs/")
+        if pathmap["operational_artifacts"]["orchestrator_root"] != ".iap_kbm/ux-design/runs/":
+            raise ValueError("orchestrator_root debe ser .iap_kbm/ux-design/runs/")
         for doc_type, folder in pathmap["document_types"].items():
             if not folder.startswith("design/") or not folder.endswith("/"):
                 raise ValueError(f"ruta canónica inválida para {doc_type}: {folder}")

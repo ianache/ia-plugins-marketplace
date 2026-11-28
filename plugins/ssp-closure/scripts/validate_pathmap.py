@@ -17,8 +17,8 @@ def main() -> int:
             raise ValueError(f"tipo no aprobado o faltante: {sorted(types)}")
         if set(data["artifacts"]) != types:
             raise ValueError("cada tipo debe tener una entrada artifacts")
-        if data["operational_artifacts"]["orchestrator_root"] != ".comsatel/ssp-closure/runs/":
-            raise ValueError("orchestrator_root debe usar la ruta .comsatel canónica")
+        if data["operational_artifacts"]["orchestrator_root"] != ".iap_kbm/ssp-closure/runs/":
+            raise ValueError("orchestrator_root debe usar la ruta .iap_kbm canónica")
         for doc_type, folder in data["document_types"].items():
             if not folder.startswith("management/") or not folder.endswith("/"):
                 raise ValueError(f"ruta canónica inválida para {doc_type}: {folder}")

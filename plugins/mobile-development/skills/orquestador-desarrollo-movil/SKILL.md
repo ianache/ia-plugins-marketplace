@@ -10,7 +10,7 @@ description: >
   plugin mobile-application-design), no es para web ni Angular (usa orquestador-desarrollo) y no
   gestiona épicas ni Notion.
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # Orquestador de desarrollo móvil — Comsatel Flotas

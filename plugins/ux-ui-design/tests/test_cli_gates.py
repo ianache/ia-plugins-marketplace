@@ -13,7 +13,7 @@ def call(ws, *args, ok=True):
 
 class CliGatesTest(unittest.TestCase):
     def run_dir(self, ws):
-        return Path(ws) / '.comsatel/ux-ui-design/runs/r1'
+        return Path(ws) / '.iap_kbm/ux-ui-design/runs/r1'
 
     def test_escenario_sin_distinguir_mayusculas_y_modo_anterior(self):
         # D-12(a); el modo anterior `workflow.py <run-id>` sigue funcionando

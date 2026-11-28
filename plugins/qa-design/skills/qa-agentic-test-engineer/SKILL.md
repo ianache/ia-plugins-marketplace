@@ -2,7 +2,7 @@
 name: qa-agentic-test-engineer
 description: Usar cuando un QA Test Design Pack aprobado y Development Context deban convertirse en Test Execution Plan, harness, tests automatizados, ejecuciones y evidencia por test surface.
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
   author: "COMSATEL"
   type: "qa"
 ---
@@ -13,7 +13,7 @@ Definir **HOW to implement/execute** los TC aprobados, una tarea por test surfac
 QTD aprobado (TEST_DESIGN_REVIEW_GATE en PASS), Development Context Pack, DSP y la surface asignada.
 ## Output
 `QTE` (Engineering Pack): `test-execution-plan.md`, `test-data-generation-plan.md`, `test-data-manifest.yaml`, `test-data/{datasets,fixtures,scripts}/` (TDA), `automated-tests/AT-*`, `executions/EXEC-*`, `evidence/EVD-*`, `gate-report`; condicional a `AUTOMATED_CICD`: `cicd/ci-test-execution.yaml` y fragments/templates de `.gitlab-ci.yml`. Plantillas en `templates/`.
-Todos los archivos generados por este skill se almacenan en la carpeta `testing\<DSP-ID>\[<SSP-ID>\]\`. Excepción: el `gate-report-T05-<SURFACE>.yaml` (gate_proposal) se escribe en `.comsatel/qa-design/runs/<run-id>/evidence/TEST_ENGINEERING_GATE/gate-report-T05-<SURFACE>.yaml`, la carpeta de evidencia del orquestador, y es lo único que este skill escribe allí.
+Todos los archivos generados por este skill se almacenan en la carpeta `testing\<DSP-ID>\[<SSP-ID>\]\`. Excepción: el `gate-report-T05-<SURFACE>.yaml` (gate_proposal) se escribe en `.iap_kbm/qa-design/runs/<run-id>/evidence/TEST_ENGINEERING_GATE/gate-report-T05-<SURFACE>.yaml`, la carpeta de evidencia del orquestador, y es lo único que este skill escribe allí.
 ## Rules
 - `TC-*` es la especificación verificable; `AT-*` es una implementación opcional de un TC aprobado y referencia exactamente un TC primario.
 - Un TC manual se ejecuta sin AT. No automatizar un TSN directamente. Resolver framework desde el contexto.

@@ -48,5 +48,5 @@
       "skill": "mgt-release-closure-auditor"
     }
   },
-  "orchestrator_root": ".comsatel/project-management/runs/"
+  "orchestrator_root": ".iap_kbm/project-management/runs/"
 }

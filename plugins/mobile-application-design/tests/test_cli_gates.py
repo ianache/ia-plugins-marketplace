@@ -13,7 +13,7 @@ def call(ws, *args, ok=True):
 
 class CliGatesTest(unittest.TestCase):
     def run_dir(self, ws):
-        return Path(ws) / '.comsatel/mobile-application-design/runs/r1'
+        return Path(ws) / '.iap_kbm/mobile-application-design/runs/r1'
 
     def test_escenario_sin_distinguir_mayusculas(self):
         # D-12(a)

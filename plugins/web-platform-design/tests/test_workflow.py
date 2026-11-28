@@ -6,14 +6,14 @@ class WorkflowTest(unittest.TestCase):
   self.assertEqual(p.returncode==0,ok,p.stdout+p.stderr);return p
  def fill_scope(self,w):
   import yaml
-  f=w/'.comsatel/web-platform-design/runs/r1/scope-manifest.yaml';m=yaml.safe_load(f.read_text(encoding='utf-8'))
+  f=w/'.iap_kbm/web-platform-design/runs/r1/scope-manifest.yaml';m=yaml.safe_load(f.read_text(encoding='utf-8'))
   m['sources']=['DSP-001'];m['missing_sources']=[];f.write_text(yaml.safe_dump(m),encoding='utf-8')
  def test_init_crea_scope_manifest_y_g0_lo_exige(self):
   # D-13: init crea el manifiesto; G0 exige sources completas
   import yaml
   with tempfile.TemporaryDirectory() as td:
    w=pathlib.Path(td);self.call(w,'init','--scenario','greenfield')
-   m=yaml.safe_load((w/'.comsatel/web-platform-design/runs/r1/scope-manifest.yaml').read_text(encoding='utf-8'))
+   m=yaml.safe_load((w/'.iap_kbm/web-platform-design/runs/r1/scope-manifest.yaml').read_text(encoding='utf-8'))
    self.assertEqual(m['sources'],[]);self.assertTrue(m['missing_sources'])
    p=self.call(w,'approve','--gate','G0','--actor','human:x','--evidence','e',ok=False);self.assertIn('sources',p.stderr+p.stdout)
    self.fill_scope(w);self.call(w,'approve','--gate','G0','--actor','human:x','--evidence','e')
@@ -30,7 +30,7 @@ class WorkflowTest(unittest.TestCase):
     self.fill_scope(w)
     self.call(w,'approve','--gate','G0','--actor','human:reviewer','--evidence','scope-reviewed')
     import json
-    s=json.loads((w/'.comsatel/web-platform-design/runs/r1/state.json').read_text());tasks=list(s['tasks'])
+    s=json.loads((w/'.iap_kbm/web-platform-design/runs/r1/state.json').read_text());tasks=list(s['tasks'])
     for t in tasks:
      self.call(w,'start','--task',t)
      ev=w/'design/web/r1'/f'{t}.md';ev.write_text('evidence')

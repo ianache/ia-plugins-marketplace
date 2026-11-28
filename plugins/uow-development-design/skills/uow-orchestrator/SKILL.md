@@ -2,12 +2,12 @@
 name: uow-orchestrator
 description: "Usar para planificar, controlar y reanudar la conversión de una User Story, el diseño de API y el diseño de BD en Unidades de Trabajo (UOW) asignables a un developer con agente IA, con gates fail-closed, intervención humana y aprobación del paquete ligada a su digest, sin diseñar ni redactar el contenido de la UOW."
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
   author: "COMSATEL"
   type: "development"
 ---
 # UOW Orchestrator
-Planner + execution controller. **Único escritor** del estado operativo en `.comsatel/uow-development-design/runs/` (`plan.yaml`, `plan-status.yaml`, `tasks/<id>/task-status.yaml`, `events.jsonl`, `evidence/`). Excepción acotada: los especialistas escriben solo su `gate-report-<TASK_ID>.yaml` (gate_proposal) en `evidence/<GATE>/`. No diseña UOW, contratos ni planes de ejecución. Lee `resources/orchestration.md`.
+Planner + execution controller. **Único escritor** del estado operativo en `.iap_kbm/uow-development-design/runs/` (`plan.yaml`, `plan-status.yaml`, `tasks/<id>/task-status.yaml`, `events.jsonl`, `evidence/`). Excepción acotada: los especialistas escriben solo su `gate-report-<TASK_ID>.yaml` (gate_proposal) en `evidence/<GATE>/`. No diseña UOW, contratos ni planes de ejecución. Lee `resources/orchestration.md`.
 ## Required
 User Story (id, versión, ruta), objetivo, **modo** (`GREENFIELD`, `BROWNFIELD` o `EVOLUTION`) y, en Brownfield y Evolution, la línea base (`ref` y `commit`). Opcional: DSP o SSP de origen. Los demás insumos (FDT, contratos API, BD, UX, ADR, HCB) los reúne T01.
 ## Plan (DAG)

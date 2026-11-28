@@ -12,7 +12,7 @@ Seleccionar escenario, planificar tareas, controlar dependencias, registrar evid
 ## Método
 - Determinar escenario Greenfield, Brownfield o Evolution y aplicabilidad del skill.
 - Trazar cada decisión a su fuente y registrar versión/commit cuando exista.
-- Elaborar .comsatel/web-platform-design/runs/<run-id>/execution-plan.json y .comsatel/web-platform-design/runs/<run-id>/gate-register.json si aplican, con alternativas, trade-offs y riesgos.
+- Elaborar .iap_kbm/web-platform-design/runs/<run-id>/execution-plan.json y .iap_kbm/web-platform-design/runs/<run-id>/gate-register.json si aplican, con alternativas, trade-offs y riesgos.
 - Para MicroUIs evaluar BC, UX cohesion, team ownership, independent delivery, shared state, cross-context composition y costo de operación.
 - Comparar con modular monolith frontend antes de recomendar partición.
 - Prohibido cambiar especificaciones UX/UI o inventar aprobaciones.

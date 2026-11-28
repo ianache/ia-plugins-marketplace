@@ -31,9 +31,9 @@ python scripts/workflow.py status --root <workspace> --run-id RUN-001
 Cada tarea entra por el gate anterior al que cierra, y pasar a `NEEDS_REVIEW` o `DONE` exige el `output-manifest.json` del skill con su `producer` y `gate`. El actor de un gate debe ser `human:<nombre>`. El script valida orden y estructura; no autentica identidad ni aprueba nada por su cuenta.
 
 ## Archivos
-- Operativos: `.comsatel/architecture-design/runs/<run-id>/`
+- Operativos: `.iap_kbm/architecture-design/runs/<run-id>/`
 - Conceptuales OKF v0.2: `architecture/`
-- Estándar: `standards/STD-OKF-001-v0.1.0-stable.md`
+- Estándar: `standards/STD-OKF-001-v0.2.0-stable.md`
 
 ## Validación
 `python scripts/validate_okf.py <document.md>` valida frontmatter estructural. Los tipos de v1.3.0 están aprobados; `--allow-draft-types` se conserva solo por compatibilidad. Los templates contienen placeholders y **no deben publicarse sin completarlos**.
@@ -42,4 +42,4 @@ El validador no valida semántica, fuentes reales, Markdown links ni aprobación
 
 
 ## Routing policy v1.2.0
-See `assets/pathmap.md`. The orchestrator supplies a routing contract for each specialized output, creates `routing-contracts.json` under `.comsatel/architecture-design/runs/<run-id>/`, and rejects unmapped types. ADR/ASR folders are user-confirmed; C4/SEQ/API/DSP folders are proposed plugin conventions pending corporate pathmap review.
+See `assets/pathmap.md`. The orchestrator supplies a routing contract for each specialized output, creates `routing-contracts.json` under `.iap_kbm/architecture-design/runs/<run-id>/`, and rejects unmapped types. ADR/ASR folders are user-confirmed; C4/SEQ/API/DSP folders are proposed plugin conventions pending corporate pathmap review.

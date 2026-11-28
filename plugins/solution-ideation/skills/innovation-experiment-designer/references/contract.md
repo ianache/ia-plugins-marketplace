@@ -7,7 +7,7 @@
 - Para Brownfield/Evolution: baseline existente, owners, capacidades y restricciones conocidas; si faltan, registrar gap y no asumirlas.
 
 ## Output
-- `experiment-plan.md` con `type: SOL` cuando exista propuesta conceptual; mantener investigación cruda/brainstorming en `.comsatel/solution-ideation/runs/<run-id>/`.
+- `experiment-plan.md` con `type: SOL` cuando exista propuesta conceptual; mantener investigación cruda/brainstorming en `.iap_kbm/solution-ideation/runs/<run-id>/`.
 - `gate-evidence.json`: skill, gate, outcome, evidence_paths, issues, reviewer, approved (inicialmente false).
 - Referencias de trazabilidad: oportunidad → problema → ideas → concepto → hipótesis → decisión → handoff.
 

@@ -1,6 +1,6 @@
 {
   "name": "web-development",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Flujo de desarrollo de CL2 Flotas: un orquestador y cinco skills para cambiar el Design System, publicar productos, bajar las decisiones de UX a código y verificar con evidencia. Incluye el guardia de GitLab que impide fusionar, etiquetar, publicar o mostrar el token.",
   "skills": "./skills/",
   "author": {

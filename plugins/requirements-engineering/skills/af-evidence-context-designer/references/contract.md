@@ -11,4 +11,4 @@
 - Handoff: IDs de artefactos, rutas, versión, dependencias, preguntas y estado de gate.
 
 - Output routing: validar el contrato contra `assets/pathmap.md` y ejecutar `scripts/validate_pathmap.py`; tipo sin mapping o ruta divergente = BLOCKED.
-- Ubicación: `evidence-register` y `source-inventory` son operativos, en `.comsatel/requirements-engineering/runs/<run-id>/`; no van a `requirements/`.
+- Ubicación: `evidence-register` y `source-inventory` son operativos, en `.iap_kbm/requirements-engineering/runs/<run-id>/`; no van a `requirements/`.

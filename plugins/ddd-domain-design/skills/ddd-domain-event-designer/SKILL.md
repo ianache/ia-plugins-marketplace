@@ -2,7 +2,7 @@
 name: ddd-domain-event-designer
 description: Diseñar eventos y contratos conceptuales a partir de DSP/SSP, contexto gobernado y outputs DDD previos, con trazabilidad y revisión humana.
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 # ddd-domain-event-designer
 
@@ -17,7 +17,7 @@ Recibir `task-id`, `run-id`, `scope-manifest.yaml`, `execution-plan.yaml`, refer
 2. Identificar hechos, inferencias, contradicciones y decisiones pendientes.
 3. Elaborar diseño con alternativas y trade-offs, sin exceder alcance.
 4. Revisar coherencia con bounded contexts, ubiquitous language, invariantes y contratos.
-5. Guardar salida tipada `domain-events.md` (type `CTLG`) en la ruta resuelta por `assets/pathmap.json` y reporte en `.comsatel/ddd-domain-design/runs/<run-id>/task-results/<task-id>.yaml`.
+5. Guardar salida tipada `domain-events.md` (type `CTLG`) en la ruta resuelta por `assets/pathmap.json` y reporte en `.iap_kbm/ddd-domain-design/runs/<run-id>/task-results/<task-id>.yaml`.
 
 ## Contrato de salida
 Documento OKF `domain-events.md` con `type: CTLG` e `indexes: EVT`, `id` estable, evidencias y trazabilidad; `task-results` con `task_id`, `skill`, `status`, `inputs`, `outputs`, `evidence`, `findings`, `questions`, `started_at`, `finished_at`. Estados: DONE, BLOCKED, FAILED. DONE no significa aprobado.
@@ -34,8 +34,8 @@ Requiere revisión humana cuando haya cambio de límite, contrato o regla; no au
 - Registrar ejecución con estado y evidencias en el plan gestionado por orchestrator.
 
 
-## Norma corporativa objetivo — STD-OKF-001 v0.1.0-stable
-- Antes de producir Markdown conceptual, leer `standards/STD-OKF-001-v0.1.0-stable.md` (ruta relativa a la raíz del plugin). Si no está disponible, bloquear publicación.
+## Norma corporativa objetivo — STD-OKF-001 v0.2.0-stable
+- Antes de producir Markdown conceptual, leer `standards/STD-OKF-001-v0.2.0-stable.md` (ruta relativa a la raíz del plugin). Si no está disponible, bloquear publicación.
 - Distinguir tres niveles: OKF mínimo, perfil COMSATEL y publicación. Ejecutar `python scripts/okf_validate.py <archivo> --level profile` antes de revisión y `--level publish --run <directorio-run>` antes de publicación.
 - Los documentos conceptuales deben usar exclusivamente los campos corporativos `type`, `id`, `title`, `description`, `version`, `status`, `owner`, `classification`, `tags`, `generated.by`, `generated.at`, `sources`, y condicionalmente `product`, `bounded_context_id`, `pack`, `skill`, `related`. No crear aliases `artifact_type`, `source_refs`, `reviewed_by`, `lifecycle_status`.
 - Usar `type: BC` para Bounded Context, `type: CTX` para Context Map y los tipos aprobados `AGG`, `VO`, `EVT` para especificaciones separadas. No crear otros tipos nuevos (incluido SSP) sin control de cambios. Documentos operativos YAML del orchestrator no son OKF.
@@ -46,17 +46,17 @@ Requiere revisión humana cuando haya cambio de límite, contrato o regla; no au
 Generar especificaciones AGG/VO/EVT independientes cuando corresponda, con `bounded_context_id`, `pack`, `skill`, fuentes y relaciones BC/CTX. Validar cada artefacto con `scripts/okf_validate.py` antes de marcar la tarea como completada.
 
 ## Destino obligatorio v0.4.2
-- Publicar todos los resultados propios del skill en `<workspace>/architecture/<ruta-por-tipo>/`, organizados por `run-id` para evitar colisiones: `architecture/<ruta-por-tipo>/`. El reporte operativo de tarea se conserva en `.comsatel/ddd-domain-design/runs/<run-id>/task-results/`.
-- No escribir resultados conceptuales en `.comsatel/ddd-domain-design/runs/<run-id>/artifacts/`; registrar en el ledger las rutas efectivas.
+- Publicar todos los resultados propios del skill en `<workspace>/architecture/<ruta-por-tipo>/`, organizados por `run-id` para evitar colisiones: `architecture/<ruta-por-tipo>/`. El reporte operativo de tarea se conserva en `.iap_kbm/ddd-domain-design/runs/<run-id>/task-results/`.
+- No escribir resultados conceptuales en `.iap_kbm/ddd-domain-design/runs/<run-id>/artifacts/`; registrar en el ledger las rutas efectivas.
 
 ## Contrato obligatorio de rutas (pathmap v1.0.0)
 - Leer `assets/pathmap.md` y utilizar `assets/pathmap.json` como mapa ejecutable. La raíz de las rutas es el **workspace**.
 - Los seis skills especializados deben escribir cada documento en la subcarpeta `./architecture/` correspondiente a su `type` OKF. No usar `design/ddd/` ni carpetas por run para documentos de KB.
-- El orchestrator es el único responsable de los archivos operativos en `.comsatel/ddd-domain-design/runs/<run-id>/`.
+- El orchestrator es el único responsable de los archivos operativos en `.iap_kbm/ddd-domain-design/runs/<run-id>/`.
 - El orchestrator resuelve y entrega a cada skill `workspace_root`, `run_id`, `document_type`, `output_path`, `pathmap_version`, `gate`; el skill devuelve `actual_output_path` y evidencia.
 - Validar con `scripts/validate_pathmap.py verify --workspace <workspace> --kind <type-o-archivo> --file <ruta>` antes de declarar un output completo. Bloquear tipos no mapeados, rutas incorrectas y archivos inexistentes.
 - Solo aceptar rutas alternativas por instrucción explícita del usuario, registrando excepción y evidencia en el plan.
-- Los Markdown conceptuales deben cumplir `STD-OKF-001-v0.1.0-stable.md` antes de gate y publicación.
+- Los Markdown conceptuales deben cumplir `STD-OKF-001-v0.2.0-stable.md` antes de gate y publicación.
 
 ## Plantilla de salida (v2.2.0)
 - Las plantillas de este skill están en su propia carpeta: `skills/ddd-domain-event-designer/templates/` (en las rutas de abajo, `templates/` es esa carpeta).

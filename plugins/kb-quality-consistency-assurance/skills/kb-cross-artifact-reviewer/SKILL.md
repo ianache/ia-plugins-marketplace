@@ -2,7 +2,7 @@
 name: kb-cross-artifact-reviewer
 description: Revisar consistencia entre artefactos y disciplinas del SDLC. Usar cuando se requiera esta función en un workflow de aseguramiento de KB.
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 # kb-cross-artifact-reviewer
 
@@ -16,7 +16,7 @@ Revisar consistencia entre artefactos y disciplinas del SDLC.
 Comprobar trazabilidad entre US, reglas, arquitectura, APIs, datos, UX, QA y contratos, según aplicabilidad.
 
 ## Salidas contractuales
-`cross-artifact-findings.yaml, cross-artifact-gate.yaml`. Producir los artefactos dentro de `.comsatel/kb-quality-consistency-assurance/runs/<run_id>/`; documentos Markdown conceptuales con frontmatter OKF v0.2 y perfil corporativo cuando aplique; YAML operativo no es un documento OKF.
+`cross-artifact-findings.yaml, cross-artifact-gate.yaml`. Producir los artefactos dentro de `.iap_kbm/kb-quality-consistency-assurance/runs/<run_id>/`; documentos Markdown conceptuales con frontmatter OKF v0.2 y perfil corporativo cuando aplique; YAML operativo no es un documento OKF.
 
 ## Reglas obligatorias
 - Respetar la fuente de verdad Git; MCP y WebDAV son vistas de lectura, no fuentes autoritativas.
@@ -24,7 +24,7 @@ Comprobar trazabilidad entre US, reglas, arquitectura, APIs, datos, UX, QA y con
 - Adjuntar evidencia verificable (ruta, revisión SHA, sección/línea o excerpt y hash cuando esté disponible).
 - Separar `confirmed`, `suspected` y `unverified`; el análisis LLM por sí solo no convierte una sospecha en bloqueo definitivo.
 - Ejecutar el gate de salida solo tras producir sus entradas. Los gates no son prerrequisitos de las tareas que evalúan.
-- Tratar `STD-OKF-001` como perfil corporativo versionado: la copia vigente es `standards/STD-OKF-001-v0.1.0-stable.md` (estable, aprobada).
+- Tratar `STD-OKF-001` como perfil corporativo versionado: la copia vigente es `standards/STD-OKF-001-v0.2.0-stable.md` (estable, aprobada).
 
 ## Recursos
 - `../../references/contracts.md`

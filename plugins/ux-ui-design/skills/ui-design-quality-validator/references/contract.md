@@ -12,7 +12,7 @@ UXR/FLW/SCR/CMP/TKN, prototipos y criterios de aceptación.
 quality/design-review.md; quality/accessibility-review.md; quality/coverage-matrix.md.
 
 - Cada documento conceptual contiene frontmatter OKF y se ubica bajo `design/ux-ui/<run-id>/`.
-- El estado del gate, aprobaciones y plan pertenecen a `.comsatel/ux-ui-design/runs/<run-id>/`.
+- El estado del gate, aprobaciones y plan pertenecen a `.iap_kbm/ux-ui-design/runs/<run-id>/`.
 
 ## Resultado de ejecución
 Informar al orchestrator: `skill`, `run_id`, `inputs`, `outputs`, `gate`, `issues`, `decision_requested`. Nunca declarar aprobado sin evidencia del aprobador.

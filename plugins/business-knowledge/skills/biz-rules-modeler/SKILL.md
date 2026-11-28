@@ -2,7 +2,7 @@
 name: biz-rules-modeler
 description: Extraer reglas de negocio, estados, validaciones, permisos y excepciones con trazabilidad a fuentes y términos del glosario. Usar para BR; reglas de negocio; rules-traceability.
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # Business Rules Modeler
@@ -23,7 +23,7 @@ Glosario TRM con gate G3 aprobado, BCP/BO/BCAP con sus gates aprobados y fuentes
 7. Emitir readiness y solicitar aprobación humana del gate G4.
 
 ## Salidas
-BR; `business/rules/BR-NNN.md` (uno por regla) y `business/rules/CTLG-BR.md` (CTLG); matriz de trazabilidad de reglas como sección de cada BR. Los entregables van en `business/` (no en `comsatel/`); las evidencias de ejecución y de gate, en `.comsatel/business-knowledge/runs/<run-id>/`.
+BR; `business/rules/BR-NNN.md` (uno por regla) y `business/rules/CTLG-BR.md` (CTLG); matriz de trazabilidad de reglas como sección de cada BR. Los entregables van en `business/` (no en `comsatel/`); las evidencias de ejecución y de gate, en `.iap_kbm/business-knowledge/runs/<run-id>/`.
 
 ## Trazabilidad
 Cada BR declara en `related` los TRM, BCAP y BO a los que aplica, y en `sources` la evidencia. Las reglas viven en un solo lugar: `requirements-engineering`, `ddd-domain-design` y `data-modeling-database-design` las referencian por ID y no las redefinen.
@@ -49,7 +49,7 @@ READY, CONDITIONAL y NOT_READY **no equivalen a aprobación**. Una persona autor
 
 ## Contrato de conformidad documental
 - Antes de entregar Markdown conceptual, ejecutar `python scripts/validate.py <archivo.md>` (usa `scripts/validate_okf.py` de la raíz del plugin).
-- La validación no equivale a aprobación humana ni a publicación. Con STD-OKF-001 v0.1.0-stable, `TRM BCP BO STK BCAP BR IMD` son tipos aprobados; en `--publication` se rechazan los tipos no registrados en el catálogo.
+- La validación no equivale a aprobación humana ni a publicación. Con STD-OKF-001 v0.2.0-stable, `TRM BCP BO STK BCAP BR IMD` son tipos aprobados; en `--publication` se rechazan los tipos no registrados en el catálogo.
 - Para JSON/YAML operativos en `comsatel/` usar contratos operativos; no forzar frontmatter OKF.
 
 ## Mapeo obligatorio de rutas

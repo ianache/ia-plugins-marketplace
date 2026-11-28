@@ -103,7 +103,7 @@
       "basis": "SUPUESTO: la plantilla Quality-Decision.md no declara destino; se asume testing\\ (confirmar)"
     }
   },
-  "orchestrator_root": ".comsatel/qa-design/runs/",
+  "orchestrator_root": ".iap_kbm/qa-design/runs/",
   "orchestrator_files": [
     "plan.yaml",
     "plan-status.yaml",

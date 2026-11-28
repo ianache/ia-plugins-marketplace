@@ -36,5 +36,5 @@
       "basis": "Proposed convention; verify cross-plugin ownership"
     }
   },
-  "orchestrator_root": ".comsatel/architecture-design/runs/"
+  "orchestrator_root": ".iap_kbm/architecture-design/runs/"
 }

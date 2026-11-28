@@ -2,7 +2,7 @@
 name: mgt-charter-roadmap-planner
 description: Elaborar el acta de la iniciativa (alcance, criterios de éxito, restricciones, actores) y su roadmap con hitos y dependencias. Usar para PCH; RMP; charter; roadmap; hitos.
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # Charter & Roadmap Planner
@@ -23,7 +23,7 @@ Alcance del run (G0 aprobado) y, si existen, la línea base de negocio (`BCP`, `
 7. Ejecutar `scripts/validate.py`, emitir readiness y solicitar aprobación humana del gate G1.
 
 ## Salidas
-PCH; RMP. `management/charters/PCH-NNN-<slug>.md` y `management/roadmaps/RMP-NNN-<slug>.md`. Los entregables van en `management/` (no en `.comsatel/`); las evidencias de ejecución y de gate, en `.comsatel/project-management/runs/<run-id>/`.
+PCH; RMP. `management/charters/PCH-NNN-<slug>.md` y `management/roadmaps/RMP-NNN-<slug>.md`. Los entregables van en `management/` (no en `.iap_kbm/`); las evidencias de ejecución y de gate, en `.iap_kbm/project-management/runs/<run-id>/`.
 
 ## Frontera
 No define requisitos, historias de usuario, arquitectura ni diseño; planifica la entrega. Una fecha, un costo o una capacidad sin fuente es una pregunta abierta con responsable, nunca un dato.
@@ -40,8 +40,8 @@ READY, CONDITIONAL y NOT_READY **no equivalen a aprobación**. Una persona autor
 
 ## Contrato de conformidad documental
 - Antes de entregar Markdown conceptual, ejecutar `python scripts/validate.py <archivo.md>` (usa `scripts/validate_okf.py` de la raíz del plugin).
-- La validación no equivale a aprobación humana ni a publicación. Con STD-OKF-001 v0.1.0-stable, `PCH RMP SSP STR RSK CHG CLS` son tipos aprobados; en `--publication` se rechazan los tipos no registrados en el catálogo.
-- Para JSON/YAML operativos en `.comsatel/` usar contratos operativos; no forzar frontmatter OKF.
+- La validación no equivale a aprobación humana ni a publicación. Con STD-OKF-001 v0.2.0-stable, `PCH RMP SSP STR RSK CHG CLS` son tipos aprobados; en `--publication` se rechazan los tipos no registrados en el catálogo.
+- Para JSON/YAML operativos en `.iap_kbm/` usar contratos operativos; no forzar frontmatter OKF.
 
 ## Mapeo obligatorio de rutas
 Leer `assets/pathmap.md` de la raíz del plugin. Antes de producir archivos, recibir del orchestrator `workspace_root`, `document_type`, `output_dir`, `pathmap_version`, `run_id` y `override`. Verificar `type` e `id` del frontmatter contra el contrato y guardar en el destino resuelto con `scripts/validate_pathmap.py`. Reportar rutas reales en el manifiesto de salida; detenerse ante tipo desconocido, ruta divergente o falta de contrato.

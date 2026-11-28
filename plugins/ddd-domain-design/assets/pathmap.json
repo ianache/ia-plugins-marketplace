@@ -24,7 +24,7 @@
     "CFR-domain-validation.md": "architecture/domain-contracts",
     "domain-validation.md": "architecture/domain-contracts"
   },
-  "orchestrator_root": ".comsatel/ddd-domain-design/runs",
+  "orchestrator_root": ".iap_kbm/ddd-domain-design/runs",
   "typed_outputs": {
     "domain-discovery.md": "ACP",
     "bounded-contexts.md": "CTLG",

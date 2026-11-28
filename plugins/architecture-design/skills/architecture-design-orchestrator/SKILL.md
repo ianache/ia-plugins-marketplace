@@ -2,9 +2,9 @@
 name: architecture-design-orchestrator
 description: Use when planificar, encadenar y controlar gates g0–g6 is required in
   a governed architecture workflow; consumes evidence and produces traceable architecture
-  artifacts under STD-OKF-001 v0.1.0-stable.
+  artifacts under STD-OKF-001 v0.2.0-stable.
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # architecture-design-orchestrator
@@ -21,8 +21,8 @@ Planificar, encadenar y controlar gates G0–G6. No asumir aprobación, no inven
 1. Leer `references/contract.md`, `references/technical-guidance.md` y `references/gate-checklist.md`.
 2. Inspeccionar las capacidades originales listadas abajo y ejecutar sus procedimientos especializados según el escenario, sin omitir criterios de aceptación.
 3. Separar FACT / INFERENCE / ASSUMPTION / UNKNOWN, con procedencia trazable.
-4. No genera documentos OKF. Sus salidas son planes, estado y registros de gate operativos bajo `.comsatel/architecture-design/runs/<run-id>/`.
-5. Registrar decisiones operativas, tareas y evidencias de gate en `.comsatel/architecture-design/runs/<run-id>/`.
+4. No genera documentos OKF. Sus salidas son planes, estado y registros de gate operativos bajo `.iap_kbm/architecture-design/runs/<run-id>/`.
+5. Registrar decisiones operativas, tareas y evidencias de gate en `.iap_kbm/architecture-design/runs/<run-id>/`.
 6. Ejecutar `scripts/validate.py` sobre los Markdown; detener publicación ante incumplimientos.
 7. Solicitar revisión humana de G0–G6; el skill no se autoaprueba.
 
@@ -53,4 +53,4 @@ Leer `assets/pathmap.md` y `OUTPUT-PATH-POLICY.md` en la raíz del plugin. **No 
 
 ### Obligaciones específicas del orchestrator
 
-En G0 leer `assets/pathmap.md`, registrar versión y generar `routing-contracts.json` en `.comsatel/architecture-design/runs/<run-id>/`, con `document_type` y `output_dir` para cada tarea/artefacto. Antes de invocar cada skill, entregar su contrato de rutas y bloquear tipos no mapeados. En G1–G6 comprobar manifest, rutas reales, OKF y aprobación humana; registrar excepciones solicitadas explícitamente por el usuario. Solo el orchestrator escribe planes, estados y registros de gates en `.comsatel/architecture-design/runs/<run-id>/`. No modificar el pathmap unilateralmente.
+En G0 leer `assets/pathmap.md`, registrar versión y generar `routing-contracts.json` en `.iap_kbm/architecture-design/runs/<run-id>/`, con `document_type` y `output_dir` para cada tarea/artefacto. Antes de invocar cada skill, entregar su contrato de rutas y bloquear tipos no mapeados. En G1–G6 comprobar manifest, rutas reales, OKF y aprobación humana; registrar excepciones solicitadas explícitamente por el usuario. Solo el orchestrator escribe planes, estados y registros de gates en `.iap_kbm/architecture-design/runs/<run-id>/`. No modificar el pathmap unilateralmente.

@@ -21,7 +21,7 @@
     }
   },
   "operational_artifacts": {
-    "orchestrator_root": ".comsatel/ssp-closure/runs/",
+    "orchestrator_root": ".iap_kbm/ssp-closure/runs/",
     "run_contents": ["run-manifest.json", "execution-plan.json", "gate-register.json", "task-results/", "evidence/"],
     "okf": false
   },

@@ -30,7 +30,7 @@ Modos soportados: `GREENFIELD`, `BROWNFIELD`, `EVOLUTION`. El modo es el escenar
 
 ## Rutas
 - Entregables: `./bi/context/`, `./bi/kpis/`, `./bi/sources/`, `./bi/model/`, `./bi/dashboards/`, `./bi/governance/` (ver `skills/bi-analytics-orchestrator/assets/pathmap.md`).
-- Estado operativo por ejecucion: `.comsatel/bi-analytics/runs/<run-id>/` (`plan.yaml`, `plan-status.yaml`, `tasks/<task-id>/task-status.yaml`, `evidence/` y `run-summary.md`). El resumen es operativo, no OKF. Ejemplo en `runtime-example/.comsatel/bi-analytics/runs/example-run/`.
+- Estado operativo por ejecucion: `.iap_kbm/bi-analytics/runs/<run-id>/` (`plan.yaml`, `plan-status.yaml`, `tasks/<task-id>/task-status.yaml`, `evidence/` y `run-summary.md`). El resumen es operativo, no OKF. Ejemplo en `runtime-example/.iap_kbm/bi-analytics/runs/example-run/`.
 
 ## Entradas externas
 TRM, BR e IMD de `business-knowledge` se leen cuando existen; este pack no los modifica.

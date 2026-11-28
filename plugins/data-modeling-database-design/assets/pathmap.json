@@ -3,7 +3,7 @@
   "plugin": "data-modeling-database-design",
   "workspace_relative": true,
   "deliverable_root": "design/database/{run_id}/",
-  "orchestrator_root": ".comsatel/data-modeling-database-design/runs/",
+  "orchestrator_root": ".iap_kbm/data-modeling-database-design/runs/",
   "output_files": {
     "as-is/database-reconstruction.md": "dm-schema-reconstruction-analyzer",
     "to-be/logical-data-model.md": ["dm-data-boundary-designer", "dm-logical-model-designer"],
