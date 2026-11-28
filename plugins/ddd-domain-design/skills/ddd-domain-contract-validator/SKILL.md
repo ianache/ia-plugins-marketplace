@@ -2,7 +2,7 @@
 name: ddd-domain-contract-validator
 description: Validar consistencia DDD y contratos a partir de DSP/SSP, contexto gobernado y outputs DDD previos, con trazabilidad y revisión humana.
 metadata:
-  version: "0.4.0"
+  version: "0.5.0"
 ---
 # ddd-domain-contract-validator
 
@@ -10,17 +10,17 @@ metadata:
 Validar consistencia DDD y contratos. Hallazgos, matriz de trazabilidad, cobertura, conflictos y recomendaciones de gate sin autoaprobar.
 
 ## Contrato de entrada
-Recibir `task-id`, `run-id`, `scope-manifest.yaml`, `execution-plan.yaml`, referencias versionadas y los outputs aprobados de predecesores según DAG. Si faltan insumos críticos: BLOCKED.
+Recibir `task-id`, `run-id`, `scope.yaml`, `plan.yaml`, referencias versionadas y los outputs aprobados de predecesores según DAG. Si faltan insumos críticos: BLOCKED.
 
 ## Procedimiento
 1. Verificar entradas y fuentes con provenance.
 2. Identificar hechos, inferencias, contradicciones y decisiones pendientes.
 3. Elaborar diseño con alternativas y trade-offs, sin exceder alcance.
 4. Revisar coherencia con bounded contexts, ubiquitous language, invariantes y contratos.
-5. Guardar salida tipada `CFR-domain-validation.md` (type `CFR`) en la ruta resuelta por `assets/pathmap.json` y reporte en `.iap_kbm/ddd-domain-design/runs/<run-id>/task-results/<task-id>.yaml`.
+5. Guardar salida tipada `CFR-domain-validation.md` (type `CFR`) en la ruta resuelta por `assets/pathmap.json` y reporte en `.iap_kbm/ddd-domain-design/runs/<run-id>/tasks/<task-id>/result.yaml`.
 
 ## Contrato de salida
-Documento OKF `CFR-domain-validation.md` con `type: CFR`, `id` estable, evidencias y trazabilidad; `task-results` con `task_id`, `skill`, `status`, `inputs`, `outputs`, `evidence`, `findings`, `questions`, `started_at`, `finished_at`. Estados: DONE, BLOCKED, FAILED. DONE no significa aprobado.
+Documento OKF `CFR-domain-validation.md` con `type: CFR`, `id` estable, evidencias y trazabilidad; `result.yaml` de la tarea con `task_id`, `skill`, `status`, `inputs`, `outputs`, `evidence`, `findings`, `questions`, `started_at`, `finished_at`. Estados: DONE, BLOCKED, FAILED. DONE no significa aprobado.
 
 ## Gate
 Requiere revisión humana cuando haya cambio de límite, contrato o regla; no autoaprobar.
@@ -46,7 +46,7 @@ Requiere revisión humana cuando haya cambio de límite, contrato o regla; no au
 Generar especificaciones AGG/VO/EVT independientes cuando corresponda, con `bounded_context_id`, `pack`, `skill`, fuentes y relaciones BC/CTX. Validar cada artefacto con `scripts/okf_validate.py` antes de marcar la tarea como completada.
 
 ## Destino obligatorio v0.4.2
-- Publicar todos los resultados propios del skill en `<workspace>/architecture/<ruta-por-tipo>/`, organizados por `run-id` para evitar colisiones: `architecture/<ruta-por-tipo>/`. El reporte operativo de tarea se conserva en `.iap_kbm/ddd-domain-design/runs/<run-id>/task-results/`.
+- Publicar todos los resultados propios del skill en `<workspace>/architecture/<ruta-por-tipo>/`, organizados por `run-id` para evitar colisiones: `architecture/<ruta-por-tipo>/`. El reporte operativo de tarea se conserva en `.iap_kbm/ddd-domain-design/runs/<run-id>/tasks/<task-id>/`.
 - No escribir resultados conceptuales en `.iap_kbm/ddd-domain-design/runs/<run-id>/artifacts/`; registrar en el ledger las rutas efectivas.
 
 ## Contrato obligatorio de rutas (pathmap v1.0.0)
@@ -62,4 +62,4 @@ Generar especificaciones AGG/VO/EVT independientes cuando corresponda, con `boun
 - Las plantillas de este skill están en su propia carpeta: `skills/ddd-domain-contract-validator/templates/` (en las rutas de abajo, `templates/` es esa carpeta).
 - Usar `templates/cfr-okf.md` para `CFR-domain-validation.md`: OKF `type: CFR` (tipo asignado por `assets/pathmap.json`, `typed_outputs`).
 - Generar `domain-design-contract.yaml` a partir de `templates/domain-design-contract.yaml` y verificarlo con `scripts/workflow.py validate-contract`.
-- Validar `CFR-domain-validation.md` con `scripts/validate_pathmap.py verify --kind CFR-domain-validation.md` y `scripts/okf_validate.py --level profile`, antes de pasar la tarea a NEEDS_REVIEW.
+- Validar `CFR-domain-validation.md` con `scripts/validate_pathmap.py verify --kind CFR-domain-validation.md` y `scripts/okf_validate.py --level profile`, antes de pasar la tarea a revisión (`review`).

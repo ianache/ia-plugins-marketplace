@@ -13,17 +13,20 @@ python -m pip install PyYAML
 
 Invoke `/ddd-domain-design:ddd-design-orchestrator` (plugin name is defined in `.claude-plugin/plugin.json`).
 
-**Escenarios:** el plugin se usa igual en Greenfield, Brownfield y Evolution: `workflow.py init` no recibe `--scenario` y ninguno de sus seis skills reconstruye el dominio desde código existente. En un componente existente, la reconstrucción As-Is la aporta `microservice-api-design` (tipo `ASIS`) y sus resultados se usan como fuentes verificadas (`scope-manifest.yaml`) de `ddd-domain-discovery`; la comparación con el dominio actual depende de la revisión humana en los gates.
+**Escenarios:** el plugin se usa igual en Greenfield, Brownfield y Evolution: `workflow.py init` no recibe `--scenario` y ninguno de sus seis skills reconstruye el dominio desde código existente. En un componente existente, la reconstrucción As-Is la aporta `microservice-api-design` (tipo `ASIS`) y sus resultados se usan como fuentes verificadas (`scope.yaml`) de `ddd-domain-discovery`; la comparación con el dominio actual depende de la revisión humana en los gates.
 
 ## Local workflow CLI
 ```bash
-python scripts/workflow.py init .iap_kbm/ddd-domain-design/runs/RUN-001 --scope DSP-001 --workspace .
-# Edit .iap_kbm/ddd-domain-design/runs/RUN-001/scope-manifest.yaml with verified approved sources
-python scripts/workflow.py check .iap_kbm/ddd-domain-design/runs/RUN-001
-python scripts/workflow.py approve-gate .iap_kbm/ddd-domain-design/runs/RUN-001 --gate G0 --actor 'human:reviewer' --evidence 'approval-reference'
-python scripts/workflow.py transition .iap_kbm/ddd-domain-design/runs/RUN-001 --task T01 --to READY --actor orchestrator --reason 'G0 approved'
-python scripts/workflow.py status .iap_kbm/ddd-domain-design/runs/RUN-001
-python scripts/workflow.py validate-contract .iap_kbm/ddd-domain-design/runs/RUN-001/artifacts/domain-design-contract.yaml --run .iap_kbm/ddd-domain-design/runs/RUN-001
+python scripts/workflow.py init --workspace . --run-id RUN-001 --scope DSP-001
+# Edit .iap_kbm/ddd-domain-design/runs/RUN-001/scope.yaml with verified approved sources
+python scripts/workflow.py check --workspace . --run-id RUN-001
+python scripts/workflow.py approve-gate --workspace . --run-id RUN-001 --gate G0 --actor 'human:reviewer' --evidence approval.md
+python scripts/workflow.py start --workspace . --run-id RUN-001 --task T01 --actor agent:orchestrator
+python scripts/workflow.py review --workspace . --run-id RUN-001 --task T01 --evidence review.md
+python scripts/workflow.py complete --workspace . --run-id RUN-001 --task T01 --evidence review.md
+python scripts/workflow.py status --workspace . --run-id RUN-001
+python scripts/workflow.py validate-contract --workspace . --run-id RUN-001 --file architecture/domain-contracts/domain-design-contract.yaml
+python scripts/workflow.py migrate-run --workspace . --run-id RUN-000   # convierte un run anterior (execution-plan.yaml / task-ledger.yaml / gate-register.yaml)
 ```
 
 `approve-gate` records a human approval claim but does not verify identity. Never invoke without explicit approval. Workflow scripts are advisory/local, not concurrency-safe. Gate ordering is G0 scope, G1 context boundaries, G2 tactical/event model, G3 contracts, G4 handoff. The baseline DAG can be customized before G0, and should be checked after changes.

@@ -22,8 +22,27 @@
   },
   "operational_artifacts": {
     "orchestrator_root": ".iap_kbm/ssp-closure/runs/",
-    "run_contents": ["run-manifest.json", "execution-plan.json", "gate-register.json", "task-results/", "evidence/"],
-    "okf": false
+    "run_contents": [
+      "run.yaml",
+      "plan.yaml",
+      "ledger.yaml",
+      "gates.yaml",
+      "events.jsonl",
+      "tasks/",
+      "gates/"
+    ],
+    "okf": false,
+    "outputs": {
+      "review-agenda.md": "tasks/T1/evidence/review-agenda.md",
+      "status-data.json": "tasks/T2/evidence/status-data.json",
+      "retro-agenda.md": "tasks/T3/evidence/retro-agenda.md",
+      "experiment-issue-payloads": "tasks/T4/evidence/",
+      "release-readiness.json": "tasks/T5/evidence/release-readiness.json",
+      "gate-proposal": "gates/<GATE>/proposal.yaml"
+    }
   },
-  "approved_types": ["CLS", "STR"]
+  "approved_types": [
+    "CLS",
+    "STR"
+  ]
 }

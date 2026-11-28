@@ -2,7 +2,7 @@
 name: microservice-codebase-handoff
 description: Design-to-Codebase Handoff para microservicios Greenfield, Brownfield o Evolution con trazabilidad a KB y ADR.
 metadata:
-  version: "0.3.0"
+  version: "0.4.0"
 ---
 # Design-to-Codebase Handoff
 
@@ -10,7 +10,7 @@ metadata:
 Construir codebase-handoff.yaml y mapping de KB codebase/MICROSERVICIO a repo de código; resolver rutas por ADR y evidencia, jamás asumir ruta universal. No escribir a repositorios sin autorización.
 
 ## Entradas
-`scope-manifest.yaml`, artefactos DDD `BC/CTX/AGG/VO/EVT`, ADR, DSP/SSP si aplica, KB `codebase/<MICROSERVICIO>`, y repositorios/commits cuando existan. No inventar fuentes ausentes.
+`scope.yaml`, artefactos DDD `BC/CTX/AGG/VO/EVT`, ADR, DSP/SSP si aplica, KB `codebase/<MICROSERVICIO>`, y repositorios/commits cuando existan. No inventar fuentes ausentes.
 
 ## Salida
 `design/microservices/<servicio>/handoff/codebase-handoff.yaml`; si es Markdown conceptual, frontmatter y provenance STD-OKF-001 v0.4.0-stable; YAML operativo sin frontmatter OKF. Mantener `sources` y enlaces a evidencias, y declarar incertidumbre.

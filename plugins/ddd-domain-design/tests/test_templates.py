@@ -26,7 +26,7 @@ OKF_TEMPLATES = {
 # Plantillas YAML operativas (no OKF) por skill productor
 YAML_TEMPLATES = {
     "ddd-domain-contract-validator": ["domain-design-contract.yaml"],
-    "ddd-design-orchestrator": ["execution-plan.yaml", "gate-register.yaml", "task-ledger.yaml", "task-result.yaml"],
+    "ddd-design-orchestrator": ["plan.yaml", "gates.yaml", "ledger.yaml", "task-result.yaml"],
 }
 TASK_RESULT = "task-result.yaml"
 

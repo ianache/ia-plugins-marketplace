@@ -1,0 +1,6 @@
+G0:
+  status: PENDING          # PENDING | PROPOSED | APPROVED | OMITTED | REOPENED
+  proposal: null
+  decision: null           # {actor: human:<id>, evidence, at, actor_authenticated_by_script: false}
+  artifacts: []            # [{path, sha256}] documentos promovidos a stable al aprobar
+  at_risk: null

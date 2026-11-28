@@ -2,13 +2,13 @@
 name: microservice-design-orchestrator
 description: Planifica y gobierna Greenfield, Brownfield y Evolution de microservicios con reconstrucción As-Is, diseño To-Be, compatibilidad y handoff KB/codebase.
 metadata:
-  version: "0.3.0"
+  version: "0.4.0"
 ---
 # Microservice Design Orchestrator
 
-1. Identificar `scenario`: `greenfield`, `brownfield` (reconstrucción sin cambio) o `evolution`. Brownfield y Evolution pueden coexistir conceptualmente; en CLI `evolution` incluye reconstrucción As-Is. Registrar alcance, fuentes, repositorio, ref/commit, ADR y KB en `scope-manifest.yaml`.
-2. Inicializar `python scripts/workflow.py init runs/<run-id> --scope <id> --scenario evolution --service <servicio> --workspace-root .`. Los tres escenarios requieren `codebase/<servicio>` (o `--codebase-service`); `init` valida antes de crear el run y un fallo no deja carpeta. Editar plan y validar DAG con `check`; obtener aprobación humana G0. Ningún skill puede aprobar su propio gate.
-3. Delegar las seis especialidades solo cuando corresponda al escenario; usar `transition` para persistir progreso, outputs, evidencia y revisión. El motor no invoca Claude automáticamente.
+1. Identificar `scenario`: `greenfield`, `brownfield` (reconstrucción sin cambio) o `evolution`. Brownfield y Evolution pueden coexistir conceptualmente; en CLI `evolution` incluye reconstrucción As-Is. Registrar alcance, fuentes, repositorio, ref/commit, ADR y KB en `scope.yaml`.
+2. Inicializar `python scripts/workflow.py init --workspace . --run-id <run-id> --scope <id> --scenario evolution --service <servicio>`. Los tres escenarios requieren `codebase/<servicio>` (o `--codebase-service`); `init` valida antes de crear el run y un fallo no deja carpeta. Editar plan y validar DAG con `check`; obtener aprobación humana G0. Ningún skill puede aprobar su propio gate.
+3. Delegar las seis especialidades solo cuando corresponda al escenario; usar `start`, `review` y `complete` para persistir progreso, outputs, evidencia y revisión (run STD-RUN-001 en YAML; `migrate-run` convierte runs anteriores). El motor no invoca Claude automáticamente.
 4. Gates: G0 fuentes/alcance; G1 As-Is y límites; G2 arquitectura/contratos; G3 impacto y compatibilidad; G4 handoff y verificación. El gate de entrada de una tarea debe preceder al gate que esa tarea habilita.
 5. Los skills especializados escriben exclusivamente en `design/microservices/<servicio>/` (el OpenAPI, en `codebase/<servicio>/`; según `assets/pathmap.json`); orchestrator en `runs/<run-id>/`. KB `codebase/<MICROSERVICIO>` se actualiza solo por MR autorizado. Código `src/main/resources/api/api.yaml` es ejemplo, no ruta obligatoria: resolver según ADR/repo.
 6. El handoff debe distinguir `kb_target`, `repository`, `target_branch`, `source_ref`, `source_commit`, `artifacts[].source`, `artifacts[].target`, `action`, `validation`, `approval`. Ejecutar `validate-handoff` y pruebas contract-first externas antes de publicar. Nunca afirmar verificación de identidad por la CLI.
@@ -19,7 +19,7 @@ metadata:
 
 
 ## Output Pathmap obligatorio
-- `workspace_root` es la raíz del proyecto/repositorio de trabajo (normalmente el directorio actual, `--workspace-root .`); `design/` cuelga directamente de ella y los documentos del servicio van en `design/microservices/<servicio>/...` (`init --service <servicio>`). Nunca usar `.iap_kbm/microservice-api-design/workspaces/<servicio>` ni otra subcarpeta de control como `workspace_root`: `init` lo rechaza.
+- `workspace_root` es la raíz del proyecto/repositorio de trabajo (normalmente el directorio actual, `--workspace .`); `design/` cuelga directamente de ella y los documentos del servicio van en `design/microservices/<servicio>/...` (`init --service <servicio>`). Nunca usar `.iap_kbm/microservice-api-design/workspaces/<servicio>` ni otra subcarpeta de control como `workspace_root`: `init` lo rechaza.
 - Leer el contrato de ejecución recibido del orchestrator. No elegir el directorio por cuenta propia.
 - Usar `assets/pathmap.md` y `assets/pathmap.json` (raíz del plugin); validar con `scripts/validate_pathmap.py`.
 - Escribir entregables especializados en la ruta asignada por el pathmap (`design/` o `codebase/<servicio>/`); reportar `document_type`, `output_path`, `pathmap_version` y evidencia de validación.

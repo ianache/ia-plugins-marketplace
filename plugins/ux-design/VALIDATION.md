@@ -5,10 +5,10 @@
 Desde la raíz del plugin:
 
 ```powershell
-python scripts/workflow.py init <run-id> --root <workspace> --initiative <id> --mode greenfield --scenario A
-python scripts/workflow.py status <run-id> --root <workspace>
-python scripts/workflow.py propose-gate <run-id> --gate G0 --result READY --check <check> --evidence <ref> --root <workspace>
-python scripts/workflow.py approve-gate <run-id> --gate G0 --actor human:<id> --evidence <ref> --root <workspace>
+python scripts/workflow.py init --workspace <workspace> --run-id <run-id> --initiative <id> --mode greenfield --scenario A
+python scripts/workflow.py status --workspace <workspace> --run-id <run-id>
+python scripts/workflow.py propose-gate --workspace <workspace> --run-id <run-id> --gate G0 --result READY --check <check> --evidence <ref>
+python scripts/workflow.py approve-gate --workspace <workspace> --run-id <run-id> --gate G0 --actor human:<id> --evidence <ref>
 python scripts/validate_pathmap.py
 python skills/ux-ui-orchestrator/scripts/audit_ux.py <knowledge-base> --json
 python skills/ux-development-handoff/validators/cli.py preflight --profile production --kb <knowledge-base> --initiative <id> --screens <SCR-id>

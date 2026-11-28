@@ -1,0 +1,18 @@
+schema_version: 1.0.0
+run_id: REPLACE
+revision: 0
+tasks:
+  - id: T01
+    title: Domain discovery
+    skill: ddd-domain-discovery
+    depends_on: []
+    requires_gates: [G0]          # gate de entrada: debe estar APPROVED/OMITTED para iniciar
+    gate: G1                      # gate de cierre
+    inputs: [scope.yaml]
+    outputs:
+      - {type: ACP, name: domain-discovery.md, path: architecture/domain-discovery/domain-discovery.md}   # ruta resuelta por assets/pathmap.json
+    acceptance: [subdomains-classified, evidence-linked]
+    priority: high
+gates:
+  - {id: G0, title: G0, after: [], requires: [], proposal: optional}
+  - {id: G1, title: G1, after: [T01], requires: [G0], proposal: optional}

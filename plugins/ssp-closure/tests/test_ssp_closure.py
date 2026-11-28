@@ -1,5 +1,6 @@
 """Pruebas estructurales declaradas para ssp-closure; ejecutar solo bajo solicitud."""
 import json
+import yaml
 import subprocess
 import sys
 import tempfile
@@ -72,34 +73,40 @@ class PayloadTests(unittest.TestCase):
 
 
 class WorkflowTests(unittest.TestCase):
-    def run_cli(self, *args):
-        return subprocess.run([sys.executable, WORKFLOW, *args], capture_output=True, text=True)
+    def run_cli(self, cmd, root, run_id, *args):
+        return subprocess.run([sys.executable, WORKFLOW, cmd, "--workspace", root, "--run-id", run_id, *args], capture_output=True, text=True)
 
     def test_init_status_and_approval_use_dot_comsatel_run_root(self):
         with tempfile.TemporaryDirectory() as root:
-            init = self.run_cli("init", "RUN-1", "--root", root, "--project-id", "10", "--ssp-id", "SSP-1", "--period", "2026-W46")
+            init = self.run_cli("init", root, "RUN-1", "--project-id", "10", "--ssp-id", "SSP-1", "--period", "2026-W46")
             self.assertEqual(init.returncode, 0, init.stdout + init.stderr)
             run = Path(root) / ".iap_kbm/ssp-closure/runs/RUN-1"
-            manifest = json.loads((run / "run-manifest.json").read_text(encoding="utf-8"))
-            self.assertEqual(manifest["product_lifecycle_mode"], "not-applicable")
-            self.assertTrue((run / "task-results/T1").is_dir())
-            self.assertTrue((run / "evidence/REVIEW_AGENDA_GATE").is_dir())
-            self.assertEqual(self.run_cli("status", "RUN-1", "--root", root).returncode, 0)
-            proposal = self.run_cli("propose-gate", "RUN-1", "--gate", "REVIEW_AGENDA_GATE", "--result", "READY", "--check", "agenda completa", "--evidence", "agenda.md", "--root", root)
-            self.assertEqual(proposal.returncode, 0, proposal.stdout + proposal.stderr)
-            approved = self.run_cli("approve-gate", "RUN-1", "--gate", "REVIEW_AGENDA_GATE", "--actor", "human:owner", "--evidence", "decision-ref", "--root", root)
+            meta = yaml.safe_load((run / "run.yaml").read_text(encoding="utf-8"))["meta"]
+            self.assertEqual(meta["product_lifecycle_mode"], "not-applicable")
+            self.assertTrue((run / "tasks/T1/evidence").is_dir())
+            self.assertTrue((run / "gates/REVIEW_AGENDA_GATE/evidence").is_dir())
+            self.assertFalse(list(run.glob("*.json")))
+            self.assertEqual(self.run_cli("status", root, "RUN-1").returncode, 0)
+            agenda = Path(root) / "agenda.md"; agenda.write_text("agenda", encoding="utf-8")
+            early = self.run_cli("propose-gate", root, "RUN-1", "--gate", "REVIEW_AGENDA_GATE", "--result", "READY", "--check", "agenda completa", "--evidence", "agenda.md")
+            self.assertEqual(early.returncode, 0, early.stdout + early.stderr)
+            self.assertNotEqual(self.run_cli("approve-gate", root, "RUN-1", "--gate", "REVIEW_AGENDA_GATE", "--actor", "human:owner", "--evidence", "decision-ref").returncode, 0)  # la tarea T1 no está DONE
+            for step in (("start", "--actor", "agent:x"), ("review", "--evidence", "agenda.md"), ("complete", "--evidence", "agenda.md")):
+                done = self.run_cli(step[0], root, "RUN-1", "--task", "T1", *step[1:]); self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+            self.assertNotEqual(self.run_cli("approve-gate", root, "RUN-1", "--gate", "REVIEW_AGENDA_GATE", "--actor", "owner", "--evidence", "decision-ref").returncode, 0)  # exige human:
+            approved = self.run_cli("approve-gate", root, "RUN-1", "--gate", "REVIEW_AGENDA_GATE", "--actor", "human:owner", "--evidence", "decision-ref")
             self.assertEqual(approved.returncode, 0, approved.stdout + approved.stderr)
-            register = json.loads((run / "gate-register.json").read_text(encoding="utf-8"))
-            self.assertTrue(register["gates"]["REVIEW_AGENDA_GATE"]["approved"])
-            self.assertFalse(register["gates"]["REVIEW_AGENDA_GATE"]["actor_authenticated_by_script"])
+            gate = yaml.safe_load((run / "gates.yaml").read_text(encoding="utf-8"))["REVIEW_AGENDA_GATE"]
+            self.assertEqual(gate["status"], "APPROVED")
+            self.assertFalse(gate["decision"]["actor_authenticated_by_script"])
 
     def test_rejects_path_traversal_and_run_overwrite(self):
         with tempfile.TemporaryDirectory() as root:
-            bad = self.run_cli("init", "../outside", "--root", root, "--project-id", "10", "--ssp-id", "SSP-1", "--period", "W46")
+            bad = self.run_cli("init", root, "../outside", "--project-id", "10", "--ssp-id", "SSP-1", "--period", "W46")
             self.assertNotEqual(bad.returncode, 0)
-            good = self.run_cli("init", "RUN-2", "--root", root, "--project-id", "10", "--ssp-id", "SSP-1", "--period", "W46")
+            good = self.run_cli("init", root, "RUN-2", "--project-id", "10", "--ssp-id", "SSP-1", "--period", "W46")
             self.assertEqual(good.returncode, 0)
-            again = self.run_cli("init", "RUN-2", "--root", root, "--project-id", "10", "--ssp-id", "SSP-1", "--period", "W46")
+            again = self.run_cli("init", root, "RUN-2", "--project-id", "10", "--ssp-id", "SSP-1", "--period", "W46")
             self.assertNotEqual(again.returncode, 0)
 
 

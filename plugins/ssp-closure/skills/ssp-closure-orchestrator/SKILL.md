@@ -2,7 +2,7 @@
 name: ssp-closure-orchestrator
 description: Coordina el cierre de un SSP: agenda Review, estado del periodo, Retrospective, seguimiento de experimentos y readiness, manteniendo plan, resultados, gates y evidencia bajo .iap_kbm/ssp-closure/runs/<run-id>.
 metadata:
-  version: "0.3.0"
+  version: "0.4.0"
   author: "COMSATEL"
   type: "orchestrator"
 ---
@@ -20,10 +20,10 @@ Usar para coordinar actividades de cierre de un SSP/milestone existente: Sprint 
 ## Procedimiento
 
 1. Leer `assets/pathmap.json` y `assets/pathmap.md`; validar identificadores y alcance solicitado.
-2. Inicializar el run con `python scripts/workflow.py init <run-id> --root <workspace> --project-id <id> --ssp-id <ssp> --period <periodo>`.
-3. Crear/usar únicamente `.iap_kbm/ssp-closure/runs/<run-id>/` como raíz operativa. El workflow genera `run-manifest.json`, `execution-plan.json`, `gate-register.json`, `task-results/` y `evidence/`.
-4. Enrutar las tareas de `execution-plan.json` y pasar entradas, referencias de fuentes, precondiciones, tipo/ruta OKF y gate correspondiente.
-5. Conservar los payloads de agenda, estado y readiness bajo `task-results/<task-id>/`; las propuestas y referencias de evidencia van bajo `evidence/<gate-id>/`. Los especialistas no editan plan ni gate-register.
+2. Inicializar el run con `python scripts/workflow.py init --workspace <workspace> --run-id <run-id> --project-id <id> --ssp-id <ssp> --period <periodo>`.
+3. Crear/usar únicamente `.iap_kbm/ssp-closure/runs/<run-id>/` como raíz operativa. El workflow (STD-RUN-001, todo en YAML) genera `run.yaml`, `plan.yaml`, `ledger.yaml`, `gates.yaml`, `events.jsonl`, `tasks/` y `gates/`.
+4. Enrutar las tareas de `plan.yaml` y pasar entradas, referencias de fuentes, precondiciones, tipo/ruta OKF y gate correspondiente.
+5. Conservar los payloads de agenda, estado y readiness bajo `tasks/<task-id>/evidence/` (rutas en `pathmap.json`, `operational_artifacts.outputs`); la tarea pasa por `start` → `review --evidence` → `complete --evidence` y las propuestas van a `gates/<gate-id>/proposal.yaml`. Un gate solo se aprueba con su tarea `DONE` y una propuesta READY. Los especialistas no editan plan ni gates.yaml.
 6. Consolidar datos verificados en un único `STR` por periodo y un único `CLS` por SSP, usando `skills/ssp-closure-orchestrator/templates/status-report.md` y los destinos del pathmap. La consolidación no puede inferir aceptaciones, mediciones o decisiones.
 7. Evaluar la propuesta técnica de cada gate; registrar el resultado humano solo cuando haya evidencia y aprobación externa. `approve-gate` captura una declaración de actor, no autentica identidad.
 8. Validar documentos con `scripts/check_closure.py` y resolver bloqueos antes de cerrar el run. Conservar la evidencia y resultados; no borrar el directorio.
@@ -40,7 +40,7 @@ El alcance se selecciona por actividad (`sprint-review`, `sprint-retrospective`,
 
 - `STR` en `management/status-reports/`, un informe por periodo.
 - `CLS` en `management/closure/`, un cierre por SSP.
-- Registros de run y payloads operativos bajo `.iap_kbm/ssp-closure/runs/<run-id>/`. El workflow crea subdirectorios `task-results/T1..T5/` y `evidence/<GATE>/`.
+- Registros de run y payloads operativos bajo `.iap_kbm/ssp-closure/runs/<run-id>/`. El workflow crea `tasks/T1..T5/evidence/` y `gates/<GATE>/evidence/`; `migrate-run` convierte un run anterior en JSON.
 
 ## Restricciones y limitaciones
 

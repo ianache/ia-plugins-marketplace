@@ -2,7 +2,7 @@
 name: microservice-evolution-planner
 description: Evolución y compatibilidad para microservicios Greenfield, Brownfield o Evolution con trazabilidad a KB y ADR.
 metadata:
-  version: "0.3.0"
+  version: "0.4.0"
 ---
 # Evolución y compatibilidad
 
@@ -10,7 +10,7 @@ metadata:
 Comparar As-Is/To-Be, breaking changes, consumidores, datos, migraciones, rollout, rollback y riesgos; greenfield: justificar N/A.
 
 ## Entradas
-`scope-manifest.yaml`, artefactos DDD `BC/CTX/AGG/VO/EVT`, ADR, DSP/SSP si aplica, KB `codebase/<MICROSERVICIO>`, y repositorios/commits cuando existan. No inventar fuentes ausentes.
+`scope.yaml`, artefactos DDD `BC/CTX/AGG/VO/EVT`, ADR, DSP/SSP si aplica, KB `codebase/<MICROSERVICIO>`, y repositorios/commits cuando existan. No inventar fuentes ausentes.
 
 ## Salida
 `design/microservices/<servicio>/evolution/impact-analysis.md`; si es Markdown conceptual, frontmatter y provenance STD-OKF-001 v0.4.0-stable; YAML operativo sin frontmatter OKF. Mantener `sources` y enlaces a evidencias, y declarar incertidumbre.

@@ -24,7 +24,7 @@ Invocar para planificar Sprint Review de un SSP existente. No redacta un documen
 2. Ordenar presentaciones y asociar responsable de demo y criterios que se revisarán.
 3. Preparar campos vacíos para la decisión del Product Owner; marcar como bloqueantes historias sin criterios.
 4. No incluir métricas de horas/estimados/gasto.
-5. Guardar payload Markdown sin frontmatter en `.iap_kbm/ssp-closure/runs/<run-id>/task-results/T1/review-agenda.md` y emitir gate proposal con checks y evidencia.
+5. Guardar payload Markdown sin frontmatter en `.iap_kbm/ssp-closure/runs/<run-id>/tasks/T1/evidence/review-agenda.md` y emitir gate proposal con checks y evidencia.
 
 ## Salida y gate
 
@@ -32,4 +32,4 @@ Payload operativo para la ceremonia, consumido luego como fuente del `CLS`; no t
 
 ## Restricciones
 
-Solo el Product Owner registra aceptación o rechazo. El skill no modifica GitLab ni gate-register. Usar `templates/agenda-payload.md` como estructura, no como documento publicable.
+Solo el Product Owner registra aceptación o rechazo. El skill no modifica GitLab ni gates.yaml. Usar `templates/agenda-payload.md` como estructura, no como documento publicable.

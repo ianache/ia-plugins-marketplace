@@ -4,6 +4,21 @@ Versioned with SemVer 2.0.0. Current version is in `.claude-plugin/plugin.json`.
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-11-28
+
+### Cambiado
+
+- **ROMPE_COMPATIBILIDAD (STD-RUN-001 v0.1.0):** el run del orchestrator pasa al layout unificado y todo en YAML (`run.yaml`, `plan.yaml`, `ledger.yaml`, `gates.yaml`, `events.jsonl`, `tasks/<Tx>/{result.yaml,evidence/}`, `gates/<Gx>/{proposal.yaml,decision.yaml,evidence/}`) sobre el núcleo común `run_core.py`.
+- CLI unificada: `init|status|check|start|review|complete|update|submit-result|propose-gate|approve-gate|reopen-gate|reopen-task|accept-risk|migrate-run` con `--workspace` y `--run-id`; un gate solo se aprueba con sus tareas `DONE` y una propuesta READY.
+- Evidencia copiada al run con sha256; estados de tarea y gate unificados.
+- Gate de entrada/cierre de tarea normalizado: el `gate` de la tarea es el de cierre; el anterior (de entrada) pasa a `requires_gates`.
+
+### Añadido
+
+- `migrate-run`: convierte runs en el formato anterior al layout STD-RUN-001.
+- Rutas de los payloads operativos del run declaradas en `assets/pathmap.json`.
+- Pruebas del flujo completo del orchestrator (`plugins/scripts/test_family_bd.py`).
+
 ## [0.3.0] - 2026-11-28
 
 ### Cambiado

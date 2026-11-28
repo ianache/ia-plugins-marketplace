@@ -67,11 +67,11 @@ def validate(path,level='profile',run=None):
   if not sources:errors.append('publication requires provenance sources')
   if run is None:errors.append('publication requires --run for gate evidence')
   else:
-   gr=run/'gate-register.yaml'
-   if not gr.exists():errors.append('missing gate-register.yaml')
+   gr=run/'gates.yaml'
+   if not gr.exists():errors.append('missing gates.yaml (STD-RUN-001)')
    else:
-    gates=yaml.safe_load(gr.read_text()).get('gates',[])
-    if not gates or any(g.get('status')!='APPROVED' or not g.get('approver') or not g.get('evidence') for g in gates):errors.append('all required gates need approved status, approver and evidence')
+    gates=[g for g in (yaml.safe_load(gr.read_text()) or {}).values() if g.get('status')!='OMITTED']
+    if not gates or any(g.get('status')!='APPROVED' or not (g.get('decision') or {}).get('actor') or not (g.get('decision') or {}).get('evidence') for g in gates):errors.append('all required gates need approved status, approver and evidence')
   if '```mermaid' in body and not re.search(r'```mermaid\s*\n(?:flowchart|graph|sequenceDiagram|classDiagram|stateDiagram|erDiagram|C4Context|C4Container)',body):errors.append('Mermaid block syntax not recognized; render verification required')
   if not isinstance(meta.get('verified'),list) or not meta.get('verified'):errors.append('publication requires actual review evidence in verified')
  return errors
