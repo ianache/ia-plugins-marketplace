@@ -40,6 +40,125 @@ SCENARIOS={
 STATES={'PENDING','READY','IN_PROGRESS','BLOCKED','NEEDS_REVIEW','DONE','FAILED'}
 TRANS={'PENDING':{'READY','BLOCKED'},'READY':{'IN_PROGRESS','BLOCKED'},'IN_PROGRESS':{'NEEDS_REVIEW','FAILED','BLOCKED'},'NEEDS_REVIEW':{'DONE','FAILED','BLOCKED'},'FAILED':{'READY'},'BLOCKED':{'READY'},'DONE':set()}
 GATES=['G0','G1','G2','G3','G4']
+# BEGIN okf-promote
+# Bloque común (fuente: plugins/scripts/okf_promote_block.py; se copia con plugins/scripts/sync_promote.py; no editar a mano).
+# Regla STD-OKF-001: un artefacto pasa a `status: stable` solo al aprobar el gate que lo cubre; vuelve a `draft` si el
+# gate se reabre o si el archivo se edita después de la aprobación. Solo biblioteca estándar.
+import hashlib as _okf_hl, re as _okf_re, pathlib as _okf_pl, datetime as _okf_dt
+_OKF_FM = _okf_re.compile(rb'\A---\r?\n(.*?)\r?\n---[ \t]*(?:\r?\n|\Z)', _okf_re.S)
+_OKF_STATUS_LINE = _okf_re.compile(r'^(status:[ \t]*)(["\']?)[A-Za-z_-]*\2([ \t]*(?:#.*?)?)(\r?)$')
+
+
+def okf_meta(path):
+    """(type, status) del frontmatter. (None, None) si no hay frontmatter; status '' si falta la clave."""
+    try: b = _okf_pl.Path(path).read_bytes()
+    except OSError: return None, None
+    m = _OKF_FM.match(b)
+    if not m: return None, None
+    fm = m.group(1).decode('utf-8', 'replace')
+    t = _okf_re.search(r'^type:[ \t]*["\']?([^\s"\'#]+)', fm, _okf_re.M)
+    s = _okf_re.search(r'^status:[ \t]*["\']?([A-Za-z_-]+)', fm, _okf_re.M)
+    return (t.group(1) if t else None), (s.group(1) if s else '')
+
+
+def okf_set_status(path, value):
+    """Cambia solo la clave `status` del frontmatter (la crea si falta). Devuelve False si no hay frontmatter."""
+    p = _okf_pl.Path(path); b = p.read_bytes(); m = _OKF_FM.match(b)
+    if not m: return False
+    lines = m.group(1).decode('utf-8').split('\n'); done = False
+    for i, l in enumerate(lines):
+        mm = _OKF_STATUS_LINE.match(l)
+        if mm:
+            lines[i] = mm.group(1) + value + mm.group(3) + mm.group(4); done = True; break
+    if not done:
+        cr = '\r' if lines and lines[0].endswith('\r') else ''
+        lines.append('status: ' + value + cr)
+    p.write_bytes(b[:m.start(1)] + '\n'.join(lines).encode('utf-8') + b[m.end(1):])
+    return True
+
+
+def okf_sha(path): return _okf_hl.sha256(_okf_pl.Path(path).read_bytes()).hexdigest()
+
+
+def okf_since(isos):
+    """Época mínima (con 2 s de tolerancia del sistema de archivos) de una lista de instantes ISO 8601; None si no hay."""
+    ts = [_okf_dt.datetime.fromisoformat(x).timestamp() for x in isos if x]
+    return (min(ts) - 2) if ts else None
+
+
+def okf_collect(targets, since=None, statuses=('', 'draft')):
+    """Archivos candidatos. targets: [(ruta de archivo o carpeta, tipo OKF esperado)].
+    Solo `.md` con frontmatter, `type` igual al esperado, `status` en `statuses` (None = cualquiera) y modificados desde `since`."""
+    out, seen = [], set()
+    for loc, typ in targets:
+        loc = _okf_pl.Path(loc)
+        files = [loc] if loc.is_file() else (sorted(loc.rglob('*.md')) if loc.is_dir() else [])
+        for f in files:
+            t, s = okf_meta(f)
+            if t is None or (typ and t.casefold() != str(typ).casefold()) or (statuses is not None and s not in statuses): continue
+            if since is not None and f.stat().st_mtime < since: continue
+            if f not in seen: seen.add(f); out.append(f)
+    return out
+
+
+def _okf_rel(ws, f):
+    f = _okf_pl.Path(f).resolve(); ws = _okf_pl.Path(ws).resolve()
+    return f.relative_to(ws).as_posix() if f.is_relative_to(ws) else f.as_posix()
+
+
+_OKF_COND_LINE = _okf_re.compile(r'^(x-condition:[ \t]*)(?!null[ \t]*(?:#.*)?\r?$)[^#\r\n]*?([ \t]*(?:#.*?)?)(\r?)$')
+
+
+def okf_null_condition(path):
+    """Al pasar a `stable`, `x-condition` (estado operativo, solo válido en draft) queda en null si existía."""
+    p = _okf_pl.Path(path); b = p.read_bytes(); m = _OKF_FM.match(b)
+    if not m: return False
+    lines = m.group(1).decode('utf-8').split('\n'); chg = False
+    for i, l in enumerate(lines):
+        mm = _OKF_COND_LINE.match(l)
+        if mm: lines[i] = 'x-condition: null' + (mm.group(2) if mm.group(2).strip() else '') + mm.group(3); chg = True; break
+    if chg: p.write_bytes(b[:m.start(1)] + '\n'.join(lines).encode('utf-8') + b[m.end(1):])
+    return chg
+
+
+def okf_promote(ws, files):
+    """Pone `status: stable`, deja `x-condition` en null y devuelve los registros [{path, sha256}] del contenido aprobado."""
+    recs = []
+    for f in files:
+        if okf_set_status(f, 'stable'): okf_null_condition(f); recs.append({'path': _okf_rel(ws, f), 'sha256': okf_sha(f)})
+    return recs
+
+
+def _okf_abs(ws, r): p = _okf_pl.Path(r['path']); return p if p.is_absolute() else _okf_pl.Path(ws) / p
+
+
+def okf_demote(ws, recs):
+    """Vuelve a `draft` los archivos registrados que sigan en `stable`. Devuelve las rutas cambiadas."""
+    ch = []
+    for r in recs or []:
+        f = _okf_abs(ws, r)
+        if f.is_file() and okf_meta(f)[1] == 'stable' and okf_set_status(f, 'draft'): ch.append(r['path'])
+    return ch
+
+
+def okf_demote_overlap(ws, produced, items):
+    """Al reabrir un gate: lo que sus tareas producen y otro gate (`items`, con clave `artifacts`) ya tenía registrado
+    vuelve a draft y se retira de ese registro. Devuelve las rutas degradadas."""
+    ps = {_okf_pl.Path(x).resolve() for x in produced}; ch = []
+    for it in items:
+        keep = []
+        for r in it.get('artifacts') or []:
+            if _okf_abs(ws, r).resolve() in ps: ch += okf_demote(ws, [r])
+            else: keep.append(r)
+        it['artifacts'] = keep
+    return ch
+
+
+def okf_drift(ws, recs):
+    """Rutas registradas cuyo contenido cambió (o ya no existe) desde la aprobación."""
+    return [r['path'] for r in recs or [] if not _okf_abs(ws, r).is_file() or okf_sha(_okf_abs(ws, r)) != r['sha256']]
+# END okf-promote
+
 def now(): return datetime.datetime.now(datetime.timezone.utc).isoformat()
 def load(p):
     with open(p,encoding='utf-8') as f: return yaml.safe_load(f)
@@ -80,6 +199,7 @@ def check(r):
     if set(gs)!=set(GATES): fail('gate mismatch')
     if any(g['status'] not in ('NOT_READY','PENDING_APPROVAL','APPROVED','REJECTED') for g in gs.values()): fail('invalid gate status')
     if any(g['status']=='APPROVED' and not all(g.get(k) for k in ('approver','decided_at','evidence')) for g in gs.values()): fail('unsubstantiated gate approval')
+    _sweep(r,plan,ledger,gates)
     return plan,ledger,gates
 
 def check_workspace_root(ws):
@@ -110,6 +230,8 @@ def status(r):
     p,l,g=check(r); counts={s:sum(e['status']==s for e in l['entries']) for s in sorted(STATES)}
     pending=[x['id'] for x in g['gates'] if x['status']!='APPROVED']
     (r/'run-status.md').write_text('# Run '+p['run_id']+'\n\nScope: '+p['scope_ref']+'\n\nProgress: '+str(counts['DONE'])+'/'+str(len(l['entries']))+'\n\nStates: '+json.dumps(counts)+'\n\nGates pending: '+', '.join(pending)+'\n\nBlocked tasks: '+', '.join(e['task_id'] for e in l['entries'] if e['status']=='BLOCKED')+'\n',encoding='utf-8')
+    ar=[x['id'] for x in g['gates'] if x.get('at_risk')]
+    if ar: (r/'run-status.md').write_text((r/'run-status.md').read_text(encoding='utf-8')+'\nGates at risk: '+', '.join(ar)+'\n',encoding='utf-8')
     return counts
 
 def transition(args):
@@ -130,6 +252,7 @@ def transition(args):
         if issues: fail('FDT validation failed: '+'; '.join(issues))
     if new=='DONE' and old!='NEEDS_REVIEW': fail('must pass review')
     if new=='IN_PROGRESS': e['attempt']+=1
+    if new in ('IN_PROGRESS','DONE'): e.pop('at_risk',None)
     e.update(status=new,updated_at=now(),actor=args.actor,reason=args.reason)
     if args.evidence: e['evidence'].append(args.evidence)
     l['history'].append({'task_id':args.task,'from':old,'to':new,'at':e['updated_at'],'actor':args.actor,'reason':args.reason,'evidence':args.evidence})
@@ -155,7 +278,8 @@ def gate(args):
             validate_handoff(next(pathlib.Path(o) for t in p['tasks'] for o in t['outputs'] if pathlib.Path(o).name=='codebase-handoff.yaml'))
         prev={'G1':'G0','G2':'G1','G3':'G2','G4':'G3'}[args.gate]
         if next(x for x in g['gates'] if x['id']==prev)['status']!='APPROVED': fail('previous gate not approved')
-    item.update(status='APPROVED',approver=args.actor,decided_at=now(),evidence=[args.evidence]);save(r/'gate-register.yaml',g);status(r);print(args.gate,'APPROVED (recorded claim; external identity not verified)')
+    item.update(status='APPROVED',approver=args.actor,decided_at=now(),evidence=[args.evidence],artifacts=okf_promote(*_gate_files(p,l,args.gate)));item.pop('at_risk',None)
+    save(r/'gate-register.yaml',g);status(r);print(args.gate,'APPROVED (recorded claim; external identity not verified); stable artifacts: %d'%len(item['artifacts']))
 def contract(args):
     c=load(args.file)
     if not isinstance(c,dict): fail('contract must be mapping')
@@ -189,6 +313,65 @@ def validate_handoff(path):
     if h['controls'].get('require_human_approval') is not True: fail('human approval required')
     print('handoff structurally valid; ADR compliance and external approvals NOT verified')
 
+def _gate_tasks(p,gate): return [t for t in p['tasks'] if gate!='G0' and t['gate']==GATES[GATES.index(gate)-1]]
+def _gate_files(p,l,gate):
+    """Archivos OKF exactos que declara cada tarea cubierta por el gate (solo los .md con frontmatter se promueven)."""
+    later={f for t in p['tasks'] if GATES.index(t['gate'])+1>GATES.index(gate) and t not in _gate_tasks(p,gate) for f in t['outputs']}  # lo que un gate posterior vuelve a producir se promueve allí
+    return p['workspace_root'],okf_collect([(f,None) for t in _gate_tasks(p,gate) for f in t['outputs'] if f not in later])
+def _produced(p,gate): return okf_collect([(f,None) for t in _gate_tasks(p,gate) for f in t['outputs']],None,None)
+def _reopen(p,g,gate,actor,reason):
+    """Anula la aprobación del gate: sus artefactos vuelven a draft y los gates posteriores aprobados quedan en riesgo."""
+    item=next(x for x in g['gates'] if x['id']==gate); prev={k:item.get(k) for k in ('approver','decided_at','evidence')}
+    demoted=okf_demote(p['workspace_root'],item.get('artifacts'))+okf_demote_overlap(p['workspace_root'],_produced(p,gate),[x for x in g['gates'] if GATES.index(x['id'])>GATES.index(gate) and x['status']=='APPROVED'])
+    item.update(status='PENDING_APPROVAL',approver=None,decided_at=None,evidence=[],artifacts=[]); item.pop('at_risk',None)
+    item['reopened']={'by':actor,'at':now(),'reason':reason,'demoted':demoted,'previous':prev}
+    for x in g['gates']:
+        if GATES.index(x['id'])>GATES.index(gate) and x['status']=='APPROVED': x['at_risk']={'since':now(),'because':gate,'reason':reason}
+    return demoted
+def _sweep(r,p,l,g):
+    """Un artefacto aprobado que se editó después de la aprobación invalida el gate que lo aprobó."""
+    chg=False
+    for item in g['gates']:
+        if item['status']=='APPROVED' and item.get('artifacts'):
+            d=okf_drift(p['workspace_root'],item['artifacts'])
+            if d:
+                _reopen(p,g,item['id'],'process:okf-drift','edición posterior a la aprobación: '+', '.join(d)); chg=True
+                print('AVISO: %s reabierto por edición posterior a la aprobación: %s'%(item['id'],', '.join(d)),file=sys.stderr)
+    if chg: save(r/'gate-register.yaml',g)
+def _human(actor):
+    if not actor or not actor.startswith('human:'): fail('la decisión debe ser human:<nombre>')
+def reopen_gate(args):
+    r=pathlib.Path(args.run);p,l,g=check(r);_human(args.actor)
+    item=next((x for x in g['gates'] if x['id']==args.gate),None)
+    if not item: fail('unknown gate')
+    if item['status']!='APPROVED': fail('solo se reabre un gate APPROVED: '+item['status'])
+    d=_reopen(p,g,args.gate,args.actor,args.reason);save(r/'gate-register.yaml',g);status(r);print(args.gate,'reabierto (PENDING_APPROVAL); artefactos devueltos a draft: %d'%len(d))
+def reopen_task(args):
+    r=pathlib.Path(args.run);p,l,g=check(r);_human(args.actor)
+    task=next((t for t in p['tasks'] if t['id']==args.task),None)
+    if not task: fail('unknown task')
+    e=next(x for x in l['entries'] if x['task_id']==args.task)
+    if e['status']!='DONE': fail('solo se reabre una tarea DONE: '+e['status'])
+    gi=lambda x: next(y for y in g['gates'] if y['id']==x)
+    new='READY' if gi(task['gate'])['status']=='APPROVED' else 'PENDING'
+    e.update(status=new,updated_at=now(),actor=args.actor,reason=args.reason)
+    l['history'].append({'task_id':args.task,'from':'DONE','to':new,'at':e['updated_at'],'actor':args.actor,'reason':args.reason,'evidence':None})
+    dep,todo=set(),[args.task]
+    while todo:
+        x=todo.pop()
+        for t in p['tasks']:
+            if x in t['depends_on'] and t['id'] not in dep: dep.add(t['id']);todo.append(t['id'])
+    for en in l['entries']:
+        if en['task_id'] in dep and en['status']=='DONE': en['at_risk']={'since':e['updated_at'],'because':args.task,'reason':args.reason}
+    ag=GATES[GATES.index(task['gate'])+1]
+    if gi(ag)['status']=='APPROVED': _reopen(p,g,ag,args.actor,'tarea %s reabierta: %s'%(args.task,args.reason));save(r/'gate-register.yaml',g)
+    save(r/'task-ledger.yaml',l);status(r);print(args.task,'DONE ->',new,'| dependientes en riesgo:',sorted(dep) or '-')
+def accept_risk(args):
+    r=pathlib.Path(args.run);p,l,g=check(r);_human(args.actor)
+    item=next((x for x in g['gates'] if x['id']==args.gate),None)
+    if not item or not item.get('at_risk'): fail('el gate no está en riesgo')
+    item['risk_accepted']={'by':args.actor,'at':now(),'reason':args.reason,'because':item['at_risk']['because']};item.pop('at_risk')
+    save(r/'gate-register.yaml',g);status(r);print(args.gate,'riesgo aceptado')
 def main():
     ap=argparse.ArgumentParser(); sub=ap.add_subparsers(dest='cmd',required=True)
     a=sub.add_parser('init');a.add_argument('run');a.add_argument('--scope',required=True);a.add_argument('--scenario',choices=sorted(SCENARIOS),required=True);a.add_argument('--workspace-root',default='.');a.add_argument('--codebase-service',help='carpeta del servicio dentro de codebase/ si difiere del id');a.add_argument('--service',required=True,help='id del microservicio; destino design/microservices/<servicio>/')
@@ -198,6 +381,8 @@ def main():
     a=sub.add_parser('approve-gate');a.add_argument('run');a.add_argument('--gate',required=True);a.add_argument('--actor',required=True);a.add_argument('--evidence',required=True)
     a=sub.add_parser('validate-contract');a.add_argument('file')
     a=sub.add_parser('validate-handoff');a.add_argument('file')
+    for nm,extra in (('reopen-gate','--gate'),('reopen-task','--task'),('accept-risk','--gate')):
+        a=sub.add_parser(nm);a.add_argument('run');a.add_argument(extra,required=True);a.add_argument('--actor',required=True);a.add_argument('--reason',required=True)
     args=ap.parse_args()
     try:
         if args.cmd=='init':init(args)
@@ -206,6 +391,9 @@ def main():
         elif args.cmd=='transition':transition(args)
         else:
             if args.cmd=='approve-gate':gate(args)
+            elif args.cmd=='reopen-gate':reopen_gate(args)
+            elif args.cmd=='reopen-task':reopen_task(args)
+            elif args.cmd=='accept-risk':accept_risk(args)
             elif args.cmd=='validate-handoff':validate_handoff(args.file)
             else:contract(args)
     except (ValueError,KeyError,FileNotFoundError,yaml.YAMLError) as ex:

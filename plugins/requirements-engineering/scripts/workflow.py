@@ -29,6 +29,126 @@ TRANS = {'PENDING': {'READY', 'BLOCKED'}, 'READY': {'IN_PROGRESS', 'BLOCKED'},
 GATE_STATUS = {'NOT_READY', 'PENDING_APPROVAL', 'APPROVED', 'OMITTED'}
 
 
+# BEGIN okf-promote
+# Bloque común (fuente: plugins/scripts/okf_promote_block.py; se copia con plugins/scripts/sync_promote.py; no editar a mano).
+# Regla STD-OKF-001: un artefacto pasa a `status: stable` solo al aprobar el gate que lo cubre; vuelve a `draft` si el
+# gate se reabre o si el archivo se edita después de la aprobación. Solo biblioteca estándar.
+import hashlib as _okf_hl, re as _okf_re, pathlib as _okf_pl, datetime as _okf_dt
+_OKF_FM = _okf_re.compile(rb'\A---\r?\n(.*?)\r?\n---[ \t]*(?:\r?\n|\Z)', _okf_re.S)
+_OKF_STATUS_LINE = _okf_re.compile(r'^(status:[ \t]*)(["\']?)[A-Za-z_-]*\2([ \t]*(?:#.*?)?)(\r?)$')
+
+
+def okf_meta(path):
+    """(type, status) del frontmatter. (None, None) si no hay frontmatter; status '' si falta la clave."""
+    try: b = _okf_pl.Path(path).read_bytes()
+    except OSError: return None, None
+    m = _OKF_FM.match(b)
+    if not m: return None, None
+    fm = m.group(1).decode('utf-8', 'replace')
+    t = _okf_re.search(r'^type:[ \t]*["\']?([^\s"\'#]+)', fm, _okf_re.M)
+    s = _okf_re.search(r'^status:[ \t]*["\']?([A-Za-z_-]+)', fm, _okf_re.M)
+    return (t.group(1) if t else None), (s.group(1) if s else '')
+
+
+def okf_set_status(path, value):
+    """Cambia solo la clave `status` del frontmatter (la crea si falta). Devuelve False si no hay frontmatter."""
+    p = _okf_pl.Path(path); b = p.read_bytes(); m = _OKF_FM.match(b)
+    if not m: return False
+    lines = m.group(1).decode('utf-8').split('\n'); done = False
+    for i, l in enumerate(lines):
+        mm = _OKF_STATUS_LINE.match(l)
+        if mm:
+            lines[i] = mm.group(1) + value + mm.group(3) + mm.group(4); done = True; break
+    if not done:
+        cr = '\r' if lines and lines[0].endswith('\r') else ''
+        lines.append('status: ' + value + cr)
+    p.write_bytes(b[:m.start(1)] + '\n'.join(lines).encode('utf-8') + b[m.end(1):])
+    return True
+
+
+def okf_sha(path): return _okf_hl.sha256(_okf_pl.Path(path).read_bytes()).hexdigest()
+
+
+def okf_since(isos):
+    """Época mínima (con 2 s de tolerancia del sistema de archivos) de una lista de instantes ISO 8601; None si no hay."""
+    ts = [_okf_dt.datetime.fromisoformat(x).timestamp() for x in isos if x]
+    return (min(ts) - 2) if ts else None
+
+
+def okf_collect(targets, since=None, statuses=('', 'draft')):
+    """Archivos candidatos. targets: [(ruta de archivo o carpeta, tipo OKF esperado)].
+    Solo `.md` con frontmatter, `type` igual al esperado, `status` en `statuses` (None = cualquiera) y modificados desde `since`."""
+    out, seen = [], set()
+    for loc, typ in targets:
+        loc = _okf_pl.Path(loc)
+        files = [loc] if loc.is_file() else (sorted(loc.rglob('*.md')) if loc.is_dir() else [])
+        for f in files:
+            t, s = okf_meta(f)
+            if t is None or (typ and t.casefold() != str(typ).casefold()) or (statuses is not None and s not in statuses): continue
+            if since is not None and f.stat().st_mtime < since: continue
+            if f not in seen: seen.add(f); out.append(f)
+    return out
+
+
+def _okf_rel(ws, f):
+    f = _okf_pl.Path(f).resolve(); ws = _okf_pl.Path(ws).resolve()
+    return f.relative_to(ws).as_posix() if f.is_relative_to(ws) else f.as_posix()
+
+
+_OKF_COND_LINE = _okf_re.compile(r'^(x-condition:[ \t]*)(?!null[ \t]*(?:#.*)?\r?$)[^#\r\n]*?([ \t]*(?:#.*?)?)(\r?)$')
+
+
+def okf_null_condition(path):
+    """Al pasar a `stable`, `x-condition` (estado operativo, solo válido en draft) queda en null si existía."""
+    p = _okf_pl.Path(path); b = p.read_bytes(); m = _OKF_FM.match(b)
+    if not m: return False
+    lines = m.group(1).decode('utf-8').split('\n'); chg = False
+    for i, l in enumerate(lines):
+        mm = _OKF_COND_LINE.match(l)
+        if mm: lines[i] = 'x-condition: null' + (mm.group(2) if mm.group(2).strip() else '') + mm.group(3); chg = True; break
+    if chg: p.write_bytes(b[:m.start(1)] + '\n'.join(lines).encode('utf-8') + b[m.end(1):])
+    return chg
+
+
+def okf_promote(ws, files):
+    """Pone `status: stable`, deja `x-condition` en null y devuelve los registros [{path, sha256}] del contenido aprobado."""
+    recs = []
+    for f in files:
+        if okf_set_status(f, 'stable'): okf_null_condition(f); recs.append({'path': _okf_rel(ws, f), 'sha256': okf_sha(f)})
+    return recs
+
+
+def _okf_abs(ws, r): p = _okf_pl.Path(r['path']); return p if p.is_absolute() else _okf_pl.Path(ws) / p
+
+
+def okf_demote(ws, recs):
+    """Vuelve a `draft` los archivos registrados que sigan en `stable`. Devuelve las rutas cambiadas."""
+    ch = []
+    for r in recs or []:
+        f = _okf_abs(ws, r)
+        if f.is_file() and okf_meta(f)[1] == 'stable' and okf_set_status(f, 'draft'): ch.append(r['path'])
+    return ch
+
+
+def okf_demote_overlap(ws, produced, items):
+    """Al reabrir un gate: lo que sus tareas producen y otro gate (`items`, con clave `artifacts`) ya tenía registrado
+    vuelve a draft y se retira de ese registro. Devuelve las rutas degradadas."""
+    ps = {_okf_pl.Path(x).resolve() for x in produced}; ch = []
+    for it in items:
+        keep = []
+        for r in it.get('artifacts') or []:
+            if _okf_abs(ws, r).resolve() in ps: ch += okf_demote(ws, [r])
+            else: keep.append(r)
+        it['artifacts'] = keep
+    return ch
+
+
+def okf_drift(ws, recs):
+    """Rutas registradas cuyo contenido cambió (o ya no existe) desde la aprobación."""
+    return [r['path'] for r in recs or [] if not _okf_abs(ws, r).is_file() or okf_sha(_okf_abs(ws, r)) != r['sha256']]
+# END okf-promote
+
+
 def now(): return datetime.datetime.now(datetime.timezone.utc).isoformat()
 def fail(s): raise ValueError(s)
 def load(p): return json.loads(pathlib.Path(p).read_text(encoding='utf-8'))
@@ -70,6 +190,7 @@ def check(r):
     if any(g['status'] not in GATE_STATUS for g in gs.values()): fail('estado de gate inválido')
     if any(g['status'] == 'APPROVED' and not all(g.get(k) for k in ('approver', 'decided_at', 'evidence')) for g in gs.values()):
         fail('aprobación de gate sin sustento')
+    _sweep(r, plan, ledger, gates)
     return plan, ledger, gates
 
 
@@ -102,7 +223,9 @@ def status(r):
     p, l, g = check(r)
     done = sum(e['status'] == 'DONE' for e in l['entries'])
     pend = [x['id'] for x in g['gates'] if x['status'] not in ('APPROVED', 'OMITTED')]
-    return {'done': done, 'total': len(l['entries']), 'gates_pending': pend}
+    return {'done': done, 'total': len(l['entries']), 'gates_pending': pend,
+            'gates_at_risk': [x['id'] for x in g['gates'] if x.get('at_risk')],
+            'tasks_at_risk': [e['task_id'] for e in l['entries'] if e.get('at_risk')]}
 
 
 def check_evidence(ev, ws):
@@ -126,6 +249,7 @@ def transition(a):
     ev = check_evidence(a.evidence, p['workspace_root']) if (a.evidence or new in ('NEEDS_REVIEW', 'DONE')) else None
     if new == 'DONE' and old != 'NEEDS_REVIEW': fail('debe pasar por revisión')
     if new == 'IN_PROGRESS': e['attempt'] += 1
+    if new in ('IN_PROGRESS', 'DONE'): e.pop('at_risk', None)
     e.update(status=new, updated_at=now(), actor=a.actor, reason=a.reason)
     if ev: e['evidence'].append(ev)
     l['history'].append({'task_id': a.task, 'from': old, 'to': new, 'at': e['updated_at'], 'actor': a.actor, 'reason': a.reason})
@@ -144,8 +268,98 @@ def approve(a):
     for t in p['tasks']:
         if t['gate'] == a.gate and next(e for e in l['entries'] if e['task_id'] == t['id'])['status'] != 'DONE':
             fail('tarea %s sin DONE' % t['id'])
-    item.update(status='APPROVED', approver=a.actor, decided_at=now(), evidence=[ev])
-    save(paths(r)[2], g); print(a.gate, 'APPROVED (declaración registrada; la identidad no se autentica)')
+    ws, fl = _gate_files(p, l, a.gate)
+    item.update(status='APPROVED', approver=a.actor, decided_at=now(), evidence=[ev], artifacts=okf_promote(ws, fl))
+    item.pop('at_risk', None)
+    save(paths(r)[2], g); print(a.gate, 'APPROVED (declaración registrada; la identidad no se autentica); artefactos stable: %d' % len(item['artifacts']))
+
+
+def _gate_files(p, l, gate):
+    """Archivos OKF que el gate cubre: tipo esperado, draft y creados o modificados por las tareas que lo producen.
+    Un tipo que un gate posterior vuelve a producir se promueve solo en ese último gate (evita reabrir por una ampliación legítima)."""
+    ws = pathlib.Path(p['workspace_root']); tg = [t for t in p['tasks'] if t['gate'] == gate]
+    later = {o for t in p['tasks'] if GATES.index(t['gate']) > GATES.index(gate) for o in t['outputs']}
+    types = {o for t in tg for o in t['outputs']} - later
+    prod = {t['id'] for t in p['tasks'] if set(t['outputs']) & types}
+    since = okf_since([h['at'] for h in l['history'] if h['task_id'] in prod and h['to'] == 'IN_PROGRESS'])
+    return ws, okf_collect([(ws / t['output_paths'][o], o) for t in tg for o in t['outputs'] if o in types], since)
+
+
+def _produced(p, gate):
+    """Todo lo que producen las tareas del gate, en cualquier estado (para degradar lo que otro gate ya promovió)."""
+    ws = pathlib.Path(p['workspace_root'])
+    return okf_collect([(ws / t['output_paths'][o], o) for t in p['tasks'] if t['gate'] == gate for o in t['outputs']], None, None)
+
+
+def _reopen(p, g, gate, actor, reason):
+    """Anula la aprobación del gate: sus artefactos vuelven a draft y los gates posteriores aprobados quedan en riesgo."""
+    ws = pathlib.Path(p['workspace_root']); item = next(x for x in g['gates'] if x['id'] == gate)
+    prev = {k: item.get(k) for k in ('approver', 'decided_at', 'evidence')}
+    inc = included(p.get('omitted_gates', []))
+    demoted = okf_demote(ws, item.get('artifacts')) + okf_demote_overlap(ws, _produced(p, gate), [x for x in g['gates'] if x['id'] in inc and inc.index(x['id']) > inc.index(gate) and x['status'] == 'APPROVED'])
+    item.update(status='PENDING_APPROVAL', approver=None, decided_at=None, evidence=[], artifacts=[])
+    item.pop('at_risk', None)
+    item['reopened'] = {'by': actor, 'at': now(), 'reason': reason, 'demoted': demoted, 'previous': prev}
+    inc = included(p.get('omitted_gates', []))
+    for x in g['gates']:
+        if x['id'] in inc and inc.index(x['id']) > inc.index(gate) and x['status'] == 'APPROVED':
+            x['at_risk'] = {'since': now(), 'because': gate, 'reason': reason}
+    return demoted
+
+
+def _sweep(r, p, l, g):
+    """Un artefacto aprobado que se editó después de la aprobación invalida el gate que lo aprobó."""
+    ws = pathlib.Path(p['workspace_root']); chg = False
+    for item in g['gates']:
+        if item['status'] == 'APPROVED' and item.get('artifacts'):
+            d = okf_drift(ws, item['artifacts'])
+            if d:
+                _reopen(p, g, item['id'], 'process:okf-drift', 'edición posterior a la aprobación: ' + ', '.join(d)); chg = True
+                print('AVISO: %s reabierto por edición posterior a la aprobación: %s' % (item['id'], ', '.join(d)), file=sys.stderr)
+    if chg: save(paths(r)[2], g)
+
+
+def _human(actor):
+    if not actor.startswith('human:'): fail('la decisión debe ser human:<nombre>')
+
+
+def reopen_gate(a):
+    r = pathlib.Path(a.run); p, l, g = check(r); _human(a.actor)
+    item = next((x for x in g['gates'] if x['id'] == a.gate), None)
+    if not item: fail('gate desconocido')
+    if item['status'] != 'APPROVED': fail('solo se reabre un gate APPROVED: ' + item['status'])
+    d = _reopen(p, g, a.gate, a.actor, a.reason); save(paths(r)[2], g)
+    print(a.gate, 'reabierto (PENDING_APPROVAL); artefactos devueltos a draft: %d' % len(d))
+
+
+def reopen_task(a):
+    r = pathlib.Path(a.run); p, l, g = check(r); _human(a.actor)
+    task = next((t for t in p['tasks'] if t['id'] == a.task), None)
+    if not task: fail('tarea desconocida')
+    e = next(x for x in l['entries'] if x['task_id'] == a.task)
+    if e['status'] != 'DONE': fail('solo se reabre una tarea DONE: ' + e['status'])
+    gi = lambda x: next(y for y in g['gates'] if y['id'] == x)
+    new = 'READY' if gi(task['entry_gate'])['status'] == 'APPROVED' else 'PENDING'
+    e.update(status=new, updated_at=now(), actor=a.actor, reason=a.reason)
+    l['history'].append({'task_id': a.task, 'from': 'DONE', 'to': new, 'at': e['updated_at'], 'actor': a.actor, 'reason': a.reason})
+    dep, todo = set(), [a.task]
+    while todo:
+        x = todo.pop()
+        for t in p['tasks']:
+            if x in t['depends_on'] and t['id'] not in dep: dep.add(t['id']); todo.append(t['id'])
+    for en in l['entries']:
+        if en['task_id'] in dep and en['status'] == 'DONE': en['at_risk'] = {'since': e['updated_at'], 'because': a.task, 'reason': a.reason}
+    if gi(task['gate'])['status'] == 'APPROVED':
+        _reopen(p, g, task['gate'], a.actor, 'tarea %s reabierta: %s' % (a.task, a.reason)); save(paths(r)[2], g)
+    save(paths(r)[1], l); print(a.task, 'DONE ->', new, '| dependientes en riesgo:', sorted(dep) or '-')
+
+
+def accept_risk(a):
+    r = pathlib.Path(a.run); p, l, g = check(r); _human(a.actor)
+    item = next((x for x in g['gates'] if x['id'] == a.gate), None)
+    if not item or not item.get('at_risk'): fail('el gate no está en riesgo')
+    item['risk_accepted'] = {'by': a.actor, 'at': now(), 'reason': a.reason, 'because': item['at_risk']['because']}; item.pop('at_risk')
+    save(paths(r)[2], g); print(a.gate, 'riesgo aceptado')
 
 
 def main():
@@ -158,13 +372,19 @@ def main():
     s.add_argument('--reason', required=True); s.add_argument('--evidence')
     s = sub.add_parser('approve-gate'); s.add_argument('run'); s.add_argument('--gate', required=True)
     s.add_argument('--actor', required=True); s.add_argument('--evidence', required=True)
+    for nm, extra in (('reopen-gate', '--gate'), ('reopen-task', '--task'), ('accept-risk', '--gate')):
+        s = sub.add_parser(nm); s.add_argument('run'); s.add_argument(extra, required=True)
+        s.add_argument('--actor', required=True); s.add_argument('--reason', required=True)
     a = ap.parse_args()
     try:
         if a.cmd == 'init': init(a)
         elif a.cmd == 'check': check(pathlib.Path(a.run)); print('DAG, ledger y gates válidos estructuralmente')
         elif a.cmd == 'status': print(json.dumps(status(pathlib.Path(a.run))))
         elif a.cmd == 'transition': transition(a)
-        else: approve(a)
+        elif a.cmd == 'approve-gate': approve(a)
+        elif a.cmd == 'reopen-gate': reopen_gate(a)
+        elif a.cmd == 'reopen-task': reopen_task(a)
+        else: accept_risk(a)
     except (ValueError, KeyError, FileNotFoundError, json.JSONDecodeError) as ex:
         print('ERROR:', ex, file=sys.stderr); sys.exit(2)
 
