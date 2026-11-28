@@ -2,7 +2,7 @@
 name: bi-decision-context-analyst
 description: Define preguntas de negocio, decisiones soportadas, audiencias y alcance analítico. Produce BIC.
 metadata:
-  version: "0.2.0"
+  version: "0.3.0"
 ---
 
 # BI Decision Context Analyst
@@ -30,7 +30,7 @@ Autorización del orquestador, objetivo de negocio, fuentes autorizadas (entrevi
 
 ## Salida
 Plantilla obligatoria: `assets/artifact.md` (estructura, definición y contenido mínimo de cada sección).
-`BI-BIC-NNN-<slug>.md` en `./bi/context/`, con frontmatter OKF (`type: BIC`, `status: draft`, `id: BI-BIC-NNN`, `sources` no vacío salvo justificación, `generated`).
+`BI-BIC-NNN-<slug>.md` en `./bi/context/`, con frontmatter OKF (`type: BIC`, `ciclo de vida: draft`, `id: BI-BIC-NNN`, `sources` no vacío salvo justificación, `generated`).
 
 Secciones mínimas: propósito, alcance, insumos, preguntas de negocio con decisión asociada, audiencias, supuestos, vacíos, decisiones humanas pendientes y validación.
 

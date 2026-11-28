@@ -18,7 +18,7 @@ Se aplican a cada documento que el delta de la respuesta HIL toca o que depende 
 | IMP-PROP-001 | Propagación | Un documento referencia (`related_artifacts`, enlaces, índice) el concepto modificado. | `confirmed` si la referencia existe en el SHA |
 | IMP-CONT-001 | Contradicción | Una afirmación existente y la respuesta propuesta son incompatibles. Se citan ambos pasajes. | `confirmed` si ambos pasajes están en el SHA; si no, `suspected` |
 | IMP-DUP-001 | Duplicado | La respuesta ya existe, total o parcialmente, en otro documento. | `suspected` salvo coincidencia literal |
-| IMP-STAT-001 | Estado | El documento afectado tiene `status: stable` o `verified`. | `confirmed` |
+| IMP-STAT-001 | Estado | El documento afectado tiene `ciclo de vida: stable` o `verified`. | `confirmed` |
 | IMP-STRU-001 | Estructura | El nuevo documento no tiene tipo aprobado, o falta frontmatter obligatorio. | `confirmed` |
 | IMP-VER-001 | Versionado | El documento modificado no sube su versión SemVer. | `confirmed` |
 | IMP-LOG-001 | Registro | El cambio no tiene entrada en `log.md`. | `confirmed` |

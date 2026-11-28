@@ -16,7 +16,7 @@ Descomprimir el ZIP y agregar la carpeta raíz como plugin local mediante el mec
 
 ## Rutas de salida
 - `.iap_kbm/mobile-application-design/runs/<run-id>/`: planificación, gates, decisiones y evidencias operativas.
-- `design/mobile/<run-id>/`: entregables técnicos OKF v0.2, sujetos a STD-OKF-001 v0.2.0-stable.
+- `design/mobile/<run-id>/`: entregables técnicos OKF v0.2, sujetos a STD-OKF-001 v0.3.0-stable.
 
 ## Inicialización y control de gates
 ```bash

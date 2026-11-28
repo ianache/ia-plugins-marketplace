@@ -2,7 +2,7 @@
 name: ui-spec-writer
 description: Usar cuando un User Flow (FLW-*) deba convertirse en especificación de pantallas (SCR-*), componentes y tokens independiente de herramienta, antes de generar UI en Stitch o diseñar en Figma.
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # ui-spec-writer
@@ -19,7 +19,7 @@ UX-102
 - MUST distinguish facts, assumptions, open questions, and human decisions.
 
 ## Output contract
-- Documentos `SCR`, `CMP` y `TKN` cuando correspondan; criterios de aceptación se incorporan a SCR o se referencian desde US, no se generan documentos AC independientes. STD-OKF-001 v1.9.0, `status: draft`, autoría real en `generated.by`, nunca `verified`.
+- Documentos `SCR`, `CMP` y `TKN` cuando correspondan; criterios de aceptación se incorporan a SCR o se referencian desde US, no se generan documentos AC independientes. STD-OKF-001 v1.9.0, `ciclo de vida: draft`, autoría real en `generated.by`, nunca `verified`.
 - Cada SCR en frontmatter (esquema en `references/screen-spec-schema.md`): `id`, `flow: FLW-*`, `requirements`, `required_states`, `responsive`, `a11y_requirements`, `components`, `tokens`. Un archivo puede declarar varias pantallas en `screens:`.
 - `design_map: DTM-*` solo como puntero; **no** se guardan `project_ref`, `artifact_ref` ni nodos Figma en el SCR (viven en el DTM).
 - Sección "Implementation Requirements" (Component Inventory, checklist, instrucciones a Dev): contrato conservado en `references/implementation-requirements.md`.

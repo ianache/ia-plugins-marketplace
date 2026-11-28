@@ -2,7 +2,7 @@
 name: bi-kpi-definition-designer
 description: Define KPI con fórmula, grano, dimensiones, owner, umbrales y trazabilidad a decisiones. Produce un documento KPI por indicador y un catálogo CTLG ordenado alfabéticamente.
 metadata:
-  version: "0.2.0"
+  version: "0.3.0"
 ---
 
 # BI KPI Definition Designer
@@ -38,8 +38,8 @@ Dos tipos de documento, ambos en `./bi/kpis/`:
 | KPI | `BI-KPI-NNN-<slug>.md`, uno por indicador | `assets/artifact.md` | Definición completa: identificación, fórmula, gobierno, casos límite, cambios, trazabilidad, limitaciones y validación. |
 | CTLG | `BI-CTLG-001-catalogo-kpi.md`, uno por producto | `assets/catalog.md` | Índice ordenado alfabéticamente: nombre oficial, código, estado, versión y enlace. Resumen y notas del catálogo. |
 
-- Frontmatter KPI: `type: KPI`, `status: draft`, `id: BI-KPI-NNN`, `related` con el BIC de origen y `BI-CTLG-001`.
-- Frontmatter CTLG: `type: CTLG`, `status: draft`, `id: BI-CTLG-001`, `related` con los `BI-KPI-NNN` indexados.
+- Frontmatter KPI: `type: KPI`, `ciclo de vida: draft`, `id: BI-KPI-NNN`, `related` con el BIC de origen y `BI-CTLG-001`.
+- Frontmatter CTLG: `type: CTLG`, `ciclo de vida: draft`, `id: BI-CTLG-001`, `related` con los `BI-KPI-NNN` indexados.
 
 Secciones mínimas del KPI: propósito, fórmula, grano, dimensiones, owner, umbrales, casos límite, trazabilidad a BIC y TRM, supuestos y validación.
 

@@ -2,6 +2,12 @@
 
 Versioned with SemVer 2.0.0. Current version is in `.claude-plugin/plugin.json`.
 
+## [0.4.0] - 2026-11-28
+
+### Cambiado
+- `status` solo como campo del frontmatter OKF; asignaciones de `status` en el cuerpo Markdown sustituidas: ciclo de vida en prosa y ejemplos, `condition` para estados operativos.
+- Skills con cambios, versión MINOR: kb-change-impact-analyzer, kb-cross-artifact-reviewer, kb-quality-orchestrator, kb-quality-reporter, kb-question-resolver, kb-reference-validator, kb-semantic-reviewer, kb-structure-validator.
+
 ## [0.3.0] - 2026-11-28
 
 ### Cambiado
@@ -22,7 +28,7 @@ Versioned with SemVer 2.0.0. Current version is in `.claude-plugin/plugin.json`.
 - Modo `question-response` en `kb-quality-orchestrator` (0.1.0 → 0.2.0), con pausas HIL 1 y HIL 2 y G5 como gate de impacto.
 - Pruebas de contrato `tests/test_kb_question_resolver.py`.
 
-### Changed
+### Cambiado
 
 - `tests/test_mod_patterns.py`: el conteo de skills pasa de 7 a 8.
 

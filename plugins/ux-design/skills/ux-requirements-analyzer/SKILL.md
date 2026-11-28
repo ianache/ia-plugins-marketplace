@@ -2,7 +2,7 @@
 name: ux-requirements-analyzer
 description: Usar cuando User Stories y reglas de negocio deban analizarse para producir UX Requirements (UXR-*) y preguntas abiertas, sin inventar respuestas a vacíos.
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # ux-requirements-analyzer
@@ -22,7 +22,7 @@ UX-101
 ## Output contract
 - Output: documento `UXR` + preguntas abiertas (preguntas transitorias permanecen en el payload operativo cuando no son artefactos conceptuales).
 - Documentos Markdown cumplen STD-OKF-001 v1.9.0 y usan el tipo `UXR` aprobado.
-- New or modified concepts start with `status: draft`.
+- New or modified concepts start with `ciclo de vida: draft`.
 - The skill MUST set `generated.by` to its own actor/version.
 - The skill MUST NOT set or fabricate `verified`.
 - Open questions MUST be explicit.

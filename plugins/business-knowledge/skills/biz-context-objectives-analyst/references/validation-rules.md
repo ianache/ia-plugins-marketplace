@@ -3,7 +3,7 @@
 ## Structural
 - SKILL frontmatter contains `name` and trigger-only `description`.
 - Every concept template has YAML frontmatter.
-- New concepts use `status: draft`.
+- New concepts use `ciclo de vida: draft`.
 - Generated concepts include `generated.by` and `sources`.
 
 ## Semantic failure conditions

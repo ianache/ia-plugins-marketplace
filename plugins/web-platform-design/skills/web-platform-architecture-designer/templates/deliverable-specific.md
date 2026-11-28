@@ -1,5 +1,5 @@
 ---
-type: WEB # aprobado en STD-OKF-001 v0.2.0-stable
+type: WEB # aprobado en STD-OKF-001 v0.3.0-stable
 id: WEB-EXAMPLE
 title: "web-platform-architecture-designer: entregable"
 description: "Comparar Shell/MicroUIs frente a modular monolith; BC, flujos, ownership, autonomía y matriz de límites"

@@ -20,7 +20,7 @@ Valores de ejemplo no son referencias reales. El perfil vigente es `STD-OKF-001@
 id: KBQ-0001
 category: structural  # structural|referential|semantic|cross_artifact|impact|publication
 severity: high         # critical|high|medium|low|info
-status: suspected      # suspected|confirmed|unverified|resolved|accepted_risk
+condition: suspected      # suspected|confirmed|unverified|resolved|accepted_risk
 confidence: 0.85
 source:
   source_id: kb-cl2
@@ -38,7 +38,7 @@ reviewer: null
 ## `gate-report.yaml`
 ```yaml
 gate_id: G1
-status: blocked  # passed|failed|blocked|pending_approval
+condition: blocked  # passed|failed|blocked|pending_approval
 producer_tasks: [T01]
 required_outputs: [structure-findings.yaml]
 evidence: []

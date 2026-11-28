@@ -2,7 +2,7 @@
 name: bi-quality-governance-validator
 description: Valida trazabilidad KPI-modelo-dashboard, calidad de datos, acceso por rol y completitud del handoff. Produce BIQ.
 metadata:
-  version: "0.2.0"
+  version: "0.3.0"
 ---
 
 # BI Quality and Governance Validator
@@ -20,7 +20,7 @@ Autorización del orquestador y los entregables aprobados BIC, KPI, DSM, DMD y D
 2. Verificar que cada KPI es calculable con las fuentes declaradas y que cada gap tiene dueño y pregunta abierta.
 3. Revisar calidad de datos: controles de completitud, unicidad, oportunidad y conciliación previstos, y si cada uno tiene evidencia.
 4. Revisar gobierno: owners asignados, clasificación de datos, acceso por rol y tratamiento de datos personales.
-5. Verificar frontmatter OKF, `type` registrado, `status: draft` y referencias válidas de todos los entregables.
+5. Verificar frontmatter OKF, `type` registrado, `ciclo de vida: draft` y referencias válidas de todos los entregables.
 6. Emitir el veredicto por criterio (`PASS`, `FAIL`, `BLOCKED`) con evidencia y las decisiones humanas necesarias.
 7. Redactar el handoff con el resumen de alcance, riesgos y decisiones abiertas, sin marcarlo como aprobado.
 
@@ -31,7 +31,7 @@ Autorización del orquestador y los entregables aprobados BIC, KPI, DSM, DMD y D
 
 ## Salida
 Plantilla obligatoria: `assets/artifact.md` (estructura, definición y contenido mínimo de cada sección).
-`BI-BIQ-NNN-<slug>.md` en `./bi/governance/`, con frontmatter OKF (`type: BIQ`, `status: draft`, `id: BI-BIQ-NNN`).
+`BI-BIQ-NNN-<slug>.md` en `./bi/governance/`, con frontmatter OKF (`type: BIQ`, `ciclo de vida: draft`, `id: BI-BIQ-NNN`).
 
 Secciones mínimas: alcance validado, matriz de trazabilidad, huérfanos, calidad de datos, gobierno y acceso, veredictos por criterio, riesgos, decisiones humanas pendientes y handoff.
 

@@ -2,7 +2,7 @@
 name: mgt-release-closure-auditor
 description: Auditar el hito o la iniciativa contra el acta, verificar preparación de entrega y emitir el cierre con lecciones aprendidas. Usar para CLS; cierre; auditoría de hito; release readiness; lecciones aprendidas.
 metadata:
-  version: "0.2.0"
+  version: "0.3.0"
 ---
 
 # Release & Closure Auditor
@@ -24,7 +24,7 @@ Todos los entregables de G1 a G5, la decisión de calidad (`QDC`) del pack de QA
 CLS. `management/closure/CLS-NNN-<slug>.md`. Los entregables van en `management/` (no en `.iap_kbm/`); las evidencias de ejecución y de gate, en `.iap_kbm/project-management/runs/<run-id>/`.
 
 ## Límites de la validación
-`check_management.py` verifica estructura, rutas, enlaces e IDs; no certifica veracidad de las cifras, la calidad ni la aprobación humana. Con STD-OKF-001 v0.2.0-stable estos tipos están aprobados y ya no se emiten avisos `type propuesto`.
+`check_management.py` verifica estructura, rutas, enlaces e IDs; no certifica veracidad de las cifras, la calidad ni la aprobación humana. Con STD-OKF-001 v0.3.0-stable estos tipos están aprobados y ya no se emiten avisos `type propuesto`.
 
 ## Gate G6
 READY, CONDITIONAL y NOT_READY **no equivalen a aprobación**. Una persona autorizada aprueba el gate; sin aprobación no se habilitan tareas dependientes. Consultar `references/gate-checklist.md`.
@@ -32,13 +32,13 @@ READY, CONDITIONAL y NOT_READY **no equivalen a aprobación**. Una persona autor
 ## Restricciones
 - No inventar fechas, costos, capacidad, estimaciones, probabilidades, impactos, umbrales ni decisiones; lo que no tenga fuente es una pregunta abierta con responsable.
 - Diferenciar hechos, inferencias, supuestos y decisiones humanas; las decisiones (compromiso, cambio, cierre) son siempre humanas.
-- Markdown OKF v0.2 con STD-OKF-001 vigente; `status: draft`; no asignar `verified` ni `stable` sin autorización.
+- Markdown OKF v0.2 con STD-OKF-001 vigente; `ciclo de vida: draft`; no asignar `verified` ni `stable` sin autorización.
 - Operaciones sobre sistemas externos (GitLab, repositorios) y commits, merges o cierres de milestone solo con autorización explícita en el momento.
 - Si falta un input requerido, registrar el bloqueo y una pregunta; no fabricar evidencia.
 
 ## Contrato de conformidad documental
 - Antes de entregar Markdown conceptual, ejecutar `python scripts/validate.py <archivo.md>` (usa `scripts/validate_okf.py` de la raíz del plugin).
-- La validación no equivale a aprobación humana ni a publicación. Con STD-OKF-001 v0.2.0-stable, `PCH RMP SSP STR RSK CHG CLS` son tipos aprobados; en `--publication` se rechazan los tipos no registrados en el catálogo.
+- La validación no equivale a aprobación humana ni a publicación. Con STD-OKF-001 v0.3.0-stable, `PCH RMP SSP STR RSK CHG CLS` son tipos aprobados; en `--publication` se rechazan los tipos no registrados en el catálogo.
 - Para JSON/YAML operativos en `.iap_kbm/` usar contratos operativos; no forzar frontmatter OKF.
 
 ## Mapeo obligatorio de rutas
