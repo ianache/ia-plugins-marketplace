@@ -1,96 +1,14 @@
 """Prueba de integración: aprobar un gate promueve sus artefactos a `status: stable`; reabrir o editar los devuelve a `draft`.
 
-Recorre el ciclo real de cada workflow.py de la familia JSON (init → tareas → approve-gate → reopen/edición → reaprobación).
+Recorre el ciclo real de cada workflow.py de las familias YAML/JSON restantes (init → tareas → approve-gate → reopen/edición → reaprobación).
 """
 import importlib.util, json, os, pathlib, subprocess, sys, tempfile, time, unittest
 
 PLUGINS = pathlib.Path(__file__).resolve().parent.parent
-SCRIPTS = ['requirements-engineering/scripts/workflow.py', 'requirements-engineering/skills/af-requirements-orchestrator/scripts/workflow.py',
-           'business-knowledge/scripts/workflow.py', 'business-knowledge/skills/biz-knowledge-orchestrator/scripts/workflow.py',
-           'project-management/scripts/workflow.py', 'project-management/skills/mgt-delivery-orchestrator/scripts/workflow.py']
+PLUGINS_ROOT = PLUGINS
 
 
 def fm(p): return p.read_text(encoding='utf-8').split('---')[1]
-
-
-class Promotion(unittest.TestCase):
-    def run_cli(self, script, *args, ok=True):
-        r = subprocess.run([sys.executable, str(PLUGINS / script), *map(str, args)], capture_output=True, text=True, cwd=self.ws)
-        if ok: self.assertEqual(r.returncode, 0, ' '.join(map(str, args)) + '\n' + r.stdout + r.stderr)
-        return r
-
-    def drive(self, script):
-        spec = importlib.util.spec_from_file_location('wf', PLUGINS / script); wf = importlib.util.module_from_spec(spec); spec.loader.exec_module(wf)
-        self.ws = pathlib.Path(tempfile.mkdtemp()).resolve(); self.addCleanup(lambda: __import__('shutil').rmtree(self.ws, ignore_errors=True))
-        run = self.ws / wf.ORCH_ROOT / 'run1'; ev = self.ws / 'evidencia.md'; ev.write_text('ok', encoding='utf-8')
-        self.run_cli(script, 'init', run, '--scenario', next(k for k, v in wf.SCENARIOS.items() if not v), '--workspace', self.ws)
-        self.run_cli(script, 'approve-gate', run, '--gate', 'G0', '--actor', 'human:t', '--evidence', ev)
-        plan = json.loads((run / 'execution-plan.json').read_text(encoding='utf-8')); made = {}
-        old = self.ws / 'previo.md'
-        for g in [g for g in wf.GATES if g != 'G0']:
-            for t in [t for t in plan['tasks'] if t['gate'] == g]:
-                for st in ('READY', 'IN_PROGRESS'): self.run_cli(script, 'transition', run, '--task', t['id'], '--to', st, '--actor', 'agent:x', '--reason', 'r')
-                time.sleep(0.05)
-                for o in t['outputs']:
-                    d = self.ws / t['output_paths'][o]; d.mkdir(parents=True, exist_ok=True); f = d / (o + '-001.md')
-                    if not f.exists(): f.write_text('---\ntype: %s\nstatus: draft\ntitle: t\n---\n\ncuerpo\n' % o, encoding='utf-8'); made.setdefault(g, []).append(f)
-                for st in ('NEEDS_REVIEW', 'DONE'): self.run_cli(script, 'transition', run, '--task', t['id'], '--to', st, '--actor', 'agent:x', '--reason', 'r', '--evidence', ev)
-            self.run_cli(script, 'approve-gate', run, '--gate', g, '--actor', 'human:t', '--evidence', ev)
-        return script, wf, run, ev, made
-
-    def test_cycle(self):
-        for script in SCRIPTS:
-            with self.subTest(script=script):
-                script, wf, run, ev, made = self.drive(script)
-                reg = lambda: {g['id']: g for g in json.loads((run / 'gate-register.json').read_text(encoding='utf-8'))['gates']}
-                gates = [g for g in made]; self.assertTrue(gates, 'no se generaron artefactos')
-                for g, fs in made.items():
-                    for f in fs: self.assertIn('status: stable', fm(f), '%s %s' % (g, f.name))
-                    self.assertTrue(reg()[g]['artifacts'])
-                first, last = gates[0], gates[-1]
-                plan_ = json.loads((run / 'execution-plan.json').read_text(encoding='utf-8'))['tasks']
-                later = lambda g: {o for x in plan_ if wf.GATES.index(x['gate']) > wf.GATES.index(g) for o in x['outputs']}
-                own = lambda g: [f for f in made[g] if f.stem.rsplit('-', 1)[0] not in later(g)]  # un tipo que un gate posterior vuelve a producir lo promueve ese gate
-                # 1. reabrir el primer gate: sus artefactos a draft; los gates posteriores aprobados quedan en riesgo, sin tocar sus artefactos
-                self.run_cli(script, 'reopen-gate', run, '--gate', first, '--actor', 'human:t', '--reason', 'cambio de alcance')
-                for f in made[first]: self.assertIn('status: draft', fm(f))
-                if last != first:
-                    for f in made[last]: self.assertIn('status: stable', fm(f))
-                    self.assertEqual(reg()[last]['at_risk']['because'], first)
-                    st = json.loads(self.run_cli(script, 'status', run).stdout); self.assertIn(last, st['gates_at_risk'])
-                    self.run_cli(script, 'accept-risk', run, '--gate', last, '--actor', 'human:t', '--reason', 'sin efecto')
-                    self.assertNotIn('at_risk', reg()[last])
-                # 2. el actor debe ser humano
-                self.assertNotEqual(self.run_cli(script, 'reopen-gate', run, '--gate', last, '--actor', 'agent:x', '--reason', 'r', ok=False).returncode, 0)
-                # 3. reaprobar vuelve a promover
-                self.run_cli(script, 'approve-gate', run, '--gate', first, '--actor', 'human:t', '--evidence', ev)
-                for f in own(first): self.assertIn('status: stable', fm(f))
-                # 4. edición manual posterior a la aprobación: check reabre el gate y el archivo vuelve a draft
-                f = own(first)[0]; f.write_text(f.read_text(encoding='utf-8') + 'edición\n', encoding='utf-8')
-                r = self.run_cli(script, 'check', run); self.assertIn('reabierto por edición', r.stderr)
-                self.assertIn('status: draft', fm(f)); self.assertEqual(reg()[first]['status'], 'PENDING_APPROVAL')
-                self.run_cli(script, 'approve-gate', run, '--gate', first, '--actor', 'human:t', '--evidence', ev)
-                self.assertIn('status: stable', fm(f))
-                # 5. reabrir una tarea DONE reabre su gate y marca como en riesgo a sus dependientes
-                tid = next(t['id'] for t in json.loads((run / 'execution-plan.json').read_text(encoding='utf-8'))['tasks'] if t['gate'] == first)
-                self.run_cli(script, 'reopen-task', run, '--task', tid, '--actor', 'human:t', '--reason', 'rehacer')
-                self.assertIn('status: draft', fm(f)); self.assertEqual(reg()[first]['status'], 'PENDING_APPROVAL')
-                led = {e['task_id']: e for e in json.loads((run / 'task-ledger.json').read_text(encoding='utf-8'))['entries']}
-                self.assertIn(led[tid]['status'], ('READY', 'PENDING'))
-
-    def test_unrelated_documents_untouched(self):
-        script = SCRIPTS[0]; self.ws = pathlib.Path(tempfile.mkdtemp()).resolve(); self.addCleanup(lambda: __import__('shutil').rmtree(self.ws, ignore_errors=True))
-        spec = importlib.util.spec_from_file_location('wf', PLUGINS / script); wf = importlib.util.module_from_spec(spec); spec.loader.exec_module(wf)
-        d = self.ws / wf.OUT_DIR['RCP']; d.mkdir(parents=True); old = d / 'RCP-000-previo.md'
-        old.write_text('---\ntype: RCP\nstatus: draft\n---\n', encoding='utf-8'); os.utime(old, (1, 1))
-        run = self.ws / wf.ORCH_ROOT / 'run1'; ev = self.ws / 'e.md'; ev.write_text('ok', encoding='utf-8')
-        self.run_cli(script, 'init', run, '--scenario', 'greenfield', '--workspace', self.ws)
-        self.run_cli(script, 'approve-gate', run, '--gate', 'G0', '--actor', 'human:t', '--evidence', ev)
-        for st in ('READY', 'IN_PROGRESS'): self.run_cli(script, 'transition', run, '--task', 'T01', '--to', st, '--actor', 'a:x', '--reason', 'r')
-        time.sleep(0.05); (d / 'RCP-001.md').write_text('---\ntype: RCP\nstatus: draft\n---\n', encoding='utf-8')
-        for st in ('NEEDS_REVIEW', 'DONE'): self.run_cli(script, 'transition', run, '--task', 'T01', '--to', st, '--actor', 'a:x', '--reason', 'r', '--evidence', ev)
-        self.run_cli(script, 'approve-gate', run, '--gate', 'G1', '--actor', 'human:t', '--evidence', ev)
-        self.assertIn('status: draft', fm(old)); self.assertIn('status: stable', fm(d / 'RCP-001.md'))
 
 
 class DddCycle(unittest.TestCase):

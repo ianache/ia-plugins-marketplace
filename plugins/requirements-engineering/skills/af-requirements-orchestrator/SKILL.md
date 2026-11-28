@@ -2,7 +2,7 @@
 name: af-requirements-orchestrator
 description: Planifica, coordina y controla los cinco skills de ingeniería de requisitos, sus contratos, dependencias, gates y handoff, preservando cobertura AF-101/102/103.
 metadata:
-  version: "0.4.0"
+  version: "0.5.0"
 ---
 
 # Requirements Engineering Orchestrator
@@ -21,19 +21,19 @@ Usar ante iniciativas de requisitos Greenfield, Brownfield o Evolution, o para r
 ## Flujo base
 G0 alcance y fuentes -> G1 evidencia/RCP -> G2 línea base de negocio (gate humano; la produce `business-knowledge`) -> G3 HU y épicas (EPC, opcionales) -> G4 criterios -> G5 impactos -> G6 validación y handoff.
 
-(El plan generado por `workflow.py` es el mismo en Greenfield, Brownfield y Evolution; la búsqueda de lo existente y el As-Is/To-Be dependen de estas instrucciones y de la revisión humana, sin tarea ni gate de línea base. La evidencia de `transition` y `approve-gate` debe ser un archivo existente dentro del workspace.) Brownfield y Evolution requieren búsqueda de artefactos existentes, comparación As-Is/To-Be y análisis de impacto; una solicitud de análisis de impacto aislado puede activar G1, el gate G2 y G5 sin generar HU nuevas, documentando la excepción.
+(El plan generado por `workflow.py` es el mismo en Greenfield, Brownfield y Evolution; la búsqueda de lo existente y el As-Is/To-Be dependen de estas instrucciones y de la revisión humana, sin tarea ni gate de línea base. La evidencia de `review`, `complete` y `approve-gate` debe ser un archivo existente dentro del workspace.) Brownfield y Evolution requieren búsqueda de artefactos existentes, comparación As-Is/To-Be y análisis de impacto; una solicitud de análisis de impacto aislado puede activar G1, el gate G2 y G5 sin generar HU nuevas, documentando la excepción.
 
 ## Línea base de negocio (G2)
 Las reglas de negocio (`BR`), el modelo de información (`IMD`) y el glosario (`TRM`) los produce el plugin `business-knowledge` (`biz-knowledge-orchestrator`). G2 no tiene tarea ni skill: una persona autorizada lo aprueba (`approve-gate --gate G2 --actor human:<nombre> --evidence <ref>`) citando el handoff G6 aprobado de ese pack, o registrando una decisión explícita de continuar sin línea base. Si faltan BR, IMD o TRM que el RCP o las HU necesitan, registrar el bloqueo y solicitar su creación en `business-knowledge`; no redactarlos aquí. Los skills de este pack referencian esos documentos por ID.
 
 ## Control del run
-Usar `python scripts/workflow.py init <run> --scenario greenfield|brownfield|evolution|impact-only` (`impact-only` exige `--justification` y omite G3/G4). El gate de entrada de cada tarea es el gate previo; el de cierre es el propio. `check` rechaza ciclos de gates. Cada gate se aprueba con `approve-gate --actor human:<nombre> --evidence <ref>`; los scripts no autentican identidad.
+Usar `python scripts/workflow.py init --workspace <raíz> --run-id <id> --scenario greenfield|brownfield|evolution|impact-only` (`impact-only` exige `--justification` y omite G3/G4). Ciclo por tarea: `start` → `review --evidence` → `complete --evidence`; los registros del run son YAML (STD-RUN-001) y los runs JSON anteriores se convierten con `migrate-run`. El gate de entrada de cada tarea es el gate previo; el de cierre es el propio. `check` rechaza ciclos de gates. Cada gate se aprueba con `approve-gate --actor human:<nombre> --evidence <ref>`; los scripts no autentican identidad.
 
 ## IDs de User Stories
 Los IDs de US son `RCP-NNN-US-NNN` (RCP de origen) y globalmente únicos. Las épicas (`RCP-NNN-EPC-NNN`) se revisan en G3: cada una cita historias existentes en `related`, ninguna historia pertenece a dos épicas y el criterio de agrupación es explícito; `us_ids.py check` verifica las referencias. Al emitir el contrato de G3 al skill de historias, incluir las otras KB (`--also`) y las ramas abiertas (`--git-ref`) que deben considerarse; verificar con `python scripts/us_ids.py check` antes de aprobar G3 y de nuevo en G6. Un ID duplicado bloquea el gate; no se resuelve renumerando historias ya publicadas sin decisión humana y actualización de sus issues.
 
 ## Política de gates
-READY, CONDITIONAL y NOT_READY son resultados técnicos; solo `approved: true` por humano autorizado habilita dependientes. No afirmar que un registro JSON autentica identidad. No commit/merge/publicación automática.
+READY, CONDITIONAL y NOT_READY son resultados técnicos; solo `approved: true` por humano autorizado habilita dependientes. No afirmar que un registro del run autentica identidad. No commit/merge/publicación automática.
 
 ## Rutas
 Operativo: `.iap_kbm/requirements-engineering/runs/<run-id>/`. Entregables: `requirements/` en KB de producto, preservando rutas canónicas existentes, particularmente `requirements/context-packs/user-stories/`.

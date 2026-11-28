@@ -2,7 +2,7 @@
 name: biz-knowledge-orchestrator
 description: Planifica, coordina y controla los seis skills de conocimiento de negocio (contexto y objetivos, actores y capacidades, glosario, reglas, modelo de información, validación y handoff), sus contratos, dependencias, gates y rutas bajo ./business.
 metadata:
-  version: "0.3.0"
+  version: "0.4.0"
 ---
 
 # Business Knowledge Orchestrator
@@ -21,13 +21,13 @@ Usar ante iniciativas Greenfield, Brownfield o Evolution que requieran construir
 ## Flujo base
 G0 alcance y fuentes -> G1 contexto y objetivos (`biz-context-objectives-analyst`: BCP, BO) -> G2 actores y capacidades (`biz-stakeholder-capability-mapper`: STK, BCAP) -> G3 glosario (`biz-glossary-curator`: TRM) -> G4 reglas (`biz-rules-modeler`: BR) -> G5 modelo de información (`biz-information-model-designer`: IMD; `biz-scenario-modeler`: BSN) -> G6 validación y handoff (`biz-pack-validator-publisher`).
 
-El orden no es arbitrario: reglas y modelo de información usan términos del glosario, y el modelo cita las reglas. (El plan generado por `workflow.py` es el mismo en Greenfield, Brownfield y Evolution; partir de la línea base existente depende de estas instrucciones y de la revisión humana, sin tarea ni gate de línea base. La evidencia de `transition` y `approve-gate` debe ser un archivo existente dentro del workspace.) Brownfield y Evolution parten de la búsqueda de artefactos existentes en `business/`: se actualizan, no se reemplazan. El escenario `incremental` actualiza una línea base ya aprobada y omite G1 y G2 (exige `--justification`).
+El orden no es arbitrario: reglas y modelo de información usan términos del glosario, y el modelo cita las reglas. (El plan generado por `workflow.py` es el mismo en Greenfield, Brownfield y Evolution; partir de la línea base existente depende de estas instrucciones y de la revisión humana, sin tarea ni gate de línea base. La evidencia de `review`, `complete` y `approve-gate` debe ser un archivo existente dentro del workspace.) Brownfield y Evolution parten de la búsqueda de artefactos existentes en `business/`: se actualizan, no se reemplazan. El escenario `incremental` actualiza una línea base ya aprobada y omite G1 y G2 (exige `--justification`).
 
 ## Control del run
-Para un cambio que no toca el modelo de información, `init ... --omit G5 --justification "<motivo>"` omite T05 y T07 (IMD y BSN) y G5. `python scripts/workflow.py init <run> --scenario greenfield|brownfield|evolution|incremental --workspace <raíz>`. El gate de entrada de cada tarea es el gate previo incluido; el de cierre es el propio. `check` rechaza ciclos de gates. Cada gate se aprueba con `approve-gate --actor human:<nombre> --evidence <ref>`; los scripts no autentican identidad.
+Para un cambio que no toca el modelo de información, `init ... --omit G5 --justification "<motivo>"` omite T05 y T07 (IMD y BSN) y G5. `python scripts/workflow.py init --workspace <raíz> --run-id <id> --scenario greenfield|brownfield|evolution|incremental`. Ciclo por tarea: `start` → `review --evidence` → `complete --evidence`; los registros del run son YAML (STD-RUN-001) y los runs JSON anteriores se convierten con `migrate-run`. El gate de entrada de cada tarea es el gate previo incluido; el de cierre es el propio. `check` rechaza ciclos de gates. Cada gate se aprueba con `approve-gate --actor human:<nombre> --evidence <ref>`; los scripts no autentican identidad.
 
 ## Política de gates
-READY, CONDITIONAL y NOT_READY son resultados técnicos; solo la aprobación de una persona autorizada habilita dependientes. No afirmar que un registro JSON autentica identidad. No commit, merge ni publicación automáticos.
+READY, CONDITIONAL y NOT_READY son resultados técnicos; solo la aprobación de una persona autorizada habilita dependientes. No afirmar que un registro del run autentica identidad. No commit, merge ni publicación automáticos.
 
 ## Relación con requirements-engineering
 Este pack es dueño de BR, IMD y TRM. `requirements-engineering` consume la línea base de negocio: su gate G2 se aprueba con evidencia del handoff G6 de este pack (o con una decisión humana explícita de continuar sin él).

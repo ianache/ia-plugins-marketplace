@@ -93,84 +93,33 @@ class OkfAndPathmap(unittest.TestCase):
 
 
 class WorkflowTests(unittest.TestCase):
-    def run_dir(self, scenario="initiative", just=None):
-        d = tempfile.TemporaryDirectory()
-        self.addCleanup(d.cleanup)
-        r = pathlib.Path(d.name) / ".iap_kbm/project-management/runs/RUN-1"
-        wf.init(A(run=str(r), scenario=scenario, workspace=d.name, justification=just))
-        return r
+    """El ciclo completo (YAML, evidencias, promoción, reapertura, migración) lo cubre plugins/scripts/test_family_a.py."""
 
-    def test_no_gate_cycle_in_any_scenario(self):
-        for sc in wf.SCENARIOS:
-            r = self.run_dir(sc, "motivo" if wf.SCENARIOS[sc] else None)
-            for t in wf.check(r)[0]["tasks"]:
-                self.assertLess(wf.GATES.index(t["entry_gate"]), wf.GATES.index(t["gate"]))
+    def plan(self, sc="initiative", just=None):
+        return wf.build_plan(A(scenario=sc, justification=just, run_id="RUN-1"))
 
     def test_task_chain_matches_skills(self):
-        p = wf.check(self.run_dir())[0]
+        p = self.plan()
         self.assertEqual([t["skill"] for t in p["tasks"]], [
             "mgt-charter-roadmap-planner", "mgt-backlog-iteration-planner", "mgt-work-publisher-synchronizer",
             "mgt-risk-change-controller", "mgt-progress-reporting-analyst", "mgt-release-closure-auditor"])
-        self.assertEqual(p["tasks"][3]["output_paths"], {"RSK": "management/risks", "CHG": "management/changes"})
-        self.assertTrue(p["tasks"][2]["output_paths"]["gitlab-publication"].startswith(".iap_kbm/project-management/runs/"))
+        self.assertEqual({o["type"]: o["path"] for o in p["tasks"][3]["outputs"]}, {"RSK": "management/risks", "CHG": "management/changes"})
+        self.assertTrue(p["tasks"][2]["outputs"][0]["path"].startswith(".iap_kbm/project-management/"))
 
     def test_risks_before_report(self):
-        gates = {t["skill"]: t["gate"] for t in wf.check(self.run_dir())[0]["tasks"]}
+        gates = {t["skill"]: t["gate"] for t in self.plan()["tasks"]}
         self.assertLess(gates["mgt-risk-change-controller"], gates["mgt-progress-reporting-analyst"])
 
     def test_cadence_runs_only_risk_and_report(self):
-        with tempfile.TemporaryDirectory() as d:
-            r = pathlib.Path(d) / ".iap_kbm/project-management/runs/R"
-            with self.assertRaises(ValueError):
-                wf.init(A(run=str(r), scenario="cadence", workspace=d, justification=None))
-        p = wf.check(self.run_dir("cadence", "ciclo semanal"))[0]
+        with self.assertRaises(SystemExit):
+            self.plan("cadence")
+        p = self.plan("cadence", "ciclo semanal")
         self.assertEqual([t["gate"] for t in p["tasks"]], ["G4", "G5"])
-        self.assertEqual(p["tasks"][0]["entry_gate"], "G0")
+        self.assertEqual(p["tasks"][0]["requires_gates"], ["G0"])
 
     def test_iteration_skips_charter(self):
-        p = wf.check(self.run_dir("iteration", "acta ya aprobada"))[0]
+        p = self.plan("iteration", "acta ya aprobada")
         self.assertEqual([t["gate"] for t in p["tasks"]], ["G2", "G3", "G4", "G5", "G6"])
-
-    def test_gates_in_order_and_human_actor(self):
-        r = self.run_dir()
-        d = tempfile.mkdtemp(); self.addCleanup(__import__("shutil").rmtree, d, True)
-        ev = str(pathlib.Path(d) / "evidencia.md"); pathlib.Path(ev).write_text("ok", encoding="utf8")
-        with self.assertRaises(ValueError):
-            wf.approve(A(run=str(r), gate="G0", actor="agent", evidence="x"))
-        wf.approve(A(run=str(r), gate="G0", actor="human:ana", evidence=ev))
-        with self.assertRaises(ValueError):
-            wf.approve(A(run=str(r), gate="G2", actor="human:ana", evidence="x"))
-        for to in ("READY", "IN_PROGRESS", "NEEDS_REVIEW", "DONE"):
-            wf.transition(A(run=str(r), task="T01", to=to, actor="agent", reason="r", evidence=ev))
-        wf.approve(A(run=str(r), gate="G1", actor="human:ana", evidence="MR-12"))
-        with self.assertRaises(ValueError):
-            wf.transition(A(run=str(r), task="T03", to="READY", actor="agent", reason="r", evidence=None))
-
-    def test_evidencia_debe_ser_archivo_o_referencia(self):
-        # D-17: texto libre o archivo inexistente ya no se acepta; las aprobaciones admiten referencias MR-12 / URL
-        r = self.run_dir()
-        for malo in ("no-existe.md", "x", "texto libre", "MR-", "12"):
-            with self.subTest(evidence=malo), self.assertRaises(ValueError):
-                wf.approve(A(run=str(r), gate="G0", actor="human:ana", evidence=malo))
-        for ok in ("MR-12", "https://gitlab.example/g/p/-/merge_requests/9"):
-            self.setUp(); r = self.run_dir()
-            wf.approve(A(run=str(r), gate="G0", actor="human:ana", evidence=ok))
-        self.setUp(); r = self.run_dir()
-        wf.approve(A(run=str(r), gate="G0", actor="human:ana", evidence="MR-1"))
-        for to in ("READY", "IN_PROGRESS"):
-            wf.transition(A(run=str(r), task="T01", to=to, actor="agent", reason="r", evidence=None))
-        wf.transition(A(run=str(r), task="T01", to="NEEDS_REVIEW", actor="agent", reason="r", evidence=__file__))
-        for malo in ("MR-12", "no-existe.md"):  # en transition la evidencia debe ser un archivo
-            with self.subTest(transition=malo), self.assertRaises(ValueError):
-                wf.transition(A(run=str(r), task="T01", to="DONE", actor="agent", reason="r", evidence=malo))
-
-    def test_cycle_detected(self):
-        r = self.run_dir()
-        p = json.loads((r / "execution-plan.json").read_text())
-        p["tasks"][1]["entry_gate"] = "G2"
-        (r / "execution-plan.json").write_text(json.dumps(p))
-        with self.assertRaises(ValueError):
-            wf.check(r)
 
 
 class CheckManagementTests(unittest.TestCase):

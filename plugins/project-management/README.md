@@ -9,9 +9,9 @@ Instalación local (Claude Code): usar el directorio raíz como plugin local; ma
 ## Secuencia y gates
 G0 alcance -> G1 acta y roadmap `PCH`, `RMP` (`mgt-charter-roadmap-planner`) -> G2 Sprint Scope Pack `SSP` (`mgt-backlog-iteration-planner`) -> G3 publicación en GitLab (`mgt-work-publisher-synchronizer`) -> G4 riesgos y cambios `RSK`, `CHG` (`mgt-risk-change-controller`) -> G5 avance e informe `STR` (`mgt-progress-reporting-analyst`) -> G6 cierre `CLS` (`mgt-release-closure-auditor`).
 
-Evidencia: `transition --to NEEDS_REVIEW|DONE` exige `--evidence <archivo existente>`; `approve-gate` acepta un archivo existente o una referencia verificable (URL `http(s)://…` o ID como `MR-12`, `PM-345`). El texto libre se rechaza.
+Evidencia: `review` y `complete` exigen `--evidence <archivo existente>` (se copia a `tasks/<Tx>/evidence/` con `sha256`); `approve-gate` acepta un archivo existente o una referencia verificable (URL `http(s)://…` o ID como `MR-12`, `PM-345`). El texto libre se rechaza.
 
-Escenarios (`scripts/workflow.py init`): `initiative` (G0–G6), `iteration` (omite G1) y `cadence` (solo G4 y G5, un run por periodo). Los escenarios que omiten gates exigen `--justification`. `approve-gate` exige un actor `human:<nombre>` y evidencia.
+El run (STD-RUN-001, todo en YAML: `run.yaml`, `plan.yaml`, `ledger.yaml`, `gates.yaml`, `events.jsonl`) se controla con `scripts/workflow.py` (`init`, `check`, `status`, `start`, `review`, `complete`, `approve-gate`, `reopen-gate`, `reopen-task`, `accept-risk`, `migrate-run`); los runs en JSON de la versión anterior se convierten con `migrate-run`. Escenarios (`init`): `initiative` (G0–G6), `iteration` (omite G1) y `cadence` (solo G4 y G5, un run por periodo). Los escenarios que omiten gates exigen `--justification`. `approve-gate` exige un actor `human:<nombre>` y evidencia.
 
 ## Herramientas que invoca (no se copian)
 | Skill | Herramientas |

@@ -2,7 +2,7 @@
 name: mgt-delivery-orchestrator
 description: Planifica, coordina y controla los seis skills de gestión de entrega (acta y roadmap, backlog e iteraciones, publicación en GitLab, riesgos y cambios, avance e informes, cierre), sus contratos, dependencias, gates y rutas bajo ./management.
 metadata:
-  version: "0.3.0"
+  version: "0.4.0"
 ---
 
 # Delivery Management Orchestrator
@@ -28,7 +28,7 @@ Riesgos y cambios van antes del informe porque este último los cita. G4 y G5 so
 - `cadence`: ciclo periódico; ejecuta solo G4 y G5 (omite G1, G2, G3 y G6; exige `--justification`). Usar un run nuevo por periodo (por ejemplo `2026-W43`).
 
 ## Control del run
-Evidencia de `transition`: archivo existente; de `approve-gate`: archivo existente o referencia (URL o ID tipo `MR-12`). `python scripts/workflow.py init <run> --scenario initiative|iteration|cadence --workspace <raíz>`. El gate de entrada de cada tarea es el gate previo incluido; el de cierre es el propio. Cada gate se aprueba con `approve-gate --actor human:<nombre> --evidence <ref>`; los scripts no autentican identidad.
+Evidencia de `review` y `complete`: archivo existente; de `approve-gate`: archivo existente o referencia (URL o ID tipo `MR-12`). `python scripts/workflow.py init --workspace <raíz> --run-id <id> --scenario initiative|iteration|cadence`. Ciclo por tarea: `start` → `review --evidence` → `complete --evidence`; los registros del run son YAML (STD-RUN-001) y los runs JSON anteriores se convierten con `migrate-run`. El gate de entrada de cada tarea es el gate previo incluido; el de cierre es el propio. Cada gate se aprueba con `approve-gate --actor human:<nombre> --evidence <ref>`; los scripts no autentican identidad.
 
 ## Relación con otros packs
 - **Entradas:** `business-knowledge` (BCP, BO, BCAP, BRISK), `requirements-engineering` (US, RCP, DSP, IMP), `architecture-design` (ASR, ADR) y `qa-design` (QDC).
