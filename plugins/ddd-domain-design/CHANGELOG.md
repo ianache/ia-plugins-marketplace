@@ -4,6 +4,12 @@ Versioned with SemVer 2.0.0. Current version is in `.claude-plugin/plugin.json`.
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-11-28
+
+### Corregido
+
+- README: el marketplace de instalación es `ia-plugins-marketplace` (antes `comsatel-skills-catalog`).
+
 ## [0.5.0] - 2026-11-28
 
 ### Cambiado

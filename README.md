@@ -10,7 +10,7 @@ El repositorio es un marketplace de plugins de Claude Code: el catálogo está e
 /plugin install requirements-engineering@ia-plugins-marketplace
 ```
 
-Equivalente en terminal: `claude plugin marketplace add <URL>` y `claude plugin install <plugin>@comsatel-skills-catalog`. El repositorio es privado: Git debe tener credenciales para `project.comsatel.com.pe`.
+Equivalente en terminal: `claude plugin marketplace add <URL>` y `claude plugin install <plugin>@ia-plugins-marketplace`. El repositorio es privado: Git debe tener credenciales para `project.comsatel.com.pe`.
 
 Al agregar un plugin nuevo a `plugins/`, añada su entrada en `marketplace.json` (`name` igual al de su `plugin.json` y `source` `./plugins/<nombre>`) y valide con `claude plugin validate .`. Mantenga alineada la versión del plugin en `.claude-plugin/plugin.json` y `.codex-plugin/plugin.json`; cada skill declara su versión en `metadata.version` dentro de `SKILL.md`.
 

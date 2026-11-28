@@ -173,6 +173,8 @@ class Run:
         self.ws = _okf_pl.Path(ws).resolve(); self.id = run_id; self.spec = spec
         self.dir = self.ws / spec['orchestrator_root'].strip('/') / run_id
 
+    pending_evidence = ()   # evidencia aportada en el comando en curso (review/complete); la lee el hook task_checks
+
     def f(self, name): return self.dir / name
 
     def open(self):
@@ -225,6 +227,8 @@ class Run:
         return okf_collect(outs, okf_since(started))
 
     def produced(self, gid):
+        hook = self.spec.get('produced')
+        if hook: return hook(self, gid)
         return okf_collect([(self.ws / o['path'], o['type']) for t in self.plan['tasks'] if t['gate'] == gid for o in t.get('outputs', [])], None, None)
 
     def _downstream(self, gid):
@@ -370,14 +374,14 @@ def cmd_review(r, a):
     r.task(a.task)
     if r.tstat(a.task) != 'IN_PROGRESS': fail('la tarea está %s' % r.tstat(a.task))
     if not a.evidence: fail('review exige al menos una evidencia')
-    _task_checks(r, a.task, 'IN_REVIEW'); ev = _stash(r, a.task, a.evidence); r.move(a.task, 'IN_REVIEW', actor=a.actor, reason=a.reason, evidence=ev); r.save(); print(a.task, '-> IN_REVIEW;', len(ev), 'evidencia(s)')
+    r.pending_evidence = list(a.evidence); _task_checks(r, a.task, 'IN_REVIEW'); ev = _stash(r, a.task, a.evidence); r.move(a.task, 'IN_REVIEW', actor=a.actor, reason=a.reason, evidence=ev); r.save(); print(a.task, '-> IN_REVIEW;', len(ev), 'evidencia(s)')
 
 
 def cmd_complete(r, a):
     r.task(a.task); ok = ('IN_REVIEW',) if r.spec.get('require_review') else ('IN_PROGRESS', 'IN_REVIEW')
     if r.tstat(a.task) not in ok: fail('la tarea está %s%s' % (r.tstat(a.task), '; debe pasar por revisión (review)' if r.spec.get('require_review') else ''))
     if not a.evidence: fail('complete exige al menos una evidencia')
-    _task_checks(r, a.task, 'DONE'); ev = r.ledger['tasks'][a.task]['evidence'] + _stash(r, a.task, a.evidence); r.move(a.task, 'DONE', actor=a.actor, reason=a.reason, evidence=ev, at_risk=None); r.save(); print(a.task, '-> DONE;', len(ev), 'evidencia(s)')
+    r.pending_evidence = list(a.evidence); _task_checks(r, a.task, 'DONE'); ev = r.ledger['tasks'][a.task]['evidence'] + _stash(r, a.task, a.evidence); r.move(a.task, 'DONE', actor=a.actor, reason=a.reason, evidence=ev, at_risk=None); r.save(); print(a.task, '-> DONE;', len(ev), 'evidencia(s)')
 
 
 def cmd_update(r, a):
@@ -573,9 +577,9 @@ LEGACY = {'family-a': (_legacy_entries(('execution-plan.json', 'task-ledger.json
 def cmd_migrate(spec, a):
     r = Run(a.workspace, a.run_id, spec)
     if (r.dir / 'run.yaml').is_file(): fail('el run ya usa STD-RUN-001')
-    kind = spec.get('legacy')
-    if kind not in LEGACY: fail('este plugin no declara un formato anterior que migrar')
-    reader, files = LEGACY[kind]; optional = ('scope-manifest.yaml', 'plan-status.json')
+    kind = spec.get('legacy'); formats = dict(LEGACY, **(spec.get('legacy_formats') or {}))
+    if kind not in formats: fail('este plugin no declara un formato anterior que migrar')
+    reader, files = formats[kind]; optional = ('scope-manifest.yaml', 'plan-status.json')
     if not all((r.dir / n).is_file() for n in files if n not in optional): fail('no hay un run anterior en ' + str(r.dir))
     plan, led, gs, meta, pm, wsr, scope = reader(r.dir, r.ws, spec); _check_plan(plan)
     for t in plan['tasks']:
