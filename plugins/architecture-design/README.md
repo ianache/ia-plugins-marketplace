@@ -44,4 +44,4 @@ El validador no valida semántica, fuentes reales, Markdown links ni aprobación
 
 
 ## Routing policy v1.2.0
-See `assets/pathmap.md`. The orchestrator supplies a routing contract for each specialized output, records the routing in `run.yaml` (`meta.document_type_paths`) under `.iap_kbm/architecture-design/runs/<run-id>/`, and rejects unmapped types. ADR/ASR folders are user-confirmed; C4/SEQ/API/DSP folders are proposed plugin conventions pending corporate pathmap review.
+See `assets/pathmap.md`. The orchestrator supplies a routing contract for each specialized output, records the routing in `run.yaml` (`meta.document_type_paths`) under `.iap_kbm/architecture-design/runs/<run-id>/`, and rejects unmapped types. ADR/ASR folders are user-confirmed; C4/SEQ/API/DASP folders are proposed plugin conventions pending corporate pathmap review.

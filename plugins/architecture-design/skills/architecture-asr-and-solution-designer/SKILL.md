@@ -28,7 +28,7 @@ ASR, escenarios de calidad, alternativas y solución. No asumir aprobación, no 
 
 ## Contrato de salida
 - `output-manifest.json` con `producer`, `inputs`, `outputs`, `sources`, `open_questions`, `gate`, `status`.
-- Tipos OKF preferentes: ASR, DSP, C4, SEQ.
+- Tipos OKF preferentes: ASR, DASP, C4, SEQ.
 - Si el tipo no está aprobado, conservar `draft` y bloquear publicación estable.
 
 ## Capacidades integradas

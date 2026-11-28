@@ -4,6 +4,13 @@ Versioned with SemVer 2.0.0. Current version is in `.claude-plugin/plugin.json`.
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-11-28
+
+### Cambiado
+
+- **ROMPE_COMPATIBILIDAD:** el tipo `DSP` (Detailed Solution Proposal) pasa a `DASP` en pathmap, skills, plantillas y documentación, para no confundirlo con `DSP` (Development Scope Pack) del catálogo corporativo STD-OKF-001.
+- `scripts/validate_okf.py` acepta `DASP`; `DSP` se conserva porque el catálogo lo define. Pendiente de decisión HIL: `sync_std --check` marca la lista de tipos distinta del maestro.
+
 ## [0.4.0] - 2026-11-28
 
 ### Cambiado

@@ -4,7 +4,7 @@ description: Use when planificar, encadenar y controlar gates g0–g6 is require
   a governed architecture workflow; consumes evidence and produces traceable architecture
   artifacts under STD-OKF-001 v0.4.0-stable.
 metadata:
-  version: "0.4.0"
+  version: "0.5.0"
 ---
 
 # architecture-design-orchestrator
