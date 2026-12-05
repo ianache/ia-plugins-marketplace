@@ -95,11 +95,11 @@ class TestRunViewer(unittest.TestCase):
         m = server.load_run(self.run, self.ws, 'demo-plugin')
         self.assertEqual(m['kpis'], {'tasks_done': 2, 'tasks_total': 3, 'gates_approved': 1, 'gates_total': 3, 'evidence': 2, 'blocked': 1, 'alerts': 1})
         t = {x['id']: x for x in m['tasks']}
-        self.assertTrue(t['T03']['status'] == 'BLOCKED' and not t['T03']['ready'])
+        self.assertTrue(t['T03']['status'] == 'BLOCKED' and t['T03']['ready'])  # BLOCKED con deps DONE y gate aprobado: reiniciable
 
     def test_ready_derivado_de_dependencias_y_gates(self):
         t = {x['id']: x for x in server.load_run(self.run, self.ws, 'demo-plugin')['tasks']}
-        # T02 está DONE; T03 está BLOCKED: ninguno es READY. Un PENDING con deps DONE y gate aprobado sí lo es.
+        # T02 está DONE: no es READY. T03 (PENDING) con deps DONE y gate aprobado sí lo es.
         led = self.run / 'ledger.yaml'
         data = yaml.safe_load(led.read_text(encoding='utf-8')); data['tasks']['T03'] = {'status': 'PENDING', 'evidence': []}
         led.write_text(yaml.safe_dump(data), encoding='utf-8')
@@ -251,6 +251,34 @@ class TestCancelar(unittest.TestCase):
         ok = server.run_action(self.ws, self.item, {'action': 'cancel', 'task': 'T02', 'reason': 'sin acceso'}, self.repo)
         self.assertTrue(ok['ok'])
         self.assertIn('update', ok['output']); self.assertIn('--to BLOCKED --reason sin acceso', ok['output'])
+
+
+class TestReinicioDeTarea(unittest.TestCase):
+    def test_ready_para_pending_blocked_y_failed_con_dependencias_cumplidas(self):
+        tasks = {'T01': {'status': 'DONE'}, 'T02': {'status': 'PENDING'}}
+        for st in ('PENDING', 'BLOCKED', 'FAILED'):
+            self.assertTrue(server._ready({'status': st, 'depends_on': ['T01'], 'requires_gates': []}, tasks, {}), st)
+        self.assertFalse(server._ready({'status': 'BLOCKED', 'depends_on': ['T02'], 'requires_gates': []}, tasks, {}))
+        self.assertFalse(server._ready({'status': 'DONE', 'depends_on': [], 'requires_gates': []}, tasks, {}))
+        self.assertFalse(server._ready({'status': 'IN_PROGRESS', 'depends_on': [], 'requires_gates': []}, tasks, {}))
+
+
+class TestEnviarARevision(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.ws = pathlib.Path(self._tmp.name)
+        _make_workspace(self.ws)
+        self.repo = _fake_repo(self.ws)
+        self.item = next(i for i in server.scan(self.ws) if i['run_id'] == 'r1')
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def test_exige_evidencia_y_llama_a_review(self):
+        self.assertFalse(server.run_action(self.ws, self.item, {'action': 'review', 'task': 'T02'}, self.repo)['ok'])
+        ok = server.run_action(self.ws, self.item, {'action': 'review', 'task': 'T02', 'evidence': 'MR-7'}, self.repo)
+        self.assertTrue(ok['ok'], ok)
+        self.assertIn('review', ok['output']); self.assertIn('--evidence MR-7', ok['output'])
 
 
 class TestSesionEnAcciones(unittest.TestCase):

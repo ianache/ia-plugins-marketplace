@@ -153,7 +153,9 @@ body{margin:0;background:#FFFFFF;color:var(--ink);font-family:Inter,system-ui,sa
   </form>
 </dialog>
 <script>
-const TASK_BADGE = {DONE:'s-done', IN_PROGRESS:'s-prog', IN_REVIEW:'s-rev', BLOCKED:'s-block', FAILED:'s-block', PENDING:'s-pend', SKIPPED:'s-pend'};
+// Estados desde los que `start` es válido (START_FROM de run_core); READY se calcula en el servidor.
+const STARTABLE = new Set(['PENDING', 'BLOCKED', 'FAILED']);
+const TASK_BADGE ={DONE:'s-done', IN_PROGRESS:'s-prog', IN_REVIEW:'s-rev', BLOCKED:'s-block', FAILED:'s-block', PENDING:'s-pend', SKIPPED:'s-pend'};
 const GATE_BADGE = {APPROVED:'s-appr', OMITTED:'s-pend', PROPOSED:'s-prop', PENDING:'s-pend', REOPENED:'s-block'};
 const RUN_BADGE = {IN_PROGRESS:'s-prog', CLOSED:'s-done'};
 // Enlace al visor de la base de conocimientos solo si la referencia es un .md visible del workspace.
@@ -164,7 +166,6 @@ const EVIDENCE = {
   missing:{cls:'bad', text:'archivo no encontrado'},
   unhashed:{cls:'muted', text:'sin sha256 registrado'}
 };
-const ACTIONS = [['Iniciar','start'],['Enviar a revisión','review'],['Completar','complete'],['Vincular sesión','attach-session']];
 let collapsed0 = {};
 try { collapsed0 = JSON.parse(localStorage.getItem('runviewer.collapsed') || '{}'); } catch(e) { collapsed0 = {}; }
 const URLP = new URLSearchParams(location.search);  // run y tarea seleccionados sobreviven a la recarga
@@ -236,18 +237,18 @@ function renderEmpty(){
 }
 
 function rowPlay(t){
-  const off = '<span class="playb off" aria-disabled="true" title="Solo tareas PENDING con dependencias y gates cumplidos (READY)">' + PLAY + '</span>';
+  const off = '<span class="playb off" aria-disabled="true" title="Solo tareas PENDING, BLOCKED o FAILED con dependencias y gates cumplidos (READY)">' + PLAY + '</span>';
   if(t.status === 'IN_PROGRESS'){
     return `<span class="playb" role="button" tabindex="0" title="Completar ${esc(t.id)}" data-play="task|${esc(t.id)}|complete">${CHECK_ICON}</span>` +
            `<span class="playb" role="button" tabindex="0" title="Cancelar ${esc(t.id)}" data-play="task|${esc(t.id)}|cancel">${CANCEL_ICON}</span>`;
   }
-  if(t.status === 'PENDING' && t.ready) return `<span class="playb" role="button" tabindex="0" title="Iniciar ${esc(t.id)}" data-play="task|${esc(t.id)}|start">${PLAY}</span>`;
+  if(STARTABLE.has(t.status) && t.ready) return `<span class="playb" role="button" tabindex="0" title="Iniciar ${esc(t.id)}" data-play="task|${esc(t.id)}|start">${PLAY}</span>`;
   return off;
 }
 
 function actionBadges(d){
   const items = [
-    ...d.tasks.filter(t => t.status === 'PENDING' && t.ready).map(t => ({kind:'task', id:t.id, cmd:'start', label:'Task: ' + t.id, verbo:'Iniciar'})),
+    ...d.tasks.filter(t => STARTABLE.has(t.status) && t.ready).map(t => ({kind:'task', id:t.id, cmd:'start', label:'Task: ' + t.id, verbo:'Iniciar'})),
     ...d.gates.filter(g => g.status === 'PROPOSED').map(g => ({kind:'gate', id:g.id, cmd:'approve-gate', label:'Gate: ' + g.id, verbo:'Aprobar'}))];
   return items.map(i => `<span class="abadge">${esc(i.label)}<span class="playb" role="button" tabindex="0" title="${i.verbo} ${esc(i.id)}" data-play="${i.kind}|${esc(i.id)}|${i.cmd}">${PLAY}</span></span>`).join('');
 }
@@ -370,7 +371,7 @@ async function loadTaskLog(){
 let act = null;
 async function openAct(kind, id, cmd){
   act = {kind, id, cmd};
-  const verbo = cmd === 'approve-gate' ? 'Aprobar gate ' : cmd === 'start' ? 'Iniciar tarea ' : cmd === 'cancel' ? 'Cancelar tarea ' : 'Completar tarea ';
+  const verbo = cmd === 'approve-gate' ? 'Aprobar gate ' : cmd === 'start' ? 'Iniciar tarea ' : cmd === 'cancel' ? 'Cancelar tarea ' : cmd === 'review' ? 'Enviar a revisión ' : 'Completar tarea ';
   $('act-title').textContent = verbo + id;
   $('act-desc').textContent = cmd === 'approve-gate' ? 'Decisión humana: queda registrada en gates.yaml con este actor.' : cmd === 'cancel' ? 'La tarea pasa a BLOCKED con este motivo y puede volver a iniciarse.' : 'Cambio de estado en el run; el visor solo llama a workflow.py.';
   // Evidencia por defecto: la que cita la propuesta del gate (archivo del run). El usuario la puede cambiar.
@@ -445,7 +446,15 @@ function renderDetail(t){
   const ready = t.ready ? 'sí' : 'no';
   const risk = t.at_risk ? `<p class="bad" style="margin:8px 0 0">En riesgo: ${esc(t.at_risk.reason || t.at_risk)}</p>` : '';
   const outs = t.outputs.map(o => `<div class="ev">${esc(o.type)} · ${docLink(o.path, o.kb)}<br><span class="${(EVIDENCE[o.state] || EVIDENCE.unhashed).cls}">${esc((EVIDENCE[o.state] || EVIDENCE.unhashed).text)}</span></div>`).join('') || '<p class="muted">Sin salidas declaradas.</p>';
-  const actions = ACTIONS.map(([label, cmd], i) => `<button class="btn ${i === ACTIONS.length - 1 ? 'pri' : ''}" data-copy="${esc(cmd === 'attach-session' && t.attach_cmd ? t.attach_cmd : 'python workflow.py ' + cmd + ' --run-id ' + S.detail.run_id + ' --task ' + t.id)}">${esc(label)}</button>`).join('');
+  const running = t.status === 'IN_PROGRESS';
+  const act = (label, cmd, ok, why, cls) => ok
+    ? `<button class="btn ${cls || ''}" data-play="task|${esc(t.id)}|${cmd}">${esc(label)}</button>`
+    : `<button class="btn ${cls || ''}" disabled title="${esc(why)}">${esc(label)}</button>`;
+  const actions = act('Iniciar', 'start', STARTABLE.has(t.status) && t.ready, 'Solo tareas PENDING, BLOCKED o FAILED con dependencias y gates cumplidos', 'pri') +
+    act('Enviar a revisión', 'review', running, 'Solo tareas IN_PROGRESS') +
+    act('Completar', 'complete', running, 'Solo tareas IN_PROGRESS') +
+    act('Cancelar', 'cancel', running, 'Solo tareas IN_PROGRESS') +
+    `<button class="btn" data-copy="${esc(t.attach_cmd || 'python workflow.py attach-session --run-id ' + S.detail.run_id + ' --task ' + t.id)}">Vincular sesión (copiar comando)</button>`;
   return `
     <p style="margin:0 0 6px;font-weight:600">${esc(t.skill)}</p>
     <p class="muted">Gate de cierre ${esc(t.gate)} · dependencias: ${esc(t.depends_on.join(', ') || 'ninguna')} · gates requeridos: ${esc(t.requires_gates.join(', ') || 'ninguno')}</p>
@@ -453,7 +462,7 @@ function renderDetail(t){
     ${logBlock}
     ${risk}
     <h3 style="margin:16px 0 6px;font-size:14px">Salidas</h3>${outs}
-    <h3 style="margin:16px 0 6px;font-size:14px">Acciones</h3><div class="btns">${actions}</div><div class="cmd" id="lastcmd">Copia el comando y ejecútalo en la CLI: el panel no escribe en el run.</div>`;
+    <h3 style="margin:16px 0 6px;font-size:14px">Acciones</h3><div class="btns">${actions}</div><div class="cmd" id="lastcmd">Iniciar, enviar a revisión, completar y cancelar piden confirmación y ejecutan la acción sobre el run. Vincular sesión copia el comando para la CLI.</div>`;
 }
 
 const CHEV_LEFT = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="15 6 9 12 15 18"/></svg>';

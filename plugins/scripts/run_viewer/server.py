@@ -31,7 +31,7 @@ ACTION_LOCK = threading.Lock()  # una acción de escritura a la vez
 LOCAL_ADDRS = ('127.0.0.1', '::1')
 # Acciones de escritura (botones play): solo llaman a workflow.py con argumentos validados. Sin shell.
 ACTION_TIMEOUT_S = 120
-ACTION_CMDS = {'start': 'start', 'complete': 'complete', 'approve-gate': 'approve-gate', 'cancel': 'update'}
+ACTION_CMDS = {'start': 'start', 'review': 'review', 'complete': 'complete', 'approve-gate': 'approve-gate', 'cancel': 'update'}
 TASK_RE = re.compile(r'^T\d{1,3}$')
 GATE_RE = re.compile(r'^G\d{1,3}$')
 ACTOR_RE = re.compile(r'^(human|team|process):[\w.@-]{1,64}$')
@@ -169,8 +169,9 @@ def session_log(sid):
 
 
 def _ready(task, tasks, gates):
-    """READY no se almacena: lo derivan las dependencias DONE y los gates requeridos aprobados (STD-RUN-001 §4)."""
-    if task['status'] != 'PENDING': return False
+    """READY no se almacena: lo derivan las dependencias DONE y los gates requeridos aprobados (STD-RUN-001 §4).
+    Una tarea BLOCKED o FAILED puede reiniciarse con las mismas condiciones (START_FROM de run_core)."""
+    if task['status'] not in ('PENDING', 'BLOCKED', 'FAILED'): return False
     deps_ok = all(tasks.get(d, {}).get('status') == 'DONE' for d in task.get('depends_on', []))
     gates_ok = all(gates.get(g, {}).get('status') in GATE_OK for g in task.get('requires_gates', []))
     return deps_ok and gates_ok
@@ -308,8 +309,8 @@ def run_action(ws, item, body, repo=None, timeout=ACTION_TIMEOUT_S):
     elif actor:
         if not ACTOR_RE.match(actor): return {'ok': False, 'error': 'actor no válido'}
         args += ['--actor', actor]
-    if action == 'complete':
-        if not evidence or len(evidence) > 300: return {'ok': False, 'error': 'completar una tarea requiere una referencia de evidencia (máx. 300 caracteres)'}
+    if action in ('complete', 'review'):
+        if not evidence or len(evidence) > 300: return {'ok': False, 'error': ('enviar a revisión' if action == 'review' else 'completar una tarea') + ' requiere una referencia de evidencia (máx. 300 caracteres)'}
         args += ['--evidence', evidence]
     wf = find_workflow(item['plugin'], repo)
     if wf is None: return {'ok': False, 'error': 'workflow.py de %s no está en este repositorio' % item['plugin']}
