@@ -97,6 +97,8 @@ class Core(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertEqual(self.y('ledger.yaml')['tasks']['T01']['claude_session'], sid)
         self.assertIn('"auto": true', (self.run / 'events.jsonl').read_text(encoding='utf-8'))
+        self.cli('start', '--task', 'T01')                                                  # reinicio sin sesión en el entorno: conserva la sesión previa
+        self.assertEqual(self.y('ledger.yaml')['tasks']['T01']['claude_session'], sid)
 
     def test_evidence_must_live_in_workspace_and_exist(self):
         self.cli('init'); self.cli('start', '--task', 'T01'); out = self.d / 'fuera.md'; out.write_text('x', encoding='utf-8')

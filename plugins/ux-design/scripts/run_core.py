@@ -348,7 +348,7 @@ def cmd_start(r, a):
     b = r.blockers(t)
     if b: fail('bloqueada por: ' + ', '.join(b))
     r.move(a.task, 'IN_PROGRESS', actor=a.actor, execution_id=_rc_uuid.uuid4().hex, at_risk=None,
-           claude_session=_rc_os.environ.get('CLAUDE_CODE_SESSION_ID') or None); r.save(); print(a.task, '-> IN_PROGRESS')
+           claude_session=_rc_os.environ.get('CLAUDE_CODE_SESSION_ID') or r.ledger['tasks'][a.task].get('claude_session') or None); r.save(); print(a.task, '-> IN_PROGRESS')
 
 
 def _stash(r, tid, files):

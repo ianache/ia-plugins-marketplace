@@ -1,6 +1,6 @@
 {
   "name": "requirements-engineering",
-  "version": "0.8.0",
+  "version": "0.8.1",
   "description": "Ingeniería de requisitos con 5 skills especializados y orchestrator, contratos, gates y trazabilidad",
   "author": {
     "name": "COMSATEL"
