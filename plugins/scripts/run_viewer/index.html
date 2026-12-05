@@ -58,6 +58,11 @@ body{margin:0;background:#FFFFFF;color:var(--ink);font-family:Inter,system-ui,sa
 .cmd{font-family:'JetBrains Mono',monospace;font-size:12px;background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-top:6px;word-break:break-all}
 .empty{padding:40px;text-align:center;color:var(--ink2)}
 .foot{color:var(--ink2);font-size:12px;margin-top:8px}
+.side{transition:width .2s ease,padding .2s ease}
+.side.collapsed{width:0;padding:0;border-right:0;overflow:hidden}
+.gate{width:100%;background:#FFFFFF;border:0;text-align:left;font:inherit;cursor:pointer;color:var(--ink)}
+.gate:hover{background:var(--soft)}
+.gate.on{background:#FBF3F3}
 .drawer{position:fixed;top:67px;right:0;bottom:0;width:440px;max-width:100vw;background:#FFFFFF;border-left:1px solid var(--line);box-shadow:-8px 0 24px rgba(0,0,0,.08);padding:20px;overflow:auto;transform:translateX(100%);transition:transform .25s ease;z-index:5}
 .drawer.open{transform:translateX(0)}
 #ask-open{border:1px solid #D1D5DB;border-radius:8px;padding:7px 10px;font:inherit;font-size:14px;color:var(--ink);background:#FFFFFF;cursor:pointer;white-space:nowrap}
@@ -88,6 +93,7 @@ body{margin:0;background:#FFFFFF;color:var(--ink);font-family:Inter,system-ui,sa
 </g>
 </svg>
 <header class="top">
+  <button id="side-toggle" class="chev" type="button" aria-expanded="true" title="Mostrar u ocultar orquestadores"></button>
   <div class="brand"><span class="mark"></span>Panel de runs</div>
   <span class="crumb" id="crumb">—</span>
   <label class="sr" for="q" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Buscar run o tarea</label>
@@ -108,7 +114,7 @@ body{margin:0;background:#FFFFFF;color:var(--ink);font-family:Inter,system-ui,sa
   </div>
 </header>
 <div class="body">
-  <aside class="side" aria-label="Plugins y runs">
+  <aside class="side" id="side" aria-label="Plugins y runs">
     <h2>Orquestadores</h2>
     <div id="runs"></div>
     <p class="muted" style="margin-top:20px">Solo lectura. Las acciones se ejecutan con el <code>workflow.py</code> de cada plugin.</p>
@@ -206,12 +212,13 @@ function renderMain(){
       ${badge(TASK_BADGE[t.status] || 's-pend', t.status)}
     </button>`).join('') || '<p class="muted">Ninguna tarea coincide con la búsqueda.</p>';
   const gates = d.gates.filter(g => matches(g.id) || matches(g.title));
+  const curG = d.gates.find(g => g.id === S.gate) || d.gates[0];
   const gateRows = gates.map(g => `
-    <div class="gate">
+    <button type="button" class="gate ${S.gate === g.id ? 'on' : ''}" data-gate="${esc(g.id)}">
       <span class="id">${esc(g.id)}</span>
       <span>${esc(g.title)}<small>${g.after.length ? 'tareas: ' + esc(g.after.join(', ')) : 'sin tareas'}${g.at_risk ? ' · en riesgo' : ''}</small></span>
       ${badge(GATE_BADGE[g.status] || 's-pend', g.status)}
-    </div>`).join('') || '<p class="muted">Sin gates que mostrar.</p>';
+    </button>`).join('') || '<p class="muted">Sin gates que mostrar.</p>';
   const evRows = [...d.tasks.flatMap(t => t.evidence.map(e => [t.id, e])), ...d.gates.flatMap(g => g.artifacts.map(a => [g.id, a]))]
     .filter(([, e]) => matches(e.path)).map(([owner, e]) => {
       const st = EVIDENCE[e.state] || EVIDENCE.unhashed;
@@ -240,11 +247,13 @@ function renderMain(){
     </div>
     <div class="cols2">
       ${panel('g', 'Gates', `${k.gates_approved}/${k.gates_total} APPROVED`, gateRows)}
-      ${panel('e', 'Evidencias y eventos', `${k.evidence} evidencias · ${k.alerts} con alerta`, evRows + `<ul class="tl">${timeline}</ul>`)}
+      ${panel('gd', 'Detalle del gate' + (curG ? ' · ' + esc(curG.id) : ''), curG ? `${esc(curG.id)} ${badge(GATE_BADGE[curG.status] || 's-pend', curG.status)}` : 'sin gates', gateDetail(curG))}
     </div>
+    ${panel('e', 'Evidencias y eventos', `${k.evidence} evidencias · ${k.alerts} con alerta`, evRows + `<ul class="tl">${timeline}</ul>`)}
     <p class="foot">Datos leídos de ${esc(d.workspace_root)}.</p>`;
 
   document.querySelectorAll('[data-task]').forEach(b => b.onclick = () => { S.task = b.dataset.task; renderMain(); });
+  document.querySelectorAll('[data-gate]').forEach(b => b.onclick = () => { S.gate = b.dataset.gate; renderMain(); });
   document.querySelectorAll('[data-collapse]').forEach(b => b.onclick = () => {
     const id = b.dataset.collapse;
     S.collapsed[id] = !S.collapsed[id];
@@ -265,6 +274,23 @@ function panel(id, title, summary, body, cls){
       <button class="chev" type="button" data-collapse="${id}" aria-expanded="${open}" aria-label="${open ? 'Colapsar' : 'Expandir'} ${esc(title)}" title="${open ? 'Colapsar' : 'Expandir'}">${open ? CHEV_UP : CHEV_DOWN}</button></div>
     ${open ? body : `<p class="sumry">${summary}</p>`}
   </section>`;
+}
+
+function gateDetail(g){
+  if(!g) return '<p class="muted">Sin gates en este run.</p>';
+  const pr = g.proposal || {};
+  const refs = (pr.evidence_refs || []).map(esc).join(', ') || '—';
+  const dec = g.decision ? `${esc(g.decision.actor)} · ${esc(g.decision.evidence || '—')} · ${esc(g.decision.at || '—')}` : 'sin decisión humana';
+  const arts = g.artifacts.map(a => { const st = EVIDENCE[a.state] || EVIDENCE.unhashed; return `<div class="ev">${esc(a.path)}<br><span class="${st.cls}">${esc(st.text)}</span></div>`; }).join('') || '<p class="muted">Sin artefactos.</p>';
+  const risk = g.at_risk ? `<p class="bad">En riesgo: ${esc(g.at_risk.reason || g.at_risk)}</p>` : '';
+  const omit = g.omitted ? `<p class="muted">Omitido: ${esc(g.omitted.justification || '')}</p>` : '';
+  return `<p class="muted">Tareas que cierra: ${esc(g.after.join(', ') || 'ninguna')} · requiere: ${esc(g.requires.join(', ') || 'ninguno')}</p>
+    ${omit}${risk}
+    <h3 style="margin:14px 0 6px;font-size:14px">Propuesta</h3>
+    <p class="muted">Resultado: ${esc(pr.result || '—')} · evidencias: ${refs}</p>
+    <h3 style="margin:14px 0 6px;font-size:14px">Decisión humana</h3>
+    <p class="muted">${dec}</p>
+    <h3 style="margin:14px 0 6px;font-size:14px">Artefactos</h3>${arts}`;
 }
 
 function askOutput(d){
@@ -312,6 +338,16 @@ function renderDetail(t){
     <h3 style="margin:16px 0 6px;font-size:14px">Acciones</h3><div class="btns">${actions}</div><div class="cmd" id="lastcmd">Copia el comando y ejecútalo en la CLI: el panel no escribe en el run.</div>`;
 }
 
+const CHEV_LEFT = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="15 6 9 12 15 18"/></svg>';
+const CHEV_RIGHT = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="9 6 15 12 9 18"/></svg>';
+function setSide(collapsed){
+  $('side').classList.toggle('collapsed', collapsed);
+  $('side-toggle').innerHTML = collapsed ? CHEV_RIGHT : CHEV_LEFT;
+  $('side-toggle').setAttribute('aria-expanded', String(!collapsed));
+  localStorage.setItem('runviewer.sideCollapsed', collapsed ? '1' : '0');
+}
+$('side-toggle').onclick = () => setSide(!$('side').classList.contains('collapsed'));
+setSide(localStorage.getItem('runviewer.sideCollapsed') === '1');
 $('ask-open').onclick = () => setDrawer(!$('drawer').classList.contains('open'));
 $('ask-close').onclick = () => setDrawer(false);
 $('ask-btn').onclick = askQuestion;
