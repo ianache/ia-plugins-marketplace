@@ -2,7 +2,7 @@
 name: innovation-opportunity-scout
 description: Usar para explorar oportunidades y señales en iniciativas Greenfield, Brownfield o Evolution; producir opportunity-map.md y evidencia de G1 sin inventar validaciones.
 metadata:
-  version: "0.3.0"
+  version: "0.4.0"
 ---
 
 # Explorar oportunidades y señales
@@ -15,15 +15,15 @@ Mapa de oportunidades, tendencias, capacidades existentes, restricciones, señal
 
 ## Entradas obligatorias
 - `initiative_id`, escenario (`greenfield|brownfield|evolution`), objetivo, producto o segmento, fuentes y restricciones.
-- `.iap_kbm/solution-ideation/runs/<run-id>/execution-plan.json` y evidencias de gates precedentes, salvo ejecución exploratoria aislada declarada.
+- `.iap_kbm/solution-ideation/runs/<run-id>/plan.yaml` y evidencias de gates precedentes, salvo ejecución exploratoria aislada declarada.
 - Artefactos previos según `references/contract.md`.
 
 ## Método de trabajo
 Buscar señales de clientes, mercado, producto, telemetría, procesos y tecnología; diferenciar evidencias, hipótesis y extrapolaciones. Evaluar valor estratégico y riesgos de privacidad; no confundir tendencia con necesidad demostrada.
 
 ## Salidas
-- Documento conceptual `opportunity-map.md` en `design/ideation/<run-id>/` con frontmatter STD-OKF-001 v0.4.0-stable; tipo `SOL` (aprobado en v0.4.0-stable), **solo si** representa una propuesta de solución; para evidencia de exploración no propositiva usar registro operativo en `comsatel/` y referenciarlo desde el SOL final. No inventar tipos `IDE`, `OPP` u otros.
-- `gate-evidence.json` con resultado técnico y referencias, sin `approved: true` automático.
+- Documento conceptual `opportunity-map.md` en `design/ideation/<run-id>/` con frontmatter STD-OKF-001 v0.4.0-stable; tipo `SOL` (aprobado en v0.4.0-stable), **solo si** representa una propuesta de solución; para evidencia de exploración no propositiva usar registro operativo en `.iap_kbm/solution-ideation/runs/<run-id>/` y referenciarlo desde el SOL final. No inventar tipos `IDE`, `OPP` u otros.
+- `gate-evidence.yaml` con resultado técnico y referencias, sin `gate_status: APPROVED` automático.
 - Inventario de señales y oportunidades con procedencia, grado de confianza y preguntas abiertas.
 
 ## Gate G1
@@ -37,6 +37,6 @@ Usar `python scripts/validate.py <ruta-documento.md>` desde este skill. Aplicar 
 - `references/technical-guidance.md`: método y calidad.
 - `references/gate-checklist.md`: checklist G1.
 - `templates/deliverable.md`: plantilla conceptual OKF.
-- `templates/gate-evidence.json`: evidencia operativa.
+- `templates/gate-evidence.yaml`: evidencia operativa.
 - `scripts/validate.py`: wrapper de validación.
 - `examples/`: ejemplo sintético; `assets/`: convenciones de representación.
