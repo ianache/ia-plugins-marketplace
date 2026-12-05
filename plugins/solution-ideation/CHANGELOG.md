@@ -4,6 +4,30 @@ Versioned with SemVer 2.0.0. Current version is in `.claude-plugin/plugin.json`.
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-05
+
+### Añadido
+
+- Núcleo común STD-RUN-001 en `skills/solution-ideation-orchestrator/scripts/` (`run_core.py`, copia de `plugins/scripts/run_core.py`) y `workflow.py` con escenarios `greenfield`, `brownfield`, `evolution` e `isolated` (este último omite G6 y exige `--justification`).
+- Prueba `tests/test_workflow.py` del flujo init → plan.
+
+### Cambiado
+
+- Formato operativo JSON → YAML (cambio incompatible, ROMPE_COMPATIBILIDAD; versión MINOR por estar en 0.y.z): `execution-plan.json`, `state.json` y `gate-register.json` se sustituyen por `run.yaml`, `plan.yaml`, `ledger.yaml` y `gates.yaml`; `handoff.json` → `handoff.yaml`; `gate-evidence.json` → `gate-evidence.yaml` en los seis skills y el orquestador; ejemplos `sample-input/output.json` → `.yaml`.
+- Booleanos `approved` sustituidos por estados STD-RUN-001: la evidencia de skill usa `gate_status: PENDING`; solo `approve-gate` pasa un gate a `APPROVED`.
+- Plantilla `execution-plan.json` retirada: el plan lo genera `workflow.py init`.
+- Pruebas de estructura: validan YAML operativo y mantienen JSON solo para manifiestos y `pathmap.json`.
+- Estándar de runs: STD-RUN-001 v0.1.0 (draft). Los manifiestos `plugin.json` y `pathmap.json` permanecen en JSON.
+- Skills con cambios, versión MINOR: creative-concept-explorer, innovation-experiment-designer, innovation-opportunity-scout, innovation-requirements-handoff, problem-framing-researcher, solution-concept-architect y solution-ideation-orchestrator, 0.3.0→0.4.0.
+
+### Corregido
+
+- Referencia a una ruta obsoleta `comsatel/` en `creative-concept-explorer`: ahora `.iap_kbm/solution-ideation/runs/<run-id>/`.
+
+### Notas
+
+- Los runs existentes con JSON en `.iap_kbm/solution-ideation/runs/` no se migran: el SPEC no declara adaptador legacy, así que `migrate-run` no los acepta. Reiniciarlos con `init` o migrarlos a mano.
+
 ## [0.3.0] - 2026-11-28
 
 ### Cambiado

@@ -1,6 +1,6 @@
 # Guía técnica — Preparar transferencia a Requirements Engineering
 
-Producir propuesta SOL draft conforme OKF y handoff JSON consumible por af-requirements-orchestrator / af-evidence-context-designer. Mantener las ideas no seleccionadas en backlog. No producir User Stories ni Business Rules como si estuvieran validadas. Explicitar preguntas abiertas y criterios de entrada al Requirements Context Pack.
+Producir propuesta SOL draft conforme OKF y handoff YAML consumible por af-requirements-orchestrator / af-evidence-context-designer. Mantener las ideas no seleccionadas en backlog. No producir User Stories ni Business Rules como si estuvieran validadas. Explicitar preguntas abiertas y criterios de entrada al Requirements Context Pack.
 
 ## Criterios de calidad
 1. Separar hechos, observaciones, hipótesis, alternativas y decisiones.
