@@ -132,6 +132,13 @@ def session_file(sid):
     return next(pathlib.Path.home().joinpath('.claude', 'projects').glob('*/%s.jsonl' % sid), None)
 
 
+def _session_activity(status, sid):
+    """Para una tarea IN_PROGRESS con sesión: última escritura de su transcripción (epoch), o None si no hay transcripción."""
+    if status != 'IN_PROGRESS' or not sid: return None
+    f = session_file(sid)
+    return int(f.stat().st_mtime) if f else None
+
+
 def _blocks(content):
     """Bloques visibles de un mensaje: texto, herramientas y resultados. El razonamiento interno (thinking) se omite."""
     if isinstance(content, str): return [('text', content)]
@@ -214,6 +221,7 @@ def load_run(run_dir, ws, plugin):
         tasks.append({'id': t['id'], 'skill': t.get('skill'), 'gate': t.get('gate'), 'depends_on': t.get('depends_on') or [],
                       'requires_gates': t.get('requires_gates') or [], 'status': status_of[t['id']],
                       'session': (led_tasks.get(t['id']) or {}).get('claude_session'),
+                      'session_activity': _session_activity(status_of[t['id']], (led_tasks.get(t['id']) or {}).get('claude_session')),
                       'attach_cmd': attach_cmd(ws, plugin, rd.name, t['id']),
                       'ready': _ready({'status': status_of[t['id']], **t}, tasks_by_id, gates_by_id),
                       'updated_at': st.get('updated_at'), 'at_risk': st.get('at_risk'), 'evidence': ev,

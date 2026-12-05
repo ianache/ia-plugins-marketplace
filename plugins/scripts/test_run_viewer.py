@@ -253,6 +253,14 @@ class TestCancelar(unittest.TestCase):
         self.assertIn('update', ok['output']); self.assertIn('--to BLOCKED --reason sin acceso', ok['output'])
 
 
+class TestActividadDeSesion(unittest.TestCase):
+    def test_actividad_solo_para_in_progress_con_transcripcion(self):
+        self.assertIsNone(server._session_activity('PENDING', '0a1b2c3d-4e5f-6789-abcd-ef0123456789'))
+        self.assertIsNone(server._session_activity('IN_PROGRESS', None))
+        self.assertIsNone(server._session_activity('IN_PROGRESS', 'no-es-un-uuid'))
+        self.assertIsNone(server._session_activity('IN_PROGRESS', '0a1b2c3d-4e5f-6789-abcd-ef0123456789'))  # sin transcripción local
+
+
 class TestReinicioDeTarea(unittest.TestCase):
     def test_ready_para_pending_blocked_y_failed_con_dependencias_cumplidas(self):
         tasks = {'T01': {'status': 'DONE'}, 'T02': {'status': 'PENDING'}}

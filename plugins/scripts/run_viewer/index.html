@@ -93,6 +93,11 @@ body{margin:0;background:#FFFFFF;color:var(--ink);font-family:Inter,system-ui,sa
 .refresh select,.refresh button{border:1px solid #D1D5DB;border-radius:8px;padding:7px 10px;font:inherit;font-size:14px;color:var(--ink);background:#FFFFFF;cursor:pointer}
 .refresh button:hover{background:var(--hover)}
 #stamp{min-width:110px}
+.linkbtn{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer;text-align:left}
+.evbar{margin:0 0 10px;font-size:13px}
+.info{border:1px solid var(--line);background:var(--soft);border-radius:8px;padding:10px 12px;margin:12px 0;font-size:13px}
+.info.warn{border-color:#F3C1C1;background:#FFF5F5}
+.evbar label{display:inline-flex;gap:6px;align-items:center;cursor:pointer}
 </style>
 </head>
 <body>
@@ -179,7 +184,8 @@ const CHEV_DOWN = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" s
 const $ = id => document.getElementById(id);
 const esc = v => String(v ?? '—').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const badge = (cls, text) => `<span class="badge ${cls}">${esc(text)}</span>`;
-const matches = text => !S.q || String(text).toLowerCase().includes(S.q);
+const ALERT_STATES = new Set(['mismatch', 'missing']);
+const matches = text =>!S.q || String(text).toLowerCase().includes(S.q);
 
 function syncUrl(){
   const q = new URLSearchParams();
@@ -276,10 +282,11 @@ function renderMain(){
       <span class="chip">${badge(GATE_BADGE[g.status] || 's-pend', g.status)}${g.status === 'PROPOSED' ? `<span class="playb" role="button" tabindex="0" title="Aprobar ${esc(g.id)}" data-play="gate|${esc(g.id)}|approve-gate">${PLAY}</span>` : `<span class="playb off" aria-disabled="true" title="Solo gates PROPOSED">${PLAY}</span>`}</span>
     </button>`).join('') || '<p class="muted">Sin gates que mostrar.</p>';
   const evRows = [...d.tasks.flatMap(t => t.evidence.map(e => [t.id, e])), ...d.gates.flatMap(g => g.artifacts.map(a => [g.id, a]))]
-    .filter(([, e]) => matches(e.path)).map(([owner, e]) => {
+    .filter(([, e]) => matches(e.path) && (!S.onlyAlerts || ALERT_STATES.has(e.state))).map(([owner, e]) => {
       const st = EVIDENCE[e.state] || EVIDENCE.unhashed;
       return `<div class="ev">${esc(owner)} · ${esc(e.path)}<br><span class="${st.cls}">${esc(st.text)}</span></div>`;
-    }).join('') || '<p class="muted">Sin evidencias registradas.</p>';
+    }).join('') || (S.onlyAlerts ? '<p class="muted">Sin alertas.</p>' : '<p class="muted">Sin evidencias registradas.</p>');
+  const evToolbar = `<div class="evbar"><label><input type="checkbox" id="ev-only" ${S.onlyAlerts ? 'checked' : ''}> Solo alertas (${k.alerts})</label></div>`;
   const timeline = d.timeline.map(e => `<li><code>${esc(e.at)}</code><span>${esc(e.text)}${e.actor ? ' · ' + esc(e.actor) : ''}${e.reason ? '<br><small class="muted">' + esc(e.reason) + '</small>' : ''}</span></li>`).join('')
     || '<li><code>—</code><span>Sin eventos todavía.</span></li>';
   const detail = cur ? renderDetail(cur) : '<p class="muted">Sin tareas en este run.</p>';
@@ -297,7 +304,7 @@ function renderMain(){
       <div class="kpi"><span>Evidencias registradas</span><b>${k.evidence}</b></div>
       <div class="kpi ${k.blocked ? 'alert' : ''}"><span>Tareas bloqueadas</span><b>${k.blocked}</b></div>
     </div>
-    ${k.alerts ? `<p class="bad" style="margin:0">Hay ${k.alerts} evidencia(s) con alerta: revisar antes de aprobar.</p>` : ''}
+    ${k.alerts ? `<p class="bad" style="margin:0"><button class="linkbtn" type="button" data-alerts="1">Hay ${k.alerts} evidencia(s) con alerta: revisar antes de aprobar.</button></p>` : ''}
     <div class="cols">
       ${panel('t', 'Tareas', `${k.tasks_done}/${k.tasks_total} DONE · ${k.blocked} bloqueadas`, taskRows)}
       ${panel('d', 'Detalle · ' + esc(cur ? cur.id : '—'), cur ? `${esc(cur.id)} ${badge(TASK_BADGE[cur.status] || 's-pend', cur.status)} <span>${esc(cur.skill)}</span>` : 'sin tareas', detail)}
@@ -306,7 +313,7 @@ function renderMain(){
       ${panel('g', 'Gates', `${k.gates_approved}/${k.gates_total} APPROVED`, gateRows)}
       ${panel('gd', 'Detalle del gate' + (curG ? ' · ' + esc(curG.id) : ''), curG ? `${esc(curG.id)} ${badge(GATE_BADGE[curG.status] || 's-pend', curG.status)}` : 'sin gates', gateDetail(curG))}
     </div>
-    ${panel('e', 'Evidencias y eventos', `${k.evidence} evidencias · ${k.alerts} con alerta`, evRows + `<ul class="tl">${timeline}</ul>`)}
+    ${panel('e', 'Evidencias y eventos', `${k.evidence} evidencias · ${k.alerts} con alerta`, evToolbar + evRows + (S.onlyAlerts ? '' : `<ul class="tl">${timeline}</ul>`))}
     <p class="foot">Datos leídos de ${esc(d.workspace_root)}.</p>`;
 
   document.querySelectorAll('[data-task]').forEach(b => b.onclick = () => { S.task = b.dataset.task; renderMain(); });
@@ -317,6 +324,12 @@ function renderMain(){
     b.onclick = go; b.onkeydown = e => { if(e.key === 'Enter' || e.key === ' ') go(e); }; });
   $('act-ok').onclick = sendAct;
   $('act-cancel').onclick = () => $('act-dlg').close();
+  document.querySelectorAll('[data-alerts]').forEach(b => b.onclick = () => {
+    S.onlyAlerts = true; delete S.collapsed.e; localStorage.setItem('runviewer.collapsed', JSON.stringify(S.collapsed));
+    renderMain(); document.getElementById('e-h')?.scrollIntoView({behavior: 'smooth', block: 'start'});
+  });
+  const evOnly = document.getElementById('ev-only');
+  if (evOnly) evOnly.onchange = () => { S.onlyAlerts = evOnly.checked; renderMain(); };
   document.querySelectorAll('[data-collapse]').forEach(b => b.onclick = () => {
     const id = b.dataset.collapse;
     S.collapsed[id] = !S.collapsed[id];
@@ -444,6 +457,15 @@ async function askQuestion(){
 function renderDetail(t){
   const logBlock = (t.status === 'IN_PROGRESS' && t.session) ? `<h3 style="margin:16px 0 6px;font-size:14px">Log de la sesión <span class="muted">(local)</span></h3><div id="tasklog" class="tlog">cargando…</div>` : '';
   const ready = t.ready ? 'sí' : 'no';
+  // Estado de ejecución: el visor solo sabe lo que dejó la sesión vinculada (transcripción), no si hay un proceso activo.
+  const agoTxt = s => { const m = Math.round((Date.now() / 1000 - s) / 60); return m < 1 ? 'hace menos de 1 min' : m < 60 ? 'hace ' + m + ' min' : 'hace ' + Math.round(m / 60) + ' h'; };
+  let execBox = '';
+  if (t.status === 'IN_PROGRESS' && !t.session) execBox = `<div class="info warn"><strong>Sin sesión vinculada</strong>${t.updated_at ? ' desde ' + esc(t.updated_at) : ''}. El inicio desde la web solo cambia el estado: no hay un proceso de Claude CLI asociado. Para seguirla, usa «Vincular sesión» en la sesión de Claude Code que la trabaje.</div>`;
+  else if (t.status === 'IN_PROGRESS' && t.session_activity == null) execBox = `<div class="info warn"><strong>Sesión ${esc(t.session.slice(0, 8))}… vinculada</strong>, sin transcripción local: no hay log que mostrar.</div>`;
+  else if (t.status === 'IN_PROGRESS') {
+    const stale = Date.now() / 1000 - t.session_activity > 600;
+    execBox = `<div class="info"><strong>Sesión ${esc(t.session.slice(0, 8))}… vinculada</strong> · última actividad ${agoTxt(t.session_activity)}${stale ? ' <span class="bad">(sin actividad reciente: puede estar detenida)</span>' : ''}</div>`;
+  }
   const risk = t.at_risk ? `<p class="bad" style="margin:8px 0 0">En riesgo: ${esc(t.at_risk.reason || t.at_risk)}</p>` : '';
   const outs = t.outputs.map(o => `<div class="ev">${esc(o.type)} · ${docLink(o.path, o.kb)}<br><span class="${(EVIDENCE[o.state] || EVIDENCE.unhashed).cls}">${esc((EVIDENCE[o.state] || EVIDENCE.unhashed).text)}</span></div>`).join('') || '<p class="muted">Sin salidas declaradas.</p>';
   const running = t.status === 'IN_PROGRESS';
@@ -459,6 +481,7 @@ function renderDetail(t){
     <p style="margin:0 0 6px;font-weight:600">${esc(t.skill)}</p>
     <p class="muted">Gate de cierre ${esc(t.gate)} · dependencias: ${esc(t.depends_on.join(', ') || 'ninguna')} · gates requeridos: ${esc(t.requires_gates.join(', ') || 'ninguno')}</p>
     <p class="muted" style="margin-top:8px">Estado: ${badge(TASK_BADGE[t.status] || 's-pend', t.status)} · READY (derivado): ${ready}</p>
+    ${execBox}
     ${logBlock}
     ${risk}
     <h3 style="margin:16px 0 6px;font-size:14px">Salidas</h3>${outs}
