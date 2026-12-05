@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Panel de runs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{--accent:#8B0000;--ink:#111111;--ink2:#374151;--line:#E5E7EB;--soft:#F9FAFB;--hover:#F3F4F6}
+*{box-sizing:border-box}
+body{margin:0;background:#FFFFFF;color:var(--ink);font-family:Inter,system-ui,sans-serif;min-height:100vh}
+.top{display:flex;align-items:center;gap:20px;padding:16px 32px;border-bottom:1px solid var(--line);background:#FFFFFFF2;position:sticky;top:0;z-index:2}
+.brand{font-weight:700;font-size:18px;display:flex;align-items:center;gap:10px}
+.mark{width:6px;height:24px;border-radius:2px;background:var(--accent)}
+.crumb{color:var(--ink2);font-size:14px}
+.search{margin-left:auto;border:1px solid #D1D5DB;border-radius:8px;padding:8px 12px;font:inherit;font-size:14px;width:260px;color:var(--ink);background:#FFFFFF}
+.body{display:flex;min-height:calc(100vh - 66px)}
+.side{width:280px;flex-shrink:0;border-right:1px solid var(--line);padding:24px 16px;background:#FFFFFFF2}
+.side h2{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);margin:0 0 10px;font-weight:600}
+.plugin-name{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--ink2);margin:18px 0 6px}
+.run{display:block;width:100%;text-align:left;border:0;background:transparent;padding:10px 12px;border-radius:8px;font:inherit;font-size:14px;color:var(--ink);cursor:pointer;margin-bottom:4px;border-left:3px solid transparent}
+.run:hover{background:var(--hover)}
+.run.on{background:var(--hover);font-weight:600;border-left-color:var(--accent)}
+.run small{display:block;color:var(--ink2);font-weight:400;font-size:12px;margin-top:2px}
+.main{flex:1;min-width:0;padding:24px 32px;display:flex;flex-direction:column;gap:20px}
+.muted{color:var(--ink2);font-size:13px;margin:0}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.kpi{background:#FFFFFF;border:1px solid var(--line);border-radius:12px;padding:16px}
+.kpi span{font-size:13px;color:var(--ink2)}
+.kpi b{display:block;font-size:28px;margin-top:4px}
+.kpi.alert b{color:var(--accent)}
+.cols{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px;align-items:start}
+.cols2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+.card{background:#FFFFFF;border:1px solid var(--line);border-radius:12px;padding:18px;min-width:0}
+.card h3{margin:0 0 12px;font-size:15px;font-weight:700}
+.row{display:grid;grid-template-columns:52px minmax(0,1fr) 120px;gap:12px;align-items:center;padding:10px 12px;border-radius:8px;border:1px solid transparent;width:100%;font:inherit;text-align:left;cursor:pointer;color:var(--ink);margin-bottom:4px;background:#FFFFFF}
+.row:hover{background:var(--soft)}
+.row.on{border-color:var(--accent);background:#FBF3F3}
+.row small{color:var(--ink2);font-size:12px;display:block}
+.id{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--ink2)}
+.badge{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:12px;padding:3px 8px;border-radius:999px;justify-self:start;white-space:nowrap}
+.s-done,.s-appr{background:#DCFCE7;color:#14532D}
+.s-prog{background:#DBEAFE;color:#1E3A8A}
+.s-rev,.s-prop{background:#FEF3C7;color:#78350F}
+.s-block{background:#FBE9E9;color:#7F0000}
+.s-pend{background:#F3F4F6;color:var(--ink2)}
+.gate{display:grid;grid-template-columns:44px minmax(0,1fr) 120px;gap:12px;align-items:center;padding:10px 12px;border-bottom:1px solid #F3F4F6}
+.gate small{color:var(--ink2);font-size:12px;display:block}
+.ev{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--ink2);word-break:break-all;padding:8px 0;border-bottom:1px solid #F3F4F6}
+.ok{color:#14532D;font-weight:600;font-family:Inter,sans-serif}
+.bad{color:#7F0000;font-weight:600;font-family:Inter,sans-serif}
+.tl{list-style:none;margin:12px 0 0;padding:0}
+.tl li{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;padding:8px 0;border-bottom:1px solid #F3F4F6;font-size:14px}
+.tl code{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--ink2)}
+.cmd{font-family:'JetBrains Mono',monospace;font-size:12px;background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-top:6px;word-break:break-all}
+.empty{padding:40px;text-align:center;color:var(--ink2)}
+.foot{color:var(--ink2);font-size:12px;margin-top:8px}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="mark"></span>Panel de runs</div>
+  <span class="crumb" id="crumb">—</span>
+  <label class="sr" for="q" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Buscar run o tarea</label>
+  <input id="q" class="search" type="search" placeholder="Buscar run o tarea">
+</header>
+<div class="body">
+  <aside class="side" aria-label="Plugins y runs">
+    <h2>Runs por plugin</h2>
+    <div id="runs"></div>
+    <p class="muted" style="margin-top:20px">Solo lectura. Las acciones se ejecutan con el <code>workflow.py</code> de cada plugin.</p>
+  </aside>
+  <main class="main" id="main"><div class="empty">Cargando runs…</div></main>
+</div>
+<script>
+const TASK_BADGE = {DONE:'s-done', IN_PROGRESS:'s-prog', IN_REVIEW:'s-rev', BLOCKED:'s-block', FAILED:'s-block', PENDING:'s-pend', SKIPPED:'s-pend'};
+const GATE_BADGE = {APPROVED:'s-appr', OMITTED:'s-pend', PROPOSED:'s-prop', PENDING:'s-pend', REOPENED:'s-block'};
+const RUN_BADGE = {IN_PROGRESS:'s-prog', CLOSED:'s-done'};
+const EVIDENCE = {
+  ok:{cls:'ok', text:'sha256 coincide'},
+  mismatch:{cls:'bad', text:'sha256 no coincide: revisar antes de aprobar'},
+  missing:{cls:'bad', text:'archivo no encontrado'},
+  unhashed:{cls:'muted', text:'sin sha256 registrado'}
+};
+const ACTIONS = [['Iniciar','start'],['Enviar a revisión','review'],['Completar','complete']];
+const S = {runs:[], key:null, detail:null, task:null, q:''};
+
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? '—').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const badge = (cls, text) => `<span class="badge ${cls}">${esc(text)}</span>`;
+const matches = text => !S.q || String(text).toLowerCase().includes(S.q);
+
+async function getJSON(url){ const r = await fetch(url, {cache:'no-store'}); if(!r.ok) throw new Error(r.status + ' ' + url); return r.json(); }
+
+async function loadRuns(){
+  try {
+    S.runs = await getJSON('/api/runs');
+    if(!S.runs.some(r => r.key === S.key)) S.key = S.runs[0] ? S.runs[0].key : null;
+    renderSide();
+    if(S.key) await loadDetail(); else renderEmpty();
+  } catch(e){ $('main').innerHTML = `<div class="empty">No se pudo leer el workspace: ${esc(e.message)}</div>`; }
+}
+
+async function loadDetail(){
+  S.detail = await getJSON('/api/runs/' + S.key);
+  if(!S.detail.tasks.some(t => t.id === S.task)){
+    const cur = S.detail.tasks.find(t => t.status !== 'DONE') || S.detail.tasks[0];
+    S.task = cur ? cur.id : null;
+  }
+  renderSide(); renderMain();
+}
+
+function renderSide(){
+  const groups = {};
+  S.runs.filter(r => matches(r.run_id) || matches(r.plugin)).forEach(r => (groups[r.plugin] = groups[r.plugin] || []).push(r));
+  const html = Object.keys(groups).sort().map(p => `<div class="plugin-name">${esc(p)}</div>` + groups[p].map(r =>
+    `<button class="run ${r.key === S.key ? 'on' : ''}" data-key="${esc(r.key)}">${esc(r.run_id)}<small>${esc(r.status)} · ${esc(r.scenario || '')}</small></button>`).join('')).join('');
+  $('runs').innerHTML = html || '<p class="muted">Sin runs en este workspace.</p>';
+  document.querySelectorAll('.run').forEach(b => b.onclick = () => { S.key = b.dataset.key; S.task = null; loadDetail(); });
+}
+
+function renderEmpty(){
+  $('crumb').textContent = '—';
+  $('main').innerHTML = '<div class="empty">No hay runs en <code>.iap_kbm/&lt;plugin&gt;/runs/</code> de este workspace.</div>';
+}
+
+function renderMain(){
+  const d = S.detail;
+  $('crumb').textContent = `${d.plugin} / ${d.run_id}`;
+  const k = d.kpis;
+  const tasks = d.tasks.filter(t => matches(t.id) || matches(t.skill) || matches(t.gate));
+  const cur = d.tasks.find(t => t.id === S.task) || d.tasks[0];
+  const depsOf = t => t.depends_on.length ? t.depends_on.join(', ') : 'ninguna';
+  const taskRows = tasks.map(t => `
+    <button class="row ${cur && t.id === cur.id ? 'on' : ''}" data-task="${esc(t.id)}">
+      <span class="id">${esc(t.id)}</span>
+      <span>${esc(t.skill)}<small>gate ${esc(t.gate)} · depende de: ${esc(depsOf(t))}</small></span>
+      ${badge(TASK_BADGE[t.status] || 's-pend', t.status)}
+    </button>`).join('') || '<p class="muted">Ninguna tarea coincide con la búsqueda.</p>';
+  const gates = d.gates.filter(g => matches(g.id) || matches(g.title));
+  const gateRows = gates.map(g => `
+    <div class="gate">
+      <span class="id">${esc(g.id)}</span>
+      <span>${esc(g.title)}<small>${g.after.length ? 'tareas: ' + esc(g.after.join(', ')) : 'sin tareas'}${g.at_risk ? ' · en riesgo' : ''}</small></span>
+      ${badge(GATE_BADGE[g.status] || 's-pend', g.status)}
+    </div>`).join('') || '<p class="muted">Sin gates que mostrar.</p>';
+  const evRows = [...d.tasks.flatMap(t => t.evidence.map(e => [t.id, e])), ...d.gates.flatMap(g => g.artifacts.map(a => [g.id, a]))]
+    .filter(([, e]) => matches(e.path)).map(([owner, e]) => {
+      const st = EVIDENCE[e.state] || EVIDENCE.unhashed;
+      return `<div class="ev">${esc(owner)} · ${esc(e.path)}<br><span class="${st.cls}">${esc(st.text)}</span></div>`;
+    }).join('') || '<p class="muted">Sin evidencias registradas.</p>';
+  const timeline = d.timeline.map(e => `<li><code>${esc(e.at)}</code><span>${esc(e.text)}${e.actor ? ' · ' + esc(e.actor) : ''}${e.reason ? '<br><small class="muted">' + esc(e.reason) + '</small>' : ''}</span></li>`).join('')
+    || '<li><code>—</code><span>Sin eventos todavía.</span></li>';
+  const detail = cur ? renderDetail(cur) : '<p class="muted">Sin tareas en este run.</p>';
+
+  $('main').innerHTML = `
+    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+      <h1 style="margin:0;font-size:24px">Run ${esc(d.run_id)}</h1>
+      ${badge(RUN_BADGE[d.status] || 's-pend', d.status)}
+    </div>
+    <p class="muted">Plugin ${esc(d.plugin)}${d.plugin_version ? ' v' + esc(d.plugin_version) : ''} · escenario ${esc(d.meta.scenario || '—')}${d.meta.omitted_gates && d.meta.omitted_gates.length ? ' · gates omitidos: ' + esc(d.meta.omitted_gates.join(', ')) : ''} · creado ${esc(d.created_at)}</p>
+    <div class="kpis">
+      <div class="kpi"><span>Tareas DONE</span><b>${k.tasks_done} / ${k.tasks_total}</b></div>
+      <div class="kpi"><span>Gates APPROVED</span><b>${k.gates_approved} / ${k.gates_total}</b></div>
+      <div class="kpi"><span>Evidencias registradas</span><b>${k.evidence}</b></div>
+      <div class="kpi ${k.blocked ? 'alert' : ''}"><span>Tareas bloqueadas</span><b>${k.blocked}</b></div>
+    </div>
+    ${k.alerts ? `<p class="bad" style="margin:0">Hay ${k.alerts} evidencia(s) con alerta: revisar antes de aprobar.</p>` : ''}
+    <div class="cols">
+      <section class="card" aria-labelledby="t-h"><h3 id="t-h">Tareas</h3>${taskRows}</section>
+      <section class="card" aria-labelledby="d-h"><h3 id="d-h">Detalle · ${esc(cur ? cur.id : '—')}</h3>${detail}</section>
+    </div>
+    <div class="cols2">
+      <section class="card" aria-labelledby="g-h"><h3 id="g-h">Gates</h3>${gateRows}</section>
+      <section class="card" aria-labelledby="e-h"><h3 id="e-h">Evidencias y eventos</h3>${evRows}
+        <ul class="tl">${timeline}</ul></section>
+    </div>
+    <p class="foot">Se actualiza cada 5 s. Datos leídos de ${esc(d.workspace_root)}.</p>`;
+
+  document.querySelectorAll('[data-task]').forEach(b => b.onclick = () => { S.task = b.dataset.task; renderMain(); });
+}
+
+function renderDetail(t){
+  const ready = t.ready ? 'sí' : 'no';
+  const risk = t.at_risk ? `<p class="bad" style="margin:8px 0 0">En riesgo: ${esc(t.at_risk.reason || t.at_risk)}</p>` : '';
+  const outs = t.outputs.map(o => `<div class="ev">${esc(o.type)} · ${esc(o.path)}<br><span class="${(EVIDENCE[o.state] || EVIDENCE.unhashed).cls}">${esc((EVIDENCE[o.state] || EVIDENCE.unhashed).text)}</span></div>`).join('') || '<p class="muted">Sin salidas declaradas.</p>';
+  const actions = ACTIONS.map(([label, cmd]) => `<div><span class="muted">${esc(label)}:</span><div class="cmd">python workflow.py ${cmd} --run-id ${esc(S.detail.run_id)} --task ${esc(t.id)}</div></div>`).join('');
+  return `
+    <p style="margin:0 0 6px;font-weight:600">${esc(t.skill)}</p>
+    <p class="muted">Gate de cierre ${esc(t.gate)} · dependencias: ${esc(t.depends_on.join(', ') || 'ninguna')} · gates requeridos: ${esc(t.requires_gates.join(', ') || 'ninguno')}</p>
+    <p class="muted" style="margin-top:8px">Estado: ${badge(TASK_BADGE[t.status] || 's-pend', t.status)} · READY (derivado): ${ready}</p>
+    ${risk}
+    <h3 style="margin:16px 0 6px;font-size:14px">Salidas</h3>${outs}
+    <h3 style="margin:16px 0 6px;font-size:14px">Acciones (se ejecutan en la CLI, no aquí)</h3>${actions}`;
+}
+
+$('q').addEventListener('input', e => { S.q = e.target.value.trim().toLowerCase(); renderSide(); if(S.detail) renderMain(); });
+loadRuns();
+setInterval(loadRuns, 5000);
+</script>
+</body>
+</html>
