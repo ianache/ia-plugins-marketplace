@@ -8,7 +8,7 @@ Las acciones se ejecutan con el `workflow.py` de cada plugin. Requiere PyYAML.
 
 Uso: python server.py --workspace <ruta> [--host 127.0.0.1] [--port 8765]
 """
-import argparse, datetime, hashlib, http.server, json, pathlib, sys
+import argparse, datetime, hashlib, http.server, json, pathlib, subprocess, sys, threading
 from urllib.parse import unquote
 
 import yaml
@@ -18,6 +18,13 @@ import run_core  # noqa: E402
 
 PAGE = pathlib.Path(__file__).resolve().parent / 'index.html'
 GATE_OK = ('APPROVED', 'OMITTED')
+# Preguntas al CLI de Claude: solo lectura. Sin shell, sin escritura y sin red.
+ASK_TOOLS = ['Read', 'Grep', 'Glob']
+ASK_DISALLOWED = ['Bash', 'Edit', 'Write', 'NotebookEdit', 'WebFetch', 'WebSearch', 'Task']
+ASK_MAX_CHARS = 2000
+ASK_TIMEOUT_S = 180
+ASK_LOCK = threading.Lock()  # una pregunta a la vez
+LOCAL_ADDRS = ('127.0.0.1', '::1')
 
 
 def _yaml(p):
@@ -156,8 +163,32 @@ def scan(ws):
     return items
 
 
+def ask_run(run_dir, question, claude_cmd=('claude',), timeout=ASK_TIMEOUT_S):
+    """Pregunta sobre un run con `claude -p` en modo solo lectura. Devuelve {ok, answer|error, cost_usd}."""
+    rd = pathlib.Path(run_dir).resolve()
+    prompt = ('Estás respondiendo sobre el run de workflow que está en el directorio actual (run.yaml, plan.yaml, ledger.yaml, '
+              'gates.yaml, tasks/, gates/, events.jsonl o los ficheros legacy). Responde en español, cita los ficheros que uses '
+              'y no modifiques nada. Pregunta: ' + question)
+    cmd = [*claude_cmd, '-p', prompt, '--output-format', 'json', '--no-session-persistence',
+           '--allowedTools', *ASK_TOOLS, '--disallowedTools', *ASK_DISALLOWED, '--add-dir', str(rd)]
+    try:
+        proc = subprocess.run(cmd, cwd=str(rd), capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=timeout)
+    except subprocess.TimeoutExpired:
+        return {'ok': False, 'error': 'la pregunta superó %d s' % timeout}
+    except OSError as exc:
+        return {'ok': False, 'error': 'no se pudo ejecutar claude: %s' % exc}
+    try:
+        out = json.loads(proc.stdout)
+    except (json.JSONDecodeError, TypeError):
+        return {'ok': False, 'error': 'salida no válida de claude (código %d): %s' % (proc.returncode, (proc.stderr or proc.stdout)[-300:])}
+    if proc.returncode != 0 or out.get('is_error'):
+        return {'ok': False, 'error': str(out.get('result') or 'error de claude')[:500]}
+    return {'ok': True, 'answer': out.get('result') or '', 'cost_usd': out.get('total_cost_usd')}
+
+
 class Handler(http.server.BaseHTTPRequestHandler):
     workspace = None  # fijado por make_server
+    claude_cmd = ('claude',)
 
     def _send(self, code, body, ctype):
         data = body if isinstance(body, bytes) else body.encode('utf-8')
@@ -183,12 +214,35 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 return self._json({'error': 'no se pudo leer el run: %s' % exc}, 500)
         self._send(404, 'no encontrado', 'text/plain; charset=utf-8')
 
+    def do_POST(self):
+        path = unquote(self.path.split('?', 1)[0])
+        if self.client_address[0] not in LOCAL_ADDRS:
+            return self._json({'error': 'solo se atiende desde localhost'}, 403)
+        if not path.startswith('/api/ask/'):
+            return self._json({'error': 'no encontrado'}, 404)
+        key = path[len('/api/ask/'):]
+        item = next((r for r in scan(self.workspace) if r['key'] == key), None)
+        if item is None: return self._json({'error': 'run no encontrado'}, 404)
+        try:
+            body = json.loads(self.rfile.read(int(self.headers.get('Content-Length') or 0)) or b'{}')
+        except (json.JSONDecodeError, ValueError):
+            return self._json({'error': 'cuerpo JSON no válido'}, 400)
+        question = str(body.get('question') or '').strip()
+        if not question or len(question) > ASK_MAX_CHARS:
+            return self._json({'error': 'la pregunta debe tener entre 1 y %d caracteres' % ASK_MAX_CHARS}, 400)
+        if not ASK_LOCK.acquire(blocking=False):
+            return self._json({'error': 'hay otra pregunta en curso'}, 429)
+        try:
+            return self._json(ask_run(item['dir'], question, self.claude_cmd))
+        finally:
+            ASK_LOCK.release()
+
     def log_message(self, fmt, *args):
         pass  # sin ruido en consola
 
 
-def make_server(workspace, host='127.0.0.1', port=8765):
-    handler = type('RunViewerHandler', (Handler,), {'workspace': pathlib.Path(workspace).resolve()})
+def make_server(workspace, host='127.0.0.1', port=8765, claude_cmd=('claude',)):
+    handler = type('RunViewerHandler', (Handler,), {'workspace': pathlib.Path(workspace).resolve(), 'claude_cmd': tuple(claude_cmd)})
     return http.server.ThreadingHTTPServer((host, port), handler)
 
 

@@ -49,6 +49,20 @@ def _make_legacy_family_a(ws):
     return run
 
 
+FAKE_CLAUDE = """import json, os, sys
+args = sys.argv[1:]
+if 'FAILTEST' in ' '.join(args):
+    print(json.dumps({'type': 'result', 'is_error': True, 'result': 'simulado'})); sys.exit(1)
+print(json.dumps({'type': 'result', 'is_error': False, 'result': ' '.join(args), 'cwd': os.getcwd(), 'total_cost_usd': 0.01}))
+"""
+
+
+def _fake_claude(d):
+    f = pathlib.Path(d) / 'fake_claude.py'
+    f.write_text(FAKE_CLAUDE, encoding='utf-8')
+    return (sys.executable, str(f))
+
+
 class TestRunViewer(unittest.TestCase):
     def setUp(self):
         self._tmp = tempfile.TemporaryDirectory()
@@ -114,6 +128,38 @@ class TestRunViewer(unittest.TestCase):
             self.assertEqual(ctx.exception.code, 500); ctx.exception.close()
             with urllib.request.urlopen('http://127.0.0.1:%d/api/runs' % srv.server_address[1]) as r:
                 self.assertEqual(r.status, 200)
+        finally:
+            srv.shutdown(); srv.server_close()
+
+    def test_ask_run_solo_lectura_y_sin_persistencia(self):
+        out = server.ask_run(self.run, '¿Qué falta?', _fake_claude(self.ws))
+        self.assertTrue(out['ok'])
+        args = out['answer']
+        for flag in ('--no-session-persistence', '--allowedTools', 'Read', '--disallowedTools', 'Bash', 'Write', '--add-dir'):
+            self.assertIn(flag, args)
+        self.assertIn('¿Qué falta?', args)
+
+    def test_ask_run_error_de_claude(self):
+        out = server.ask_run(self.run, 'FAILTEST', _fake_claude(self.ws))
+        self.assertFalse(out['ok'])
+        self.assertIn('simulado', out['error'])
+
+    def test_ask_http(self):
+        srv = server.make_server(self.ws, '127.0.0.1', 0, claude_cmd=_fake_claude(self.ws))
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        base = 'http://127.0.0.1:%d' % srv.server_address[1]
+        def post(path, body):
+            req = urllib.request.Request(base + path, data=json.dumps(body).encode('utf-8'), method='POST', headers={'Content-Type': 'application/json'})
+            try:
+                with urllib.request.urlopen(req) as r: return r.status, json.loads(r.read())
+            except urllib.error.HTTPError as e:
+                data = json.loads(e.read()); e.close(); return e.code, data
+        try:
+            code, data = post('/api/ask/demo-plugin/r1', {'question': 'hola'})
+            self.assertEqual(code, 200); self.assertTrue(data['ok'])
+            self.assertEqual(post('/api/ask/demo-plugin/r1', {'question': '  '})[0], 400)
+            self.assertEqual(post('/api/ask/demo-plugin/r1', {'question': 'x' * (server.ASK_MAX_CHARS + 1)})[0], 400)
+            self.assertEqual(post('/api/ask/no/existe', {'question': 'hola'})[0], 404)
         finally:
             srv.shutdown(); srv.server_close()
 
