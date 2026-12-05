@@ -1,0 +1,99 @@
+"""Pruebas del visor de runs (run_viewer/server.py): modelo, READY derivado, verificación de evidencias y API HTTP."""
+import hashlib, json, pathlib, sys, tempfile, threading, unittest, urllib.error, urllib.request
+
+import yaml
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / 'run_viewer'))
+import server  # noqa: E402
+
+
+def _write(p, text):
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(text, encoding='utf-8')
+
+
+def _make_workspace(ws):
+    """Un run de plugin `demo-plugin` con T01 DONE (evidencia válida), T02 DONE (evidencia alterada) y T03 listo (G1 aprobado)."""
+    run = ws / '.iap_kbm' / 'demo-plugin' / 'runs' / 'r1'
+    good = b'evidencia correcta'
+    _write(run / 'tasks' / 'T01' / 'evidence' / 'a.md', 'evidencia correcta')
+    _write(run / 'tasks' / 'T02' / 'evidence' / 'b.md', 'contenido cambiado')
+    _write(run / 'run.yaml', yaml.safe_dump({'run_id': 'r1', 'plugin': 'demo-plugin', 'status': 'IN_PROGRESS', 'created_at': '2026-12-05T10:00:00-05:00',
+                                             'plugin_version': '0.1.0', 'meta': {'scenario': 'greenfield', 'omitted_gates': []}}))
+    _write(run / 'plan.yaml', yaml.safe_dump({'tasks': [
+        {'id': 'T01', 'skill': 's1', 'gate': 'G1', 'depends_on': [], 'requires_gates': [], 'outputs': [{'type': 'SOL', 'path': 'design/x.md'}]},
+        {'id': 'T02', 'skill': 's2', 'gate': 'G2', 'depends_on': ['T01'], 'requires_gates': ['G1'], 'outputs': []},
+        {'id': 'T03', 'skill': 's3', 'gate': 'G3', 'depends_on': ['T01'], 'requires_gates': ['G1'], 'outputs': []}],
+        'gates': [{'id': 'G1', 'title': 'Alcance', 'after': ['T01'], 'requires': []}, {'id': 'G2', 'title': 'Diseño', 'after': ['T02'], 'requires': ['G1']},
+                  {'id': 'G3', 'title': 'Cierre', 'after': ['T03'], 'requires': ['G2']}]}))
+    _write(run / 'ledger.yaml', yaml.safe_dump({'tasks': {
+        'T01': {'status': 'DONE', 'evidence': [{'path': 'tasks/T01/evidence/a.md', 'sha256': hashlib.sha256(good).hexdigest()}], 'updated_at': '2026-12-05T10:05:00-05:00'},
+        'T02': {'status': 'DONE', 'evidence': [{'path': 'tasks/T02/evidence/b.md', 'sha256': hashlib.sha256(b'original').hexdigest()}]},
+        'T03': {'status': 'BLOCKED', 'evidence': [], 'at_risk': {'reason': 'falta fuente'}}},
+        'history': [{'task': 'T01', 'from': 'IN_REVIEW', 'to': 'DONE', 'at': '2026-12-05T10:05:00-05:00', 'actor': 'human:ana'}]}))
+    _write(run / 'gates.yaml', yaml.safe_dump({'G1': {'status': 'APPROVED', 'decision': {'actor': 'human:ana'}, 'artifacts': []},
+                                               'G2': {'status': 'PENDING'}, 'G3': {'status': 'PENDING'}}))
+    _write(run / 'events.jsonl', json.dumps({'run': 'r1', 'init': True, 'at': '2026-12-05T09:59:00-05:00'}) + '\n')
+    return run
+
+
+class TestRunViewer(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.ws = pathlib.Path(self._tmp.name)
+        self.run = _make_workspace(self.ws)
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def test_scan_encuentra_runs_de_cualquier_plugin(self):
+        items = server.scan(self.ws)
+        self.assertEqual([(i['plugin'], i['run_id']) for i in items], [('demo-plugin', 'r1')])
+
+    def test_modelo_del_run(self):
+        m = server.load_run(self.run, self.ws, 'demo-plugin')
+        self.assertEqual(m['kpis'], {'tasks_done': 2, 'tasks_total': 3, 'gates_approved': 1, 'gates_total': 3, 'evidence': 2, 'blocked': 1, 'alerts': 1})
+        t = {x['id']: x for x in m['tasks']}
+        self.assertTrue(t['T03']['status'] == 'BLOCKED' and not t['T03']['ready'])
+
+    def test_ready_derivado_de_dependencias_y_gates(self):
+        t = {x['id']: x for x in server.load_run(self.run, self.ws, 'demo-plugin')['tasks']}
+        # T02 está DONE; T03 está BLOCKED: ninguno es READY. Un PENDING con deps DONE y gate aprobado sí lo es.
+        led = self.run / 'ledger.yaml'
+        data = yaml.safe_load(led.read_text(encoding='utf-8')); data['tasks']['T03'] = {'status': 'PENDING', 'evidence': []}
+        led.write_text(yaml.safe_dump(data), encoding='utf-8')
+        t = {x['id']: x for x in server.load_run(self.run, self.ws, 'demo-plugin')['tasks']}
+        self.assertTrue(t['T03']['ready'])
+        self.assertFalse(t['T02']['ready'])  # DONE, no PENDING
+
+    def test_verificacion_de_evidencias(self):
+        m = server.load_run(self.run, self.ws, 'demo-plugin')
+        states = {e['path']: e['state'] for x in m['tasks'] for e in x['evidence']}
+        self.assertEqual(states, {'tasks/T01/evidence/a.md': 'ok', 'tasks/T02/evidence/b.md': 'mismatch'})
+        out = {o['path']: o['state'] for x in m['tasks'] for o in x['outputs']}
+        self.assertEqual(out, {'design/x.md': 'missing'})
+
+    def test_timeline_ordenada_por_tiempo(self):
+        at = [e['at'] for e in server.load_run(self.run, self.ws, 'demo-plugin')['timeline']]
+        self.assertEqual(at, ['2026-12-05T09:59:00-05:00', '2026-12-05T10:05:00-05:00'])
+
+    def test_api_http_y_pagina(self):
+        srv = server.make_server(self.ws, '127.0.0.1', 0)
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        base = 'http://127.0.0.1:%d' % srv.server_address[1]
+        try:
+            with urllib.request.urlopen(base + '/') as r:
+                self.assertIn(b'Panel de runs', r.read()); self.assertIn('text/html', r.headers['Content-Type'])
+            with urllib.request.urlopen(base + '/api/runs') as r:
+                self.assertEqual([x['key'] for x in json.loads(r.read())], ['demo-plugin/r1'])
+            with urllib.request.urlopen(base + '/api/runs/demo-plugin/r1') as r:
+                self.assertEqual(json.loads(r.read())['plugin'], 'demo-plugin')
+            with self.assertRaises(urllib.error.HTTPError) as ctx:
+                urllib.request.urlopen(base + '/api/runs/../../etc')
+            self.assertEqual(ctx.exception.code, 404); ctx.exception.close()
+        finally:
+            srv.shutdown(); srv.server_close()
+
+
+if __name__ == '__main__':
+    unittest.main()

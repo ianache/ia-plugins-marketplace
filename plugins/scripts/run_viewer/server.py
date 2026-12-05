@@ -1,0 +1,172 @@
+#!/usr/bin/env python3
+"""Visor web de solo lectura de los runs STD-RUN-001 de todos los plugins de un workspace.
+
+Busca `<workspace>/.iap_kbm/<plugin>/runs/<run-id>/run.yaml` y sirve un panel HTML más una API JSON.
+No escribe en ningún run: las acciones se ejecutan con el `workflow.py` de cada plugin. Requiere PyYAML.
+
+Uso: python server.py --workspace <ruta> [--host 127.0.0.1] [--port 8765]
+"""
+import argparse, datetime, hashlib, http.server, json, pathlib, sys
+from urllib.parse import unquote
+
+import yaml
+
+PAGE = pathlib.Path(__file__).resolve().parent / 'index.html'
+GATE_OK = ('APPROVED', 'OMITTED')
+
+
+def _yaml(p):
+    p = pathlib.Path(p)
+    if not p.is_file(): return {}
+    return yaml.safe_load(p.read_text(encoding='utf-8')) or {}
+
+
+def _events(p):
+    p = pathlib.Path(p)
+    if not p.is_file(): return []
+    out = []
+    for line in p.read_text(encoding='utf-8').splitlines():
+        line = line.strip()
+        if not line: continue
+        try: out.append(json.loads(line))
+        except json.JSONDecodeError: out.append({'raw': line})
+    return out
+
+
+def _when(value):
+    """Clave de orden para marcas ISO 8601 con zona; las entradas sin fecha válida van al final."""
+    try: return datetime.datetime.fromisoformat(str(value).replace('Z', '+00:00')).timestamp()
+    except (TypeError, ValueError): return float('inf')
+
+
+def _verify(ref, run_dir, ws):
+    """Comprueba una referencia {path, sha256}. Busca primero en el run y luego en el workspace."""
+    rel = str(ref.get('path') or '')
+    found = next((c for c in (pathlib.Path(run_dir) / rel, pathlib.Path(ws) / rel) if rel and c.is_file()), None)
+    if found is None: state = 'missing'
+    elif not ref.get('sha256'): state = 'unhashed'
+    else:
+        digest = hashlib.sha256(found.read_bytes()).hexdigest()
+        state = 'ok' if digest == ref['sha256'] else 'mismatch'
+    return dict(ref, path=rel, state=state)
+
+
+def _ready(task, tasks, gates):
+    """READY no se almacena: lo derivan las dependencias DONE y los gates requeridos aprobados (STD-RUN-001 §4)."""
+    if task['status'] != 'PENDING': return False
+    deps_ok = all(tasks.get(d, {}).get('status') == 'DONE' for d in task.get('depends_on', []))
+    gates_ok = all(gates.get(g, {}).get('status') in GATE_OK for g in task.get('requires_gates', []))
+    return deps_ok and gates_ok
+
+
+def load_run(run_dir, ws, plugin):
+    """Modelo completo de un run para el panel. Tolera ficheros ausentes (run antiguo o incompleto)."""
+    rd = pathlib.Path(run_dir)
+    run = _yaml(rd / 'run.yaml'); plan = _yaml(rd / 'plan.yaml'); ledger = _yaml(rd / 'ledger.yaml'); gate_reg = _yaml(rd / 'gates.yaml')
+    led_tasks = ledger.get('tasks') or {}; reg = gate_reg or {}
+    plan_tasks = plan.get('tasks') or []; plan_gates = plan.get('gates') or []
+    status_of = {t['id']: (led_tasks.get(t['id']) or {}).get('status', 'PENDING') for t in plan_tasks}
+    gate_status = {g['id']: (reg.get(g['id']) or {}).get('status', 'PENDING') for g in plan_gates}
+    tasks_by_id = {tid: {'status': s} for tid, s in status_of.items()}
+    gates_by_id = {gid: {'status': s} for gid, s in gate_status.items()}
+
+    tasks = []
+    for t in plan_tasks:
+        st = led_tasks.get(t['id']) or {}
+        ev = [_verify(e, rd, ws) for e in (st.get('evidence') or [])]
+        tasks.append({'id': t['id'], 'skill': t.get('skill'), 'gate': t.get('gate'), 'depends_on': t.get('depends_on') or [],
+                      'requires_gates': t.get('requires_gates') or [], 'status': status_of[t['id']], 'ready': _ready(
+                          {'status': status_of[t['id']], **t}, tasks_by_id, gates_by_id),
+                      'updated_at': st.get('updated_at'), 'at_risk': st.get('at_risk'), 'evidence': ev,
+                      'outputs': [_verify({'path': o.get('path')}, rd, ws) | {'type': o.get('type')} for o in (t.get('outputs') or [])]})
+
+    gates = []
+    for g in plan_gates:
+        gs = reg.get(g['id']) or {}
+        gates.append({'id': g['id'], 'title': g.get('title', g['id']), 'status': gate_status[g['id']], 'after': g.get('after') or [],
+                      'requires': g.get('requires') or [], 'proposal': gs.get('proposal'), 'decision': gs.get('decision'),
+                      'artifacts': [_verify(a, rd, ws) for a in (gs.get('artifacts') or [])], 'at_risk': gs.get('at_risk'),
+                      'omitted': gs.get('omitted')})
+
+    timeline = []
+    for h in ledger.get('history') or []:
+        timeline.append({'at': h.get('at'), 'text': '%s · %s → %s' % (h.get('task'), h.get('from'), h.get('to')), 'actor': h.get('actor'), 'reason': h.get('reason')})
+    for e in _events(rd / 'events.jsonl'):
+        text = ' · '.join('%s=%s' % (k, v) for k, v in e.items() if k != 'at') or 'evento'
+        timeline.append({'at': e.get('at'), 'text': text, 'actor': None, 'reason': None})
+    timeline.sort(key=lambda x: _when(x['at']))
+
+    all_ev = [e for t in tasks for e in t['evidence']] + [a for g in gates for a in g['artifacts']]
+    alerts = [e for e in all_ev if e['state'] in ('mismatch', 'missing')]
+    blocked = [t for t in tasks if t['status'] in ('BLOCKED', 'FAILED')]
+    return {
+        'key': '%s/%s' % (plugin, run.get('run_id') or rd.name), 'plugin': plugin, 'run_id': run.get('run_id') or rd.name,
+        'status': run.get('status'), 'created_at': run.get('created_at'), 'plugin_version': run.get('plugin_version'),
+        'meta': run.get('meta') or {}, 'workspace_root': str(ws),
+        'kpis': {'tasks_done': sum(t['status'] == 'DONE' for t in tasks), 'tasks_total': len(tasks),
+                 'gates_approved': sum(g['status'] == 'APPROVED' for g in gates), 'gates_total': len(gates),
+                 'evidence': len(all_ev), 'blocked': len(blocked), 'alerts': len(alerts)},
+        'tasks': tasks, 'gates': gates, 'timeline': timeline,
+    }
+
+
+def scan(ws):
+    """Runs de todos los plugins del workspace, más recientes primero."""
+    ws = pathlib.Path(ws)
+    items = []
+    for run_yaml in (ws / '.iap_kbm').glob('*/runs/*/run.yaml'):
+        rd = run_yaml.parent; run = _yaml(run_yaml)
+        plugin = rd.parent.parent.name
+        items.append({'key': '%s/%s' % (plugin, run.get('run_id') or rd.name), 'plugin': plugin, 'run_id': run.get('run_id') or rd.name,
+                      'status': run.get('status'), 'created_at': run.get('created_at'), 'scenario': (run.get('meta') or {}).get('scenario'),
+                      'dir': rd})
+    items.sort(key=lambda x: _when(x['created_at']), reverse=True)
+    return items
+
+
+class Handler(http.server.BaseHTTPRequestHandler):
+    workspace = None  # fijado por make_server
+
+    def _send(self, code, body, ctype):
+        data = body if isinstance(body, bytes) else body.encode('utf-8')
+        self.send_response(code); self.send_header('Content-Type', ctype); self.send_header('Content-Length', str(len(data)))
+        self.send_header('Cache-Control', 'no-store'); self.end_headers(); self.wfile.write(data)
+
+    def _json(self, obj, code=200):
+        self._send(code, json.dumps(obj, ensure_ascii=False, default=str), 'application/json; charset=utf-8')
+
+    def do_GET(self):
+        path = unquote(self.path.split('?', 1)[0])
+        if path in ('/', '/index.html'):
+            return self._send(200, PAGE.read_bytes(), 'text/html; charset=utf-8')
+        if path == '/api/runs':
+            return self._json([{k: v for k, v in r.items() if k != 'dir'} for r in scan(self.workspace)])
+        if path.startswith('/api/runs/'):
+            key = path[len('/api/runs/'):]
+            item = next((r for r in scan(self.workspace) if r['key'] == key), None)  # solo runs existentes: no se resuelve ruta libre
+            if item is None: return self._json({'error': 'run no encontrado'}, 404)
+            return self._json(load_run(item['dir'], self.workspace, item['plugin']))
+        self._send(404, 'no encontrado', 'text/plain; charset=utf-8')
+
+    def log_message(self, fmt, *args):
+        pass  # sin ruido en consola
+
+
+def make_server(workspace, host='127.0.0.1', port=8765):
+    handler = type('RunViewerHandler', (Handler,), {'workspace': pathlib.Path(workspace).resolve()})
+    return http.server.ThreadingHTTPServer((host, port), handler)
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description='Visor de runs STD-RUN-001 (solo lectura)')
+    ap.add_argument('--workspace', default='.'); ap.add_argument('--host', default='127.0.0.1'); ap.add_argument('--port', type=int, default=8765)
+    a = ap.parse_args(argv)
+    srv = make_server(a.workspace, a.host, a.port)
+    print('Visor de runs en http://%s:%d (workspace: %s). Ctrl+C para salir.' % (a.host, srv.server_address[1], srv.RequestHandlerClass.workspace))
+    try: srv.serve_forever()
+    except KeyboardInterrupt: pass
+    finally: srv.server_close()
+
+
+if __name__ == '__main__':
+    sys.exit(main())
