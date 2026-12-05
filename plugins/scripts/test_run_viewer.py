@@ -37,6 +37,47 @@ def _make_workspace(ws):
     return run
 
 
+def _make_legacy_family_a(ws):
+    """Run de la familia A (JSON): execution-plan.json + task-ledger.json + gate-register.json."""
+    run = ws / '.iap_kbm' / 'legacy-plugin' / 'runs' / 'old1'
+    _write(run / 'execution-plan.json', json.dumps({'run_id': 'old1', 'pathmap_version': '1.0.0', 'workspace_root': str(ws), 'tasks': [
+        {'id': 'T01', 'skill': 's1', 'gate': 'G1', 'depends_on': [], 'entry_gate': 'G0', 'outputs': ['PCH'], 'output_paths': {'PCH': 'design/pch.md'}}]}))
+    _write(run / 'task-ledger.json', json.dumps({'entries': [{'task_id': 'T01', 'status': 'READY', 'evidence': []}], 'history': []}))
+    _write(run / 'gate-register.json', json.dumps({'gates': [
+        {'id': 'G0', 'status': 'APPROVED', 'approver': 'human:ana', 'decided_at': '2026-12-01T10:00:00-05:00', 'evidence': ['MR-1']},
+        {'id': 'G1', 'status': 'PENDING'}]}))
+    return run
+
+
+FAKE_CLAUDE = """import json, os, sys
+args = sys.argv[1:]
+if 'FAILTEST' in ' '.join(args):
+    print(json.dumps({'type': 'result', 'is_error': True, 'result': 'simulado'})); sys.exit(1)
+print(json.dumps({'type': 'result', 'is_error': False, 'result': ' '.join(args), 'cwd': os.getcwd(), 'total_cost_usd': 0.01}))
+"""
+
+
+def _fake_claude(d):
+    f = pathlib.Path(d) / 'fake_claude.py'
+    f.write_text(FAKE_CLAUDE, encoding='utf-8')
+    return (sys.executable, str(f))
+
+
+FAKE_WORKFLOW = """import sys
+args = sys.argv[1:]
+if 'FAILACTION' in ' '.join(args):
+    print('transición no permitida'); sys.exit(3)
+print('ejecutado: ' + ' '.join(args))
+"""
+
+
+def _fake_repo(d):
+    wf = pathlib.Path(d) / 'repo' / 'plugins' / 'demo-plugin' / 'skills' / 'demo-orch' / 'scripts' / 'workflow.py'
+    wf.parent.mkdir(parents=True, exist_ok=True)
+    wf.write_text(FAKE_WORKFLOW, encoding='utf-8')
+    return pathlib.Path(d) / 'repo'
+
+
 class TestRunViewer(unittest.TestCase):
     def setUp(self):
         self._tmp = tempfile.TemporaryDirectory()
@@ -77,6 +118,105 @@ class TestRunViewer(unittest.TestCase):
         at = [e['at'] for e in server.load_run(self.run, self.ws, 'demo-plugin')['timeline']]
         self.assertEqual(at, ['2026-12-05T09:59:00-05:00', '2026-12-05T10:05:00-05:00'])
 
+    def test_run_legacy_familia_a_se_lee_sin_escribir(self):
+        run = _make_legacy_family_a(self.ws)
+        before = sorted(f.name for f in run.iterdir())
+        items = {i['key']: i for i in server.scan(self.ws)}
+        self.assertEqual(items['legacy-plugin/old1']['origin'], 'family-a')
+        m = server.load_run(run, self.ws, 'legacy-plugin')
+        self.assertEqual(m['origin'], 'family-a')
+        self.assertEqual(m['tasks'][0]['status'], 'PENDING')  # READY del legacy se muestra como PENDING
+        self.assertTrue(m['tasks'][0]['ready'])  # G0 aprobado en el gate-register legacy
+        self.assertEqual(m['kpis']['gates_approved'], 1)
+        self.assertEqual(sorted(f.name for f in run.iterdir()), before)  # no crea ficheros STD-RUN-001
+
+    def test_run_danado_no_tumba_el_listado(self):
+        bad = self.ws / '.iap_kbm' / 'roto' / 'runs' / 'x'
+        _write(bad / 'execution-plan.json', '{no es json')
+        _write(bad / 'task-ledger.json', '{}')
+        self.assertIn('roto/x', [i['key'] for i in server.scan(self.ws)])  # aparece en la lista
+        srv = server.make_server(self.ws, '127.0.0.1', 0)
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        try:
+            with self.assertRaises(urllib.error.HTTPError) as ctx:
+                urllib.request.urlopen('http://127.0.0.1:%d/api/runs/roto/x' % srv.server_address[1])
+            self.assertEqual(ctx.exception.code, 500); ctx.exception.close()
+            with urllib.request.urlopen('http://127.0.0.1:%d/api/runs' % srv.server_address[1]) as r:
+                self.assertEqual(r.status, 200)
+        finally:
+            srv.shutdown(); srv.server_close()
+
+    def test_ask_run_solo_lectura_y_sin_persistencia(self):
+        out = server.ask_run(self.run, '¿Qué falta?', _fake_claude(self.ws))
+        self.assertTrue(out['ok'])
+        args = out['answer']
+        for flag in ('--no-session-persistence', '--allowedTools', 'Read', '--disallowedTools', 'Bash', 'Write', '--add-dir'):
+            self.assertIn(flag, args)
+        self.assertIn('¿Qué falta?', args)
+
+    def test_ask_run_error_de_claude(self):
+        out = server.ask_run(self.run, 'FAILTEST', _fake_claude(self.ws))
+        self.assertFalse(out['ok'])
+        self.assertIn('simulado', out['error'])
+
+    def test_ask_http(self):
+        srv = server.make_server(self.ws, '127.0.0.1', 0, claude_cmd=_fake_claude(self.ws))
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        base = 'http://127.0.0.1:%d' % srv.server_address[1]
+        def post(path, body):
+            req = urllib.request.Request(base + path, data=json.dumps(body).encode('utf-8'), method='POST', headers={'Content-Type': 'application/json'})
+            try:
+                with urllib.request.urlopen(req) as r: return r.status, json.loads(r.read())
+            except urllib.error.HTTPError as e:
+                data = json.loads(e.read()); e.close(); return e.code, data
+        try:
+            code, data = post('/api/ask/demo-plugin/r1', {'question': 'hola'})
+            self.assertEqual(code, 200); self.assertTrue(data['ok'])
+            self.assertEqual(post('/api/ask/demo-plugin/r1', {'question': '  '})[0], 400)
+            self.assertEqual(post('/api/ask/demo-plugin/r1', {'question': 'x' * (server.ASK_MAX_CHARS + 1)})[0], 400)
+            self.assertEqual(post('/api/ask/no/existe', {'question': 'hola'})[0], 404)
+        finally:
+            srv.shutdown(); srv.server_close()
+
+    def test_acciones_validan_antes_de_lanzar(self):
+        repo = _fake_repo(self.ws)
+        item = next(i for i in server.scan(self.ws) if i['run_id'] == 'r1')
+        ok = server.run_action(self.ws, item, {'action': 'start', 'task': 'T03'}, repo)
+        self.assertTrue(ok['ok']); self.assertIn('--task T03', ok['output'])
+        self.assertFalse(server.run_action(self.ws, item, {'action': 'start', 'task': 'T1; rm'}, repo)['ok'])
+        self.assertFalse(server.run_action(self.ws, item, {'action': 'complete', 'task': 'T03'}, repo)['ok'])
+        from unittest import mock
+        with mock.patch.object(server, 'os_actor', return_value=None):
+            sin = server.run_action(self.ws, item, {'action': 'approve-gate', 'gate': 'G2', 'actor': 'human:ana', 'evidence': 'MR-9'}, repo)
+            self.assertTrue(sin['ok']); self.assertIn('--actor human:ana', sin['output'])
+            self.assertFalse(server.run_action(self.ws, item, {'action': 'approve-gate', 'gate': 'G2', 'actor': 'team:x', 'evidence': 'MR-9'}, repo)['ok'])
+        appr_team = server.run_action(self.ws, item, {'action': 'approve-gate', 'gate': 'G2', 'actor': 'team:x', 'evidence': 'MR-1'}, repo)
+        self.assertTrue(appr_team['ok']); self.assertIn('--actor ' + server.os_actor(), appr_team['output'])  # el actor del cliente se ignora
+        self.assertFalse(server.run_action(self.ws, item, {'action': 'approve-gate', 'gate': 'G2', 'actor': 'human:ana', 'evidence': ''}, repo)['ok'])
+        self.assertFalse(server.run_action(self.ws, item, {'action': 'borrar'}, repo)['ok'])
+        appr = server.run_action(self.ws, item, {'action': 'approve-gate', 'gate': 'G2', 'actor': 'human:ana', 'evidence': 'MR-7'}, repo)
+        self.assertTrue(appr['ok']); self.assertIn('--gate G2 --actor ' + server.os_actor() + ' --evidence MR-7', appr['output'])
+        fail = server.run_action(self.ws, item, {'action': 'start', 'task': 'T02', 'actor': 'FAILACTION'}, repo)
+        self.assertFalse(fail['ok'])
+
+    def test_accion_http_solo_con_run_existente(self):
+        repo = _fake_repo(self.ws)
+        srv = server.make_server(self.ws, '127.0.0.1', 0, repo=repo)
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        base = 'http://127.0.0.1:%d' % srv.server_address[1]
+        def post(path, body):
+            req = urllib.request.Request(base + path, data=json.dumps(body).encode('utf-8'), method='POST', headers={'Content-Type': 'application/json'})
+            try:
+                with urllib.request.urlopen(req) as r: return r.status, json.loads(r.read())
+            except urllib.error.HTTPError as e:
+                data = json.loads(e.read()); e.close(); return e.code, data
+        try:
+            self.assertEqual(post('/api/action/demo-plugin/r1', {'action': 'start', 'task': 'T03'})[0], 200)
+            self.assertEqual(post('/api/action/demo-plugin/r1', {'action': 'approve-gate', 'gate': 'G2', 'evidence': ''})[0], 422)
+            self.assertEqual(post('/api/action/no/existe', {'action': 'start', 'task': 'T01'})[0], 404)
+        finally:
+            srv.shutdown(); srv.server_close()
+
     def test_api_http_y_pagina(self):
         srv = server.make_server(self.ws, '127.0.0.1', 0)
         threading.Thread(target=srv.serve_forever, daemon=True).start()
@@ -93,6 +233,39 @@ class TestRunViewer(unittest.TestCase):
             self.assertEqual(ctx.exception.code, 404); ctx.exception.close()
         finally:
             srv.shutdown(); srv.server_close()
+
+
+class TestCancelar(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.ws = pathlib.Path(self._tmp.name)
+        _make_workspace(self.ws)
+        self.repo = _fake_repo(self.ws)
+        self.item = next(i for i in server.scan(self.ws) if i['run_id'] == 'r1')
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def test_cancelar_exige_motivo_y_usa_update_a_blocked(self):
+        self.assertFalse(server.run_action(self.ws, self.item, {'action': 'cancel', 'task': 'T02'}, self.repo)['ok'])
+        ok = server.run_action(self.ws, self.item, {'action': 'cancel', 'task': 'T02', 'reason': 'sin acceso'}, self.repo)
+        self.assertTrue(ok['ok'])
+        self.assertIn('update', ok['output']); self.assertIn('--to BLOCKED --reason sin acceso', ok['output'])
+
+
+class TestSesionEnAcciones(unittest.TestCase):
+    def test_el_workflow_no_recibe_la_sesion_del_visor(self):
+        from unittest import mock
+        tmp = tempfile.TemporaryDirectory(); ws = pathlib.Path(tmp.name)
+        try:
+            _make_workspace(ws); repo = _fake_repo(ws)
+            item = next(i for i in server.scan(ws) if i['run_id'] == 'r1')
+            done = mock.Mock(returncode=0, stdout='ok', stderr='')
+            with mock.patch.dict(server.os.environ, {'CLAUDE_CODE_SESSION_ID': 'sesion-del-visor'}),                  mock.patch.object(server.subprocess, 'run', return_value=done) as run:
+                server.run_action(ws, item, {'action': 'start', 'task': 'T02'}, repo)
+            self.assertNotIn('CLAUDE_CODE_SESSION_ID', run.call_args.kwargs['env'])
+        finally:
+            tmp.cleanup()
 
 
 if __name__ == '__main__':

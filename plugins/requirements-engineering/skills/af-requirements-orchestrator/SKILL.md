@@ -2,7 +2,7 @@
 name: af-requirements-orchestrator
 description: Planifica, coordina y controla los cinco skills de ingeniería de requisitos, sus contratos, dependencias, gates y handoff, preservando cobertura AF-101/102/103.
 metadata:
-  version: "0.5.0"
+  version: "0.8.0"
 ---
 
 # Requirements Engineering Orchestrator

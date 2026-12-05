@@ -1,18 +1,40 @@
 #!/usr/bin/env python3
-"""Visor web de solo lectura de los runs STD-RUN-001 de todos los plugins de un workspace.
+"""Visor web de solo lectura de los runs de todos los plugins de un workspace.
 
-Busca `<workspace>/.iap_kbm/<plugin>/runs/<run-id>/run.yaml` y sirve un panel HTML más una API JSON.
-No escribe en ningún run: las acciones se ejecutan con el `workflow.py` de cada plugin. Requiere PyYAML.
+Busca `<workspace>/.iap_kbm/<plugin>/runs/<run-id>/` y sirve un panel HTML más una API JSON.
+Lee los runs STD-RUN-001 (`run.yaml`, `plan.yaml`, `ledger.yaml`, `gates.yaml`) y, en modo lectura, los runs
+anteriores (familias A, B y D) con los lectores de `run_core.LEGACY`. No escribe en ningún run.
+Las acciones se ejecutan con el `workflow.py` de cada plugin. Requiere PyYAML.
 
 Uso: python server.py --workspace <ruta> [--host 127.0.0.1] [--port 8765]
 """
-import argparse, datetime, hashlib, http.server, json, pathlib, sys
-from urllib.parse import unquote
+import argparse, datetime, getpass, hashlib, http.server, json, os, pathlib, re, subprocess, sys, threading
+from urllib.parse import parse_qs, unquote, urlsplit
 
 import yaml
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))  # plugins/scripts/run_core.py (fuente común)
+import run_core  # noqa: E402
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import kb  # noqa: E402
+
 PAGE = pathlib.Path(__file__).resolve().parent / 'index.html'
+KB_PAGE = pathlib.Path(__file__).resolve().parent / 'kb.html'
 GATE_OK = ('APPROVED', 'OMITTED')
+# Preguntas al CLI de Claude: solo lectura. Sin shell, sin escritura y sin red.
+ASK_TOOLS = ['Read', 'Grep', 'Glob']
+ASK_DISALLOWED = ['Bash', 'Edit', 'Write', 'NotebookEdit', 'WebFetch', 'WebSearch', 'Task']
+ASK_MAX_CHARS = 2000
+ASK_TIMEOUT_S = 180
+ASK_LOCK = threading.Lock()  # una pregunta a la vez
+ACTION_LOCK = threading.Lock()  # una acción de escritura a la vez
+LOCAL_ADDRS = ('127.0.0.1', '::1')
+# Acciones de escritura (botones play): solo llaman a workflow.py con argumentos validados. Sin shell.
+ACTION_TIMEOUT_S = 120
+ACTION_CMDS = {'start': 'start', 'complete': 'complete', 'approve-gate': 'approve-gate', 'cancel': 'update'}
+TASK_RE = re.compile(r'^T\d{1,3}$')
+GATE_RE = re.compile(r'^G\d{1,3}$')
+ACTOR_RE = re.compile(r'^(human|team|process):[\w.@-]{1,64}$')
 
 
 def _yaml(p):
@@ -34,9 +56,56 @@ def _events(p):
 
 
 def _when(value):
-    """Clave de orden para marcas ISO 8601 con zona; las entradas sin fecha válida van al final."""
+    """Instante de una marca ISO 8601 con zona, o None si falta o no es válida."""
     try: return datetime.datetime.fromisoformat(str(value).replace('Z', '+00:00')).timestamp()
-    except (TypeError, ValueError): return float('inf')
+    except (TypeError, ValueError): return None
+
+
+def _legacy_kind(rd):
+    """Familia del run anterior, o None si el directorio no es un run legacy reconocible."""
+    rd = pathlib.Path(rd)
+    if (rd / 'run.yaml').is_file(): return None
+    if (rd / 'execution-plan.yaml').is_file() and (rd / 'task-ledger.yaml').is_file(): return 'family-b'
+    if (rd / 'execution-plan.json').is_file() and (rd / 'task-ledger.json').is_file(): return 'family-a'
+    if (rd / 'execution-plan.json').is_file() and (rd / 'run-manifest.json').is_file(): return 'family-d'
+    return None
+
+
+def _kb_rel(rel, run_dir, ws):
+    """Ruta relativa al workspace si la referencia es un .md visible dentro del workspace (abrible en /kb); si no, None."""
+    rel = str(rel or '').replace('\\', '/')
+    if not rel.lower().endswith('.md') or '\x00' in rel: return None
+    root = pathlib.Path(ws).resolve()
+    for base in (pathlib.Path(run_dir), pathlib.Path(ws)):
+        c = base / rel
+        if c.is_file():
+            try: out = c.resolve().relative_to(root)
+            except (ValueError, OSError): return None
+            return None if not _visible_parts(out.parts) else out.as_posix()
+    return None
+
+
+def _visible_parts(parts):
+    """Las rutas ocultas solo son accesibles en `.iap_kbm/` (estado de los runs), y solo en lectura."""
+    return bool(parts) and not any(p in ('', '.', '..') for p in parts) and all(not p.startswith('.') or (i == 0 and p == '.iap_kbm') for i, p in enumerate(parts))
+
+
+def _decision(d, rd, ws):
+    """La decisión humana con la ruta de su evidencia y el enlace al visor (si lo tiene)."""
+    if not isinstance(d, dict): return d
+    ev = d.get('evidence')
+    p = str((ev.get('path') if isinstance(ev, dict) else ev) or '')
+    return {**d, 'evidence_path': p or None, 'evidence_kb': _kb_rel(p, rd, ws) if p else None}
+
+
+def _proposal(pr, rd, ws):
+    """La propuesta del gate con sus evidencias como {path, kb}."""
+    if not isinstance(pr, dict): return pr
+    refs = []
+    for r in pr.get('evidence_refs') or []:
+        p = str((r.get('path') if isinstance(r, dict) else r) or '')
+        refs.append({'path': p, 'kb': _kb_rel(p, rd, ws)})
+    return {**pr, 'refs': refs}
 
 
 def _verify(ref, run_dir, ws):
@@ -51,6 +120,54 @@ def _verify(ref, run_dir, ws):
     return dict(ref, path=rel, state=state)
 
 
+SESSION_RE = re.compile(r'^[0-9a-fA-F-]{8,64}$')
+LOG_TAIL_BYTES = 2 * 1024 * 1024  # solo el final de la transcripción
+LOG_MAX_ITEMS = 80
+LOG_CHARS = 500
+
+
+def session_file(sid):
+    """Transcripción local de Claude Code de una sesión (~/.claude/projects/*/<sid>.jsonl); None si no existe."""
+    if not sid or not SESSION_RE.match(sid): return None
+    return next(pathlib.Path.home().joinpath('.claude', 'projects').glob('*/%s.jsonl' % sid), None)
+
+
+def _blocks(content):
+    """Bloques visibles de un mensaje: texto, herramientas y resultados. El razonamiento interno (thinking) se omite."""
+    if isinstance(content, str): return [('text', content)]
+    out = []
+    for b in content if isinstance(content, list) else []:
+        if not isinstance(b, dict): continue
+        kind = b.get('type')
+        if kind == 'text': out.append(('text', b.get('text', '')))
+        elif kind == 'tool_use': out.append(('tool', '%s %s' % (b.get('name', ''), json.dumps(b.get('input', {}), ensure_ascii=False))))
+        elif kind == 'tool_result':
+            c = b.get('content')
+            text = c if isinstance(c, str) else ' '.join(x.get('text', '') for x in c if isinstance(x, dict)) if isinstance(c, list) else ''
+            out.append(('result', text))
+    return out
+
+
+def session_log(sid):
+    """Últimos mensajes de la sesión que ejecuta una tarea. Devuelve (respuesta, código HTTP)."""
+    f = session_file(sid)
+    if f is None: return {'error': 'transcripción de la sesión no encontrada'}, 404
+    size = f.stat().st_size
+    with f.open('rb') as fh:
+        if size > LOG_TAIL_BYTES:
+            fh.seek(size - LOG_TAIL_BYTES); fh.readline()
+        lines = fh.read().decode('utf-8', errors='replace').splitlines()
+    items = []
+    for line in lines:
+        try: d = json.loads(line)
+        except ValueError: continue
+        if d.get('type') not in ('user', 'assistant'): continue
+        for kind, text in _blocks((d.get('message') or {}).get('content')):
+            text = str(text or '').strip()
+            if text: items.append({'at': d.get('timestamp'), 'role': d.get('type'), 'kind': kind, 'text': text[:LOG_CHARS]})
+    return {'session': sid, 'items': items[-LOG_MAX_ITEMS:]}, 200
+
+
 def _ready(task, tasks, gates):
     """READY no se almacena: lo derivan las dependencias DONE y los gates requeridos aprobados (STD-RUN-001 §4)."""
     if task['status'] != 'PENDING': return False
@@ -59,11 +176,30 @@ def _ready(task, tasks, gates):
     return deps_ok and gates_ok
 
 
+def _read(rd, ws):
+    """(run, plan, ledger, gates, origen). Un run legacy se lee con el lector de su familia, sin escribir nada."""
+    kind = _legacy_kind(rd)
+    if kind is None:
+        run = _yaml(rd / 'run.yaml')
+        return run, _yaml(rd / 'plan.yaml'), _yaml(rd / 'ledger.yaml'), _yaml(rd / 'gates.yaml'), 'STD-RUN-001'
+    plan, led, gates, meta, _pathmap, _ws, _scope = run_core.LEGACY[kind][0](rd, ws)
+    run = {'run_id': plan.get('run_id') or rd.name, 'status': 'LEGACY', 'meta': meta or {}, 'plugin_version': None, 'created_at': None}
+    return run, plan, led, gates, kind
+
+
+def attach_cmd(ws, plugin, run_id, task):
+    """Comando para vincular la sesión de Claude Code que ejecuta la tarea (`attach-session`); None si el plugin no está en este repo."""
+    wf = find_workflow(plugin, pathlib.Path(__file__).resolve().parents[3])
+    if wf is None: return None
+    return 'python "%s" attach-session --workspace "%s" --run-id %s --task %s' % (wf.as_posix(), pathlib.Path(ws).as_posix(), run_id, task)
+
+
 def load_run(run_dir, ws, plugin):
     """Modelo completo de un run para el panel. Tolera ficheros ausentes (run antiguo o incompleto)."""
     rd = pathlib.Path(run_dir)
-    run = _yaml(rd / 'run.yaml'); plan = _yaml(rd / 'plan.yaml'); ledger = _yaml(rd / 'ledger.yaml'); gate_reg = _yaml(rd / 'gates.yaml')
-    led_tasks = ledger.get('tasks') or {}; reg = gate_reg or {}
+    run, plan, ledger, reg, origin = _read(rd, ws)
+    reg = reg or {}
+    led_tasks = ledger.get('tasks') or {}
     plan_tasks = plan.get('tasks') or []; plan_gates = plan.get('gates') or []
     status_of = {t['id']: (led_tasks.get(t['id']) or {}).get('status', 'PENDING') for t in plan_tasks}
     gate_status = {g['id']: (reg.get(g['id']) or {}).get('status', 'PENDING') for g in plan_gates}
@@ -73,20 +209,22 @@ def load_run(run_dir, ws, plugin):
     tasks = []
     for t in plan_tasks:
         st = led_tasks.get(t['id']) or {}
-        ev = [_verify(e, rd, ws) for e in (st.get('evidence') or [])]
+        ev = [_verify(e, rd, ws) for e in (st.get('evidence') or []) if isinstance(e, dict) and e.get('path')]
         tasks.append({'id': t['id'], 'skill': t.get('skill'), 'gate': t.get('gate'), 'depends_on': t.get('depends_on') or [],
-                      'requires_gates': t.get('requires_gates') or [], 'status': status_of[t['id']], 'ready': _ready(
-                          {'status': status_of[t['id']], **t}, tasks_by_id, gates_by_id),
+                      'requires_gates': t.get('requires_gates') or [], 'status': status_of[t['id']],
+                      'session': (led_tasks.get(t['id']) or {}).get('claude_session'),
+                      'attach_cmd': attach_cmd(ws, plugin, rd.name, t['id']),
+                      'ready': _ready({'status': status_of[t['id']], **t}, tasks_by_id, gates_by_id),
                       'updated_at': st.get('updated_at'), 'at_risk': st.get('at_risk'), 'evidence': ev,
-                      'outputs': [_verify({'path': o.get('path')}, rd, ws) | {'type': o.get('type')} for o in (t.get('outputs') or [])]})
+                      'outputs': [_verify({'path': o.get('path')}, rd, ws) | {'type': o.get('type'), 'kb': _kb_rel(o.get('path'), rd, ws)} for o in (t.get('outputs') or []) if isinstance(o, dict)]})
 
     gates = []
     for g in plan_gates:
         gs = reg.get(g['id']) or {}
         gates.append({'id': g['id'], 'title': g.get('title', g['id']), 'status': gate_status[g['id']], 'after': g.get('after') or [],
-                      'requires': g.get('requires') or [], 'proposal': gs.get('proposal'), 'decision': gs.get('decision'),
-                      'artifacts': [_verify(a, rd, ws) for a in (gs.get('artifacts') or [])], 'at_risk': gs.get('at_risk'),
-                      'omitted': gs.get('omitted')})
+                      'requires': g.get('requires') or [], 'proposal': _proposal(gs.get('proposal'), rd, ws), 'decision': _decision(gs.get('decision'), rd, ws),
+                      'artifacts': [_verify(a, rd, ws) | {'kb': _kb_rel(a.get('path'), rd, ws)} for a in (gs.get('artifacts') or []) if isinstance(a, dict) and a.get('path')],
+                      'at_risk': gs.get('at_risk'), 'omitted': gs.get('omitted')})
 
     timeline = []
     for h in ledger.get('history') or []:
@@ -94,14 +232,14 @@ def load_run(run_dir, ws, plugin):
     for e in _events(rd / 'events.jsonl'):
         text = ' · '.join('%s=%s' % (k, v) for k, v in e.items() if k != 'at') or 'evento'
         timeline.append({'at': e.get('at'), 'text': text, 'actor': None, 'reason': None})
-    timeline.sort(key=lambda x: _when(x['at']))
+    timeline.sort(key=lambda x: (_when(x['at']) is None, _when(x['at']) or 0))
 
     all_ev = [e for t in tasks for e in t['evidence']] + [a for g in gates for a in g['artifacts']]
     alerts = [e for e in all_ev if e['state'] in ('mismatch', 'missing')]
     blocked = [t for t in tasks if t['status'] in ('BLOCKED', 'FAILED')]
     return {
         'key': '%s/%s' % (plugin, run.get('run_id') or rd.name), 'plugin': plugin, 'run_id': run.get('run_id') or rd.name,
-        'status': run.get('status'), 'created_at': run.get('created_at'), 'plugin_version': run.get('plugin_version'),
+        'origin': origin, 'status': run.get('status'), 'created_at': run.get('created_at'), 'plugin_version': run.get('plugin_version'),
         'meta': run.get('meta') or {}, 'workspace_root': str(ws),
         'kpis': {'tasks_done': sum(t['status'] == 'DONE' for t in tasks), 'tasks_total': len(tasks),
                  'gates_approved': sum(g['status'] == 'APPROVED' for g in gates), 'gates_total': len(gates),
@@ -111,21 +249,108 @@ def load_run(run_dir, ws, plugin):
 
 
 def scan(ws):
-    """Runs de todos los plugins del workspace, más recientes primero."""
+    """Runs de todos los plugins del workspace, más recientes primero (los que no tienen fecha, al final)."""
     ws = pathlib.Path(ws)
     items = []
-    for run_yaml in (ws / '.iap_kbm').glob('*/runs/*/run.yaml'):
-        rd = run_yaml.parent; run = _yaml(run_yaml)
+    for rd in (ws / '.iap_kbm').glob('*/runs/*'):
+        if not rd.is_dir(): continue
+        if not ((rd / 'run.yaml').is_file() or _legacy_kind(rd)): continue
         plugin = rd.parent.parent.name
-        items.append({'key': '%s/%s' % (plugin, run.get('run_id') or rd.name), 'plugin': plugin, 'run_id': run.get('run_id') or rd.name,
-                      'status': run.get('status'), 'created_at': run.get('created_at'), 'scenario': (run.get('meta') or {}).get('scenario'),
-                      'dir': rd})
-    items.sort(key=lambda x: _when(x['created_at']), reverse=True)
+        if (rd / 'run.yaml').is_file():
+            run = _yaml(rd / 'run.yaml'); run_id = run.get('run_id') or rd.name
+            status, created, scenario = run.get('status'), run.get('created_at'), (run.get('meta') or {}).get('scenario')
+        else:
+            run_id, status, created, scenario = rd.name, 'LEGACY', None, None
+        items.append({'key': '%s/%s' % (plugin, run_id), 'plugin': plugin, 'run_id': run_id, 'status': status,
+                      'created_at': created, 'scenario': scenario, 'origin': _legacy_kind(rd) or 'STD-RUN-001', 'dir': rd})
+    items.sort(key=lambda x: (_when(x['created_at']) is not None, _when(x['created_at']) or 0), reverse=True)
     return items
+
+
+def find_workflow(plugin, repo):
+    """workflow.py del orquestador del plugin dentro del repositorio; None si el plugin no está en este repo."""
+    found = sorted((pathlib.Path(repo) / 'plugins' / plugin / 'skills').glob('*/scripts/workflow.py'))
+    return found[0] if found else None
+
+
+def os_actor():
+    """Actor humano inferido de la sesión del SO donde corre el visor (`human:<usuario>`), o None si no se puede inferir.
+    Es declaración local, no autenticación."""
+    try: name = getpass.getuser()
+    except Exception: return None
+    name = re.sub(r'[^\w.@-]', '_', name or '')[:64]
+    return 'human:' + name if name else None
+
+
+def run_action(ws, item, body, repo=None, timeout=ACTION_TIMEOUT_S):
+    """Ejecuta start / complete / approve-gate con workflow.py. Devuelve {ok, output|error}. Valida antes de lanzar."""
+    repo = pathlib.Path(repo or pathlib.Path(__file__).resolve().parents[3])
+    action = str(body.get('action') or '')
+    if action not in ACTION_CMDS: return {'ok': False, 'error': 'acción no soportada'}
+    task = str(body.get('task') or ''); gate = str(body.get('gate') or '')
+    actor = str(body.get('actor') or ''); evidence = str(body.get('evidence') or '').strip()
+    args = ['--workspace', str(ws), '--run-id', item['run_id']]
+    if action in ('start', 'complete'):
+        if not TASK_RE.match(task): return {'ok': False, 'error': 'id de tarea no válido'}
+        args += ['--task', task]
+    if action == 'cancel':  # cancelar una tarea en curso: pasa a BLOCKED con motivo (puede volver a iniciarse)
+        if not TASK_RE.match(task): return {'ok': False, 'error': 'id de tarea no válido'}
+        reason = str(body.get('reason') or '').strip()
+        if not reason or len(reason) > 300: return {'ok': False, 'error': 'cancelar una tarea requiere un motivo (máx. 300 caracteres)'}
+        actor = os_actor() or actor
+        args += ['--task', task, '--to', 'BLOCKED', '--reason', reason]
+    if action == 'approve-gate':
+        if not GATE_RE.match(gate): return {'ok': False, 'error': 'id de gate no válido'}
+        if not evidence or len(evidence) > 300: return {'ok': False, 'error': 'aprobar un gate requiere una referencia de evidencia (máx. 300 caracteres)'}
+        actor = os_actor() or actor  # se infiere del SO; el actor del cliente solo si no se puede inferir
+        if not actor or not ACTOR_RE.match(actor) or not actor.startswith('human:'): return {'ok': False, 'error': 'no se puede inferir el actor: indica human:<id>'}
+        args += ['--gate', gate, '--actor', actor, '--evidence', evidence]
+    elif actor:
+        if not ACTOR_RE.match(actor): return {'ok': False, 'error': 'actor no válido'}
+        args += ['--actor', actor]
+    if action == 'complete':
+        if not evidence or len(evidence) > 300: return {'ok': False, 'error': 'completar una tarea requiere una referencia de evidencia (máx. 300 caracteres)'}
+        args += ['--evidence', evidence]
+    wf = find_workflow(item['plugin'], repo)
+    if wf is None: return {'ok': False, 'error': 'workflow.py de %s no está en este repositorio' % item['plugin']}
+    cmd = [sys.executable, str(wf), ACTION_CMDS[action], *args]
+    try:
+        # Sin la sesión del visor: una tarea iniciada desde la web no debe enlazarse a la sesión que arrancó el visor.
+        env = {k: v for k, v in os.environ.items() if k != 'CLAUDE_CODE_SESSION_ID'}
+        proc = subprocess.run(cmd, capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=timeout, env=env)
+    except subprocess.TimeoutExpired:
+        return {'ok': False, 'error': 'la acción superó %d s' % timeout}
+    out = (proc.stdout or '') + (proc.stderr or '')
+    return {'ok': proc.returncode == 0, 'output': out.strip()[-2000:]} if proc.returncode == 0 else {'ok': False, 'error': out.strip()[-2000:] or 'error de workflow.py'}
+
+
+def ask_run(run_dir, question, claude_cmd=('claude',), timeout=ASK_TIMEOUT_S):
+    """Pregunta sobre un run con `claude -p` en modo solo lectura. Devuelve {ok, answer|error, cost_usd}."""
+    rd = pathlib.Path(run_dir).resolve()
+    prompt = ('Estás respondiendo sobre el run de workflow que está en el directorio actual (run.yaml, plan.yaml, ledger.yaml, '
+              'gates.yaml, tasks/, gates/, events.jsonl o los ficheros legacy). Responde en español, cita los ficheros que uses '
+              'y no modifiques nada. Pregunta: ' + question)
+    cmd = [*claude_cmd, '-p', prompt, '--output-format', 'json', '--no-session-persistence',
+           '--allowedTools', *ASK_TOOLS, '--disallowedTools', *ASK_DISALLOWED, '--add-dir', str(rd)]
+    try:
+        proc = subprocess.run(cmd, cwd=str(rd), capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=timeout)
+    except subprocess.TimeoutExpired:
+        return {'ok': False, 'error': 'la pregunta superó %d s' % timeout}
+    except OSError as exc:
+        return {'ok': False, 'error': 'no se pudo ejecutar claude: %s' % exc}
+    try:
+        out = json.loads(proc.stdout)
+    except (json.JSONDecodeError, TypeError):
+        return {'ok': False, 'error': 'salida no válida de claude (código %d): %s' % (proc.returncode, (proc.stderr or proc.stdout)[-300:])}
+    if proc.returncode != 0 or out.get('is_error'):
+        return {'ok': False, 'error': str(out.get('result') or 'error de claude')[:500]}
+    return {'ok': True, 'answer': out.get('result') or '', 'cost_usd': out.get('total_cost_usd')}
 
 
 class Handler(http.server.BaseHTTPRequestHandler):
     workspace = None  # fijado por make_server
+    claude_cmd = ('claude',)
+    repo = None  # raíz del repositorio (donde está plugins/); None = calcular desde server.py
 
     def _send(self, code, body, ctype):
         data = body if isinstance(body, bytes) else body.encode('utf-8')
@@ -139,26 +364,85 @@ class Handler(http.server.BaseHTTPRequestHandler):
         path = unquote(self.path.split('?', 1)[0])
         if path in ('/', '/index.html'):
             return self._send(200, PAGE.read_bytes(), 'text/html; charset=utf-8')
+        if path == '/kb':
+            return self._send(200, KB_PAGE.read_bytes(), 'text/html; charset=utf-8')
+        if path == '/api/kb':
+            return self._json(kb.list_docs(self.workspace))
+        if path == '/api/kb/file':
+            data, code = kb.read_doc(self.workspace, parse_qs(urlsplit(self.path).query).get('path', [''])[0])
+            return self._json(data, code)
+        if path == '/api/kb/graph':
+            data, code = kb.graph(self.workspace, parse_qs(urlsplit(self.path).query).get('path', [''])[0])
+            return self._json(data, code)
+        if path == '/api/tasklog':
+            if self.client_address[0] not in LOCAL_ADDRS: return self._json({'error': 'solo se atiende desde localhost'}, 403)
+            q = parse_qs(urlsplit(self.path).query)
+            key, tid = (q.get('key') or [''])[0], (q.get('task') or [''])[0]
+            item = next((r for r in scan(self.workspace) if r['key'] == key), None)
+            if item is None: return self._json({'error': 'run no encontrado'}, 404)
+            if not TASK_RE.match(tid): return self._json({'error': 'id de tarea no válido'}, 400)
+            try:
+                task = next((x for x in load_run(item['dir'], self.workspace, item['plugin'])['tasks'] if x['id'] == tid), None)
+            except Exception as exc:
+                return self._json({'error': 'no se pudo leer el run: %s' % exc}, 500)
+            if not task or not task.get('session'): return self._json({'error': 'la tarea no tiene sesión registrada'}, 404)
+            return self._json(*session_log(task['session']))
+        if path == '/api/whoami':
+            who = os_actor()
+            return self._json({'actor': who, 'inferred': who is not None, 'source': 'sesión del sistema operativo'})
         if path == '/api/runs':
             return self._json([{k: v for k, v in r.items() if k != 'dir'} for r in scan(self.workspace)])
         if path.startswith('/api/runs/'):
             key = path[len('/api/runs/'):]
             item = next((r for r in scan(self.workspace) if r['key'] == key), None)  # solo runs existentes: no se resuelve ruta libre
             if item is None: return self._json({'error': 'run no encontrado'}, 404)
-            return self._json(load_run(item['dir'], self.workspace, item['plugin']))
+            try:
+                return self._json(load_run(item['dir'], self.workspace, item['plugin']))
+            except Exception as exc:  # run dañado: se informa sin tumbar el panel
+                return self._json({'error': 'no se pudo leer el run: %s' % exc}, 500)
         self._send(404, 'no encontrado', 'text/plain; charset=utf-8')
+
+    def do_POST(self):
+        path = unquote(self.path.split('?', 1)[0])
+        if self.client_address[0] not in LOCAL_ADDRS:
+            return self._json({'error': 'solo se atiende desde localhost'}, 403)
+        if path.startswith('/api/ask/'): kind, key = 'ask', path[len('/api/ask/'):]
+        elif path.startswith('/api/action/'): kind, key = 'action', path[len('/api/action/'):]
+        else: return self._json({'error': 'no encontrado'}, 404)
+        item = next((r for r in scan(self.workspace) if r['key'] == key), None)
+        if item is None: return self._json({'error': 'run no encontrado'}, 404)
+        try:
+            body = json.loads(self.rfile.read(int(self.headers.get('Content-Length') or 0)) or b'{}')
+        except (json.JSONDecodeError, ValueError):
+            return self._json({'error': 'cuerpo JSON no válido'}, 400)
+        if kind == 'action':
+            if not ACTION_LOCK.acquire(blocking=False): return self._json({'error': 'hay otra acción en curso'}, 429)
+            try:
+                res = run_action(self.workspace, item, body, self.repo)
+            finally:
+                ACTION_LOCK.release()
+            return self._json(res, 200 if res.get('ok') else 422)
+        question = str(body.get('question') or '').strip()
+        if not question or len(question) > ASK_MAX_CHARS:
+            return self._json({'error': 'la pregunta debe tener entre 1 y %d caracteres' % ASK_MAX_CHARS}, 400)
+        if not ASK_LOCK.acquire(blocking=False):
+            return self._json({'error': 'hay otra pregunta en curso'}, 429)
+        try:
+            return self._json(ask_run(item['dir'], question, self.claude_cmd))
+        finally:
+            ASK_LOCK.release()
 
     def log_message(self, fmt, *args):
         pass  # sin ruido en consola
 
 
-def make_server(workspace, host='127.0.0.1', port=8765):
-    handler = type('RunViewerHandler', (Handler,), {'workspace': pathlib.Path(workspace).resolve()})
+def make_server(workspace, host='127.0.0.1', port=8765, claude_cmd=('claude',), repo=None):
+    handler = type('RunViewerHandler', (Handler,), {'workspace': pathlib.Path(workspace).resolve(), 'claude_cmd': tuple(claude_cmd), 'repo': repo})
     return http.server.ThreadingHTTPServer((host, port), handler)
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(description='Visor de runs STD-RUN-001 (solo lectura)')
+    ap = argparse.ArgumentParser(description='Visor de runs (solo lectura)')
     ap.add_argument('--workspace', default='.'); ap.add_argument('--host', default='127.0.0.1'); ap.add_argument('--port', type=int, default=8765)
     a = ap.parse_args(argv)
     srv = make_server(a.workspace, a.host, a.port)

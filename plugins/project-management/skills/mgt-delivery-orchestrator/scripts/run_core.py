@@ -347,7 +347,8 @@ def cmd_start(r, a):
     if r.tstat(a.task) not in START_FROM: fail('la tarea está %s' % r.tstat(a.task))
     b = r.blockers(t)
     if b: fail('bloqueada por: ' + ', '.join(b))
-    r.move(a.task, 'IN_PROGRESS', actor=a.actor, execution_id=_rc_uuid.uuid4().hex, at_risk=None); r.save(); print(a.task, '-> IN_PROGRESS')
+    r.move(a.task, 'IN_PROGRESS', actor=a.actor, execution_id=_rc_uuid.uuid4().hex, at_risk=None,
+           claude_session=_rc_os.environ.get('CLAUDE_CODE_SESSION_ID') or None); r.save(); print(a.task, '-> IN_PROGRESS')
 
 
 def _stash(r, tid, files):
@@ -384,6 +385,26 @@ def cmd_complete(r, a):
     r.pending_evidence = list(a.evidence); _task_checks(r, a.task, 'DONE'); ev = r.ledger['tasks'][a.task]['evidence'] + _stash(r, a.task, a.evidence); r.move(a.task, 'DONE', actor=a.actor, reason=a.reason, evidence=ev, at_risk=None); r.save(); print(a.task, '-> DONE;', len(ev), 'evidencia(s)')
 
 
+def _auto_attach(r, tid):
+    """Enlaza la sesión de Claude Code del entorno a la tarea IN_PROGRESS que aún no tiene sesión (p. ej. iniciada desde el visor).
+    Sin sesión en el entorno, o si la tarea ya tiene una, no hace nada."""
+    sid = _rc_os.environ.get('CLAUDE_CODE_SESSION_ID') or ''
+    if not tid or tid not in r.ledger.get('tasks', {}) or not _okf_re.match(r'^[0-9a-fA-F-]{8,64}$', sid): return
+    t = r.ledger['tasks'][tid]
+    if t.get('status') != 'IN_PROGRESS' or t.get('claude_session'): return
+    t['claude_session'] = sid; r.save(); r.event(task=tid, session_attached=True, auto=True)
+
+
+def cmd_attach(r, a):
+    """Vincula la sesión de Claude Code que ejecuta la tarea (sin cambiar su estado). Debe ejecutarse desde esa sesión."""
+    r.task(a.task)
+    if r.tstat(a.task) != 'IN_PROGRESS': fail('la tarea está %s; solo se vincula una tarea IN_PROGRESS' % r.tstat(a.task))
+    sid = _rc_os.environ.get('CLAUDE_CODE_SESSION_ID') or ''
+    if not _okf_re.match(r'^[0-9a-fA-F-]{8,64}$', sid): fail('no hay sesión de Claude Code en el entorno (CLAUDE_CODE_SESSION_ID)')
+    r.ledger['tasks'][a.task]['claude_session'] = sid; r.save(); r.event(task=a.task, session_attached=True)
+    print(a.task, 'vinculada a la sesión', sid)
+
+
 def cmd_update(r, a):
     r.task(a.task)
     if a.to not in ('BLOCKED', 'FAILED', 'SKIPPED'): fail('use BLOCKED, FAILED o SKIPPED')
@@ -396,7 +417,7 @@ def cmd_submit_result(r, a):
     res = _load(a.result)
     for k in ('task_id', 'execution_id', 'status'):
         if not res.get(k): fail('el resultado no declara ' + k)
-    tid = res['task_id']; r.task(tid)
+    tid = res['task_id']; r.task(tid); _auto_attach(r, tid)
     if res['status'] not in RESULT_STATES: fail('un especialista solo informa ' + '/'.join(RESULT_STATES))
     if r.tstat(tid) != 'IN_PROGRESS' or res['execution_id'] != r.ledger['tasks'][tid]['execution_id']: fail('resultado de una ejecución que no está vigente')
     if res['status'] == 'IN_REVIEW':
@@ -609,7 +630,7 @@ def cmd_migrate(spec, a):
 
 
 COMMANDS = {'status': cmd_status, 'check': cmd_check, 'start': cmd_start, 'review': cmd_review, 'complete': cmd_complete, 'update': cmd_update, 'submit-result': cmd_submit_result,
-            'propose-gate': cmd_propose, 'approve-gate': cmd_approve, 'reopen-gate': cmd_reopen_gate, 'reopen-task': cmd_reopen_task, 'accept-risk': cmd_accept_risk}
+            'attach-session': cmd_attach, 'propose-gate': cmd_propose, 'approve-gate': cmd_approve, 'reopen-gate': cmd_reopen_gate, 'reopen-task': cmd_reopen_task, 'accept-risk': cmd_accept_risk}
 
 
 def main(spec, argv=None):
@@ -629,6 +650,7 @@ def main(spec, argv=None):
     cmd('complete', ('--task', dict(required=True)), ('--evidence', dict(nargs='+', default=[])), act, ('--reason', dict(default=None)))
     cmd('update', ('--task', dict(required=True)), ('--to', dict(required=True)), ('--reason', dict(required=True)), act)
     cmd('submit-result', ('--result', dict(required=True)), act)
+    cmd('attach-session', ('--task', dict(required=True)))
     cmd('propose-gate', ('--gate', dict(required=True)), ('--result', dict(required=True)), ('--check', dict(action='append', default=[])), ('--evidence', dict(action='append', default=[])))
     cmd('approve-gate', ('--gate', dict(required=True)), ('--actor', dict(required=True)), ('--evidence', dict(required=True)))
     cmd('reopen-gate', ('--gate', dict(required=True)), ('--actor', dict(required=True)), ('--reason', dict(required=True)))
@@ -642,4 +664,5 @@ def main(spec, argv=None):
     if a.cmd == 'init': return cmd_init(spec, a)
     if a.cmd == 'migrate-run': return cmd_migrate(spec, a)
     r = Run(a.workspace, a.run_id, spec).open()
+    if a.cmd != 'attach-session' and getattr(a, 'task', None): _auto_attach(r, a.task)
     (extra[a.cmd][1] if a.cmd in extra else COMMANDS[a.cmd])(r, a)
