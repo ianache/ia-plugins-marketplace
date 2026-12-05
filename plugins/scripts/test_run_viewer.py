@@ -63,6 +63,21 @@ def _fake_claude(d):
     return (sys.executable, str(f))
 
 
+FAKE_WORKFLOW = """import sys
+args = sys.argv[1:]
+if 'FAILACTION' in ' '.join(args):
+    print('transición no permitida'); sys.exit(3)
+print('ejecutado: ' + ' '.join(args))
+"""
+
+
+def _fake_repo(d):
+    wf = pathlib.Path(d) / 'repo' / 'plugins' / 'demo-plugin' / 'skills' / 'demo-orch' / 'scripts' / 'workflow.py'
+    wf.parent.mkdir(parents=True, exist_ok=True)
+    wf.write_text(FAKE_WORKFLOW, encoding='utf-8')
+    return pathlib.Path(d) / 'repo'
+
+
 class TestRunViewer(unittest.TestCase):
     def setUp(self):
         self._tmp = tempfile.TemporaryDirectory()
@@ -160,6 +175,39 @@ class TestRunViewer(unittest.TestCase):
             self.assertEqual(post('/api/ask/demo-plugin/r1', {'question': '  '})[0], 400)
             self.assertEqual(post('/api/ask/demo-plugin/r1', {'question': 'x' * (server.ASK_MAX_CHARS + 1)})[0], 400)
             self.assertEqual(post('/api/ask/no/existe', {'question': 'hola'})[0], 404)
+        finally:
+            srv.shutdown(); srv.server_close()
+
+    def test_acciones_validan_antes_de_lanzar(self):
+        repo = _fake_repo(self.ws)
+        item = next(i for i in server.scan(self.ws) if i['run_id'] == 'r1')
+        ok = server.run_action(self.ws, item, {'action': 'start', 'task': 'T03'}, repo)
+        self.assertTrue(ok['ok']); self.assertIn('--task T03', ok['output'])
+        self.assertFalse(server.run_action(self.ws, item, {'action': 'start', 'task': 'T1; rm'}, repo)['ok'])
+        self.assertFalse(server.run_action(self.ws, item, {'action': 'complete', 'task': 'T03'}, repo)['ok'])
+        self.assertFalse(server.run_action(self.ws, item, {'action': 'approve-gate', 'gate': 'G2', 'actor': 'team:x', 'evidence': 'MR-1'}, repo)['ok'])
+        self.assertFalse(server.run_action(self.ws, item, {'action': 'approve-gate', 'gate': 'G2', 'actor': 'human:ana', 'evidence': ''}, repo)['ok'])
+        self.assertFalse(server.run_action(self.ws, item, {'action': 'borrar'}, repo)['ok'])
+        appr = server.run_action(self.ws, item, {'action': 'approve-gate', 'gate': 'G2', 'actor': 'human:ana', 'evidence': 'MR-7'}, repo)
+        self.assertTrue(appr['ok']); self.assertIn('--gate G2 --actor human:ana --evidence MR-7', appr['output'])
+        fail = server.run_action(self.ws, item, {'action': 'start', 'task': 'T02', 'actor': 'FAILACTION'}, repo)
+        self.assertFalse(fail['ok'])
+
+    def test_accion_http_solo_con_run_existente(self):
+        repo = _fake_repo(self.ws)
+        srv = server.make_server(self.ws, '127.0.0.1', 0, repo=repo)
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        base = 'http://127.0.0.1:%d' % srv.server_address[1]
+        def post(path, body):
+            req = urllib.request.Request(base + path, data=json.dumps(body).encode('utf-8'), method='POST', headers={'Content-Type': 'application/json'})
+            try:
+                with urllib.request.urlopen(req) as r: return r.status, json.loads(r.read())
+            except urllib.error.HTTPError as e:
+                data = json.loads(e.read()); e.close(); return e.code, data
+        try:
+            self.assertEqual(post('/api/action/demo-plugin/r1', {'action': 'start', 'task': 'T03'})[0], 200)
+            self.assertEqual(post('/api/action/demo-plugin/r1', {'action': 'approve-gate', 'gate': 'G2', 'actor': 'team:x', 'evidence': 'x'})[0], 422)
+            self.assertEqual(post('/api/action/no/existe', {'action': 'start', 'task': 'T01'})[0], 404)
         finally:
             srv.shutdown(); srv.server_close()
 

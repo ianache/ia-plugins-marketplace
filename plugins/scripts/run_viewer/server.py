@@ -8,7 +8,7 @@ Las acciones se ejecutan con el `workflow.py` de cada plugin. Requiere PyYAML.
 
 Uso: python server.py --workspace <ruta> [--host 127.0.0.1] [--port 8765]
 """
-import argparse, datetime, hashlib, http.server, json, pathlib, subprocess, sys, threading
+import argparse, datetime, hashlib, http.server, json, pathlib, re, subprocess, sys, threading
 from urllib.parse import unquote
 
 import yaml
@@ -24,7 +24,14 @@ ASK_DISALLOWED = ['Bash', 'Edit', 'Write', 'NotebookEdit', 'WebFetch', 'WebSearc
 ASK_MAX_CHARS = 2000
 ASK_TIMEOUT_S = 180
 ASK_LOCK = threading.Lock()  # una pregunta a la vez
+ACTION_LOCK = threading.Lock()  # una acción de escritura a la vez
 LOCAL_ADDRS = ('127.0.0.1', '::1')
+# Acciones de escritura (botones play): solo llaman a workflow.py con argumentos validados. Sin shell.
+ACTION_TIMEOUT_S = 120
+ACTION_CMDS = {'start': 'start', 'complete': 'complete', 'approve-gate': 'approve-gate'}
+TASK_RE = re.compile(r'^T\d{1,3}$')
+GATE_RE = re.compile(r'^G\d{1,3}$')
+ACTOR_RE = re.compile(r'^(human|team|process):[\w.@-]{1,64}$')
 
 
 def _yaml(p):
@@ -163,6 +170,45 @@ def scan(ws):
     return items
 
 
+def find_workflow(plugin, repo):
+    """workflow.py del orquestador del plugin dentro del repositorio; None si el plugin no está en este repo."""
+    found = sorted((pathlib.Path(repo) / 'plugins' / plugin / 'skills').glob('*/scripts/workflow.py'))
+    return found[0] if found else None
+
+
+def run_action(ws, item, body, repo=None, timeout=ACTION_TIMEOUT_S):
+    """Ejecuta start / complete / approve-gate con workflow.py. Devuelve {ok, output|error}. Valida antes de lanzar."""
+    repo = pathlib.Path(repo or pathlib.Path(__file__).resolve().parents[3])
+    action = str(body.get('action') or '')
+    if action not in ACTION_CMDS: return {'ok': False, 'error': 'acción no soportada'}
+    task = str(body.get('task') or ''); gate = str(body.get('gate') or '')
+    actor = str(body.get('actor') or ''); evidence = str(body.get('evidence') or '').strip()
+    args = ['--workspace', str(ws), '--run-id', item['run_id']]
+    if action in ('start', 'complete'):
+        if not TASK_RE.match(task): return {'ok': False, 'error': 'id de tarea no válido'}
+        args += ['--task', task]
+    if action == 'approve-gate':
+        if not GATE_RE.match(gate): return {'ok': False, 'error': 'id de gate no válido'}
+        if not ACTOR_RE.match(actor) or not actor.startswith('human:'): return {'ok': False, 'error': 'aprobar un gate requiere actor human:<id>'}
+        if not evidence or len(evidence) > 300: return {'ok': False, 'error': 'aprobar un gate requiere una referencia de evidencia (máx. 300 caracteres)'}
+        args += ['--gate', gate, '--actor', actor, '--evidence', evidence]
+    elif actor:
+        if not ACTOR_RE.match(actor): return {'ok': False, 'error': 'actor no válido'}
+        args += ['--actor', actor]
+    if action == 'complete':
+        if not evidence or len(evidence) > 300: return {'ok': False, 'error': 'completar una tarea requiere una referencia de evidencia (máx. 300 caracteres)'}
+        args += ['--evidence', evidence]
+    wf = find_workflow(item['plugin'], repo)
+    if wf is None: return {'ok': False, 'error': 'workflow.py de %s no está en este repositorio' % item['plugin']}
+    cmd = [sys.executable, str(wf), ACTION_CMDS[action], *args]
+    try:
+        proc = subprocess.run(cmd, capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=timeout)
+    except subprocess.TimeoutExpired:
+        return {'ok': False, 'error': 'la acción superó %d s' % timeout}
+    out = (proc.stdout or '') + (proc.stderr or '')
+    return {'ok': proc.returncode == 0, 'output': out.strip()[-2000:]} if proc.returncode == 0 else {'ok': False, 'error': out.strip()[-2000:] or 'error de workflow.py'}
+
+
 def ask_run(run_dir, question, claude_cmd=('claude',), timeout=ASK_TIMEOUT_S):
     """Pregunta sobre un run con `claude -p` en modo solo lectura. Devuelve {ok, answer|error, cost_usd}."""
     rd = pathlib.Path(run_dir).resolve()
@@ -189,6 +235,7 @@ def ask_run(run_dir, question, claude_cmd=('claude',), timeout=ASK_TIMEOUT_S):
 class Handler(http.server.BaseHTTPRequestHandler):
     workspace = None  # fijado por make_server
     claude_cmd = ('claude',)
+    repo = None  # raíz del repositorio (donde está plugins/); None = calcular desde server.py
 
     def _send(self, code, body, ctype):
         data = body if isinstance(body, bytes) else body.encode('utf-8')
@@ -218,15 +265,22 @@ class Handler(http.server.BaseHTTPRequestHandler):
         path = unquote(self.path.split('?', 1)[0])
         if self.client_address[0] not in LOCAL_ADDRS:
             return self._json({'error': 'solo se atiende desde localhost'}, 403)
-        if not path.startswith('/api/ask/'):
-            return self._json({'error': 'no encontrado'}, 404)
-        key = path[len('/api/ask/'):]
+        if path.startswith('/api/ask/'): kind, key = 'ask', path[len('/api/ask/'):]
+        elif path.startswith('/api/action/'): kind, key = 'action', path[len('/api/action/'):]
+        else: return self._json({'error': 'no encontrado'}, 404)
         item = next((r for r in scan(self.workspace) if r['key'] == key), None)
         if item is None: return self._json({'error': 'run no encontrado'}, 404)
         try:
             body = json.loads(self.rfile.read(int(self.headers.get('Content-Length') or 0)) or b'{}')
         except (json.JSONDecodeError, ValueError):
             return self._json({'error': 'cuerpo JSON no válido'}, 400)
+        if kind == 'action':
+            if not ACTION_LOCK.acquire(blocking=False): return self._json({'error': 'hay otra acción en curso'}, 429)
+            try:
+                res = run_action(self.workspace, item, body, self.repo)
+            finally:
+                ACTION_LOCK.release()
+            return self._json(res, 200 if res.get('ok') else 422)
         question = str(body.get('question') or '').strip()
         if not question or len(question) > ASK_MAX_CHARS:
             return self._json({'error': 'la pregunta debe tener entre 1 y %d caracteres' % ASK_MAX_CHARS}, 400)
@@ -241,8 +295,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
         pass  # sin ruido en consola
 
 
-def make_server(workspace, host='127.0.0.1', port=8765, claude_cmd=('claude',)):
-    handler = type('RunViewerHandler', (Handler,), {'workspace': pathlib.Path(workspace).resolve(), 'claude_cmd': tuple(claude_cmd)})
+def make_server(workspace, host='127.0.0.1', port=8765, claude_cmd=('claude',), repo=None):
+    handler = type('RunViewerHandler', (Handler,), {'workspace': pathlib.Path(workspace).resolve(), 'claude_cmd': tuple(claude_cmd), 'repo': repo})
     return http.server.ThreadingHTTPServer((host, port), handler)
 
 
