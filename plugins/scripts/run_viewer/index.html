@@ -106,6 +106,10 @@ button.ses:hover{background:var(--hover)}
 button.ses.on{border-color:var(--accent);background:var(--soft)}
 button.ses small{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ink2);overflow:hidden;text-overflow:ellipsis;max-width:100%}
 button.ses span{color:var(--ink2)}
+#log-dlg{width:100vw;max-width:100vw;height:100vh;max-height:100vh;margin:0;padding:0;border:0;border-radius:0}
+#log-dlg .lhead{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 24px;border-bottom:1px solid var(--line)}
+#log-dlg .lbody{height:calc(100vh - 56px);overflow:auto;padding:16px 24px;font:13px/1.6 'JetBrains Mono',monospace;background:#FFFFFF}
+#log-dlg .tl-item{padding:6px 0;border-bottom:1px solid var(--line);white-space:pre-wrap;word-break:break-word}
 </style>
 </head>
 <body>
@@ -153,6 +157,13 @@ button.ses span{color:var(--ink2)}
   <div class="btns"><button class="btn pri" id="ask-btn" type="button">Preguntar</button></div>
   <div id="ask-out" style="white-space:pre-wrap;font-size:14px;margin-top:12px"></div>
 </aside>
+<dialog id="log-dlg">
+  <div class="lhead">
+    <div><strong id="log-title">Log de la sesión</strong> <code id="log-sid" class="muted"></code></div>
+    <button class="btn" type="button" id="log-close">Cerrar</button>
+  </div>
+  <div id="log-body" class="lbody"></div>
+</dialog>
 <dialog id="ses-dlg">
   <h3>Vincular sesión a <span id="ses-task"></span></h3>
   <p class="muted" style="margin:0">Elige la sesión de Claude Code que trabaja esta tarea. El log de la tarea mostrará esa sesión.</p>
@@ -337,7 +348,9 @@ function renderMain(){
   document.querySelectorAll('[data-task]').forEach(b => b.onclick = () => { S.task = b.dataset.task; renderMain(); });
   document.querySelectorAll('[data-gate]').forEach(b => b.onclick = () => { S.gate = b.dataset.gate; renderMain(); });
   syncUrl();
-  loadTaskLog();
+  const logBtn = document.getElementById('logbtn'); if (logBtn) logBtn.onclick = openLog;
+  $('log-close').onclick = () => $('log-dlg').close();
+  $('log-dlg').addEventListener('close', stopLogRefresh);
   document.querySelectorAll('[data-play]').forEach(b => { const go = e => { e.stopPropagation(); e.preventDefault(); const [k, id, c] = b.dataset.play.split('|'); openAct(k, id, c); };
     b.onclick = go; b.onkeydown = e => { if(e.key === 'Enter' || e.key === ' ') go(e); }; });
   $('act-ok').onclick = sendAct;
@@ -424,7 +437,7 @@ function gateDetail(g){
 }
 
 async function loadTaskLog(){
-  const el = $('tasklog'); if(!el || !S.detail) return;
+  const el = $('log-body'); if(!el || !S.detail) return;
   const cur = S.detail.tasks.find(t => t.id === S.task) || S.detail.tasks[0];
   if(!cur) return;
   try {
@@ -433,6 +446,28 @@ async function loadTaskLog(){
     if(!r.ok){ el.textContent = d.error || ('HTTP ' + r.status); return; }
     el.innerHTML = d.items.map(i => `<div class="tl-item"><b>${esc(i.role)} · ${esc(i.kind)}</b> ${esc(i.text)}</div>`).join('') || 'Sin mensajes todavía.';
   } catch(e){ el.textContent = 'no se pudo leer el log'; }
+}
+
+// Log de la sesión en un panel a pantalla completa, bajo demanda; se refresca mientras está abierto.
+let logTimer = null;
+const LOG_REFRESH_MS = 5000;
+function stopLogRefresh(){ if(logTimer){ clearInterval(logTimer); logTimer = null; } }
+async function refreshLog(){
+  const el = $('log-body');
+  const follow = el.scrollHeight - el.scrollTop - el.clientHeight < 40;  // sigue el final si ya estaba abajo
+  await loadTaskLog();
+  if(follow) el.scrollTop = el.scrollHeight;
+}
+async function openLog(){
+  const cur = S.detail && (S.detail.tasks.find(t => t.id === S.task) || S.detail.tasks[0]);
+  $('log-title').textContent = 'Log de la sesión · ' + (cur ? cur.id : '');
+  $('log-sid').textContent = cur && cur.session ? cur.session : '';
+  $('log-body').textContent = 'cargando…';
+  $('log-dlg').showModal();
+  await loadTaskLog();
+  $('log-body').scrollTop = $('log-body').scrollHeight;
+  stopLogRefresh();
+  logTimer = setInterval(() => { if($('log-dlg').open) refreshLog(); else stopLogRefresh(); }, LOG_REFRESH_MS);
 }
 
 let act = null;
@@ -509,7 +544,7 @@ async function askQuestion(){
 }
 
 function renderDetail(t){
-  const logBlock = (t.status === 'IN_PROGRESS' && t.session) ? `<h3 style="margin:16px 0 6px;font-size:14px">Log de la sesión <span class="muted">(local)</span></h3><div id="tasklog" class="tlog">cargando…</div>` : '';
+  const logBlock = t.status === 'IN_PROGRESS' ?`<div class="btns" style="margin-top:14px"><button class="btn" type="button" id="logbtn">Ver log de la sesión</button></div>` : '';
   const ready = t.ready ? 'sí' : 'no';
   // Estado de ejecución: el visor solo sabe lo que dejó la sesión vinculada (transcripción), no si hay un proceso activo.
   const agoTxt = s => { const m = Math.round((Date.now() / 1000 - s) / 60); return m < 1 ? 'hace menos de 1 min' : m < 60 ? 'hace ' + m + ' min' : 'hace ' + Math.round(m / 60) + ' h'; };
