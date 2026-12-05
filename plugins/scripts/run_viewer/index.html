@@ -98,6 +98,14 @@ body{margin:0;background:#FFFFFF;color:var(--ink);font-family:Inter,system-ui,sa
 .info{border:1px solid var(--line);background:var(--soft);border-radius:8px;padding:10px 12px;margin:12px 0;font-size:13px}
 .info.warn{border-color:#F3C1C1;background:#FFF5F5}
 .evbar label{display:inline-flex;gap:6px;align-items:center;cursor:pointer}
+#ses-dlg{width:min(680px,92vw);border:1px solid var(--line);border-radius:12px;padding:18px}
+#ses-dlg h3{margin:0 0 6px}
+#ses-list{display:flex;flex-direction:column;gap:6px;max-height:50vh;overflow:auto;margin:10px 0}
+button.ses{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;border:1px solid var(--line);border-radius:8px;background:#fff;padding:8px 10px;cursor:pointer;font:inherit;font-size:13px}
+button.ses:hover{background:var(--hover)}
+button.ses.on{border-color:var(--accent);background:var(--soft)}
+button.ses small{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ink2);overflow:hidden;text-overflow:ellipsis;max-width:100%}
+button.ses span{color:var(--ink2)}
 </style>
 </head>
 <body>
@@ -145,6 +153,16 @@ body{margin:0;background:#FFFFFF;color:var(--ink);font-family:Inter,system-ui,sa
   <div class="btns"><button class="btn pri" id="ask-btn" type="button">Preguntar</button></div>
   <div id="ask-out" style="white-space:pre-wrap;font-size:14px;margin-top:12px"></div>
 </aside>
+<dialog id="ses-dlg">
+  <h3>Vincular sesión a <span id="ses-task"></span></h3>
+  <p class="muted" style="margin:0">Elige la sesión de Claude Code que trabaja esta tarea. El log de la tarea mostrará esa sesión.</p>
+  <div id="ses-list"></div>
+  <p class="bad" id="ses-err" style="margin:0 0 8px"></p>
+  <div style="display:flex;gap:10px;justify-content:flex-end">
+    <button class="btn" type="button" id="ses-cancel">Cancelar</button>
+    <button class="btn pri" type="button" id="ses-ok" disabled>Vincular</button>
+  </div>
+</dialog>
 <dialog id="act-dlg">
   <form method="dialog">
     <h3 id="act-title" style="margin:0 0 6px"></h3>
@@ -323,7 +341,10 @@ function renderMain(){
   document.querySelectorAll('[data-play]').forEach(b => { const go = e => { e.stopPropagation(); e.preventDefault(); const [k, id, c] = b.dataset.play.split('|'); openAct(k, id, c); };
     b.onclick = go; b.onkeydown = e => { if(e.key === 'Enter' || e.key === ' ') go(e); }; });
   $('act-ok').onclick = sendAct;
+  $('ses-ok').onclick = sendAttach;
+  $('ses-cancel').onclick = () => $('ses-dlg').close();
   $('act-cancel').onclick = () => $('act-dlg').close();
+  document.querySelectorAll('[data-attach]').forEach(b => b.onclick = () => openSessions(b.dataset.attach));
   document.querySelectorAll('[data-alerts]').forEach(b => b.onclick = () => {
     S.onlyAlerts = true; delete S.collapsed.e; localStorage.setItem('runviewer.collapsed', JSON.stringify(S.collapsed));
     renderMain(); document.getElementById('e-h')?.scrollIntoView({behavior: 'smooth', block: 'start'});
@@ -341,6 +362,39 @@ function renderMain(){
     try { await navigator.clipboard.writeText(cmd); } catch(e) { /* sin portapapeles: el comando queda visible abajo */ }
     $('lastcmd').textContent = cmd;
   });
+}
+
+// Vincular sesión desde el visor: la persona elige una sesión local reciente y confirma; el servidor ejecuta attach-session con esa sesión.
+let sesTask = null, sesPick = null;
+async function openSessions(tid){
+  sesTask = tid; sesPick = null;
+  $('ses-task').textContent = tid;
+  $('ses-err').textContent = ''; $('ses-ok').disabled = true;
+  $('ses-list').innerHTML = '<p class="muted">Buscando sesiones…</p>';
+  $('ses-dlg').showModal();
+  try {
+    const list = await (await fetch('/api/sessions', {cache: 'no-store'})).json();
+    if (list.error) { $('ses-list').innerHTML = `<p class="bad">${esc(list.error)}</p>`; return; }
+    $('ses-list').innerHTML = list.map(s => `<button class="ses" type="button" data-sid="${esc(s.session)}">` +
+      `<strong>${esc(s.session.slice(0, 8))}…</strong> <span class="muted">${esc(new Date(s.modified * 1000).toLocaleString())}</span>` +
+      `<small>${esc(s.cwd || 'sin carpeta')}</small><span>${esc(s.preview || '(sin mensaje de usuario)')}</span></button>`).join('') || '<p class="muted">No hay sesiones locales recientes.</p>';
+    document.querySelectorAll('[data-sid]').forEach(b => b.onclick = () => {
+      sesPick = b.dataset.sid;
+      document.querySelectorAll('.ses').forEach(x => x.classList.toggle('on', x === b));
+      $('ses-ok').disabled = false;
+    });
+  } catch(e) { $('ses-list').innerHTML = `<p class="bad">${esc(e.message)}</p>`; }
+}
+async function sendAttach(){
+  if(!sesTask || !sesPick || !S.key) return;
+  $('ses-err').textContent = ''; $('ses-ok').disabled = true;
+  try {
+    const r = await fetch('/api/action/' + S.key, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({action:'attach', task: sesTask, session: sesPick})});
+    const data = await r.json();
+    if(!r.ok || !data.ok){ $('ses-err').textContent = data.error || ('HTTP ' + r.status); $('ses-ok').disabled = false; return; }
+    $('ses-dlg').close();
+    await loadRuns();
+  } catch(e){ $('ses-err').textContent = e.message; $('ses-ok').disabled = false; }
 }
 
 function panel(id, title, summary, body, cls){
@@ -476,7 +530,8 @@ function renderDetail(t){
     act('Enviar a revisión', 'review', running, 'Solo tareas IN_PROGRESS') +
     act('Completar', 'complete', running, 'Solo tareas IN_PROGRESS') +
     act('Cancelar', 'cancel', running, 'Solo tareas IN_PROGRESS') +
-    `<button class="btn" data-copy="${esc(t.attach_cmd || 'python workflow.py attach-session --run-id ' + S.detail.run_id + ' --task ' + t.id)}">Vincular sesión (copiar comando)</button>`;
+    (running ? `<button class="btn pri" type="button" data-attach="${esc(t.id)}">Vincular sesión…</button>` : '') +
+    `<button class="btn" data-copy="${esc(t.attach_cmd || 'python workflow.py attach-session --run-id ' + S.detail.run_id + ' --task ' + t.id)}">Copiar comando de vinculación</button>`;
   return `
     <p style="margin:0 0 6px;font-weight:600">${esc(t.skill)}</p>
     <p class="muted">Gate de cierre ${esc(t.gate)} · dependencias: ${esc(t.depends_on.join(', ') || 'ninguna')} · gates requeridos: ${esc(t.requires_gates.join(', ') || 'ninguno')}</p>

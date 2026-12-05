@@ -253,6 +253,26 @@ class TestCancelar(unittest.TestCase):
         self.assertIn('update', ok['output']); self.assertIn('--to BLOCKED --reason sin acceso', ok['output'])
 
 
+class TestVincularSesionDesdeVisor(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.ws = pathlib.Path(self._tmp.name)
+        _make_workspace(self.ws)
+        self.repo = _fake_repo(self.ws)
+        self.item = next(i for i in server.scan(self.ws) if i['run_id'] == 'r1')
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def test_valida_tarea_y_sesion_y_usa_attach_session(self):
+        sid = '0a1b2c3d-4e5f-6789-abcd-ef0123456789'
+        self.assertFalse(server.run_action(self.ws, self.item, {'action': 'attach', 'task': 'T02', 'session': 'nope'}, self.repo)['ok'])
+        self.assertFalse(server.run_action(self.ws, self.item, {'action': 'attach', 'task': 'x', 'session': sid}, self.repo)['ok'])
+        ok = server.run_action(self.ws, self.item, {'action': 'attach', 'task': 'T02', 'session': sid}, self.repo)
+        self.assertTrue(ok['ok'], ok)
+        self.assertIn('attach-session', ok['output']); self.assertIn('--task T02', ok['output'])
+
+
 class TestActividadDeSesion(unittest.TestCase):
     def test_actividad_solo_para_in_progress_con_transcripcion(self):
         self.assertIsNone(server._session_activity('PENDING', '0a1b2c3d-4e5f-6789-abcd-ef0123456789'))

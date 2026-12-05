@@ -31,7 +31,7 @@ ACTION_LOCK = threading.Lock()  # una acción de escritura a la vez
 LOCAL_ADDRS = ('127.0.0.1', '::1')
 # Acciones de escritura (botones play): solo llaman a workflow.py con argumentos validados. Sin shell.
 ACTION_TIMEOUT_S = 120
-ACTION_CMDS = {'start': 'start', 'review': 'review', 'complete': 'complete', 'approve-gate': 'approve-gate', 'cancel': 'update'}
+ACTION_CMDS = {'start': 'start', 'review': 'review', 'complete': 'complete', 'approve-gate': 'approve-gate', 'cancel': 'update', 'attach': 'attach-session'}
 TASK_RE = re.compile(r'^T\d{1,3}$')
 GATE_RE = re.compile(r'^G\d{1,3}$')
 ACTOR_RE = re.compile(r'^(human|team|process):[\w.@-]{1,64}$')
@@ -130,6 +130,28 @@ def session_file(sid):
     """Transcripción local de Claude Code de una sesión (~/.claude/projects/*/<sid>.jsonl); None si no existe."""
     if not sid or not SESSION_RE.match(sid): return None
     return next(pathlib.Path.home().joinpath('.claude', 'projects').glob('*/%s.jsonl' % sid), None)
+
+
+def recent_sessions(limit=15):
+    """Sesiones de Claude Code más recientes (transcripciones locales) para elegir cuál vincular a una tarea."""
+    files = sorted(pathlib.Path.home().joinpath('.claude', 'projects').glob('*/*.jsonl'), key=lambda p: p.stat().st_mtime, reverse=True)[:limit]
+    out = []
+    for f in files:
+        if not SESSION_RE.match(f.stem): continue
+        cwd, preview = '', ''
+        try:
+            with f.open('r', encoding='utf-8', errors='replace') as fh:
+                for i, line in enumerate(fh):
+                    if i > 60 or (cwd and preview): break
+                    try: e = json.loads(line)
+                    except ValueError: continue
+                    cwd = cwd or e.get('cwd') or ''
+                    if not preview and e.get('type') == 'user':
+                        txt = _blocks((e.get('message') or {}).get('content'))
+                        preview = next((v for k, v in txt if k == 'text' and v), '')[:90]
+        except OSError: continue
+        out.append({'session': f.stem, 'cwd': cwd, 'modified': int(f.stat().st_mtime), 'preview': preview})
+    return out
 
 
 def _session_activity(status, sid):
@@ -298,7 +320,13 @@ def run_action(ws, item, body, repo=None, timeout=ACTION_TIMEOUT_S):
     if action not in ACTION_CMDS: return {'ok': False, 'error': 'acción no soportada'}
     task = str(body.get('task') or ''); gate = str(body.get('gate') or '')
     actor = str(body.get('actor') or ''); evidence = str(body.get('evidence') or '').strip()
+    sid = str(body.get('session') or '').strip()
     args = ['--workspace', str(ws), '--run-id', item['run_id']]
+    if action == 'attach':
+        # La sesión la elige una persona en el visor; attach-session la valida y exige tarea IN_PROGRESS.
+        if not TASK_RE.match(task): return {'ok': False, 'error': 'id de tarea no válido'}
+        if not SESSION_RE.match(sid): return {'ok': False, 'error': 'id de sesión no válido'}
+        args += ['--task', task]
     if action in ('start', 'complete'):
         if not TASK_RE.match(task): return {'ok': False, 'error': 'id de tarea no válido'}
         args += ['--task', task]
@@ -326,6 +354,7 @@ def run_action(ws, item, body, repo=None, timeout=ACTION_TIMEOUT_S):
     try:
         # Sin la sesión del visor: una tarea iniciada desde la web no debe enlazarse a la sesión que arrancó el visor.
         env = {k: v for k, v in os.environ.items() if k != 'CLAUDE_CODE_SESSION_ID'}
+        if action == 'attach': env['CLAUDE_CODE_SESSION_ID'] = sid  # attach-session toma la sesión elegida, no la del visor
         proc = subprocess.run(cmd, capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=timeout, env=env)
     except subprocess.TimeoutExpired:
         return {'ok': False, 'error': 'la acción superó %d s' % timeout}
@@ -383,6 +412,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if path == '/api/kb/graph':
             data, code = kb.graph(self.workspace, parse_qs(urlsplit(self.path).query).get('path', [''])[0])
             return self._json(data, code)
+        if path == '/api/sessions':
+            if self.client_address[0] not in LOCAL_ADDRS: return self._json({'error': 'solo se atiende desde localhost'}, 403)
+            return self._json(recent_sessions())
         if path == '/api/tasklog':
             if self.client_address[0] not in LOCAL_ADDRS: return self._json({'error': 'solo se atiende desde localhost'}, 403)
             q = parse_qs(urlsplit(self.path).query)
