@@ -185,11 +185,17 @@ class TestRunViewer(unittest.TestCase):
         self.assertTrue(ok['ok']); self.assertIn('--task T03', ok['output'])
         self.assertFalse(server.run_action(self.ws, item, {'action': 'start', 'task': 'T1; rm'}, repo)['ok'])
         self.assertFalse(server.run_action(self.ws, item, {'action': 'complete', 'task': 'T03'}, repo)['ok'])
-        self.assertFalse(server.run_action(self.ws, item, {'action': 'approve-gate', 'gate': 'G2', 'actor': 'team:x', 'evidence': 'MR-1'}, repo)['ok'])
+        from unittest import mock
+        with mock.patch.object(server, 'os_actor', return_value=None):
+            sin = server.run_action(self.ws, item, {'action': 'approve-gate', 'gate': 'G2', 'actor': 'human:ana', 'evidence': 'MR-9'}, repo)
+            self.assertTrue(sin['ok']); self.assertIn('--actor human:ana', sin['output'])
+            self.assertFalse(server.run_action(self.ws, item, {'action': 'approve-gate', 'gate': 'G2', 'actor': 'team:x', 'evidence': 'MR-9'}, repo)['ok'])
+        appr_team = server.run_action(self.ws, item, {'action': 'approve-gate', 'gate': 'G2', 'actor': 'team:x', 'evidence': 'MR-1'}, repo)
+        self.assertTrue(appr_team['ok']); self.assertIn('--actor ' + server.os_actor(), appr_team['output'])  # el actor del cliente se ignora
         self.assertFalse(server.run_action(self.ws, item, {'action': 'approve-gate', 'gate': 'G2', 'actor': 'human:ana', 'evidence': ''}, repo)['ok'])
         self.assertFalse(server.run_action(self.ws, item, {'action': 'borrar'}, repo)['ok'])
         appr = server.run_action(self.ws, item, {'action': 'approve-gate', 'gate': 'G2', 'actor': 'human:ana', 'evidence': 'MR-7'}, repo)
-        self.assertTrue(appr['ok']); self.assertIn('--gate G2 --actor human:ana --evidence MR-7', appr['output'])
+        self.assertTrue(appr['ok']); self.assertIn('--gate G2 --actor ' + server.os_actor() + ' --evidence MR-7', appr['output'])
         fail = server.run_action(self.ws, item, {'action': 'start', 'task': 'T02', 'actor': 'FAILACTION'}, repo)
         self.assertFalse(fail['ok'])
 
@@ -206,7 +212,7 @@ class TestRunViewer(unittest.TestCase):
                 data = json.loads(e.read()); e.close(); return e.code, data
         try:
             self.assertEqual(post('/api/action/demo-plugin/r1', {'action': 'start', 'task': 'T03'})[0], 200)
-            self.assertEqual(post('/api/action/demo-plugin/r1', {'action': 'approve-gate', 'gate': 'G2', 'actor': 'team:x', 'evidence': 'x'})[0], 422)
+            self.assertEqual(post('/api/action/demo-plugin/r1', {'action': 'approve-gate', 'gate': 'G2', 'evidence': ''})[0], 422)
             self.assertEqual(post('/api/action/no/existe', {'action': 'start', 'task': 'T01'})[0], 404)
         finally:
             srv.shutdown(); srv.server_close()

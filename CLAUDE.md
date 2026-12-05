@@ -22,11 +22,11 @@ Marketplace de plugins para Claude Code y Codex. Cada plugin vive en `plugins/<n
 2. **Runs (STD-RUN-001).** `plugins/scripts/run_core.py` es el núcleo común del ciclo de un run. Cada orquestador tiene un `scripts/workflow.py` que declara un `SPEC` (tareas, gates, escenarios) y llama a `run_core.main(SPEC)`. El estado va en `.iap_kbm/<plugin>/runs/<run-id>/` (`run.yaml`, `plan.yaml`, `ledger.yaml`, `gates.yaml`, `events.jsonl`, `tasks/`, `gates/`). Los entregables no van al run: van a las rutas de `assets/pathmap.json` del plugin.
 3. **Estándar de documentos (STD-OKF-001).** El maestro es `plugins/STD-OKF-001-v*.md`; cada plugin tiene una copia. Un cambio empieza en el maestro, sigue con análisis de impacto y aprobación humana, y solo después se propaga. Las reglas completas están en `plugins/AGENTS.md`, que `plugins/CLAUDE.md` importa: léelas antes de tocar un plugin.
 4. **Versionado.** SemVer por plugin y por skill, en el mismo cambio que los modifica, con entrada en `CHANGELOG.md` del plugin. Los plugins en `0.y.z` suben MINOR en los cambios incompatibles.
-5. **Visor de runs.** `plugins/scripts/run_viewer/` (`server.py` e `index.html`) lee en solo lectura los runs de todos los plugins: STD-RUN-001 y los formatos anteriores (familias A, B y D) mediante `run_core.LEGACY`.
+5. **Visor de runs.** `plugins/scripts/run_viewer/` (`server.py` e `index.html`) lee los runs de todos los plugins: STD-RUN-001 y los formatos anteriores (familias A, B y D) mediante `run_core.LEGACY`. Por defecto solo lee; las acciones de escritura (`start`, `complete`, `approve-gate`) requieren confirmación explícita en el panel y solo se aceptan desde localhost. `approve-gate` usa como actor `human:<usuario del SO>` (inferido en el servidor, no lo envía el cliente).
 
 ## Levantar el run viewer (cuando el usuario lo pida)
 
 - Si el usuario no indica el workspace, pregunta la ruta: la carpeta que contiene `.iap_kbm/`.
 - Antes de arrancar, comprueba si ya hay un visor en el puerto 8765 para no iniciar una segunda copia.
 - Arranca en segundo plano: `python plugins/scripts/run_viewer/server.py --workspace <ruta> --port 8765`. Indica al usuario la URL `http://127.0.0.1:8765`.
-- Es de solo lectura: no modifica ningún run. Para detenerlo, para la tarea en segundo plano.
+- Las preguntas (`/api/ask`) son de solo lectura. Las acciones (`/api/action`) solo se ejecutan tras la confirmación del usuario en el panel. Para detenerlo, para la tarea en segundo plano.

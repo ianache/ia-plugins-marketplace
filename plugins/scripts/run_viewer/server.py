@@ -8,15 +8,18 @@ Las acciones se ejecutan con el `workflow.py` de cada plugin. Requiere PyYAML.
 
 Uso: python server.py --workspace <ruta> [--host 127.0.0.1] [--port 8765]
 """
-import argparse, datetime, hashlib, http.server, json, pathlib, re, subprocess, sys, threading
-from urllib.parse import unquote
+import argparse, datetime, getpass, hashlib, http.server, json, pathlib, re, subprocess, sys, threading
+from urllib.parse import parse_qs, unquote, urlsplit
 
 import yaml
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))  # plugins/scripts/run_core.py (fuente común)
 import run_core  # noqa: E402
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import kb  # noqa: E402
 
 PAGE = pathlib.Path(__file__).resolve().parent / 'index.html'
+KB_PAGE = pathlib.Path(__file__).resolve().parent / 'kb.html'
 GATE_OK = ('APPROVED', 'OMITTED')
 # Preguntas al CLI de Claude: solo lectura. Sin shell, sin escritura y sin red.
 ASK_TOOLS = ['Read', 'Grep', 'Glob']
@@ -66,6 +69,43 @@ def _legacy_kind(rd):
     if (rd / 'execution-plan.json').is_file() and (rd / 'task-ledger.json').is_file(): return 'family-a'
     if (rd / 'execution-plan.json').is_file() and (rd / 'run-manifest.json').is_file(): return 'family-d'
     return None
+
+
+def _kb_rel(rel, run_dir, ws):
+    """Ruta relativa al workspace si la referencia es un .md visible dentro del workspace (abrible en /kb); si no, None."""
+    rel = str(rel or '').replace('\\', '/')
+    if not rel.lower().endswith('.md') or '\x00' in rel: return None
+    root = pathlib.Path(ws).resolve()
+    for base in (pathlib.Path(run_dir), pathlib.Path(ws)):
+        c = base / rel
+        if c.is_file():
+            try: out = c.resolve().relative_to(root)
+            except (ValueError, OSError): return None
+            return None if not _visible_parts(out.parts) else out.as_posix()
+    return None
+
+
+def _visible_parts(parts):
+    """Las rutas ocultas solo son accesibles en `.iap_kbm/` (estado de los runs), y solo en lectura."""
+    return bool(parts) and not any(p in ('', '.', '..') for p in parts) and all(not p.startswith('.') or (i == 0 and p == '.iap_kbm') for i, p in enumerate(parts))
+
+
+def _decision(d, rd, ws):
+    """La decisión humana con la ruta de su evidencia y el enlace al visor (si lo tiene)."""
+    if not isinstance(d, dict): return d
+    ev = d.get('evidence')
+    p = str((ev.get('path') if isinstance(ev, dict) else ev) or '')
+    return {**d, 'evidence_path': p or None, 'evidence_kb': _kb_rel(p, rd, ws) if p else None}
+
+
+def _proposal(pr, rd, ws):
+    """La propuesta del gate con sus evidencias como {path, kb}."""
+    if not isinstance(pr, dict): return pr
+    refs = []
+    for r in pr.get('evidence_refs') or []:
+        p = str((r.get('path') if isinstance(r, dict) else r) or '')
+        refs.append({'path': p, 'kb': _kb_rel(p, rd, ws)})
+    return {**pr, 'refs': refs}
 
 
 def _verify(ref, run_dir, ws):
@@ -119,14 +159,14 @@ def load_run(run_dir, ws, plugin):
                       'requires_gates': t.get('requires_gates') or [], 'status': status_of[t['id']],
                       'ready': _ready({'status': status_of[t['id']], **t}, tasks_by_id, gates_by_id),
                       'updated_at': st.get('updated_at'), 'at_risk': st.get('at_risk'), 'evidence': ev,
-                      'outputs': [_verify({'path': o.get('path')}, rd, ws) | {'type': o.get('type')} for o in (t.get('outputs') or []) if isinstance(o, dict)]})
+                      'outputs': [_verify({'path': o.get('path')}, rd, ws) | {'type': o.get('type'), 'kb': _kb_rel(o.get('path'), rd, ws)} for o in (t.get('outputs') or []) if isinstance(o, dict)]})
 
     gates = []
     for g in plan_gates:
         gs = reg.get(g['id']) or {}
         gates.append({'id': g['id'], 'title': g.get('title', g['id']), 'status': gate_status[g['id']], 'after': g.get('after') or [],
-                      'requires': g.get('requires') or [], 'proposal': gs.get('proposal'), 'decision': gs.get('decision'),
-                      'artifacts': [_verify(a, rd, ws) for a in (gs.get('artifacts') or []) if isinstance(a, dict) and a.get('path')],
+                      'requires': g.get('requires') or [], 'proposal': _proposal(gs.get('proposal'), rd, ws), 'decision': _decision(gs.get('decision'), rd, ws),
+                      'artifacts': [_verify(a, rd, ws) | {'kb': _kb_rel(a.get('path'), rd, ws)} for a in (gs.get('artifacts') or []) if isinstance(a, dict) and a.get('path')],
                       'at_risk': gs.get('at_risk'), 'omitted': gs.get('omitted')})
 
     timeline = []
@@ -176,6 +216,15 @@ def find_workflow(plugin, repo):
     return found[0] if found else None
 
 
+def os_actor():
+    """Actor humano inferido de la sesión del SO donde corre el visor (`human:<usuario>`), o None si no se puede inferir.
+    Es declaración local, no autenticación."""
+    try: name = getpass.getuser()
+    except Exception: return None
+    name = re.sub(r'[^\w.@-]', '_', name or '')[:64]
+    return 'human:' + name if name else None
+
+
 def run_action(ws, item, body, repo=None, timeout=ACTION_TIMEOUT_S):
     """Ejecuta start / complete / approve-gate con workflow.py. Devuelve {ok, output|error}. Valida antes de lanzar."""
     repo = pathlib.Path(repo or pathlib.Path(__file__).resolve().parents[3])
@@ -189,8 +238,9 @@ def run_action(ws, item, body, repo=None, timeout=ACTION_TIMEOUT_S):
         args += ['--task', task]
     if action == 'approve-gate':
         if not GATE_RE.match(gate): return {'ok': False, 'error': 'id de gate no válido'}
-        if not ACTOR_RE.match(actor) or not actor.startswith('human:'): return {'ok': False, 'error': 'aprobar un gate requiere actor human:<id>'}
         if not evidence or len(evidence) > 300: return {'ok': False, 'error': 'aprobar un gate requiere una referencia de evidencia (máx. 300 caracteres)'}
+        actor = os_actor() or actor  # se infiere del SO; el actor del cliente solo si no se puede inferir
+        if not actor or not ACTOR_RE.match(actor) or not actor.startswith('human:'): return {'ok': False, 'error': 'no se puede inferir el actor: indica human:<id>'}
         args += ['--gate', gate, '--actor', actor, '--evidence', evidence]
     elif actor:
         if not ACTOR_RE.match(actor): return {'ok': False, 'error': 'actor no válido'}
@@ -249,6 +299,16 @@ class Handler(http.server.BaseHTTPRequestHandler):
         path = unquote(self.path.split('?', 1)[0])
         if path in ('/', '/index.html'):
             return self._send(200, PAGE.read_bytes(), 'text/html; charset=utf-8')
+        if path == '/kb':
+            return self._send(200, KB_PAGE.read_bytes(), 'text/html; charset=utf-8')
+        if path == '/api/kb':
+            return self._json(kb.list_docs(self.workspace))
+        if path == '/api/kb/file':
+            data, code = kb.read_doc(self.workspace, parse_qs(urlsplit(self.path).query).get('path', [''])[0])
+            return self._json(data, code)
+        if path == '/api/whoami':
+            who = os_actor()
+            return self._json({'actor': who, 'inferred': who is not None, 'source': 'sesión del sistema operativo'})
         if path == '/api/runs':
             return self._json([{k: v for k, v in r.items() if k != 'dir'} for r in scan(self.workspace)])
         if path.startswith('/api/runs/'):

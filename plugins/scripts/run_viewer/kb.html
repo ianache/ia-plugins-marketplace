@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Base de conocimientos</title>
+<style>
+:root{--accent:#8B0000;--ink:#111111;--ink2:#374151;--line:#E5E7EB;--soft:#F9FAFB;--hover:#F3F4F6}
+*{box-sizing:border-box}
+body{margin:0;background:#FFFFFF;color:var(--ink);font-family:Inter,system-ui,sans-serif;font-size:15px;line-height:1.6}
+header.top{position:sticky;top:0;z-index:2;display:flex;gap:14px;align-items:center;padding:12px 20px;border-bottom:1px solid var(--line);background:#FFFFFF}
+.brand{font-weight:700}
+.brand .mark{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--accent);margin-right:8px}
+a.back{margin-left:auto;font-size:13px;color:var(--ink2);text-decoration:none;border:1px solid #D1D5DB;border-radius:8px;padding:6px 10px}
+input.search{flex:0 1 320px;border:1px solid #D1D5DB;border-radius:8px;padding:7px 10px;font:inherit;font-size:14px}
+.layout{display:grid;grid-template-columns:300px 1fr;min-height:calc(100vh - 56px)}
+aside.docs{border-right:1px solid var(--line);padding:12px 0;overflow:auto;max-height:calc(100vh - 56px);position:sticky;top:56px;align-self:start}
+.grp{font-family:'JetBrains Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink2);padding:12px 16px 4px}
+button.doc{display:block;width:100%;text-align:left;background:none;border:0;padding:7px 16px;cursor:pointer;font:inherit;font-size:14px;color:var(--ink)}
+button.doc:hover{background:var(--hover)}
+button.doc.on{background:var(--soft);box-shadow:inset 3px 0 0 var(--accent)}
+button.doc small{display:block;color:var(--ink2);font-size:11px;font-family:'JetBrains Mono',monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+main{padding:24px 36px 60px;min-width:0}
+.crumb{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--ink2);margin-bottom:6px;word-break:break-all}
+h1.doc-title{font-size:26px;margin:0 0 14px}
+.muted{color:var(--ink2);font-size:13px}
+.bad{color:#7F0000;font-weight:600}
+.fm{border:1px solid var(--line);border-radius:10px;margin:0 0 24px;background:var(--soft)}
+.fm summary{cursor:pointer;padding:8px 12px;font-size:13px;color:var(--ink2);font-family:'JetBrains Mono',monospace}
+.fm table{width:100%;border-collapse:collapse;font-size:13px}
+.fm td{padding:6px 12px;border-top:1px solid var(--line);vertical-align:top}
+.fm td:first-child{width:200px;color:var(--ink2);font-family:'JetBrains Mono',monospace;font-size:12px}
+.md h1,.md h2,.md h3,.md h4{line-height:1.25;margin:1.4em 0 .5em}
+.md h1{font-size:22px}.md h2{font-size:19px;border-bottom:1px solid var(--line);padding-bottom:4px}.md h3{font-size:16px}
+.md p,.md ul,.md ol,.md blockquote,.md table,.md pre{margin:.7em 0}
+.md blockquote{border-left:3px solid var(--line);margin-left:0;padding:2px 14px;color:var(--ink2)}
+.md code{font-family:'JetBrains Mono',monospace;font-size:13px;background:var(--hover);padding:1px 5px;border-radius:4px}
+.md pre{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:12px;overflow:auto}
+.md pre code{background:none;padding:0}
+.md table{border-collapse:collapse;font-size:14px;display:block;overflow:auto}
+.md th,.md td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+.md th{background:var(--soft)}
+.md a{color:var(--accent)}
+.md hr{border:0;border-top:1px solid var(--line);margin:24px 0}
+.err{border:1px solid #F3C1C1;background:#FFF5F5;border-radius:8px;padding:10px 12px;margin-bottom:16px}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="mark"></span>Base de conocimientos</div>
+  <input id="q" class="search" type="search" placeholder="Buscar documento o ruta">
+  <a class="back" href="/">← Panel de runs</a>
+</header>
+<div class="layout">
+  <aside class="docs" id="list"></aside>
+  <main>
+    <div id="err"></div>
+    <div class="crumb" id="crumb"></div>
+    <h1 class="doc-title" id="title">Selecciona un documento</h1>
+    <details class="fm" id="fm" hidden><summary>Frontmatter</summary><table id="fm-table"></table></details>
+    <article class="md" id="body"></article>
+  </main>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const S = {docs: [], cur: null, q: ''};
+
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+
+// Markdown mínimo sin dependencias: títulos, listas, código, tablas, citas, negrita, cursiva, enlaces y código en línea.
+function inline(s){
+  const codes = [];
+  let t = esc(s).replace(/`([^`]+)`/g, (_, c) => { codes.push(c); return '\u0000' + (codes.length - 1) + '\u0000'; });
+  t = t.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, text, url) => {
+    if (/^(https?:|mailto:)/i.test(url)) return `<a href="${url}" target="_blank" rel="noopener noreferrer">${text}</a>`;
+    if (/^[a-z][a-z0-9+.-]*:/i.test(url) || url.startsWith('//') || url.startsWith('#')) return text;
+    return `<a href="#" data-kb="${url}">${text}</a>`;
+  });
+  t = t.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/\*([^*\n]+)\*/g, '<em>$1</em>');
+  return t.replace(/\u0000(\d+)\u0000/g, (_, n) => `<code>${codes[n]}</code>`);
+}
+
+function md(src){
+  const L = src.replace(/\r\n?/g, '\n').split('\n');
+  const isSep = l => /^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)*\|?\s*$/.test(l);
+  const cells = l => l.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map(c => c.trim());
+  const isTableStart = i => L[i].includes('|') && i + 1 < L.length && isSep(L[i + 1]);
+  const isBlockStart = i => /^(#{1,6}\s|\s*```|\s*>|\s*[-*+]\s+|\s*\d+[.)]\s+|\s*([-*_])\s*(\2\s*){2,}$)/.test(L[i]) || isTableStart(i);
+  let h = '', i = 0;
+  while (i < L.length) {
+    const line = L[i];
+    if (/^\s*```/.test(line)) {
+      const code = []; i++;
+      while (i < L.length && !/^\s*```/.test(L[i])) code.push(L[i++]);
+      i++;
+      h += `<pre><code>${esc(code.join('\n'))}</code></pre>`; continue;
+    }
+    const hm = /^(#{1,6})\s+(.*)$/.exec(line);
+    if (hm) { const n = hm[1].length; h += `<h${n}>${inline(hm[2].replace(/\s+#+\s*$/, ''))}</h${n}>`; i++; continue; }
+    if (/^\s*([-*_])\s*(\1\s*){2,}$/.test(line)) { h += '<hr>'; i++; continue; }
+    if (/^\s*>/.test(line)) {
+      const q = [];
+      while (i < L.length && /^\s*>/.test(L[i])) q.push(L[i++].replace(/^\s*>\s?/, ''));
+      h += `<blockquote>${md(q.join('\n'))}</blockquote>`; continue;
+    }
+    if (isTableStart(i)) {
+      const head = cells(line); i += 2; let rows = '';
+      while (i < L.length && L[i].includes('|') && L[i].trim()) rows += '<tr>' + cells(L[i++]).map(c => `<td>${inline(c)}</td>`).join('') + '</tr>';
+      h += `<table><thead><tr>${head.map(c => `<th>${inline(c)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>`; continue;
+    }
+    if (/^\s*[-*+]\s+/.test(line) || /^\s*\d+[.)]\s+/.test(line)) {
+      const ordered = /^\s*\d+[.)]\s+/.test(line), re = ordered ? /^\s*\d+[.)]\s+/ : /^\s*[-*+]\s+/, tag = ordered ? 'ol' : 'ul';
+      const items = [];
+      while (i < L.length && re.test(L[i])) items.push(`<li>${inline(L[i++].replace(re, ''))}</li>`);
+      h += `<${tag}>${items.join('')}</${tag}>`; continue;
+    }
+    if (!line.trim()) { i++; continue; }
+    const p = [];
+    if (!isBlockStart(i)) { while (i < L.length && L[i].trim() && !isBlockStart(i)) p.push(L[i++]); }
+    else p.push(L[i++]);
+    h += `<p>${inline(p.join(' '))}</p>`;
+  }
+  return h;
+}
+
+function resolveRel(base, url){
+  const out = [];
+  for (const s of (base ? base.split('/') : []).concat(url.split('/'))) {
+    if (s === '' || s === '.') continue;
+    if (s === '..') out.pop(); else out.push(s);
+  }
+  return out.join('/');
+}
+
+function showError(msg){ $('err').innerHTML = msg ? `<div class="err">${esc(msg)}</div>` : ''; }
+
+function renderList(){
+  const q = S.q.toLowerCase();
+  const groups = {};
+  S.docs.filter(d => !q || (d.title + ' ' + d.path).toLowerCase().includes(q)).forEach(d => {
+    const g = d.path.includes('/') ? d.path.split('/')[0] : '(raíz)';
+    (groups[g] = groups[g] || []).push(d);
+  });
+  const html = Object.keys(groups).sort().map(g => `<div class="grp">${esc(g)}</div>` +
+    groups[g].map(d => `<button class="doc ${d.path === S.cur ? 'on' : ''}" data-path="${esc(d.path)}">${esc(d.title)}<small>${esc(d.path)}</small></button>`).join('')).join('');
+  $('list').innerHTML = html || '<p class="muted" style="padding:12px 16px">Sin documentos Markdown.</p>';
+}
+
+async function loadDoc(path){
+  const r = await fetch('/api/kb/file?path=' + encodeURIComponent(path), {cache: 'no-store'});
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) { showError(data.error || ('HTTP ' + r.status)); return; }
+  S.cur = path;
+  history.replaceState(null, '', '/kb?path=' + encodeURIComponent(path));
+  showError(data.frontmatter_error || '');
+  $('crumb').textContent = path;
+  $('title').textContent = data.title;
+  const meta = data.frontmatter || {};
+  const keys = Object.keys(meta);
+  $('fm').hidden = keys.length === 0;
+  $('fm-table').innerHTML = keys.map(k => {
+    const v = meta[k];
+    const txt = Array.isArray(v) ? v.join(', ') : (v !== null && typeof v === 'object' ? JSON.stringify(v) : String(v ?? ''));
+    return `<tr><td>${esc(k)}</td><td>${esc(txt)}</td></tr>`;
+  }).join('');
+  $('body').innerHTML = md(data.body || '');
+  renderList();
+  window.scrollTo(0, 0);
+}
+
+async function loadList(){
+  const r = await fetch('/api/kb', {cache: 'no-store'});
+  S.docs = r.ok ? await r.json() : [];
+  renderList();
+}
+
+$('list').addEventListener('click', e => {
+  const b = e.target.closest('button.doc'); if (b) loadDoc(b.dataset.path);
+});
+$('body').addEventListener('click', e => {
+  const a = e.target.closest('a[data-kb]'); if (!a) return;
+  e.preventDefault();
+  const url = a.dataset.kb.split('#')[0];
+  const base = S.cur && S.cur.includes('/') ? S.cur.slice(0, S.cur.lastIndexOf('/')) : '';
+  loadDoc(resolveRel(base, url));
+});
+$('q').addEventListener('input', e => { S.q = e.target.value; renderList(); });
+
+(async () => {
+  await loadList();
+  const p = new URLSearchParams(location.search).get('path');
+  if (p) await loadDoc(p);
+  else if (S.docs.length) await loadDoc(S.docs[0].path);
+})();
+</script>
+</body>
+</html>

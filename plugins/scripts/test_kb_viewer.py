@@ -1,0 +1,114 @@
+"""Pruebas del visor de base de conocimientos (run_viewer/kb.py) y sus rutas HTTP."""
+import json, pathlib, sys, tempfile, threading, unittest, urllib.error, urllib.parse, urllib.request
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / 'run_viewer'))
+import kb  # noqa: E402
+import server  # noqa: E402
+
+
+def _write(p, text):
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(text, encoding='utf-8')
+
+
+class TestKb(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory(); self.ws = pathlib.Path(self.tmp.name)
+        _write(self.ws / 'design/ideation/r1/opportunity.md',
+               '---\ntitle: Oportunidad A\ntags: [sol, ideation]\nfecha: 2026-12-05\n---\n# Cuerpo\n\nTexto **negrita**.\n')
+        _write(self.ws / 'business/glosario.md', 'Sin frontmatter.\n\n# Glosario\n')
+        _write(self.ws / 'roto.md', '---\ntitle: [sin cerrar\n---\nCuerpo\n')
+        _write(self.ws / 'sin-cierre.md', '---\ntitle: x\nSin cierre\n')
+        _write(self.ws / '.iap_kbm/solution-ideation/runs/r1/oculto.md', '# oculto')
+        _write(self.ws / 'notas.txt', 'no es markdown')
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_frontmatter_se_parsea_a_mapa(self):
+        meta, body, err = kb.split_frontmatter('---\ntitle: T\ntags: [a, b]\n---\n# H\n')
+        self.assertIsNone(err); self.assertEqual(meta['title'], 'T'); self.assertEqual(meta['tags'], ['a', 'b']); self.assertEqual(body, '# H\n')
+
+    def test_sin_frontmatter_y_yaml_roto(self):
+        self.assertEqual(kb.split_frontmatter('# solo')[0], {})
+        meta, body, err = kb.split_frontmatter('---\ntitle: [x\n---\ncuerpo\n')
+        self.assertEqual(meta, {}); self.assertIn('YAML', err); self.assertEqual(body, 'cuerpo\n')
+        self.assertIn('sin cierre', kb.split_frontmatter('---\nx: 1\n')[2])
+
+    def test_listado_solo_md_visibles(self):
+        paths = [d['path'] for d in kb.list_docs(self.ws)]
+        self.assertIn('design/ideation/r1/opportunity.md', paths)
+        self.assertIn('business/glosario.md', paths)
+        self.assertFalse(any('.iap_kbm' in p or p.endswith('.txt') for p in paths))
+        titles = {d['path']: d['title'] for d in kb.list_docs(self.ws)}
+        self.assertEqual(titles['design/ideation/r1/opportunity.md'], 'Oportunidad A')
+        self.assertEqual(titles['business/glosario.md'], 'Glosario')
+
+    def test_lectura_devuelve_frontmatter_y_cuerpo(self):
+        data, code = kb.read_doc(self.ws, 'design/ideation/r1/opportunity.md')
+        self.assertEqual(code, 200); self.assertEqual(data['frontmatter']['fecha'], '2026-12-05')
+        self.assertEqual(data['title'], 'Oportunidad A'); self.assertIn('**negrita**', data['body'])
+
+    def test_rutas_fuera_del_workspace_se_rechazan(self):
+        for rel in ['../secreto.md', 'design/../../secreto.md', '/etc/passwd.md', 'C:/x.md', '.git/config.md', 'design/.oculto.md', 'notas.txt', '', 'a\x00.md']:
+            self.assertIn(kb.read_doc(self.ws, rel)[1], (400, 404), rel)
+
+    def test_archivo_inexistente_404_y_yaml_roto_no_tumba(self):
+        self.assertEqual(kb.read_doc(self.ws, 'no-existe.md')[1], 404)
+        self.assertEqual(kb.read_doc(self.ws, '.iap_kbm/solution-ideation/runs/r1/oculto.md')[1], 200)
+        data, code = kb.read_doc(self.ws, 'roto.md')
+        self.assertEqual(code, 200); self.assertIn('YAML', data['frontmatter_error'])
+
+
+class TestEnlacesAlVisor(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory(); self.ws = pathlib.Path(self.tmp.name)
+        _write(self.ws / 'design/ideation/r1/propuesta.md', '# P\n')
+        _write(self.ws / 'design/ideation/r1/datos.csv', 'a,b\n')
+        self.run = self.ws / '.iap_kbm/solution-ideation/runs/r1'
+        _write(self.run / 'tasks/T01/evidence/nota.md', '# nota\n')
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_md_visible_del_workspace_tiene_enlace(self):
+        self.assertEqual(server._kb_rel('design/ideation/r1/propuesta.md', self.run, self.ws), 'design/ideation/r1/propuesta.md')
+
+    def test_sin_enlace_si_no_es_md_oculto_ni_fuera(self):
+        self.assertIsNone(server._kb_rel('design/ideation/r1/datos.csv', self.run, self.ws))
+        self.assertEqual(server._kb_rel('tasks/T01/evidence/nota.md', self.run, self.ws), '.iap_kbm/solution-ideation/runs/r1/tasks/T01/evidence/nota.md')
+        self.assertIsNone(server._kb_rel('../../../../fuera.md', self.run, self.ws))
+        self.assertIsNone(server._kb_rel('no-existe.md', self.run, self.ws))
+
+    def test_propuesta_marca_referencias(self):
+        pr = server._proposal({'result': 'READY', 'evidence_refs': ['design/ideation/r1/propuesta.md', 'x.csv']}, self.run, self.ws)
+        self.assertEqual(pr['refs'][0], {'path': 'design/ideation/r1/propuesta.md', 'kb': 'design/ideation/r1/propuesta.md'})
+        self.assertIsNone(pr['refs'][1]['kb'])
+
+
+class TestKbHttp(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory(); self.ws = pathlib.Path(self.tmp.name)
+        _write(self.ws / 'doc.md', '---\ntitle: Doc\n---\n# Doc\n')
+        self.srv = server.make_server(self.ws, '127.0.0.1', 0)
+        self.base = 'http://127.0.0.1:%d' % self.srv.server_address[1]
+        threading.Thread(target=self.srv.serve_forever, daemon=True).start()
+
+    def tearDown(self):
+        self.srv.shutdown(); self.srv.server_close(); self.tmp.cleanup()
+
+    def get(self, url):
+        try:
+            with urllib.request.urlopen(self.base + url) as r: return r.status, r.read().decode('utf-8')
+        except urllib.error.HTTPError as exc: return exc.code, exc.read().decode('utf-8')
+
+    def test_rutas_kb(self):
+        self.assertEqual(self.get('/kb')[0], 200)
+        self.assertIn('doc.md', self.get('/api/kb')[1])
+        status, body = self.get('/api/kb/file?path=' + urllib.parse.quote('doc.md'))
+        self.assertEqual(status, 200); self.assertEqual(json.loads(body)['title'], 'Doc')
+        self.assertEqual(self.get('/api/kb/file?path=' + urllib.parse.quote('../x.md'))[0], 400)
+
+
+if __name__ == '__main__':
+    unittest.main()
