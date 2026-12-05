@@ -4,6 +4,12 @@ Versioned with SemVer 2.0.0. Current version is in `.claude-plugin/plugin.json`.
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-05
+
+### Cambiado
+
+- `scripts/run_core.py` (copia de `plugins/scripts/run_core.py`): la sesión de Claude Code que ejecuta una tarea `IN_PROGRESS` se vincula sola en el primer comando del workflow que la trate (`--task`, o `submit-result`) si la tarea aún no tiene sesión. Las acciones del visor no se enlazan.
+
 ## [0.4.0] - 2026-12-05
 
 ### Añadido

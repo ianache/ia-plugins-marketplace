@@ -385,6 +385,16 @@ def cmd_complete(r, a):
     r.pending_evidence = list(a.evidence); _task_checks(r, a.task, 'DONE'); ev = r.ledger['tasks'][a.task]['evidence'] + _stash(r, a.task, a.evidence); r.move(a.task, 'DONE', actor=a.actor, reason=a.reason, evidence=ev, at_risk=None); r.save(); print(a.task, '-> DONE;', len(ev), 'evidencia(s)')
 
 
+def _auto_attach(r, tid):
+    """Enlaza la sesión de Claude Code del entorno a la tarea IN_PROGRESS que aún no tiene sesión (p. ej. iniciada desde el visor).
+    Sin sesión en el entorno, o si la tarea ya tiene una, no hace nada."""
+    sid = _rc_os.environ.get('CLAUDE_CODE_SESSION_ID') or ''
+    if not tid or tid not in r.ledger.get('tasks', {}) or not _okf_re.match(r'^[0-9a-fA-F-]{8,64}$', sid): return
+    t = r.ledger['tasks'][tid]
+    if t.get('status') != 'IN_PROGRESS' or t.get('claude_session'): return
+    t['claude_session'] = sid; r.save(); r.event(task=tid, session_attached=True, auto=True)
+
+
 def cmd_attach(r, a):
     """Vincula la sesión de Claude Code que ejecuta la tarea (sin cambiar su estado). Debe ejecutarse desde esa sesión."""
     r.task(a.task)
@@ -407,7 +417,7 @@ def cmd_submit_result(r, a):
     res = _load(a.result)
     for k in ('task_id', 'execution_id', 'status'):
         if not res.get(k): fail('el resultado no declara ' + k)
-    tid = res['task_id']; r.task(tid)
+    tid = res['task_id']; r.task(tid); _auto_attach(r, tid)
     if res['status'] not in RESULT_STATES: fail('un especialista solo informa ' + '/'.join(RESULT_STATES))
     if r.tstat(tid) != 'IN_PROGRESS' or res['execution_id'] != r.ledger['tasks'][tid]['execution_id']: fail('resultado de una ejecución que no está vigente')
     if res['status'] == 'IN_REVIEW':
@@ -654,4 +664,5 @@ def main(spec, argv=None):
     if a.cmd == 'init': return cmd_init(spec, a)
     if a.cmd == 'migrate-run': return cmd_migrate(spec, a)
     r = Run(a.workspace, a.run_id, spec).open()
+    if a.cmd != 'attach-session' and getattr(a, 'task', None): _auto_attach(r, a.task)
     (extra[a.cmd][1] if a.cmd in extra else COMMANDS[a.cmd])(r, a)

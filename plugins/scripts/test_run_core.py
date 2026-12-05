@@ -1,4 +1,4 @@
-import importlib.util, json, pathlib, subprocess, sys, tempfile, unittest
+import importlib.util, json, os, pathlib, subprocess, sys, tempfile, unittest
 import yaml
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -29,7 +29,8 @@ class Core(unittest.TestCase):
     def tearDown(self): self.t.cleanup()
 
     def cli(self, *a, ok=True):
-        r = subprocess.run([sys.executable, str(self.d / 'workflow.py'), a[0], '--workspace', str(self.ws), '--run-id', 'r1', *map(str, a[1:])], capture_output=True, text=True)
+        env = {k: v for k, v in os.environ.items() if k != 'CLAUDE_CODE_SESSION_ID'}  # las pruebas no enlazan la sesión que las ejecuta
+        r = subprocess.run([sys.executable, str(self.d / 'workflow.py'), a[0], '--workspace', str(self.ws), '--run-id', 'r1', *map(str, a[1:])], capture_output=True, text=True, env=env)
         if ok: self.assertEqual(r.returncode, 0, ' '.join(map(str, a)) + '\n' + r.stdout + r.stderr)
         else: self.assertNotEqual(r.returncode, 0, ' '.join(map(str, a)) + '\n' + r.stdout)
         return r
@@ -86,6 +87,16 @@ class Core(unittest.TestCase):
     def test_check_detects_tampered_evidence(self):
         self.cli('init'); e = self.ev(); self.cli('start', '--task', 'T01'); self.cli('complete', '--task', 'T01', '--evidence', e)
         (self.run / 'tasks/T01/evidence/e.md').write_text('manipulada', encoding='utf-8'); self.assertIn('alterada', self.cli('check', ok=False).stdout)
+
+    def test_auto_attach_en_el_primer_comando_de_la_sesion(self):
+        self.cli('init'); self.cli('start', '--task', 'T01')
+        self.assertIsNone(self.y('ledger.yaml')['tasks']['T01']['claude_session'])        # iniciada sin sesión (p. ej. desde el visor)
+        sid = '0a1b2c3d-4e5f-6789-abcd-ef0123456789'
+        env = dict(os.environ, CLAUDE_CODE_SESSION_ID=sid)
+        r = subprocess.run([sys.executable, str(self.d / 'workflow.py'), 'update', '--workspace', str(self.ws), '--run-id', 'r1', '--task', 'T01', '--to', 'BLOCKED', '--reason', 'x'], capture_output=True, text=True, env=env)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertEqual(self.y('ledger.yaml')['tasks']['T01']['claude_session'], sid)
+        self.assertIn('"auto": true', (self.run / 'events.jsonl').read_text(encoding='utf-8'))
 
     def test_evidence_must_live_in_workspace_and_exist(self):
         self.cli('init'); self.cli('start', '--task', 'T01'); out = self.d / 'fuera.md'; out.write_text('x', encoding='utf-8')
