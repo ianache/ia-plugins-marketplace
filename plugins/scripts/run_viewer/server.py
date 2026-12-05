@@ -8,7 +8,7 @@ Las acciones se ejecutan con el `workflow.py` de cada plugin. Requiere PyYAML.
 
 Uso: python server.py --workspace <ruta> [--host 127.0.0.1] [--port 8765]
 """
-import argparse, datetime, getpass, hashlib, http.server, json, pathlib, re, subprocess, sys, threading
+import argparse, datetime, getpass, hashlib, http.server, json, os, pathlib, re, subprocess, sys, threading
 from urllib.parse import parse_qs, unquote, urlsplit
 
 import yaml
@@ -31,7 +31,7 @@ ACTION_LOCK = threading.Lock()  # una acción de escritura a la vez
 LOCAL_ADDRS = ('127.0.0.1', '::1')
 # Acciones de escritura (botones play): solo llaman a workflow.py con argumentos validados. Sin shell.
 ACTION_TIMEOUT_S = 120
-ACTION_CMDS = {'start': 'start', 'complete': 'complete', 'approve-gate': 'approve-gate'}
+ACTION_CMDS = {'start': 'start', 'complete': 'complete', 'approve-gate': 'approve-gate', 'cancel': 'update'}
 TASK_RE = re.compile(r'^T\d{1,3}$')
 GATE_RE = re.compile(r'^G\d{1,3}$')
 ACTOR_RE = re.compile(r'^(human|team|process):[\w.@-]{1,64}$')
@@ -120,6 +120,54 @@ def _verify(ref, run_dir, ws):
     return dict(ref, path=rel, state=state)
 
 
+SESSION_RE = re.compile(r'^[0-9a-fA-F-]{8,64}$')
+LOG_TAIL_BYTES = 2 * 1024 * 1024  # solo el final de la transcripción
+LOG_MAX_ITEMS = 80
+LOG_CHARS = 500
+
+
+def session_file(sid):
+    """Transcripción local de Claude Code de una sesión (~/.claude/projects/*/<sid>.jsonl); None si no existe."""
+    if not sid or not SESSION_RE.match(sid): return None
+    return next(pathlib.Path.home().joinpath('.claude', 'projects').glob('*/%s.jsonl' % sid), None)
+
+
+def _blocks(content):
+    """Bloques visibles de un mensaje: texto, herramientas y resultados. El razonamiento interno (thinking) se omite."""
+    if isinstance(content, str): return [('text', content)]
+    out = []
+    for b in content if isinstance(content, list) else []:
+        if not isinstance(b, dict): continue
+        kind = b.get('type')
+        if kind == 'text': out.append(('text', b.get('text', '')))
+        elif kind == 'tool_use': out.append(('tool', '%s %s' % (b.get('name', ''), json.dumps(b.get('input', {}), ensure_ascii=False))))
+        elif kind == 'tool_result':
+            c = b.get('content')
+            text = c if isinstance(c, str) else ' '.join(x.get('text', '') for x in c if isinstance(x, dict)) if isinstance(c, list) else ''
+            out.append(('result', text))
+    return out
+
+
+def session_log(sid):
+    """Últimos mensajes de la sesión que ejecuta una tarea. Devuelve (respuesta, código HTTP)."""
+    f = session_file(sid)
+    if f is None: return {'error': 'transcripción de la sesión no encontrada'}, 404
+    size = f.stat().st_size
+    with f.open('rb') as fh:
+        if size > LOG_TAIL_BYTES:
+            fh.seek(size - LOG_TAIL_BYTES); fh.readline()
+        lines = fh.read().decode('utf-8', errors='replace').splitlines()
+    items = []
+    for line in lines:
+        try: d = json.loads(line)
+        except ValueError: continue
+        if d.get('type') not in ('user', 'assistant'): continue
+        for kind, text in _blocks((d.get('message') or {}).get('content')):
+            text = str(text or '').strip()
+            if text: items.append({'at': d.get('timestamp'), 'role': d.get('type'), 'kind': kind, 'text': text[:LOG_CHARS]})
+    return {'session': sid, 'items': items[-LOG_MAX_ITEMS:]}, 200
+
+
 def _ready(task, tasks, gates):
     """READY no se almacena: lo derivan las dependencias DONE y los gates requeridos aprobados (STD-RUN-001 §4)."""
     if task['status'] != 'PENDING': return False
@@ -157,6 +205,7 @@ def load_run(run_dir, ws, plugin):
         ev = [_verify(e, rd, ws) for e in (st.get('evidence') or []) if isinstance(e, dict) and e.get('path')]
         tasks.append({'id': t['id'], 'skill': t.get('skill'), 'gate': t.get('gate'), 'depends_on': t.get('depends_on') or [],
                       'requires_gates': t.get('requires_gates') or [], 'status': status_of[t['id']],
+                      'session': (led_tasks.get(t['id']) or {}).get('claude_session'),
                       'ready': _ready({'status': status_of[t['id']], **t}, tasks_by_id, gates_by_id),
                       'updated_at': st.get('updated_at'), 'at_risk': st.get('at_risk'), 'evidence': ev,
                       'outputs': [_verify({'path': o.get('path')}, rd, ws) | {'type': o.get('type'), 'kb': _kb_rel(o.get('path'), rd, ws)} for o in (t.get('outputs') or []) if isinstance(o, dict)]})
@@ -236,6 +285,12 @@ def run_action(ws, item, body, repo=None, timeout=ACTION_TIMEOUT_S):
     if action in ('start', 'complete'):
         if not TASK_RE.match(task): return {'ok': False, 'error': 'id de tarea no válido'}
         args += ['--task', task]
+    if action == 'cancel':  # cancelar una tarea en curso: pasa a BLOCKED con motivo (puede volver a iniciarse)
+        if not TASK_RE.match(task): return {'ok': False, 'error': 'id de tarea no válido'}
+        reason = str(body.get('reason') or '').strip()
+        if not reason or len(reason) > 300: return {'ok': False, 'error': 'cancelar una tarea requiere un motivo (máx. 300 caracteres)'}
+        actor = os_actor() or actor
+        args += ['--task', task, '--to', 'BLOCKED', '--reason', reason]
     if action == 'approve-gate':
         if not GATE_RE.match(gate): return {'ok': False, 'error': 'id de gate no válido'}
         if not evidence or len(evidence) > 300: return {'ok': False, 'error': 'aprobar un gate requiere una referencia de evidencia (máx. 300 caracteres)'}
@@ -252,7 +307,9 @@ def run_action(ws, item, body, repo=None, timeout=ACTION_TIMEOUT_S):
     if wf is None: return {'ok': False, 'error': 'workflow.py de %s no está en este repositorio' % item['plugin']}
     cmd = [sys.executable, str(wf), ACTION_CMDS[action], *args]
     try:
-        proc = subprocess.run(cmd, capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=timeout)
+        # Sin la sesión del visor: una tarea iniciada desde la web no debe enlazarse a la sesión que arrancó el visor.
+        env = {k: v for k, v in os.environ.items() if k != 'CLAUDE_CODE_SESSION_ID'}
+        proc = subprocess.run(cmd, capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=timeout, env=env)
     except subprocess.TimeoutExpired:
         return {'ok': False, 'error': 'la acción superó %d s' % timeout}
     out = (proc.stdout or '') + (proc.stderr or '')
@@ -306,6 +363,19 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if path == '/api/kb/file':
             data, code = kb.read_doc(self.workspace, parse_qs(urlsplit(self.path).query).get('path', [''])[0])
             return self._json(data, code)
+        if path == '/api/tasklog':
+            if self.client_address[0] not in LOCAL_ADDRS: return self._json({'error': 'solo se atiende desde localhost'}, 403)
+            q = parse_qs(urlsplit(self.path).query)
+            key, tid = (q.get('key') or [''])[0], (q.get('task') or [''])[0]
+            item = next((r for r in scan(self.workspace) if r['key'] == key), None)
+            if item is None: return self._json({'error': 'run no encontrado'}, 404)
+            if not TASK_RE.match(tid): return self._json({'error': 'id de tarea no válido'}, 400)
+            try:
+                task = next((x for x in load_run(item['dir'], self.workspace, item['plugin'])['tasks'] if x['id'] == tid), None)
+            except Exception as exc:
+                return self._json({'error': 'no se pudo leer el run: %s' % exc}, 500)
+            if not task or not task.get('session'): return self._json({'error': 'la tarea no tiene sesión registrada'}, 404)
+            return self._json(*session_log(task['session']))
         if path == '/api/whoami':
             who = os_actor()
             return self._json({'actor': who, 'inferred': who is not None, 'source': 'sesión del sistema operativo'})

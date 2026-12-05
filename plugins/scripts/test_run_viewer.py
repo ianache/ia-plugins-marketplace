@@ -235,5 +235,38 @@ class TestRunViewer(unittest.TestCase):
             srv.shutdown(); srv.server_close()
 
 
+class TestCancelar(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.ws = pathlib.Path(self._tmp.name)
+        _make_workspace(self.ws)
+        self.repo = _fake_repo(self.ws)
+        self.item = next(i for i in server.scan(self.ws) if i['run_id'] == 'r1')
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def test_cancelar_exige_motivo_y_usa_update_a_blocked(self):
+        self.assertFalse(server.run_action(self.ws, self.item, {'action': 'cancel', 'task': 'T02'}, self.repo)['ok'])
+        ok = server.run_action(self.ws, self.item, {'action': 'cancel', 'task': 'T02', 'reason': 'sin acceso'}, self.repo)
+        self.assertTrue(ok['ok'])
+        self.assertIn('update', ok['output']); self.assertIn('--to BLOCKED --reason sin acceso', ok['output'])
+
+
+class TestSesionEnAcciones(unittest.TestCase):
+    def test_el_workflow_no_recibe_la_sesion_del_visor(self):
+        from unittest import mock
+        tmp = tempfile.TemporaryDirectory(); ws = pathlib.Path(tmp.name)
+        try:
+            _make_workspace(ws); repo = _fake_repo(ws)
+            item = next(i for i in server.scan(ws) if i['run_id'] == 'r1')
+            done = mock.Mock(returncode=0, stdout='ok', stderr='')
+            with mock.patch.dict(server.os.environ, {'CLAUDE_CODE_SESSION_ID': 'sesion-del-visor'}),                  mock.patch.object(server.subprocess, 'run', return_value=done) as run:
+                server.run_action(ws, item, {'action': 'start', 'task': 'T02'}, repo)
+            self.assertNotIn('CLAUDE_CODE_SESSION_ID', run.call_args.kwargs['env'])
+        finally:
+            tmp.cleanup()
+
+
 if __name__ == '__main__':
     unittest.main()

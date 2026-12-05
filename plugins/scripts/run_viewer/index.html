@@ -62,6 +62,8 @@ body{margin:0;background:#FFFFFF;color:var(--ink);font-family:Inter,system-ui,sa
 .playb:hover{background:var(--hover)}
 .playb.off{opacity:.35;cursor:not-allowed;background:#F3F4F6}
 .playb.off:hover{background:#F3F4F6}
+.tlog{max-height:320px;overflow:auto;background:#F9FAFB;border:1px solid #E5E7EB;border-radius:8px;padding:8px;font:12px/1.5 'JetBrains Mono',monospace}
+.tl-item{padding:4px 0;border-bottom:1px solid #F3F4F6;white-space:pre-wrap;word-break:break-word}
 .abadge{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:3px 4px 3px 10px;font-size:12px;color:var(--ink);background:#FFFFFF}
 .chip{display:flex;gap:6px;align-items:center;justify-content:flex-start}
 #act-dlg{border:1px solid var(--line);border-radius:12px;padding:20px;width:420px;max-width:92vw;font-family:Inter,system-ui,sans-serif;color:var(--ink)}
@@ -144,7 +146,8 @@ body{margin:0;background:#FFFFFF;color:var(--ink);font-family:Inter,system-ui,sa
     <p class="muted" id="act-desc"></p>
     <p class="muted" id="act-actor-p" style="margin:10px 0 0">Actor: <b id="act-actor-txt">…</b> <span class="muted">(sesión del sistema operativo)</span></p>
     <label id="act-actor-lbl" style="display:none">Actor (human:&lt;id&gt;)<input id="act-actor-in" autocomplete="off" placeholder="human:ana"></label>
-    <label>Referencia de evidencia<input id="act-ev" autocomplete="off" placeholder="MR-42 o URL"></label>
+    <label><span id="act-ev-lbl">Referencia de evidencia</span><input id="act-ev" autocomplete="off" placeholder="MR-42, URL o ruta de un archivo del workspace"></label>
+    <p class="muted" id="act-ev-hint" style="margin:6px 0 0"></p>
     <p class="bad" id="act-err" style="margin:10px 0 0"></p>
     <div class="btns"><button class="btn" id="act-cancel" type="button">Cancelar</button><button class="btn pri" id="act-ok" type="button">Confirmar</button></div>
   </form>
@@ -161,10 +164,13 @@ const EVIDENCE = {
   missing:{cls:'bad', text:'archivo no encontrado'},
   unhashed:{cls:'muted', text:'sin sha256 registrado'}
 };
-const ACTIONS = [['Iniciar','start'],['Enviar a revisión','review'],['Completar','complete']];
+const ACTIONS = [['Iniciar','start'],['Enviar a revisión','review'],['Completar','complete'],['Vincular sesión','attach-session']];
 let collapsed0 = {};
 try { collapsed0 = JSON.parse(localStorage.getItem('runviewer.collapsed') || '{}'); } catch(e) { collapsed0 = {}; }
-const S = {runs:[], key:null, detail:null, task:null, q:'', askQ:'', askKey:null, askA:null, askBusy:false, collapsed:collapsed0};
+const URLP = new URLSearchParams(location.search);  // run y tarea seleccionados sobreviven a la recarga
+const S = {runs:[], key:URLP.get('run'), detail:null, task:URLP.get('task'), q:'', askQ:'', askKey:null, askA:null, askBusy:false, collapsed:collapsed0};
+const CHECK_ICON = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><polyline points="4 12 10 18 20 6"/></svg>';
+const CANCEL_ICON = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>';
 const PLAY = '<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20"/></svg>';
 const CHEV_UP = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 15 12 9 18 15"/></svg>';
 const CHEV_DOWN = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>';
@@ -173,6 +179,14 @@ const $ = id => document.getElementById(id);
 const esc = v => String(v ?? '—').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const badge = (cls, text) => `<span class="badge ${cls}">${esc(text)}</span>`;
 const matches = text => !S.q || String(text).toLowerCase().includes(S.q);
+
+function syncUrl(){
+  const q = new URLSearchParams();
+  if(S.key) q.set('run', S.key);
+  if(S.task) q.set('task', S.task);
+  const s = q.toString();
+  history.replaceState(null, '', s ? '?' + s : location.pathname);
+}
 
 async function getJSON(url){ const r = await fetch(url, {cache:'no-store'}); if(!r.ok) throw new Error(r.status + ' ' + url); return r.json(); }
 
@@ -221,6 +235,16 @@ function renderEmpty(){
   $('main').innerHTML = '<div class="empty">No hay runs en <code>.iap_kbm/&lt;plugin&gt;/runs/</code> de este workspace.</div>';
 }
 
+function rowPlay(t){
+  const off = '<span class="playb off" aria-disabled="true" title="Solo tareas PENDING con dependencias y gates cumplidos (READY)">' + PLAY + '</span>';
+  if(t.status === 'IN_PROGRESS'){
+    return `<span class="playb" role="button" tabindex="0" title="Completar ${esc(t.id)}" data-play="task|${esc(t.id)}|complete">${CHECK_ICON}</span>` +
+           `<span class="playb" role="button" tabindex="0" title="Cancelar ${esc(t.id)}" data-play="task|${esc(t.id)}|cancel">${CANCEL_ICON}</span>`;
+  }
+  if(t.status === 'PENDING' && t.ready) return `<span class="playb" role="button" tabindex="0" title="Iniciar ${esc(t.id)}" data-play="task|${esc(t.id)}|start">${PLAY}</span>`;
+  return off;
+}
+
 function actionBadges(d){
   const items = [
     ...d.tasks.filter(t => t.status === 'PENDING' && t.ready).map(t => ({kind:'task', id:t.id, cmd:'start', label:'Task: ' + t.id, verbo:'Iniciar'})),
@@ -240,7 +264,7 @@ function renderMain(){
     <button class="row ${cur && t.id === cur.id ? 'on' : ''}" data-task="${esc(t.id)}">
       <span class="id">${esc(t.id)}</span>
       <span>${esc(t.skill)}<small>gate ${esc(t.gate)} · depende de: ${esc(depsOf(t))}</small></span>
-      <span class="chip">${badge(TASK_BADGE[t.status] || 's-pend', t.status)}${(t.status === 'PENDING' && t.ready) ? `<span class="playb" role="button" tabindex="0" title="Iniciar ${esc(t.id)}" data-play="task|${esc(t.id)}|start">${PLAY}</span>` : `<span class="playb off" aria-disabled="true" title="Solo tareas PENDING con dependencias y gates cumplidos (READY)">${PLAY}</span>`}</span>
+      <span class="chip">${badge(TASK_BADGE[t.status] || 's-pend', t.status)}${rowPlay(t)}</span>
     </button>`).join('') || '<p class="muted">Ninguna tarea coincide con la búsqueda.</p>';
   const gates = d.gates.filter(g => matches(g.id) || matches(g.title));
   const curG = d.gates.find(g => g.id === S.gate) || d.gates[0];
@@ -286,6 +310,8 @@ function renderMain(){
 
   document.querySelectorAll('[data-task]').forEach(b => b.onclick = () => { S.task = b.dataset.task; renderMain(); });
   document.querySelectorAll('[data-gate]').forEach(b => b.onclick = () => { S.gate = b.dataset.gate; renderMain(); });
+  syncUrl();
+  loadTaskLog();
   document.querySelectorAll('[data-play]').forEach(b => { const go = e => { e.stopPropagation(); e.preventDefault(); const [k, id, c] = b.dataset.play.split('|'); openAct(k, id, c); };
     b.onclick = go; b.onkeydown = e => { if(e.key === 'Enter' || e.key === ' ') go(e); }; });
   $('act-ok').onclick = sendAct;
@@ -329,14 +355,32 @@ function gateDetail(g){
     <h3 style="margin:14px 0 6px;font-size:14px">Artefactos</h3>${arts}`;
 }
 
+async function loadTaskLog(){
+  const el = $('tasklog'); if(!el || !S.detail) return;
+  const cur = S.detail.tasks.find(t => t.id === S.task) || S.detail.tasks[0];
+  if(!cur) return;
+  try {
+    const r = await fetch('/api/tasklog?key=' + encodeURIComponent(S.key) + '&task=' + encodeURIComponent(cur.id), {cache: 'no-store'});
+    const d = await r.json();
+    if(!r.ok){ el.textContent = d.error || ('HTTP ' + r.status); return; }
+    el.innerHTML = d.items.map(i => `<div class="tl-item"><b>${esc(i.role)} · ${esc(i.kind)}</b> ${esc(i.text)}</div>`).join('') || 'Sin mensajes todavía.';
+  } catch(e){ el.textContent = 'no se pudo leer el log'; }
+}
+
 let act = null;
 async function openAct(kind, id, cmd){
   act = {kind, id, cmd};
-  const verbo = cmd === 'approve-gate' ? 'Aprobar gate ' : cmd === 'start' ? 'Iniciar tarea ' : 'Completar tarea ';
+  const verbo = cmd === 'approve-gate' ? 'Aprobar gate ' : cmd === 'start' ? 'Iniciar tarea ' : cmd === 'cancel' ? 'Cancelar tarea ' : 'Completar tarea ';
   $('act-title').textContent = verbo + id;
-  $('act-desc').textContent = cmd === 'approve-gate' ? 'Decisión humana: queda registrada en gates.yaml con este actor.' : 'Cambio de estado en el run; el visor solo llama a workflow.py.';
-  $('act-ev').value = ''; $('act-err').textContent = '';
+  $('act-desc').textContent = cmd === 'approve-gate' ? 'Decisión humana: queda registrada en gates.yaml con este actor.' : cmd === 'cancel' ? 'La tarea pasa a BLOCKED con este motivo y puede volver a iniciarse.' : 'Cambio de estado en el run; el visor solo llama a workflow.py.';
+  // Evidencia por defecto: la que cita la propuesta del gate (archivo del run). El usuario la puede cambiar.
+  const gobj = cmd === 'approve-gate' && S.detail ? S.detail.gates.find(x => x.id === id) : null;
+  const def = gobj && gobj.proposal && gobj.proposal.refs && gobj.proposal.refs[0] ? gobj.proposal.refs[0].path : '';
+  $('act-ev').value = def; $('act-err').textContent = '';
+  $('act-ev-hint').textContent = def ? 'Prellenada con la evidencia que cita la propuesta de este gate.' : 'Indica un archivo del workspace, una URL o un ID (MR-12).';
   $('act-ev').required = cmd !== 'start';
+  $('act-ev-lbl').textContent = cmd === 'cancel' ? 'Motivo de cancelación' : 'Referencia de evidencia';
+  if(cmd === 'cancel') $('act-ev-hint').textContent = 'El motivo queda registrado en el ledger de la tarea.';
   $('act-actor-in').value = ''; $('act-actor-in').required = false;
   let who = {actor: null, inferred: false};
   try { who = await (await fetch('/api/whoami')).json(); } catch(e) {}
@@ -351,6 +395,7 @@ async function openAct(kind, id, cmd){
 async function sendAct(){
   if(!act || !S.key) return;
   const body = {action: act.cmd, evidence: $('act-ev').value.trim()};
+  if(act.cmd === 'cancel'){ body.reason = body.evidence; delete body.evidence; }
   if($('act-actor-lbl').style.display !== 'none') body.actor = $('act-actor-in').value.trim();
   if(act.kind === 'gate') body.gate = act.id; else body.task = act.id;
   $('act-err').textContent = ''; $('act-ok').disabled = true;
@@ -396,6 +441,7 @@ async function askQuestion(){
 }
 
 function renderDetail(t){
+  const logBlock = (t.status === 'IN_PROGRESS' && t.session) ? `<h3 style="margin:16px 0 6px;font-size:14px">Log de la sesión <span class="muted">(local)</span></h3><div id="tasklog" class="tlog">cargando…</div>` : '';
   const ready = t.ready ? 'sí' : 'no';
   const risk = t.at_risk ? `<p class="bad" style="margin:8px 0 0">En riesgo: ${esc(t.at_risk.reason || t.at_risk)}</p>` : '';
   const outs = t.outputs.map(o => `<div class="ev">${esc(o.type)} · ${docLink(o.path, o.kb)}<br><span class="${(EVIDENCE[o.state] || EVIDENCE.unhashed).cls}">${esc((EVIDENCE[o.state] || EVIDENCE.unhashed).text)}</span></div>`).join('') || '<p class="muted">Sin salidas declaradas.</p>';
@@ -404,6 +450,7 @@ function renderDetail(t){
     <p style="margin:0 0 6px;font-weight:600">${esc(t.skill)}</p>
     <p class="muted">Gate de cierre ${esc(t.gate)} · dependencias: ${esc(t.depends_on.join(', ') || 'ninguna')} · gates requeridos: ${esc(t.requires_gates.join(', ') || 'ninguno')}</p>
     <p class="muted" style="margin-top:8px">Estado: ${badge(TASK_BADGE[t.status] || 's-pend', t.status)} · READY (derivado): ${ready}</p>
+    ${logBlock}
     ${risk}
     <h3 style="margin:16px 0 6px;font-size:14px">Salidas</h3>${outs}
     <h3 style="margin:16px 0 6px;font-size:14px">Acciones</h3><div class="btns">${actions}</div><div class="cmd" id="lastcmd">Copia el comando y ejecútalo en la CLI: el panel no escribe en el run.</div>`;

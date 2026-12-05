@@ -86,6 +86,44 @@ class TestEnlacesAlVisor(unittest.TestCase):
         self.assertIsNone(pr['refs'][1]['kb'])
 
 
+class TestRegistroDeSesion(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory(); self.home = pathlib.Path(self.tmp.name)
+        self.sid = 'abcdef12-3456-7890-abcd-ef1234567890'
+        proj = self.home / '.claude' / 'projects' / 'demo'
+        proj.mkdir(parents=True)
+        lines = [
+            {'type': 'user', 'timestamp': 't1', 'message': {'role': 'user', 'content': 'Ejecuta T02'}},
+            {'type': 'assistant', 'timestamp': 't2', 'message': {'role': 'assistant', 'content': [
+                {'type': 'thinking', 'thinking': 'secreto interno'}, {'type': 'text', 'text': 'Voy a leer el skill.'},
+                {'type': 'tool_use', 'name': 'Read', 'input': {'file_path': 'a.md'}}]}},
+            {'type': 'user', 'timestamp': 't3', 'message': {'role': 'user', 'content': [
+                {'type': 'tool_result', 'content': [{'type': 'text', 'text': 'contenido del archivo'}]}]}},
+            {'type': 'system', 'message': {'content': 'ruido'}},
+        ]
+        (proj / (self.sid + '.jsonl')).write_text(chr(10).join(json.dumps(x) for x in lines), encoding='utf-8')
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_log_muestra_texto_y_herramientas_sin_razonamiento(self):
+        from unittest import mock
+        with mock.patch.object(pathlib.Path, 'home', return_value=self.home):
+            data, code = server.session_log(self.sid)
+        self.assertEqual(code, 200)
+        kinds = [(i['role'], i['kind']) for i in data['items']]
+        self.assertEqual(kinds, [('user', 'text'), ('assistant', 'text'), ('assistant', 'tool'), ('user', 'result')])
+        self.assertFalse(any('secreto interno' in i['text'] for i in data['items']))
+        self.assertIn('contenido del archivo', data['items'][-1]['text'])
+
+    def test_sesion_invalida_o_inexistente(self):
+        from unittest import mock
+        with mock.patch.object(pathlib.Path, 'home', return_value=self.home):
+            self.assertEqual(server.session_log('no-existe-0000')[1], 404)
+            self.assertEqual(server.session_log('../../etc')[1], 404)
+            self.assertIsNone(server.session_file('x/../y'))
+
+
 class TestKbHttp(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory(); self.ws = pathlib.Path(self.tmp.name)
