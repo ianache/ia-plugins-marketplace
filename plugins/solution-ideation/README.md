@@ -11,7 +11,7 @@ G0 Scope → G1 Opportunity Scout → G2 Problem Framing → G3 Divergent Ideati
 ## Rutas
 - Operativos: `.iap_kbm/solution-ideation/runs/<run-id>/`.
 - Conceptos y propuestas OKF: `design/ideation/<run-id>/`.
-- Entrega a Requirements Engineering: `SOL` en draft + `handoff.json`; Requirements produce RCP/BR/US posteriormente.
+- Entrega a Requirements Engineering: `SOL` en draft + `handoff.yaml`; Requirements produce RCP/BR/US posteriormente.
 
 ## Política OKF
 `STD-OKF-001-v0.4.0-stable.md` se distribuye como estándar aprobado. Los documentos de ideación usan `SOL` (Solution Proposal, tipo aprobado en v0.4.0-stable con `ideation_stage`); una sola sigla para todas las etapas. No se crea ninguna otra sigla sin governance. Un documento de ideación solo debe usar `type: SOL` cuando represente efectivamente una propuesta de solución; las notas de brainstorming permanecen como evidencia operativa. Templates con placeholders son inválidos para publicación.

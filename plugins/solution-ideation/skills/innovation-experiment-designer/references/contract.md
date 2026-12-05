@@ -1,6 +1,6 @@
 # Contrato — innovation-experiment-designer
 
-**Gate:** G5. **Output:** `experiment-plan.md`. **Schema operativo:** `gate-evidence.json`.
+**Gate:** G5. **Output:** `experiment-plan.md`. **Schema operativo:** `gate-evidence.yaml`.
 
 ## Input
 - initiative_id, scenario, objective, target_users, constraints, evidence_refs, preceding_gate_refs.
@@ -8,7 +8,7 @@
 
 ## Output
 - `experiment-plan.md` con `type: SOL` cuando exista propuesta conceptual; mantener investigación cruda/brainstorming en `.iap_kbm/solution-ideation/runs/<run-id>/`.
-- `gate-evidence.json`: skill, gate, outcome, evidence_paths, issues, reviewer, approved (inicialmente false).
+- `gate-evidence.yaml`: skill, gate, outcome, evidence_paths, issues, reviewer, gate_status (inicialmente PENDING; lo fija approve-gate).
 - Referencias de trazabilidad: oportunidad → problema → ideas → concepto → hipótesis → decisión → handoff.
 
 ## Regla de encadenamiento

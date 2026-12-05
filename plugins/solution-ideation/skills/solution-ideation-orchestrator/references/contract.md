@@ -10,9 +10,9 @@
 | 6 | innovation-requirements-handoff | G6 | requirements-engineering |
 
 ## Gate control
-Outcome técnico READY/CONDITIONAL/NOT_READY; `approved=false` por defecto. Dependientes no avanzan sin aprobación humana de gates requeridos. Registros locales no autentican aprobadores.
+Outcome técnico READY/CONDITIONAL/NOT_READY se propone con `propose-gate --result`; `gate_status` por defecto PENDING. Solo `approve-gate --actor human:<id> --evidence <ref>` pasa un gate a APPROVED en `gates.yaml`; los dependientes no avanzan sin gates requeridos APPROVED. Registros locales no autentican aprobadores.
 
 ## Handoff interoperable
-`handoff.json` debe incluir: `initiative_id`, `scenario`, `selected_concept_id`, `sol_path`, `evidence_refs`, `hypotheses`, `experiment_results` (vacío si no ejecutados), `open_questions`, `constraints`, `stakeholders`, `success_metrics`, `rejected_alternatives`, `human_decision`, `requested_next_skill: af-requirements-orchestrator`.
+`handoff.yaml` debe incluir: `initiative_id`, `scenario`, `selected_concept_id`, `sol_path`, `evidence_refs`, `hypotheses`, `experiment_results` (vacío si no ejecutados), `open_questions`, `constraints`, `stakeholders`, `success_metrics`, `rejected_alternatives`, `human_decision`, `requested_next_skill: af-requirements-orchestrator`.
 
 `af-evidence-context-designer` debe evaluar fuentes y producir su propio RCP; `af-business-rules-modeler` y `af-user-story-designer` son posteriores. La transferencia no afirma que Requirements haya aceptado el handoff.
