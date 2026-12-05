@@ -124,6 +124,37 @@ class TestRegistroDeSesion(unittest.TestCase):
             self.assertIsNone(server.session_file('x/../y'))
 
 
+class TestGrafo(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory(); self.ws = pathlib.Path(self.tmp.name)
+        _write(self.ws / 'design/a.md', '---\nid: SOL-A\ntitle: Documento A con un título muy largo\nstatus: draft\nversion: 0.2.0\nsources:\n  - resource: design/b.md\n  - resource: design/falta.md\n---\n# A\n')
+        _write(self.ws / 'design/b.md', '---\nid: SOL-B\ntitle: B\nstate: approved\nversion: 1.0.0\nsources:\n  - resource: design/c.md\n---\n# B\n')
+        _write(self.ws / 'design/c.md', '---\nid: SOL-C\ntitle: C\n---\n# C\n')
+        _write(self.ws / 'design/d.md', '---\nid: SOL-D\ntitle: D\nsources:\n  - SOL-A\n---\n# D\n')
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_fuentes_y_usos_por_nivel(self):
+        g, code = kb.graph(self.ws, 'design/a.md')
+        self.assertEqual(code, 200)
+        niveles = {n['path']: n['level'] for n in g['nodes']}
+        self.assertEqual(niveles, {'design/a.md': 0, 'design/b.md': -1, 'design/c.md': -2, 'design/falta.md': -1, 'design/d.md': 1})
+        a = next(n for n in g['nodes'] if n['path'] == 'design/b.md')
+        self.assertEqual((a['id'], a['state'], a['version'], a['exists']), ('SOL-B', 'approved', '1.0.0', True))
+        self.assertFalse(next(n for n in g['nodes'] if n['path'] == 'design/falta.md')['exists'])
+        self.assertIn({'from': 'design/a.md', 'to': 'design/d.md'}, g['edges'])
+        self.assertIn({'from': 'design/b.md', 'to': 'design/a.md'}, g['edges'])
+
+    def test_estado_usa_status_si_no_hay_state(self):
+        g, _ = kb.graph(self.ws, 'design/a.md')
+        self.assertEqual(next(n for n in g['nodes'] if n['path'] == 'design/a.md')['state'], 'draft')
+
+    def test_documento_no_encontrado_y_ruta_no_visible(self):
+        self.assertEqual(kb.graph(self.ws, 'design/nada.md')[1], 404)
+        self.assertEqual(kb.graph(self.ws, '../secreto.md')[1], 404)
+
+
 class TestKbHttp(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory(); self.ws = pathlib.Path(self.tmp.name)

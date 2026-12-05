@@ -3,7 +3,7 @@
 Lista los `.md` bajo el workspace (sin carpetas ocultas como `.iap_kbm`) y devuelve el frontmatter como mapa
 y el cuerpo sin frontmatter. Toda ruta se valida contra el workspace antes de leer.
 """
-import os, pathlib, re
+import os, pathlib, posixpath, re
 from pathlib import PurePosixPath
 
 import yaml
@@ -94,3 +94,77 @@ def read_doc(ws, rel):
     meta, body, err = split_frontmatter(text)
     return {'path': rel, 'title': str(meta.get('title') or _first_heading(body) or target.stem),
             'frontmatter': meta, 'frontmatter_error': err, 'body': body}, 200
+
+
+GRAPH_DEPTH = 3
+GRAPH_MAX_NODES = 200
+
+
+def _ref(entry):
+    """Referencia de una entrada de `sources`: texto, o mapa con `resource`, `path`, `ref` o `id`."""
+    if isinstance(entry, dict):
+        entry = next((entry[k] for k in ('resource', 'path', 'ref', 'id') if entry.get(k)), '')
+    return str(entry or '').strip().replace(chr(92), '/')
+
+
+def _index(ws):
+    """Documentos visibles con los campos del mapa: {path: {id, title, state, version, sources}}."""
+    root = pathlib.Path(ws).resolve()
+    out = {}
+    for d in list_docs(ws):
+        try: text = root.joinpath(*d['path'].split('/')).read_text(encoding='utf-8', errors='replace')
+        except OSError: continue
+        meta, _, _ = split_frontmatter(text)
+        srcs = meta.get('sources') or []
+        if not isinstance(srcs, list): srcs = [srcs]
+        out[d['path']] = {'id': str(meta.get('id') or ''), 'title': d['title'],
+                          'state': str(meta.get('state') or meta.get('status') or ''),
+                          'version': str(meta.get('version') or ''),
+                          'sources': [r for r in (_ref(e) for e in srcs) if r]}
+    return out
+
+
+def _resolve(ref, doc, index, by_id):
+    """Ruta del documento al que apunta `ref` (relativa al workspace, relativa al documento o id), o None."""
+    for c in (posixpath.normpath(ref), posixpath.normpath(posixpath.join(posixpath.dirname(doc), ref))):
+        if c in index: return c
+    return by_id.get(ref)
+
+
+def graph(ws, rel):
+    """Dependencias de un documento. `level` < 0: fuentes (de dónde viene), > 0: documentos que lo usan como fuente."""
+    index = _index(ws)
+    rel = str(rel or '').replace(chr(92), '/')
+    if rel not in index: return {'error': 'documento no encontrado'}, 404
+    by_id = {n['id']: p for p, n in index.items() if n['id']}
+    src = {p: [_resolve(r, p, index, by_id) or 'ref:' + r for r in n['sources']] for p, n in index.items()}
+    dst = {}
+    for p, targets in src.items():
+        for t in targets: dst.setdefault(t, []).append(p)
+
+    def node(key):
+        if key.startswith('ref:') or key not in index:
+            r = key[4:]
+            return {'key': key, 'path': r, 'id': '', 'title': r, 'state': '', 'version': '', 'exists': False}
+        n = index[key]
+        return {'key': key, 'path': key, 'exists': True, 'id': n['id'], 'title': n['title'],
+                'state': n['state'], 'version': n['version']}
+
+    level, nodes, edges, truncated = {rel: 0}, {rel: node(rel)}, set(), False
+    for sign, adj in ((-1, src), (1, dst)):
+        frontier = [rel]
+        for depth in range(1, GRAPH_DEPTH + 1):
+            nxt = []
+            for cur in frontier:
+                for nb in adj.get(cur, []):
+                    edges.add((nb, cur) if sign < 0 else (cur, nb))
+                    if nb in level: continue
+                    if len(level) >= GRAPH_MAX_NODES:
+                        truncated = True; continue
+                    level[nb] = sign * depth
+                    nodes[nb] = node(nb)
+                    if not nb.startswith('ref:'): nxt.append(nb)
+            frontier = nxt
+    return {'center': rel, 'depth': GRAPH_DEPTH, 'truncated': truncated,
+            'nodes': [dict(nodes[k], level=level[k]) for k in level],
+            'edges': [{'from': a, 'to': b} for a, b in sorted(edges)]}, 200

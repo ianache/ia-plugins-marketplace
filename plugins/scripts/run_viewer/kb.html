@@ -11,7 +11,7 @@ body{margin:0;background:#FFFFFF;color:var(--ink);font-family:Inter,system-ui,sa
 header.top{position:sticky;top:0;z-index:2;display:flex;gap:14px;align-items:center;padding:12px 20px;border-bottom:1px solid var(--line);background:#FFFFFF}
 .brand{font-weight:700}
 .brand .mark{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--accent);margin-right:8px}
-a.back{margin-left:auto;font-size:13px;color:var(--ink2);text-decoration:none;border:1px solid #D1D5DB;border-radius:8px;padding:6px 10px}
+a.back{margin-left:0;font-size:13px;color:var(--ink2);text-decoration:none;border:1px solid #D1D5DB;border-radius:8px;padding:6px 10px}
 input.search{flex:0 1 320px;border:1px solid #D1D5DB;border-radius:8px;padding:7px 10px;font:inherit;font-size:14px}
 .layout{display:grid;grid-template-columns:300px 1fr;min-height:calc(100vh - 56px)}
 aside.docs{border-right:1px solid var(--line);padding:12px 0;overflow:auto;max-height:calc(100vh - 56px);position:sticky;top:56px;align-self:start}
@@ -43,14 +43,39 @@ h1.doc-title{font-size:26px;margin:0 0 14px}
 .md a{color:var(--accent)}
 .md hr{border:0;border-top:1px solid var(--line);margin:24px 0}
 .err{border:1px solid #F3C1C1;background:#FFF5F5;border-radius:8px;padding:10px 12px;margin-bottom:16px}
+button.mapbtn,button.mapclose{margin-left:auto;font:inherit;font-size:13px;color:var(--ink2);background:#fff;border:1px solid #D1D5DB;border-radius:8px;padding:6px 10px;cursor:pointer}
+button.mapbtn:hover,button.mapclose:hover{background:var(--hover)}
+.mapov{position:fixed;inset:57px 0 0 0;background:#fff;z-index:5;overflow:auto;padding:18px 24px 40px}
+.mapov[hidden]{display:none}
+.mapbar{display:flex;gap:14px;align-items:center;margin-bottom:14px;flex-wrap:wrap}
+.mapcols{display:flex;gap:28px;align-items:flex-start;overflow-x:auto;padding-bottom:12px}
+.mcol{display:flex;flex-direction:column;gap:10px;flex:0 0 auto}
+.mlbl{font-family:'JetBrains Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink2)}
+.mbox{width:210px;border:1px solid #D1D5DB;border-radius:10px;padding:8px 10px;background:#fff}
+.mbox[data-path]{cursor:pointer}
+.mbox[data-path]:hover{background:var(--hover)}
+.mbox.cur{border-color:var(--accent);background:var(--soft);box-shadow:inset 3px 0 0 var(--accent)}
+.mbox.ghost{border-style:dashed;color:var(--ink2)}
+.mid{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--accent);overflow:hidden;white-space:nowrap}
+.mt{font-weight:600;font-size:14px;line-height:1.3;margin:2px 0}
+.mm{font-size:12px;color:var(--ink2)}
 </style>
 </head>
 <body>
 <header class="top">
   <div class="brand"><span class="mark"></span>Base de conocimientos</div>
   <input id="q" class="search" type="search" placeholder="Buscar documento o ruta">
+  <button class="mapbtn" id="mapbtn" type="button">Mapa de dependencias</button>
   <a class="back" href="/">← Panel de runs</a>
 </header>
+<div class="mapov" id="map" hidden>
+  <div class="mapbar">
+    <strong>Dependencias de <span id="map-doc"></span></strong>
+    <span class="muted" id="map-note"></span>
+    <button class="mapclose" id="map-close" type="button">Cerrar</button>
+  </div>
+  <div class="mapcols" id="map-cols"></div>
+</div>
 <div class="layout">
   <aside class="docs" id="list"></aside>
   <main>
@@ -155,13 +180,18 @@ async function loadDoc(path){
   showError(data.frontmatter_error || '');
   $('crumb').textContent = path;
   $('title').textContent = data.title;
+  const fmtMeta = v => {
+    if (v === null || v === undefined) return '';
+    if (Array.isArray(v)) return v.map(fmtMeta).join(', ');
+    if (typeof v === 'object') return Object.entries(v).map(([k, x]) => `${k}: ${fmtMeta(x)}`).join(' · ');
+    return String(v);
+  };
   const meta = data.frontmatter || {};
   const keys = Object.keys(meta);
   $('fm').hidden = keys.length === 0;
   $('fm-table').innerHTML = keys.map(k => {
     const v = meta[k];
-    const txt = Array.isArray(v) ? v.join(', ') : (v !== null && typeof v === 'object' ? JSON.stringify(v) : String(v ?? ''));
-    return `<tr><td>${esc(k)}</td><td>${esc(txt)}</td></tr>`;
+    return `<tr><td>${esc(k)}</td><td>${esc(fmtMeta(v))}</td></tr>`;
   }).join('');
   $('body').innerHTML = md(data.body || '');
   renderList();
@@ -183,6 +213,42 @@ $('body').addEventListener('click', e => {
   const url = a.dataset.kb.split('#')[0];
   const base = S.cur && S.cur.includes('/') ? S.cur.slice(0, S.cur.lastIndexOf('/')) : '';
   loadDoc(resolveRel(base, url));
+});
+// Mapa de dependencias: columnas por nivel. Izquierda: fuentes (de dónde viene); derecha: documentos que lo usan.
+const short = t => t.length > 20 ? t.slice(0, 20) + '...' : t;
+function mapBox(n){
+  const cls = 'mbox' + (n.key === S.cur ? ' cur' : '') + (n.exists ? '' : ' ghost');
+  return `<div class="${cls}"${n.exists ? ` data-path="${esc(n.path)}"` : ''} title="${esc(n.title)}">` +
+    `<div class="mid">${esc(n.id || '—')}</div>` +
+    `<div class="mt">${esc(short(n.title))}</div>` +
+    `<div class="mm">${esc(n.state || '—')} · ${esc(n.version || '—')}</div>` +
+    (n.exists ? '' : '<div class="mm">no visible en la base de conocimientos</div>') + '</div>';
+}
+function renderMap(g){
+  let html = '';
+  for (let L = -g.depth; L <= g.depth; L++) {
+    const ns = g.nodes.filter(n => n.level === L).sort((a, b) => a.title.localeCompare(b.title));
+    if (!ns.length && L !== 0) continue;
+    const label = L === 0 ? 'Documento' : (L < 0 ? 'Fuente nivel ' + -L : 'Usado por nivel ' + L);
+    html += `<div class="mcol"><div class="mlbl">${esc(label)}</div>${ns.map(mapBox).join('')}</div>`;
+  }
+  return html;
+}
+async function openMap(){
+  if (!S.cur) return;
+  const r = await fetch('/api/kb/graph?path=' + encodeURIComponent(S.cur), {cache: 'no-store'});
+  const g = await r.json().catch(() => ({}));
+  if (!r.ok) { showError(g.error || ('HTTP ' + r.status)); return; }
+  $('map-doc').textContent = g.center;
+  $('map-note').textContent = g.truncated ? 'Mapa recortado por límite de nodos.' : '';
+  $('map-cols').innerHTML = g.nodes.length > 1 ? renderMap(g) : '<p class="muted">Este documento no tiene fuentes ni lo usan otros documentos.</p>';
+  $('map').hidden = false;
+}
+$('mapbtn').addEventListener('click', openMap);
+$('map-close').addEventListener('click', () => { $('map').hidden = true; });
+$('map-cols').addEventListener('click', e => {
+  const b = e.target.closest('.mbox[data-path]'); if (!b) return;
+  $('map').hidden = true; loadDoc(b.dataset.path);
 });
 $('q').addEventListener('input', e => { S.q = e.target.value; renderList(); });
 

@@ -187,6 +187,13 @@ def _read(rd, ws):
     return run, plan, led, gates, kind
 
 
+def attach_cmd(ws, plugin, run_id, task):
+    """Comando para vincular la sesión de Claude Code que ejecuta la tarea (`attach-session`); None si el plugin no está en este repo."""
+    wf = find_workflow(plugin, pathlib.Path(__file__).resolve().parents[3])
+    if wf is None: return None
+    return 'python "%s" attach-session --workspace "%s" --run-id %s --task %s' % (wf.as_posix(), pathlib.Path(ws).as_posix(), run_id, task)
+
+
 def load_run(run_dir, ws, plugin):
     """Modelo completo de un run para el panel. Tolera ficheros ausentes (run antiguo o incompleto)."""
     rd = pathlib.Path(run_dir)
@@ -206,6 +213,7 @@ def load_run(run_dir, ws, plugin):
         tasks.append({'id': t['id'], 'skill': t.get('skill'), 'gate': t.get('gate'), 'depends_on': t.get('depends_on') or [],
                       'requires_gates': t.get('requires_gates') or [], 'status': status_of[t['id']],
                       'session': (led_tasks.get(t['id']) or {}).get('claude_session'),
+                      'attach_cmd': attach_cmd(ws, plugin, rd.name, t['id']),
                       'ready': _ready({'status': status_of[t['id']], **t}, tasks_by_id, gates_by_id),
                       'updated_at': st.get('updated_at'), 'at_risk': st.get('at_risk'), 'evidence': ev,
                       'outputs': [_verify({'path': o.get('path')}, rd, ws) | {'type': o.get('type'), 'kb': _kb_rel(o.get('path'), rd, ws)} for o in (t.get('outputs') or []) if isinstance(o, dict)]})
@@ -362,6 +370,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
             return self._json(kb.list_docs(self.workspace))
         if path == '/api/kb/file':
             data, code = kb.read_doc(self.workspace, parse_qs(urlsplit(self.path).query).get('path', [''])[0])
+            return self._json(data, code)
+        if path == '/api/kb/graph':
+            data, code = kb.graph(self.workspace, parse_qs(urlsplit(self.path).query).get('path', [''])[0])
             return self._json(data, code)
         if path == '/api/tasklog':
             if self.client_address[0] not in LOCAL_ADDRS: return self._json({'error': 'solo se atiende desde localhost'}, 403)

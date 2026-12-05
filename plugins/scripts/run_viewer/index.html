@@ -445,7 +445,7 @@ function renderDetail(t){
   const ready = t.ready ? 'sí' : 'no';
   const risk = t.at_risk ? `<p class="bad" style="margin:8px 0 0">En riesgo: ${esc(t.at_risk.reason || t.at_risk)}</p>` : '';
   const outs = t.outputs.map(o => `<div class="ev">${esc(o.type)} · ${docLink(o.path, o.kb)}<br><span class="${(EVIDENCE[o.state] || EVIDENCE.unhashed).cls}">${esc((EVIDENCE[o.state] || EVIDENCE.unhashed).text)}</span></div>`).join('') || '<p class="muted">Sin salidas declaradas.</p>';
-  const actions = ACTIONS.map(([label, cmd], i) => `<button class="btn ${i === ACTIONS.length - 1 ? 'pri' : ''}" data-copy="python workflow.py ${cmd} --run-id ${esc(S.detail.run_id)} --task ${esc(t.id)}">${esc(label)}</button>`).join('');
+  const actions = ACTIONS.map(([label, cmd], i) => `<button class="btn ${i === ACTIONS.length - 1 ? 'pri' : ''}" data-copy="${esc(cmd === 'attach-session' && t.attach_cmd ? t.attach_cmd : 'python workflow.py ' + cmd + ' --run-id ' + S.detail.run_id + ' --task ' + t.id)}">${esc(label)}</button>`).join('');
   return `
     <p style="margin:0 0 6px;font-weight:600">${esc(t.skill)}</p>
     <p class="muted">Gate de cierre ${esc(t.gate)} · dependencias: ${esc(t.depends_on.join(', ') || 'ninguna')} · gates requeridos: ${esc(t.requires_gates.join(', ') || 'ninguno')}</p>
