@@ -115,7 +115,7 @@ function renderSide(){
   const groups = {};
   S.runs.filter(r => matches(r.run_id) || matches(r.plugin)).forEach(r => (groups[r.plugin] = groups[r.plugin] || []).push(r));
   const html = Object.keys(groups).sort().map(p => `<div class="plugin-name">${esc(p)}</div>` + groups[p].map(r =>
-    `<button class="run ${r.key === S.key ? 'on' : ''}" data-key="${esc(r.key)}">${esc(r.run_id)}<small>${esc(r.status)} · ${esc(r.scenario || '')}</small></button>`).join('')).join('');
+    `<button class="run ${r.key === S.key ? 'on' : ''}" data-key="${esc(r.key)}">${esc(r.run_id)}<small>${esc(r.status)}${r.scenario ? ' · ' + esc(r.scenario) : ''}</small></button>`).join('')).join('');
   $('runs').innerHTML = html || '<p class="muted">Sin runs en este workspace.</p>';
   document.querySelectorAll('.run').forEach(b => b.onclick = () => { S.key = b.dataset.key; S.task = null; loadDetail(); });
 }
@@ -159,7 +159,7 @@ function renderMain(){
       <h1 style="margin:0;font-size:24px">Run ${esc(d.run_id)}</h1>
       ${badge(RUN_BADGE[d.status] || 's-pend', d.status)}
     </div>
-    <p class="muted">Plugin ${esc(d.plugin)}${d.plugin_version ? ' v' + esc(d.plugin_version) : ''} · escenario ${esc(d.meta.scenario || '—')}${d.meta.omitted_gates && d.meta.omitted_gates.length ? ' · gates omitidos: ' + esc(d.meta.omitted_gates.join(', ')) : ''} · creado ${esc(d.created_at)}</p>
+    <p class="muted">Plugin ${esc(d.plugin)}${d.plugin_version ? ' v' + esc(d.plugin_version) : ''} · origen ${esc(d.origin)}${d.origin !== 'STD-RUN-001' ? ' (solo lectura, formato anterior)' : ''} · escenario ${esc(d.meta.scenario || '—')}${d.meta.omitted_gates && d.meta.omitted_gates.length ? ' · gates omitidos: ' + esc(d.meta.omitted_gates.join(', ')) : ''} · creado ${esc(d.created_at)}</p>
     <div class="kpis">
       <div class="kpi"><span>Tareas DONE</span><b>${k.tasks_done} / ${k.tasks_total}</b></div>
       <div class="kpi"><span>Gates APPROVED</span><b>${k.gates_approved} / ${k.gates_total}</b></div>

@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
-"""Visor web de solo lectura de los runs STD-RUN-001 de todos los plugins de un workspace.
+"""Visor web de solo lectura de los runs de todos los plugins de un workspace.
 
-Busca `<workspace>/.iap_kbm/<plugin>/runs/<run-id>/run.yaml` y sirve un panel HTML más una API JSON.
-No escribe en ningún run: las acciones se ejecutan con el `workflow.py` de cada plugin. Requiere PyYAML.
+Busca `<workspace>/.iap_kbm/<plugin>/runs/<run-id>/` y sirve un panel HTML más una API JSON.
+Lee los runs STD-RUN-001 (`run.yaml`, `plan.yaml`, `ledger.yaml`, `gates.yaml`) y, en modo lectura, los runs
+anteriores (familias A, B y D) con los lectores de `run_core.LEGACY`. No escribe en ningún run.
+Las acciones se ejecutan con el `workflow.py` de cada plugin. Requiere PyYAML.
 
 Uso: python server.py --workspace <ruta> [--host 127.0.0.1] [--port 8765]
 """
@@ -10,6 +12,9 @@ import argparse, datetime, hashlib, http.server, json, pathlib, sys
 from urllib.parse import unquote
 
 import yaml
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))  # plugins/scripts/run_core.py (fuente común)
+import run_core  # noqa: E402
 
 PAGE = pathlib.Path(__file__).resolve().parent / 'index.html'
 GATE_OK = ('APPROVED', 'OMITTED')
@@ -34,9 +39,19 @@ def _events(p):
 
 
 def _when(value):
-    """Clave de orden para marcas ISO 8601 con zona; las entradas sin fecha válida van al final."""
+    """Instante de una marca ISO 8601 con zona, o None si falta o no es válida."""
     try: return datetime.datetime.fromisoformat(str(value).replace('Z', '+00:00')).timestamp()
-    except (TypeError, ValueError): return float('inf')
+    except (TypeError, ValueError): return None
+
+
+def _legacy_kind(rd):
+    """Familia del run anterior, o None si el directorio no es un run legacy reconocible."""
+    rd = pathlib.Path(rd)
+    if (rd / 'run.yaml').is_file(): return None
+    if (rd / 'execution-plan.yaml').is_file() and (rd / 'task-ledger.yaml').is_file(): return 'family-b'
+    if (rd / 'execution-plan.json').is_file() and (rd / 'task-ledger.json').is_file(): return 'family-a'
+    if (rd / 'execution-plan.json').is_file() and (rd / 'run-manifest.json').is_file(): return 'family-d'
+    return None
 
 
 def _verify(ref, run_dir, ws):
@@ -59,11 +74,23 @@ def _ready(task, tasks, gates):
     return deps_ok and gates_ok
 
 
+def _read(rd, ws):
+    """(run, plan, ledger, gates, origen). Un run legacy se lee con el lector de su familia, sin escribir nada."""
+    kind = _legacy_kind(rd)
+    if kind is None:
+        run = _yaml(rd / 'run.yaml')
+        return run, _yaml(rd / 'plan.yaml'), _yaml(rd / 'ledger.yaml'), _yaml(rd / 'gates.yaml'), 'STD-RUN-001'
+    plan, led, gates, meta, _pathmap, _ws, _scope = run_core.LEGACY[kind][0](rd, ws)
+    run = {'run_id': plan.get('run_id') or rd.name, 'status': 'LEGACY', 'meta': meta or {}, 'plugin_version': None, 'created_at': None}
+    return run, plan, led, gates, kind
+
+
 def load_run(run_dir, ws, plugin):
     """Modelo completo de un run para el panel. Tolera ficheros ausentes (run antiguo o incompleto)."""
     rd = pathlib.Path(run_dir)
-    run = _yaml(rd / 'run.yaml'); plan = _yaml(rd / 'plan.yaml'); ledger = _yaml(rd / 'ledger.yaml'); gate_reg = _yaml(rd / 'gates.yaml')
-    led_tasks = ledger.get('tasks') or {}; reg = gate_reg or {}
+    run, plan, ledger, reg, origin = _read(rd, ws)
+    reg = reg or {}
+    led_tasks = ledger.get('tasks') or {}
     plan_tasks = plan.get('tasks') or []; plan_gates = plan.get('gates') or []
     status_of = {t['id']: (led_tasks.get(t['id']) or {}).get('status', 'PENDING') for t in plan_tasks}
     gate_status = {g['id']: (reg.get(g['id']) or {}).get('status', 'PENDING') for g in plan_gates}
@@ -73,20 +100,20 @@ def load_run(run_dir, ws, plugin):
     tasks = []
     for t in plan_tasks:
         st = led_tasks.get(t['id']) or {}
-        ev = [_verify(e, rd, ws) for e in (st.get('evidence') or [])]
+        ev = [_verify(e, rd, ws) for e in (st.get('evidence') or []) if isinstance(e, dict) and e.get('path')]
         tasks.append({'id': t['id'], 'skill': t.get('skill'), 'gate': t.get('gate'), 'depends_on': t.get('depends_on') or [],
-                      'requires_gates': t.get('requires_gates') or [], 'status': status_of[t['id']], 'ready': _ready(
-                          {'status': status_of[t['id']], **t}, tasks_by_id, gates_by_id),
+                      'requires_gates': t.get('requires_gates') or [], 'status': status_of[t['id']],
+                      'ready': _ready({'status': status_of[t['id']], **t}, tasks_by_id, gates_by_id),
                       'updated_at': st.get('updated_at'), 'at_risk': st.get('at_risk'), 'evidence': ev,
-                      'outputs': [_verify({'path': o.get('path')}, rd, ws) | {'type': o.get('type')} for o in (t.get('outputs') or [])]})
+                      'outputs': [_verify({'path': o.get('path')}, rd, ws) | {'type': o.get('type')} for o in (t.get('outputs') or []) if isinstance(o, dict)]})
 
     gates = []
     for g in plan_gates:
         gs = reg.get(g['id']) or {}
         gates.append({'id': g['id'], 'title': g.get('title', g['id']), 'status': gate_status[g['id']], 'after': g.get('after') or [],
                       'requires': g.get('requires') or [], 'proposal': gs.get('proposal'), 'decision': gs.get('decision'),
-                      'artifacts': [_verify(a, rd, ws) for a in (gs.get('artifacts') or [])], 'at_risk': gs.get('at_risk'),
-                      'omitted': gs.get('omitted')})
+                      'artifacts': [_verify(a, rd, ws) for a in (gs.get('artifacts') or []) if isinstance(a, dict) and a.get('path')],
+                      'at_risk': gs.get('at_risk'), 'omitted': gs.get('omitted')})
 
     timeline = []
     for h in ledger.get('history') or []:
@@ -94,14 +121,14 @@ def load_run(run_dir, ws, plugin):
     for e in _events(rd / 'events.jsonl'):
         text = ' · '.join('%s=%s' % (k, v) for k, v in e.items() if k != 'at') or 'evento'
         timeline.append({'at': e.get('at'), 'text': text, 'actor': None, 'reason': None})
-    timeline.sort(key=lambda x: _when(x['at']))
+    timeline.sort(key=lambda x: (_when(x['at']) is None, _when(x['at']) or 0))
 
     all_ev = [e for t in tasks for e in t['evidence']] + [a for g in gates for a in g['artifacts']]
     alerts = [e for e in all_ev if e['state'] in ('mismatch', 'missing')]
     blocked = [t for t in tasks if t['status'] in ('BLOCKED', 'FAILED')]
     return {
         'key': '%s/%s' % (plugin, run.get('run_id') or rd.name), 'plugin': plugin, 'run_id': run.get('run_id') or rd.name,
-        'status': run.get('status'), 'created_at': run.get('created_at'), 'plugin_version': run.get('plugin_version'),
+        'origin': origin, 'status': run.get('status'), 'created_at': run.get('created_at'), 'plugin_version': run.get('plugin_version'),
         'meta': run.get('meta') or {}, 'workspace_root': str(ws),
         'kpis': {'tasks_done': sum(t['status'] == 'DONE' for t in tasks), 'tasks_total': len(tasks),
                  'gates_approved': sum(g['status'] == 'APPROVED' for g in gates), 'gates_total': len(gates),
@@ -111,16 +138,21 @@ def load_run(run_dir, ws, plugin):
 
 
 def scan(ws):
-    """Runs de todos los plugins del workspace, más recientes primero."""
+    """Runs de todos los plugins del workspace, más recientes primero (los que no tienen fecha, al final)."""
     ws = pathlib.Path(ws)
     items = []
-    for run_yaml in (ws / '.iap_kbm').glob('*/runs/*/run.yaml'):
-        rd = run_yaml.parent; run = _yaml(run_yaml)
+    for rd in (ws / '.iap_kbm').glob('*/runs/*'):
+        if not rd.is_dir(): continue
+        if not ((rd / 'run.yaml').is_file() or _legacy_kind(rd)): continue
         plugin = rd.parent.parent.name
-        items.append({'key': '%s/%s' % (plugin, run.get('run_id') or rd.name), 'plugin': plugin, 'run_id': run.get('run_id') or rd.name,
-                      'status': run.get('status'), 'created_at': run.get('created_at'), 'scenario': (run.get('meta') or {}).get('scenario'),
-                      'dir': rd})
-    items.sort(key=lambda x: _when(x['created_at']), reverse=True)
+        if (rd / 'run.yaml').is_file():
+            run = _yaml(rd / 'run.yaml'); run_id = run.get('run_id') or rd.name
+            status, created, scenario = run.get('status'), run.get('created_at'), (run.get('meta') or {}).get('scenario')
+        else:
+            run_id, status, created, scenario = rd.name, 'LEGACY', None, None
+        items.append({'key': '%s/%s' % (plugin, run_id), 'plugin': plugin, 'run_id': run_id, 'status': status,
+                      'created_at': created, 'scenario': scenario, 'origin': _legacy_kind(rd) or 'STD-RUN-001', 'dir': rd})
+    items.sort(key=lambda x: (_when(x['created_at']) is not None, _when(x['created_at']) or 0), reverse=True)
     return items
 
 
@@ -145,7 +177,10 @@ class Handler(http.server.BaseHTTPRequestHandler):
             key = path[len('/api/runs/'):]
             item = next((r for r in scan(self.workspace) if r['key'] == key), None)  # solo runs existentes: no se resuelve ruta libre
             if item is None: return self._json({'error': 'run no encontrado'}, 404)
-            return self._json(load_run(item['dir'], self.workspace, item['plugin']))
+            try:
+                return self._json(load_run(item['dir'], self.workspace, item['plugin']))
+            except Exception as exc:  # run dañado: se informa sin tumbar el panel
+                return self._json({'error': 'no se pudo leer el run: %s' % exc}, 500)
         self._send(404, 'no encontrado', 'text/plain; charset=utf-8')
 
     def log_message(self, fmt, *args):
@@ -158,7 +193,7 @@ def make_server(workspace, host='127.0.0.1', port=8765):
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(description='Visor de runs STD-RUN-001 (solo lectura)')
+    ap = argparse.ArgumentParser(description='Visor de runs (solo lectura)')
     ap.add_argument('--workspace', default='.'); ap.add_argument('--host', default='127.0.0.1'); ap.add_argument('--port', type=int, default=8765)
     a = ap.parse_args(argv)
     srv = make_server(a.workspace, a.host, a.port)

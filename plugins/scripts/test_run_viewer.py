@@ -37,6 +37,18 @@ def _make_workspace(ws):
     return run
 
 
+def _make_legacy_family_a(ws):
+    """Run de la familia A (JSON): execution-plan.json + task-ledger.json + gate-register.json."""
+    run = ws / '.iap_kbm' / 'legacy-plugin' / 'runs' / 'old1'
+    _write(run / 'execution-plan.json', json.dumps({'run_id': 'old1', 'pathmap_version': '1.0.0', 'workspace_root': str(ws), 'tasks': [
+        {'id': 'T01', 'skill': 's1', 'gate': 'G1', 'depends_on': [], 'entry_gate': 'G0', 'outputs': ['PCH'], 'output_paths': {'PCH': 'design/pch.md'}}]}))
+    _write(run / 'task-ledger.json', json.dumps({'entries': [{'task_id': 'T01', 'status': 'READY', 'evidence': []}], 'history': []}))
+    _write(run / 'gate-register.json', json.dumps({'gates': [
+        {'id': 'G0', 'status': 'APPROVED', 'approver': 'human:ana', 'decided_at': '2026-12-01T10:00:00-05:00', 'evidence': ['MR-1']},
+        {'id': 'G1', 'status': 'PENDING'}]}))
+    return run
+
+
 class TestRunViewer(unittest.TestCase):
     def setUp(self):
         self._tmp = tempfile.TemporaryDirectory()
@@ -76,6 +88,34 @@ class TestRunViewer(unittest.TestCase):
     def test_timeline_ordenada_por_tiempo(self):
         at = [e['at'] for e in server.load_run(self.run, self.ws, 'demo-plugin')['timeline']]
         self.assertEqual(at, ['2026-12-05T09:59:00-05:00', '2026-12-05T10:05:00-05:00'])
+
+    def test_run_legacy_familia_a_se_lee_sin_escribir(self):
+        run = _make_legacy_family_a(self.ws)
+        before = sorted(f.name for f in run.iterdir())
+        items = {i['key']: i for i in server.scan(self.ws)}
+        self.assertEqual(items['legacy-plugin/old1']['origin'], 'family-a')
+        m = server.load_run(run, self.ws, 'legacy-plugin')
+        self.assertEqual(m['origin'], 'family-a')
+        self.assertEqual(m['tasks'][0]['status'], 'PENDING')  # READY del legacy se muestra como PENDING
+        self.assertTrue(m['tasks'][0]['ready'])  # G0 aprobado en el gate-register legacy
+        self.assertEqual(m['kpis']['gates_approved'], 1)
+        self.assertEqual(sorted(f.name for f in run.iterdir()), before)  # no crea ficheros STD-RUN-001
+
+    def test_run_danado_no_tumba_el_listado(self):
+        bad = self.ws / '.iap_kbm' / 'roto' / 'runs' / 'x'
+        _write(bad / 'execution-plan.json', '{no es json')
+        _write(bad / 'task-ledger.json', '{}')
+        self.assertIn('roto/x', [i['key'] for i in server.scan(self.ws)])  # aparece en la lista
+        srv = server.make_server(self.ws, '127.0.0.1', 0)
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        try:
+            with self.assertRaises(urllib.error.HTTPError) as ctx:
+                urllib.request.urlopen('http://127.0.0.1:%d/api/runs/roto/x' % srv.server_address[1])
+            self.assertEqual(ctx.exception.code, 500); ctx.exception.close()
+            with urllib.request.urlopen('http://127.0.0.1:%d/api/runs' % srv.server_address[1]) as r:
+                self.assertEqual(r.status, 200)
+        finally:
+            srv.shutdown(); srv.server_close()
 
     def test_api_http_y_pagina(self):
         srv = server.make_server(self.ws, '127.0.0.1', 0)
