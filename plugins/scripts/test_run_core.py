@@ -96,6 +96,20 @@ class Core(unittest.TestCase):
         self.cli('reopen-task', '--task', 'T01', '--actor', 'human:t', '--reason', 'rehacer')
         self.assertEqual(self.y('run.yaml')['status'], 'IN_PROGRESS')                       # la reapertura deshace el cierre
 
+    def test_registra_inicio_primera_ejecucion_cierre_y_contador(self):
+        self.cli('init'); e = self.ev(); t = lambda: self.y('ledger.yaml')['tasks']['T01']
+        self.assertEqual((t()['execution_count'], t()['first_started_at'], t()['finished_at']), (0, None, None))
+        self.cli('start', '--task', 'T01'); first = t()['first_started_at']
+        self.assertTrue(first); self.assertEqual(t()['execution_count'], 1); self.assertIsNone(t()['finished_at'])
+        self.cli('update', '--task', 'T01', '--to', 'BLOCKED', '--reason', 'falta dato'); self.assertIsNone(t()['finished_at'])
+        self.cli('start', '--task', 'T01'); self.assertEqual(t()['execution_count'], 2); self.assertEqual(t()['first_started_at'], first)
+        self.cli('complete', '--task', 'T01', '--evidence', e); self.assertTrue(t()['finished_at']); self.assertEqual(t()['status'], 'DONE')
+        self.cli('reopen-task', '--task', 'T01', '--actor', 'human:t', '--reason', 'rehacer'); self.assertIsNone(t()['finished_at'])
+        self.cli('start', '--task', 'T01'); self.assertEqual((t()['execution_count'], t()['first_started_at']), (3, first))
+        self.cli('complete', '--task', 'T01', '--evidence', e); self.assertTrue(t()['finished_at'])
+        self.cli('update', '--task', 'T02', '--to', 'SKIPPED', '--reason', 'no aplica')
+        t2 = self.y('ledger.yaml')['tasks']['T02']; self.assertTrue(t2['finished_at']); self.assertEqual((t2['execution_count'], t2['first_started_at']), (0, None))
+
     def test_check_detects_tampered_evidence(self):
         self.cli('init'); e = self.ev(); self.cli('start', '--task', 'T01'); self.cli('complete', '--task', 'T01', '--evidence', e)
         (self.run / 'tasks/T01/evidence/e.md').write_text('manipulada', encoding='utf-8'); self.assertIn('alterada', self.cli('check', ok=False).stdout)

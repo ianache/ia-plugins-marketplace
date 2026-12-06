@@ -224,6 +224,8 @@ class Run:
         actor = actor or 'process:run-core'
         e = self.ledger['tasks'][tid]; old = e['status']
         self.ledger['history'].append({'task': tid, 'from': old, 'to': to, 'at': now(), 'actor': actor, 'reason': reason})
+        if to in ('DONE', 'SKIPPED'): extra.setdefault('finished_at', now())
+        elif old in ('DONE', 'SKIPPED'): extra.setdefault('finished_at', None)   # reabierta: ya no está cerrada
         e.update(status=to, updated_at=now(), **extra); self.event(task=tid, to=to)
 
     # ---- promoción a stable y reapertura (STD-OKF-001 v0.4.0) ----
@@ -333,7 +335,7 @@ def cmd_init(spec, a):
         if g.get('omitted') and not str((g['omitted'] or {}).get('justification', '')).strip(): fail('el gate %s se omite sin justificación' % g['id'])
     r.dir.mkdir(parents=True)
     _save(r.f('plan.yaml'), plan)
-    _save(r.f('ledger.yaml'), {'schema_version': SCHEMA, 'tasks': {t['id']: {'status': 'PENDING', 'execution_id': None, 'evidence': [], 'at_risk': None, 'updated_at': now()} for t in plan['tasks']}, 'history': []})
+    _save(r.f('ledger.yaml'), {'schema_version': SCHEMA, 'tasks': {t['id']: {'status': 'PENDING', 'execution_id': None, 'evidence': [], 'at_risk': None, 'updated_at': now(), 'first_started_at': None, 'finished_at': None, 'execution_count': 0} for t in plan['tasks']}, 'history': []})
     _save(r.f('gates.yaml'), {g['id']: ({'status': 'OMITTED', 'omitted': g['omitted'], 'artifacts': []} if g.get('omitted') else {'status': 'PENDING', 'proposal': None, 'decision': None, 'artifacts': [], 'at_risk': None}) for g in plan['gates']})
     meta = spec['init_meta'](a) if spec.get('init_meta') else {}
     _save(r.f('run.yaml'), {'schema_version': SCHEMA, 'run_id': a.run_id, 'plugin': spec['plugin'], 'plugin_version': spec.get('plugin_version'), 'pathmap_version': spec.get('pathmap_version'),
@@ -359,7 +361,9 @@ def cmd_start(r, a):
     if r.tstat(a.task) not in START_FROM: fail('la tarea está %s' % r.tstat(a.task))
     b = r.blockers(t)
     if b: fail('bloqueada por: ' + ', '.join(b))
+    e = r.ledger['tasks'][a.task]
     r.move(a.task, 'IN_PROGRESS', actor=a.actor, execution_id=_rc_uuid.uuid4().hex, at_risk=None,
+           first_started_at=e.get('first_started_at') or now(), execution_count=(e.get('execution_count') or 0) + 1,
            claude_session=_rc_os.environ.get('CLAUDE_CODE_SESSION_ID') or r.ledger['tasks'][a.task].get('claude_session') or None); r.save(); print(a.task, '-> IN_PROGRESS')
 
 
