@@ -246,7 +246,8 @@ def load_run(run_dir, ws, plugin):
                       'session_activity': _session_activity(status_of[t['id']], (led_tasks.get(t['id']) or {}).get('claude_session')),
                       'attach_cmd': attach_cmd(ws, plugin, rd.name, t['id']),
                       'ready': _ready({'status': status_of[t['id']], **t}, tasks_by_id, gates_by_id),
-                      'updated_at': st.get('updated_at'), 'at_risk': st.get('at_risk'), 'evidence': ev,
+                      'updated_at': st.get('updated_at'), 'first_started_at': st.get('first_started_at'), 'finished_at': st.get('finished_at'),
+                      'execution_count': st.get('execution_count'), 'at_risk': st.get('at_risk'), 'evidence': ev,
                       'outputs': [_verify({'path': o.get('path')}, rd, ws) | {'type': o.get('type'), 'kb': _kb_rel(o.get('path'), rd, ws)} for o in (t.get('outputs') or []) if isinstance(o, dict)]})
 
     gates = []

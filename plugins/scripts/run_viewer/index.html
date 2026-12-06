@@ -543,6 +543,20 @@ async function askQuestion(){
   finally { S.askBusy = false; renderAsk(); }
 }
 
+function fmtWhen(s){ return s ? new Date(s).toLocaleString('es-ES', {dateStyle:'short', timeStyle:'medium'}) : '—'; }
+function durParts(sec){ return {d: Math.floor(sec / 86400), h: Math.floor(sec % 86400 / 3600), m: Math.floor(sec % 3600 / 60), s: Math.floor(sec % 60)}; }
+// Duración en formato ISO 8601 (PnDTnHnMnS)
+function isoDur(sec){ const {d,h,m,s} = durParts(sec); let tm = (h ? h + 'H' : '') + (m ? m + 'M' : ''); if (s || (!d && !tm)) tm += s + 'S'; return 'P' + (d ? d + 'D' : '') + (tm ? 'T' + tm : ''); }
+function humanDur(sec){ const {d,h,m,s} = durParts(sec); return [d ? d + ' d' : '', h ? h + ' h' : '', m ? m + ' min' : '', (s || (!d && !h && !m)) ? s + ' s' : ''].filter(Boolean).join(' '); }
+function timing(t){
+  const start = t.first_started_at, end = t.finished_at;
+  const count = t.execution_count == null ? '—' : String(t.execution_count);
+  let dur = '<span class="muted">—</span>';
+  if (start && end){ const sec = (Date.parse(end) - Date.parse(start)) / 1000; dur = `<code>${isoDur(sec)}</code> <span class="muted">(${humanDur(sec)})</span>`; }
+  else if (start && t.status === 'IN_PROGRESS'){ const sec = (Date.now() - Date.parse(start)) / 1000; dur = `<code>${isoDur(sec)}</code> <span class="muted">(en curso, ${humanDur(sec)})</span>`; }
+  const row = (k, v) => `<div><span class="muted">${k}</span> ${v}</div>`;
+  return `<div class="info" style="margin:10px 0">${row('Inicio (primera ejecución):', esc(fmtWhen(start)))}${row('Fin:', esc(fmtWhen(end)))}${row('Ejecuciones:', esc(count))}${row('Duración desde la primera ejecución:', dur)}</div>`;
+}
 function renderDetail(t){
   const logBlock = t.status === 'IN_PROGRESS' ?`<div class="btns" style="margin-top:14px"><button class="btn" type="button" id="logbtn">Ver log de la sesión</button></div>` : '';
   const ready = t.ready ? 'sí' : 'no';
@@ -571,6 +585,7 @@ function renderDetail(t){
     <p style="margin:0 0 6px;font-weight:600">${esc(t.skill)}</p>
     <p class="muted">Gate de cierre ${esc(t.gate)} · dependencias: ${esc(t.depends_on.join(', ') || 'ninguna')} · gates requeridos: ${esc(t.requires_gates.join(', ') || 'ninguno')}</p>
     <p class="muted" style="margin-top:8px">Estado: ${badge(TASK_BADGE[t.status] || 's-pend', t.status)} · READY (derivado): ${ready}</p>
+    ${timing(t)}
     ${execBox}
     ${logBlock}
     ${risk}
