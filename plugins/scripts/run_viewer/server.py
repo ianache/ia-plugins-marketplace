@@ -8,7 +8,7 @@ Las acciones se ejecutan con el `workflow.py` de cada plugin. Requiere PyYAML.
 
 Uso: python server.py --workspace <ruta> [--host 127.0.0.1] [--port 8765]
 """
-import argparse, datetime, getpass, hashlib, http.server, json, os, pathlib, re, subprocess, sys, threading
+import argparse, datetime, getpass, hashlib, http.server, json, os, pathlib, re, shutil, subprocess, sys, threading
 from urllib.parse import parse_qs, unquote, urlsplit
 
 import yaml
@@ -18,8 +18,14 @@ import run_core  # noqa: E402
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import kb  # noqa: E402
 
-PAGE = pathlib.Path(__file__).resolve().parent / 'index.html'
-KB_PAGE = pathlib.Path(__file__).resolve().parent / 'kb.html'
+# Recursos junto al módulo; con PyInstaller (onefile) están en la carpeta temporal _MEIPASS.
+FROZEN = bool(getattr(sys, 'frozen', False))
+RES_DIR = pathlib.Path(getattr(sys, '_MEIPASS', pathlib.Path(__file__).resolve().parent))
+PAGE = RES_DIR / 'index.html'
+KB_PAGE = RES_DIR / 'kb.html'
+# Raíz con plugins/<plugin>/skills/*/scripts/workflow.py para las acciones de escritura. Desde código: el repo que contiene el visor;
+# empaquetado: la carpeta actual o --repo.
+REPO_ROOT = pathlib.Path.cwd() if FROZEN else pathlib.Path(__file__).resolve().parents[3]
 GATE_OK = ('APPROVED', 'OMITTED')
 # Preguntas al CLI de Claude: solo lectura. Sin shell, sin escritura y sin red.
 ASK_TOOLS = ['Read', 'Grep', 'Glob']
@@ -219,7 +225,7 @@ def _read(rd, ws):
 
 def attach_cmd(ws, plugin, run_id, task):
     """Comando para vincular la sesión de Claude Code que ejecuta la tarea (`attach-session`); None si el plugin no está en este repo."""
-    wf = find_workflow(plugin, pathlib.Path(__file__).resolve().parents[3])
+    wf = find_workflow(plugin, REPO_ROOT)
     if wf is None: return None
     return 'python "%s" attach-session --workspace "%s" --run-id %s --task %s' % (wf.as_posix(), pathlib.Path(ws).as_posix(), run_id, task)
 
@@ -325,9 +331,15 @@ def os_actor():
     return 'human:' + name if name else None
 
 
+def python_cmd():
+    """Intérprete para lanzar workflow.py. Empaquetado, sys.executable es el propio visor: se usa un Python instalado (IAP_PYTHON o el del PATH)."""
+    if not FROZEN: return sys.executable
+    return os.environ.get('IAP_PYTHON') or shutil.which('python') or shutil.which('py') or 'python'
+
+
 def run_action(ws, item, body, repo=None, timeout=ACTION_TIMEOUT_S):
     """Ejecuta start / complete / approve-gate con workflow.py. Devuelve {ok, output|error}. Valida antes de lanzar."""
-    repo = pathlib.Path(repo or pathlib.Path(__file__).resolve().parents[3])
+    repo = pathlib.Path(repo or REPO_ROOT)
     action = str(body.get('action') or '')
     if action not in ACTION_CMDS: return {'ok': False, 'error': 'acción no soportada'}
     task = str(body.get('task') or ''); gate = str(body.get('gate') or '')
@@ -362,7 +374,7 @@ def run_action(ws, item, body, repo=None, timeout=ACTION_TIMEOUT_S):
         args += ['--evidence', evidence]
     wf = find_workflow(item['plugin'], repo)
     if wf is None: return {'ok': False, 'error': 'workflow.py de %s no está en este repositorio' % item['plugin']}
-    cmd = [sys.executable, str(wf), ACTION_CMDS[action], *args]
+    cmd = [python_cmd(), str(wf), ACTION_CMDS[action], *args]
     try:
         # Sin la sesión del visor: una tarea iniciada desde la web no debe enlazarse a la sesión que arrancó el visor.
         env = {k: v for k, v in os.environ.items() if k != 'CLAUDE_CODE_SESSION_ID'}
@@ -497,7 +509,10 @@ def make_server(workspace, host='127.0.0.1', port=8765, claude_cmd=('claude',), 
 def main(argv=None):
     ap = argparse.ArgumentParser(description='Visor de runs (solo lectura)')
     ap.add_argument('--workspace', default='.'); ap.add_argument('--host', default='127.0.0.1'); ap.add_argument('--port', type=int, default=8765)
+    ap.add_argument('--repo', default=None, help='raíz del repositorio con los workflow.py de los plugins (por defecto: el repo que contiene el visor o la carpeta actual si va empaquetado)')
     a = ap.parse_args(argv)
+    global REPO_ROOT
+    if a.repo: REPO_ROOT = pathlib.Path(a.repo).resolve()
     srv = make_server(a.workspace, a.host, a.port)
     print('Visor de runs en http://%s:%d (workspace: %s). Ctrl+C para salir.' % (a.host, srv.server_address[1], srv.RequestHandlerClass.workspace))
     try: srv.serve_forever()

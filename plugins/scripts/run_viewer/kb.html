@@ -115,10 +115,11 @@ function md(src){
   while (i < L.length) {
     const line = L[i];
     if (/^\s*```/.test(line)) {
+      const lang = (/^\s*```\s*(\S*)/.exec(line) || [])[1] || '';
       const code = []; i++;
       while (i < L.length && !/^\s*```/.test(L[i])) code.push(L[i++]);
       i++;
-      h += `<pre><code>${esc(code.join('\n'))}</code></pre>`; continue;
+      h += lang === 'mermaid' ? `<pre class="mermaid">${esc(code.join('\n'))}</pre>` : `<pre><code>${esc(code.join('\n'))}</code></pre>`; continue;
     }
     const hm = /^(#{1,6})\s+(.*)$/.exec(line);
     if (hm) { const n = hm[1].length; h += `<h${n}>${inline(hm[2].replace(/\s+#+\s*$/, ''))}</h${n}>`; i++; continue; }
@@ -194,8 +195,22 @@ async function loadDoc(path){
     return `<tr><td>${esc(k)}</td><td>${esc(fmtMeta(v))}</td></tr>`;
   }).join('');
   $('body').innerHTML = md(data.body || '');
+  renderMermaid();
   renderList();
   window.scrollTo(0, 0);
+}
+
+// Mermaid se carga solo si el documento tiene bloques ```mermaid; sin conexión se muestra el código fuente.
+let mermaidP = null;
+function renderMermaid(){
+  const nodes = document.querySelectorAll('#body pre.mermaid');
+  if (!nodes.length) return;
+  if (!mermaidP) mermaidP = import('https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs').then(m => {
+    m.default.initialize({startOnLoad: false, securityLevel: 'strict'}); return m.default;
+  });
+  mermaidP.then(m => m.run({nodes})).catch(() => {
+    $('body').insertAdjacentHTML('afterbegin', '<p class="muted">No se pudo cargar Mermaid (CDN). Se muestra el código del diagrama.</p>');
+  });
 }
 
 async function loadList(){
