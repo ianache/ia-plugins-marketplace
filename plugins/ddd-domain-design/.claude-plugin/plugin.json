@@ -1,6 +1,6 @@
 {
   "name": "ddd-domain-design",
-  "version": "0.8.1",
+  "version": "0.8.2",
   "description": "DDD-first domain design with auditable orchestration, validation and human gates",
   "author": {
     "name": "COMSATEL Engineering"

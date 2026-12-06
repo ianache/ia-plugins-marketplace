@@ -2,7 +2,7 @@
 name: solution-ideation-orchestrator
 description: Usar para planificar, coordinar y gobernar ideación e innovación de soluciones nuevas o existentes, activando seis skills especializados, contratos y gates antes del handoff a requirements-engineering.
 metadata:
-  version: "0.5.1"
+  version: "0.5.2"
 ---
 
 # Solution Ideation Orchestrator

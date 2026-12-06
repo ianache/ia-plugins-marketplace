@@ -184,6 +184,18 @@ class Run:
 
     def save(self, *names):
         for n in names or ('ledger', 'gates'): _save(self.f(n + '.yaml'), getattr(self, n))
+        if not names or {'ledger', 'gates'} & set(names): self.sync_run_status()
+
+    def sync_run_status(self):
+        """Marca run.yaml como DONE cuando todas las tareas están DONE/SKIPPED y los gates APPROVED/OMITTED,
+        y lo devuelve a IN_PROGRESS si una reapertura (reopen-task/reopen-gate) deshace el cierre."""
+        if not isinstance(self.run, dict) or self.run.get('status') not in ('IN_PROGRESS', 'DONE'): return
+        tasks = [t for t in (self.ledger.get('tasks') or {}).values() if isinstance(t, dict)]
+        gates = [g for g in (self.gates or {}).values() if isinstance(g, dict)]
+        closed = bool(tasks) and all(t.get('status') in ('DONE', 'SKIPPED') for t in tasks) and all(g.get('status') in ('APPROVED', 'OMITTED') for g in gates)
+        new = 'DONE' if closed else 'IN_PROGRESS'
+        if new == self.run['status']: return
+        self.run['status'] = new; _save(self.f('run.yaml'), self.run); self.event(run_status=new)
 
     def event(self, **kw):
         with self.f('events.jsonl').open('a', encoding='utf-8') as fh: fh.write(_rc_json.dumps(dict(kw, at=now()), ensure_ascii=False) + '\n')
