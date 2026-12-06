@@ -1,0 +1,71 @@
+name: run-viewer-release
+
+# Compila el visor de runs como ejecutable para Windows, Linux y macOS.
+# - Manual (workflow_dispatch): genera los binarios como artefactos del workflow, sin release.
+# - Tag `run-viewer-v*` (p. ej. run-viewer-v0.1.0): además crea el release de GitHub con los binarios adjuntos.
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'run-viewer-v*'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            name: run-viewer-windows
+          - os: ubuntu-latest
+            name: run-viewer-linux
+          - os: macos-latest
+            name: run-viewer-macos
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Instalar dependencias de empaquetado
+        run: python -m pip install --upgrade pip pyinstaller pyyaml
+
+      - name: Compilar el visor
+        run: python plugins/scripts/run_viewer/build_exe.py --name ${{ matrix.name }}
+
+      - name: Comprobar el ejecutable
+        shell: bash
+        run: |
+          EXE=$(ls plugins/scripts/run_viewer/dist/${{ matrix.name }}*)
+          echo "Generado: $EXE"
+          "$EXE" --help > /dev/null
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.name }}
+          path: plugins/scripts/run_viewer/dist/${{ matrix.name }}*
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/run-viewer-v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: binarios
+          merge-multiple: true
+
+      - name: Publicar release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: binarios/*
+          generate_release_notes: true
