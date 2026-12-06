@@ -253,6 +253,20 @@ class TestCancelar(unittest.TestCase):
         self.assertIn('update', ok['output']); self.assertIn('--to BLOCKED --reason sin acceso', ok['output'])
 
 
+class TestEstadoDelRun(unittest.TestCase):
+    def test_run_cerrado_se_deriva_de_tareas_y_gates(self):
+        tmp = tempfile.TemporaryDirectory(); rd = pathlib.Path(tmp.name)
+        try:
+            (rd / 'ledger.yaml').write_text(yaml.safe_dump({'tasks': {'T01': {'status': 'DONE'}, 'T02': {'status': 'SKIPPED'}}}), encoding='utf-8')
+            (rd / 'gates.yaml').write_text(yaml.safe_dump({'G1': {'status': 'APPROVED'}, 'G2': {'status': 'OMITTED'}}), encoding='utf-8')
+            self.assertEqual(server._run_status('IN_PROGRESS', rd), 'DONE')
+            (rd / 'ledger.yaml').write_text(yaml.safe_dump({'tasks': {'T01': {'status': 'DONE'}, 'T02': {'status': 'PENDING'}}}), encoding='utf-8')
+            self.assertEqual(server._run_status('IN_PROGRESS', rd), 'IN_PROGRESS')
+            self.assertEqual(server._run_status('CANCELLED', rd), 'CANCELLED')
+        finally:
+            tmp.cleanup()
+
+
 class TestVincularSesionDesdeVisor(unittest.TestCase):
     def setUp(self):
         self._tmp = tempfile.TemporaryDirectory()

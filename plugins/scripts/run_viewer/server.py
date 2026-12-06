@@ -270,13 +270,23 @@ def load_run(run_dir, ws, plugin):
     blocked = [t for t in tasks if t['status'] in ('BLOCKED', 'FAILED')]
     return {
         'key': '%s/%s' % (plugin, run.get('run_id') or rd.name), 'plugin': plugin, 'run_id': run.get('run_id') or rd.name,
-        'origin': origin, 'status': run.get('status'), 'created_at': run.get('created_at'), 'plugin_version': run.get('plugin_version'),
+        'origin': origin, 'status': _run_status(run.get('status'), rd), 'created_at': run.get('created_at'), 'plugin_version': run.get('plugin_version'),
         'meta': run.get('meta') or {}, 'workspace_root': str(ws),
         'kpis': {'tasks_done': sum(t['status'] == 'DONE' for t in tasks), 'tasks_total': len(tasks),
                  'gates_approved': sum(g['status'] == 'APPROVED' for g in gates), 'gates_total': len(gates),
                  'evidence': len(all_ev), 'blocked': len(blocked), 'alerts': len(alerts)},
         'tasks': tasks, 'gates': gates, 'timeline': timeline,
     }
+
+
+def _run_status(stored, rd):
+    """Estado del run: run.yaml no se actualiza al cerrarse el run (queda IN_PROGRESS), así que se deriva de tareas y gates."""
+    if stored != 'IN_PROGRESS': return stored
+    tasks = ((_yaml(rd / 'ledger.yaml') or {}).get('tasks') or {}).values()
+    gates = (_yaml(rd / 'gates.yaml') or {}).values()
+    tasks_ok = bool(tasks) and all(isinstance(t, dict) and t.get('status') in ('DONE', 'SKIPPED') for t in tasks)
+    gates_ok = all(isinstance(g, dict) and g.get('status') in GATE_OK for g in gates)
+    return 'DONE' if tasks_ok and gates_ok else stored
 
 
 def scan(ws):
@@ -290,6 +300,7 @@ def scan(ws):
         if (rd / 'run.yaml').is_file():
             run = _yaml(rd / 'run.yaml'); run_id = run.get('run_id') or rd.name
             status, created, scenario = run.get('status'), run.get('created_at'), (run.get('meta') or {}).get('scenario')
+            status = _run_status(status, rd)
         else:
             run_id, status, created, scenario = rd.name, 'LEGACY', None, None
         items.append({'key': '%s/%s' % (plugin, run_id), 'plugin': plugin, 'run_id': run_id, 'status': status,
