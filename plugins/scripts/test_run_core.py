@@ -84,6 +84,32 @@ class Core(unittest.TestCase):
         self.assertIn('status: draft', fm(d1)); self.assertIn('status: draft', fm(other))
         self.assertTrue((self.run / 'events.jsonl').read_text(encoding='utf-8').count('\n') > 5)
 
+    def test_run_yaml_se_cierra_y_se_reabre(self):
+        self.cli('init'); e = self.ev(); self.doc('design/docs/a.md', 'DOC'); self.doc('design/rep/b.md', 'REP')
+        self.assertEqual(self.y('run.yaml')['status'], 'IN_PROGRESS')
+        self.cli('start', '--task', 'T01'); self.cli('complete', '--task', 'T01', '--evidence', e)
+        self.cli('propose-gate', '--gate', 'G1', '--result', 'READY', '--check', 'c', '--evidence', 'r'); self.cli('approve-gate', '--gate', 'G1', '--actor', 'human:t', '--evidence', 'MR-1')
+        self.assertEqual(self.y('run.yaml')['status'], 'IN_PROGRESS')                       # T02 y G2 pendientes
+        self.cli('start', '--task', 'T02'); self.cli('complete', '--task', 'T02', '--evidence', e)
+        self.cli('approve-gate', '--gate', 'G2', '--actor', 'human:t', '--evidence', 'MR-2')
+        self.assertEqual(self.y('run.yaml')['status'], 'DONE'); self.assertIn('run_status', (self.run / 'events.jsonl').read_text(encoding='utf-8'))
+        self.cli('reopen-task', '--task', 'T01', '--actor', 'human:t', '--reason', 'rehacer')
+        self.assertEqual(self.y('run.yaml')['status'], 'IN_PROGRESS')                       # la reapertura deshace el cierre
+
+    def test_registra_inicio_primera_ejecucion_cierre_y_contador(self):
+        self.cli('init'); e = self.ev(); t = lambda: self.y('ledger.yaml')['tasks']['T01']
+        self.assertEqual((t()['execution_count'], t()['first_started_at'], t()['finished_at']), (0, None, None))
+        self.cli('start', '--task', 'T01'); first = t()['first_started_at']
+        self.assertTrue(first); self.assertEqual(t()['execution_count'], 1); self.assertIsNone(t()['finished_at'])
+        self.cli('update', '--task', 'T01', '--to', 'BLOCKED', '--reason', 'falta dato'); self.assertIsNone(t()['finished_at'])
+        self.cli('start', '--task', 'T01'); self.assertEqual(t()['execution_count'], 2); self.assertEqual(t()['first_started_at'], first)
+        self.cli('complete', '--task', 'T01', '--evidence', e); self.assertTrue(t()['finished_at']); self.assertEqual(t()['status'], 'DONE')
+        self.cli('reopen-task', '--task', 'T01', '--actor', 'human:t', '--reason', 'rehacer'); self.assertIsNone(t()['finished_at'])
+        self.cli('start', '--task', 'T01'); self.assertEqual((t()['execution_count'], t()['first_started_at']), (3, first))
+        self.cli('complete', '--task', 'T01', '--evidence', e); self.assertTrue(t()['finished_at'])
+        self.cli('update', '--task', 'T02', '--to', 'SKIPPED', '--reason', 'no aplica')
+        t2 = self.y('ledger.yaml')['tasks']['T02']; self.assertTrue(t2['finished_at']); self.assertEqual((t2['execution_count'], t2['first_started_at']), (0, None))
+
     def test_check_detects_tampered_evidence(self):
         self.cli('init'); e = self.ev(); self.cli('start', '--task', 'T01'); self.cli('complete', '--task', 'T01', '--evidence', e)
         (self.run / 'tasks/T01/evidence/e.md').write_text('manipulada', encoding='utf-8'); self.assertIn('alterada', self.cli('check', ok=False).stdout)
@@ -97,6 +123,8 @@ class Core(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertEqual(self.y('ledger.yaml')['tasks']['T01']['claude_session'], sid)
         self.assertIn('"auto": true', (self.run / 'events.jsonl').read_text(encoding='utf-8'))
+        self.cli('start', '--task', 'T01')                                                  # reinicio sin sesión en el entorno: conserva la sesión previa
+        self.assertEqual(self.y('ledger.yaml')['tasks']['T01']['claude_session'], sid)
 
     def test_evidence_must_live_in_workspace_and_exist(self):
         self.cli('init'); self.cli('start', '--task', 'T01'); out = self.d / 'fuera.md'; out.write_text('x', encoding='utf-8')

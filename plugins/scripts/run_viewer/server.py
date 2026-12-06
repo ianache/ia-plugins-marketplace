@@ -31,7 +31,7 @@ ACTION_LOCK = threading.Lock()  # una acción de escritura a la vez
 LOCAL_ADDRS = ('127.0.0.1', '::1')
 # Acciones de escritura (botones play): solo llaman a workflow.py con argumentos validados. Sin shell.
 ACTION_TIMEOUT_S = 120
-ACTION_CMDS = {'start': 'start', 'complete': 'complete', 'approve-gate': 'approve-gate', 'cancel': 'update'}
+ACTION_CMDS = {'start': 'start', 'review': 'review', 'complete': 'complete', 'approve-gate': 'approve-gate', 'cancel': 'update', 'attach': 'attach-session'}
 TASK_RE = re.compile(r'^T\d{1,3}$')
 GATE_RE = re.compile(r'^G\d{1,3}$')
 ACTOR_RE = re.compile(r'^(human|team|process):[\w.@-]{1,64}$')
@@ -132,6 +132,35 @@ def session_file(sid):
     return next(pathlib.Path.home().joinpath('.claude', 'projects').glob('*/%s.jsonl' % sid), None)
 
 
+def recent_sessions(limit=15):
+    """Sesiones de Claude Code más recientes (transcripciones locales) para elegir cuál vincular a una tarea."""
+    files = sorted(pathlib.Path.home().joinpath('.claude', 'projects').glob('*/*.jsonl'), key=lambda p: p.stat().st_mtime, reverse=True)[:limit]
+    out = []
+    for f in files:
+        if not SESSION_RE.match(f.stem): continue
+        cwd, preview = '', ''
+        try:
+            with f.open('r', encoding='utf-8', errors='replace') as fh:
+                for i, line in enumerate(fh):
+                    if i > 60 or (cwd and preview): break
+                    try: e = json.loads(line)
+                    except ValueError: continue
+                    cwd = cwd or e.get('cwd') or ''
+                    if not preview and e.get('type') == 'user':
+                        txt = _blocks((e.get('message') or {}).get('content'))
+                        preview = next((v for k, v in txt if k == 'text' and v), '')[:90]
+        except OSError: continue
+        out.append({'session': f.stem, 'cwd': cwd, 'modified': int(f.stat().st_mtime), 'preview': preview})
+    return out
+
+
+def _session_activity(status, sid):
+    """Para una tarea IN_PROGRESS con sesión: última escritura de su transcripción (epoch), o None si no hay transcripción."""
+    if status != 'IN_PROGRESS' or not sid: return None
+    f = session_file(sid)
+    return int(f.stat().st_mtime) if f else None
+
+
 def _blocks(content):
     """Bloques visibles de un mensaje: texto, herramientas y resultados. El razonamiento interno (thinking) se omite."""
     if isinstance(content, str): return [('text', content)]
@@ -169,8 +198,9 @@ def session_log(sid):
 
 
 def _ready(task, tasks, gates):
-    """READY no se almacena: lo derivan las dependencias DONE y los gates requeridos aprobados (STD-RUN-001 §4)."""
-    if task['status'] != 'PENDING': return False
+    """READY no se almacena: lo derivan las dependencias DONE y los gates requeridos aprobados (STD-RUN-001 §4).
+    Una tarea BLOCKED o FAILED puede reiniciarse con las mismas condiciones (START_FROM de run_core)."""
+    if task['status'] not in ('PENDING', 'BLOCKED', 'FAILED'): return False
     deps_ok = all(tasks.get(d, {}).get('status') == 'DONE' for d in task.get('depends_on', []))
     gates_ok = all(gates.get(g, {}).get('status') in GATE_OK for g in task.get('requires_gates', []))
     return deps_ok and gates_ok
@@ -213,9 +243,11 @@ def load_run(run_dir, ws, plugin):
         tasks.append({'id': t['id'], 'skill': t.get('skill'), 'gate': t.get('gate'), 'depends_on': t.get('depends_on') or [],
                       'requires_gates': t.get('requires_gates') or [], 'status': status_of[t['id']],
                       'session': (led_tasks.get(t['id']) or {}).get('claude_session'),
+                      'session_activity': _session_activity(status_of[t['id']], (led_tasks.get(t['id']) or {}).get('claude_session')),
                       'attach_cmd': attach_cmd(ws, plugin, rd.name, t['id']),
                       'ready': _ready({'status': status_of[t['id']], **t}, tasks_by_id, gates_by_id),
-                      'updated_at': st.get('updated_at'), 'at_risk': st.get('at_risk'), 'evidence': ev,
+                      'updated_at': st.get('updated_at'), 'first_started_at': st.get('first_started_at'), 'finished_at': st.get('finished_at'),
+                      'execution_count': st.get('execution_count'), 'at_risk': st.get('at_risk'), 'evidence': ev,
                       'outputs': [_verify({'path': o.get('path')}, rd, ws) | {'type': o.get('type'), 'kb': _kb_rel(o.get('path'), rd, ws)} for o in (t.get('outputs') or []) if isinstance(o, dict)]})
 
     gates = []
@@ -239,13 +271,23 @@ def load_run(run_dir, ws, plugin):
     blocked = [t for t in tasks if t['status'] in ('BLOCKED', 'FAILED')]
     return {
         'key': '%s/%s' % (plugin, run.get('run_id') or rd.name), 'plugin': plugin, 'run_id': run.get('run_id') or rd.name,
-        'origin': origin, 'status': run.get('status'), 'created_at': run.get('created_at'), 'plugin_version': run.get('plugin_version'),
+        'origin': origin, 'status': _run_status(run.get('status'), rd), 'created_at': run.get('created_at'), 'plugin_version': run.get('plugin_version'),
         'meta': run.get('meta') or {}, 'workspace_root': str(ws),
         'kpis': {'tasks_done': sum(t['status'] == 'DONE' for t in tasks), 'tasks_total': len(tasks),
                  'gates_approved': sum(g['status'] == 'APPROVED' for g in gates), 'gates_total': len(gates),
                  'evidence': len(all_ev), 'blocked': len(blocked), 'alerts': len(alerts)},
         'tasks': tasks, 'gates': gates, 'timeline': timeline,
     }
+
+
+def _run_status(stored, rd):
+    """Estado del run: run.yaml no se actualiza al cerrarse el run (queda IN_PROGRESS), así que se deriva de tareas y gates."""
+    if stored != 'IN_PROGRESS': return stored
+    tasks = ((_yaml(rd / 'ledger.yaml') or {}).get('tasks') or {}).values()
+    gates = (_yaml(rd / 'gates.yaml') or {}).values()
+    tasks_ok = bool(tasks) and all(isinstance(t, dict) and t.get('status') in ('DONE', 'SKIPPED') for t in tasks)
+    gates_ok = all(isinstance(g, dict) and g.get('status') in GATE_OK for g in gates)
+    return 'DONE' if tasks_ok and gates_ok else stored
 
 
 def scan(ws):
@@ -259,6 +301,7 @@ def scan(ws):
         if (rd / 'run.yaml').is_file():
             run = _yaml(rd / 'run.yaml'); run_id = run.get('run_id') or rd.name
             status, created, scenario = run.get('status'), run.get('created_at'), (run.get('meta') or {}).get('scenario')
+            status = _run_status(status, rd)
         else:
             run_id, status, created, scenario = rd.name, 'LEGACY', None, None
         items.append({'key': '%s/%s' % (plugin, run_id), 'plugin': plugin, 'run_id': run_id, 'status': status,
@@ -289,7 +332,13 @@ def run_action(ws, item, body, repo=None, timeout=ACTION_TIMEOUT_S):
     if action not in ACTION_CMDS: return {'ok': False, 'error': 'acción no soportada'}
     task = str(body.get('task') or ''); gate = str(body.get('gate') or '')
     actor = str(body.get('actor') or ''); evidence = str(body.get('evidence') or '').strip()
+    sid = str(body.get('session') or '').strip()
     args = ['--workspace', str(ws), '--run-id', item['run_id']]
+    if action == 'attach':
+        # La sesión la elige una persona en el visor; attach-session la valida y exige tarea IN_PROGRESS.
+        if not TASK_RE.match(task): return {'ok': False, 'error': 'id de tarea no válido'}
+        if not SESSION_RE.match(sid): return {'ok': False, 'error': 'id de sesión no válido'}
+        args += ['--task', task]
     if action in ('start', 'complete'):
         if not TASK_RE.match(task): return {'ok': False, 'error': 'id de tarea no válido'}
         args += ['--task', task]
@@ -308,8 +357,8 @@ def run_action(ws, item, body, repo=None, timeout=ACTION_TIMEOUT_S):
     elif actor:
         if not ACTOR_RE.match(actor): return {'ok': False, 'error': 'actor no válido'}
         args += ['--actor', actor]
-    if action == 'complete':
-        if not evidence or len(evidence) > 300: return {'ok': False, 'error': 'completar una tarea requiere una referencia de evidencia (máx. 300 caracteres)'}
+    if action in ('complete', 'review'):
+        if not evidence or len(evidence) > 300: return {'ok': False, 'error': ('enviar a revisión' if action == 'review' else 'completar una tarea') + ' requiere una referencia de evidencia (máx. 300 caracteres)'}
         args += ['--evidence', evidence]
     wf = find_workflow(item['plugin'], repo)
     if wf is None: return {'ok': False, 'error': 'workflow.py de %s no está en este repositorio' % item['plugin']}
@@ -317,6 +366,7 @@ def run_action(ws, item, body, repo=None, timeout=ACTION_TIMEOUT_S):
     try:
         # Sin la sesión del visor: una tarea iniciada desde la web no debe enlazarse a la sesión que arrancó el visor.
         env = {k: v for k, v in os.environ.items() if k != 'CLAUDE_CODE_SESSION_ID'}
+        if action == 'attach': env['CLAUDE_CODE_SESSION_ID'] = sid  # attach-session toma la sesión elegida, no la del visor
         proc = subprocess.run(cmd, capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=timeout, env=env)
     except subprocess.TimeoutExpired:
         return {'ok': False, 'error': 'la acción superó %d s' % timeout}
@@ -374,6 +424,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if path == '/api/kb/graph':
             data, code = kb.graph(self.workspace, parse_qs(urlsplit(self.path).query).get('path', [''])[0])
             return self._json(data, code)
+        if path == '/api/sessions':
+            if self.client_address[0] not in LOCAL_ADDRS: return self._json({'error': 'solo se atiende desde localhost'}, 403)
+            return self._json(recent_sessions())
         if path == '/api/tasklog':
             if self.client_address[0] not in LOCAL_ADDRS: return self._json({'error': 'solo se atiende desde localhost'}, 403)
             q = parse_qs(urlsplit(self.path).query)

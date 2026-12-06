@@ -93,6 +93,23 @@ body{margin:0;background:#FFFFFF;color:var(--ink);font-family:Inter,system-ui,sa
 .refresh select,.refresh button{border:1px solid #D1D5DB;border-radius:8px;padding:7px 10px;font:inherit;font-size:14px;color:var(--ink);background:#FFFFFF;cursor:pointer}
 .refresh button:hover{background:var(--hover)}
 #stamp{min-width:110px}
+.linkbtn{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer;text-align:left}
+.evbar{margin:0 0 10px;font-size:13px}
+.info{border:1px solid var(--line);background:var(--soft);border-radius:8px;padding:10px 12px;margin:12px 0;font-size:13px}
+.info.warn{border-color:#F3C1C1;background:#FFF5F5}
+.evbar label{display:inline-flex;gap:6px;align-items:center;cursor:pointer}
+#ses-dlg{width:min(680px,92vw);border:1px solid var(--line);border-radius:12px;padding:18px}
+#ses-dlg h3{margin:0 0 6px}
+#ses-list{display:flex;flex-direction:column;gap:6px;max-height:50vh;overflow:auto;margin:10px 0}
+button.ses{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;border:1px solid var(--line);border-radius:8px;background:#fff;padding:8px 10px;cursor:pointer;font:inherit;font-size:13px}
+button.ses:hover{background:var(--hover)}
+button.ses.on{border-color:var(--accent);background:var(--soft)}
+button.ses small{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ink2);overflow:hidden;text-overflow:ellipsis;max-width:100%}
+button.ses span{color:var(--ink2)}
+#log-dlg{width:100vw;max-width:100vw;height:100vh;max-height:100vh;margin:0;padding:0;border:0;border-radius:0}
+#log-dlg .lhead{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 24px;border-bottom:1px solid var(--line)}
+#log-dlg .lbody{height:calc(100vh - 56px);overflow:auto;padding:16px 24px;font:13px/1.6 'JetBrains Mono',monospace;background:#FFFFFF}
+#log-dlg .tl-item{padding:6px 0;border-bottom:1px solid var(--line);white-space:pre-wrap;word-break:break-word}
 </style>
 </head>
 <body>
@@ -140,6 +157,23 @@ body{margin:0;background:#FFFFFF;color:var(--ink);font-family:Inter,system-ui,sa
   <div class="btns"><button class="btn pri" id="ask-btn" type="button">Preguntar</button></div>
   <div id="ask-out" style="white-space:pre-wrap;font-size:14px;margin-top:12px"></div>
 </aside>
+<dialog id="log-dlg">
+  <div class="lhead">
+    <div><strong id="log-title">Log de la sesión</strong> <code id="log-sid" class="muted"></code></div>
+    <button class="btn" type="button" id="log-close">Cerrar</button>
+  </div>
+  <div id="log-body" class="lbody"></div>
+</dialog>
+<dialog id="ses-dlg">
+  <h3>Vincular sesión a <span id="ses-task"></span></h3>
+  <p class="muted" style="margin:0">Elige la sesión de Claude Code que trabaja esta tarea. El log de la tarea mostrará esa sesión.</p>
+  <div id="ses-list"></div>
+  <p class="bad" id="ses-err" style="margin:0 0 8px"></p>
+  <div style="display:flex;gap:10px;justify-content:flex-end">
+    <button class="btn" type="button" id="ses-cancel">Cancelar</button>
+    <button class="btn pri" type="button" id="ses-ok" disabled>Vincular</button>
+  </div>
+</dialog>
 <dialog id="act-dlg">
   <form method="dialog">
     <h3 id="act-title" style="margin:0 0 6px"></h3>
@@ -153,7 +187,9 @@ body{margin:0;background:#FFFFFF;color:var(--ink);font-family:Inter,system-ui,sa
   </form>
 </dialog>
 <script>
-const TASK_BADGE = {DONE:'s-done', IN_PROGRESS:'s-prog', IN_REVIEW:'s-rev', BLOCKED:'s-block', FAILED:'s-block', PENDING:'s-pend', SKIPPED:'s-pend'};
+// Estados desde los que `start` es válido (START_FROM de run_core); READY se calcula en el servidor.
+const STARTABLE = new Set(['PENDING', 'BLOCKED', 'FAILED']);
+const TASK_BADGE ={DONE:'s-done', IN_PROGRESS:'s-prog', IN_REVIEW:'s-rev', BLOCKED:'s-block', FAILED:'s-block', PENDING:'s-pend', SKIPPED:'s-pend'};
 const GATE_BADGE = {APPROVED:'s-appr', OMITTED:'s-pend', PROPOSED:'s-prop', PENDING:'s-pend', REOPENED:'s-block'};
 const RUN_BADGE = {IN_PROGRESS:'s-prog', CLOSED:'s-done'};
 // Enlace al visor de la base de conocimientos solo si la referencia es un .md visible del workspace.
@@ -164,7 +200,6 @@ const EVIDENCE = {
   missing:{cls:'bad', text:'archivo no encontrado'},
   unhashed:{cls:'muted', text:'sin sha256 registrado'}
 };
-const ACTIONS = [['Iniciar','start'],['Enviar a revisión','review'],['Completar','complete'],['Vincular sesión','attach-session']];
 let collapsed0 = {};
 try { collapsed0 = JSON.parse(localStorage.getItem('runviewer.collapsed') || '{}'); } catch(e) { collapsed0 = {}; }
 const URLP = new URLSearchParams(location.search);  // run y tarea seleccionados sobreviven a la recarga
@@ -178,7 +213,8 @@ const CHEV_DOWN = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" s
 const $ = id => document.getElementById(id);
 const esc = v => String(v ?? '—').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const badge = (cls, text) => `<span class="badge ${cls}">${esc(text)}</span>`;
-const matches = text => !S.q || String(text).toLowerCase().includes(S.q);
+const ALERT_STATES = new Set(['mismatch', 'missing']);
+const matches = text =>!S.q || String(text).toLowerCase().includes(S.q);
 
 function syncUrl(){
   const q = new URLSearchParams();
@@ -236,18 +272,18 @@ function renderEmpty(){
 }
 
 function rowPlay(t){
-  const off = '<span class="playb off" aria-disabled="true" title="Solo tareas PENDING con dependencias y gates cumplidos (READY)">' + PLAY + '</span>';
+  const off = '<span class="playb off" aria-disabled="true" title="Solo tareas PENDING, BLOCKED o FAILED con dependencias y gates cumplidos (READY)">' + PLAY + '</span>';
   if(t.status === 'IN_PROGRESS'){
     return `<span class="playb" role="button" tabindex="0" title="Completar ${esc(t.id)}" data-play="task|${esc(t.id)}|complete">${CHECK_ICON}</span>` +
            `<span class="playb" role="button" tabindex="0" title="Cancelar ${esc(t.id)}" data-play="task|${esc(t.id)}|cancel">${CANCEL_ICON}</span>`;
   }
-  if(t.status === 'PENDING' && t.ready) return `<span class="playb" role="button" tabindex="0" title="Iniciar ${esc(t.id)}" data-play="task|${esc(t.id)}|start">${PLAY}</span>`;
+  if(STARTABLE.has(t.status) && t.ready) return `<span class="playb" role="button" tabindex="0" title="Iniciar ${esc(t.id)}" data-play="task|${esc(t.id)}|start">${PLAY}</span>`;
   return off;
 }
 
 function actionBadges(d){
   const items = [
-    ...d.tasks.filter(t => t.status === 'PENDING' && t.ready).map(t => ({kind:'task', id:t.id, cmd:'start', label:'Task: ' + t.id, verbo:'Iniciar'})),
+    ...d.tasks.filter(t => STARTABLE.has(t.status) && t.ready).map(t => ({kind:'task', id:t.id, cmd:'start', label:'Task: ' + t.id, verbo:'Iniciar'})),
     ...d.gates.filter(g => g.status === 'PROPOSED').map(g => ({kind:'gate', id:g.id, cmd:'approve-gate', label:'Gate: ' + g.id, verbo:'Aprobar'}))];
   return items.map(i => `<span class="abadge">${esc(i.label)}<span class="playb" role="button" tabindex="0" title="${i.verbo} ${esc(i.id)}" data-play="${i.kind}|${esc(i.id)}|${i.cmd}">${PLAY}</span></span>`).join('');
 }
@@ -275,10 +311,11 @@ function renderMain(){
       <span class="chip">${badge(GATE_BADGE[g.status] || 's-pend', g.status)}${g.status === 'PROPOSED' ? `<span class="playb" role="button" tabindex="0" title="Aprobar ${esc(g.id)}" data-play="gate|${esc(g.id)}|approve-gate">${PLAY}</span>` : `<span class="playb off" aria-disabled="true" title="Solo gates PROPOSED">${PLAY}</span>`}</span>
     </button>`).join('') || '<p class="muted">Sin gates que mostrar.</p>';
   const evRows = [...d.tasks.flatMap(t => t.evidence.map(e => [t.id, e])), ...d.gates.flatMap(g => g.artifacts.map(a => [g.id, a]))]
-    .filter(([, e]) => matches(e.path)).map(([owner, e]) => {
+    .filter(([, e]) => matches(e.path) && (!S.onlyAlerts || ALERT_STATES.has(e.state))).map(([owner, e]) => {
       const st = EVIDENCE[e.state] || EVIDENCE.unhashed;
       return `<div class="ev">${esc(owner)} · ${esc(e.path)}<br><span class="${st.cls}">${esc(st.text)}</span></div>`;
-    }).join('') || '<p class="muted">Sin evidencias registradas.</p>';
+    }).join('') || (S.onlyAlerts ? '<p class="muted">Sin alertas.</p>' : '<p class="muted">Sin evidencias registradas.</p>');
+  const evToolbar = `<div class="evbar"><label><input type="checkbox" id="ev-only" ${S.onlyAlerts ? 'checked' : ''}> Solo alertas (${k.alerts})</label></div>`;
   const timeline = d.timeline.map(e => `<li><code>${esc(e.at)}</code><span>${esc(e.text)}${e.actor ? ' · ' + esc(e.actor) : ''}${e.reason ? '<br><small class="muted">' + esc(e.reason) + '</small>' : ''}</span></li>`).join('')
     || '<li><code>—</code><span>Sin eventos todavía.</span></li>';
   const detail = cur ? renderDetail(cur) : '<p class="muted">Sin tareas en este run.</p>';
@@ -296,7 +333,7 @@ function renderMain(){
       <div class="kpi"><span>Evidencias registradas</span><b>${k.evidence}</b></div>
       <div class="kpi ${k.blocked ? 'alert' : ''}"><span>Tareas bloqueadas</span><b>${k.blocked}</b></div>
     </div>
-    ${k.alerts ? `<p class="bad" style="margin:0">Hay ${k.alerts} evidencia(s) con alerta: revisar antes de aprobar.</p>` : ''}
+    ${k.alerts ? `<p class="bad" style="margin:0"><button class="linkbtn" type="button" data-alerts="1">Hay ${k.alerts} evidencia(s) con alerta: revisar antes de aprobar.</button></p>` : ''}
     <div class="cols">
       ${panel('t', 'Tareas', `${k.tasks_done}/${k.tasks_total} DONE · ${k.blocked} bloqueadas`, taskRows)}
       ${panel('d', 'Detalle · ' + esc(cur ? cur.id : '—'), cur ? `${esc(cur.id)} ${badge(TASK_BADGE[cur.status] || 's-pend', cur.status)} <span>${esc(cur.skill)}</span>` : 'sin tareas', detail)}
@@ -305,17 +342,28 @@ function renderMain(){
       ${panel('g', 'Gates', `${k.gates_approved}/${k.gates_total} APPROVED`, gateRows)}
       ${panel('gd', 'Detalle del gate' + (curG ? ' · ' + esc(curG.id) : ''), curG ? `${esc(curG.id)} ${badge(GATE_BADGE[curG.status] || 's-pend', curG.status)}` : 'sin gates', gateDetail(curG))}
     </div>
-    ${panel('e', 'Evidencias y eventos', `${k.evidence} evidencias · ${k.alerts} con alerta`, evRows + `<ul class="tl">${timeline}</ul>`)}
+    ${panel('e', 'Evidencias y eventos', `${k.evidence} evidencias · ${k.alerts} con alerta`, evToolbar + evRows + (S.onlyAlerts ? '' : `<ul class="tl">${timeline}</ul>`))}
     <p class="foot">Datos leídos de ${esc(d.workspace_root)}.</p>`;
 
   document.querySelectorAll('[data-task]').forEach(b => b.onclick = () => { S.task = b.dataset.task; renderMain(); });
   document.querySelectorAll('[data-gate]').forEach(b => b.onclick = () => { S.gate = b.dataset.gate; renderMain(); });
   syncUrl();
-  loadTaskLog();
+  const logBtn = document.getElementById('logbtn'); if (logBtn) logBtn.onclick = openLog;
+  $('log-close').onclick = () => $('log-dlg').close();
+  $('log-dlg').addEventListener('close', stopLogRefresh);
   document.querySelectorAll('[data-play]').forEach(b => { const go = e => { e.stopPropagation(); e.preventDefault(); const [k, id, c] = b.dataset.play.split('|'); openAct(k, id, c); };
     b.onclick = go; b.onkeydown = e => { if(e.key === 'Enter' || e.key === ' ') go(e); }; });
   $('act-ok').onclick = sendAct;
+  $('ses-ok').onclick = sendAttach;
+  $('ses-cancel').onclick = () => $('ses-dlg').close();
   $('act-cancel').onclick = () => $('act-dlg').close();
+  document.querySelectorAll('[data-attach]').forEach(b => b.onclick = () => openSessions(b.dataset.attach));
+  document.querySelectorAll('[data-alerts]').forEach(b => b.onclick = () => {
+    S.onlyAlerts = true; delete S.collapsed.e; localStorage.setItem('runviewer.collapsed', JSON.stringify(S.collapsed));
+    renderMain(); document.getElementById('e-h')?.scrollIntoView({behavior: 'smooth', block: 'start'});
+  });
+  const evOnly = document.getElementById('ev-only');
+  if (evOnly) evOnly.onchange = () => { S.onlyAlerts = evOnly.checked; renderMain(); };
   document.querySelectorAll('[data-collapse]').forEach(b => b.onclick = () => {
     const id = b.dataset.collapse;
     S.collapsed[id] = !S.collapsed[id];
@@ -327,6 +375,39 @@ function renderMain(){
     try { await navigator.clipboard.writeText(cmd); } catch(e) { /* sin portapapeles: el comando queda visible abajo */ }
     $('lastcmd').textContent = cmd;
   });
+}
+
+// Vincular sesión desde el visor: la persona elige una sesión local reciente y confirma; el servidor ejecuta attach-session con esa sesión.
+let sesTask = null, sesPick = null;
+async function openSessions(tid){
+  sesTask = tid; sesPick = null;
+  $('ses-task').textContent = tid;
+  $('ses-err').textContent = ''; $('ses-ok').disabled = true;
+  $('ses-list').innerHTML = '<p class="muted">Buscando sesiones…</p>';
+  $('ses-dlg').showModal();
+  try {
+    const list = await (await fetch('/api/sessions', {cache: 'no-store'})).json();
+    if (list.error) { $('ses-list').innerHTML = `<p class="bad">${esc(list.error)}</p>`; return; }
+    $('ses-list').innerHTML = list.map(s => `<button class="ses" type="button" data-sid="${esc(s.session)}">` +
+      `<strong>${esc(s.session.slice(0, 8))}…</strong> <span class="muted">${esc(new Date(s.modified * 1000).toLocaleString())}</span>` +
+      `<small>${esc(s.cwd || 'sin carpeta')}</small><span>${esc(s.preview || '(sin mensaje de usuario)')}</span></button>`).join('') || '<p class="muted">No hay sesiones locales recientes.</p>';
+    document.querySelectorAll('[data-sid]').forEach(b => b.onclick = () => {
+      sesPick = b.dataset.sid;
+      document.querySelectorAll('.ses').forEach(x => x.classList.toggle('on', x === b));
+      $('ses-ok').disabled = false;
+    });
+  } catch(e) { $('ses-list').innerHTML = `<p class="bad">${esc(e.message)}</p>`; }
+}
+async function sendAttach(){
+  if(!sesTask || !sesPick || !S.key) return;
+  $('ses-err').textContent = ''; $('ses-ok').disabled = true;
+  try {
+    const r = await fetch('/api/action/' + S.key, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({action:'attach', task: sesTask, session: sesPick})});
+    const data = await r.json();
+    if(!r.ok || !data.ok){ $('ses-err').textContent = data.error || ('HTTP ' + r.status); $('ses-ok').disabled = false; return; }
+    $('ses-dlg').close();
+    await loadRuns();
+  } catch(e){ $('ses-err').textContent = e.message; $('ses-ok').disabled = false; }
 }
 
 function panel(id, title, summary, body, cls){
@@ -356,7 +437,7 @@ function gateDetail(g){
 }
 
 async function loadTaskLog(){
-  const el = $('tasklog'); if(!el || !S.detail) return;
+  const el = $('log-body'); if(!el || !S.detail) return;
   const cur = S.detail.tasks.find(t => t.id === S.task) || S.detail.tasks[0];
   if(!cur) return;
   try {
@@ -367,10 +448,32 @@ async function loadTaskLog(){
   } catch(e){ el.textContent = 'no se pudo leer el log'; }
 }
 
+// Log de la sesión en un panel a pantalla completa, bajo demanda; se refresca mientras está abierto.
+let logTimer = null;
+const LOG_REFRESH_MS = 5000;
+function stopLogRefresh(){ if(logTimer){ clearInterval(logTimer); logTimer = null; } }
+async function refreshLog(){
+  const el = $('log-body');
+  const follow = el.scrollHeight - el.scrollTop - el.clientHeight < 40;  // sigue el final si ya estaba abajo
+  await loadTaskLog();
+  if(follow) el.scrollTop = el.scrollHeight;
+}
+async function openLog(){
+  const cur = S.detail && (S.detail.tasks.find(t => t.id === S.task) || S.detail.tasks[0]);
+  $('log-title').textContent = 'Log de la sesión · ' + (cur ? cur.id : '');
+  $('log-sid').textContent = cur && cur.session ? cur.session : '';
+  $('log-body').textContent = 'cargando…';
+  $('log-dlg').showModal();
+  await loadTaskLog();
+  $('log-body').scrollTop = $('log-body').scrollHeight;
+  stopLogRefresh();
+  logTimer = setInterval(() => { if($('log-dlg').open) refreshLog(); else stopLogRefresh(); }, LOG_REFRESH_MS);
+}
+
 let act = null;
 async function openAct(kind, id, cmd){
   act = {kind, id, cmd};
-  const verbo = cmd === 'approve-gate' ? 'Aprobar gate ' : cmd === 'start' ? 'Iniciar tarea ' : cmd === 'cancel' ? 'Cancelar tarea ' : 'Completar tarea ';
+  const verbo = cmd === 'approve-gate' ? 'Aprobar gate ' : cmd === 'start' ? 'Iniciar tarea ' : cmd === 'cancel' ? 'Cancelar tarea ' : cmd === 'review' ? 'Enviar a revisión ' : 'Completar tarea ';
   $('act-title').textContent = verbo + id;
   $('act-desc').textContent = cmd === 'approve-gate' ? 'Decisión humana: queda registrada en gates.yaml con este actor.' : cmd === 'cancel' ? 'La tarea pasa a BLOCKED con este motivo y puede volver a iniciarse.' : 'Cambio de estado en el run; el visor solo llama a workflow.py.';
   // Evidencia por defecto: la que cita la propuesta del gate (archivo del run). El usuario la puede cambiar.
@@ -440,20 +543,54 @@ async function askQuestion(){
   finally { S.askBusy = false; renderAsk(); }
 }
 
+function fmtWhen(s){ return s ? new Date(s).toLocaleString('es-ES', {dateStyle:'short', timeStyle:'medium'}) : '—'; }
+function durParts(sec){ return {d: Math.floor(sec / 86400), h: Math.floor(sec % 86400 / 3600), m: Math.floor(sec % 3600 / 60), s: Math.floor(sec % 60)}; }
+// Duración en formato ISO 8601 (PnDTnHnMnS)
+function isoDur(sec){ const {d,h,m,s} = durParts(sec); let tm = (h ? h + 'H' : '') + (m ? m + 'M' : ''); if (s || (!d && !tm)) tm += s + 'S'; return 'P' + (d ? d + 'D' : '') + (tm ? 'T' + tm : ''); }
+function humanDur(sec){ const {d,h,m,s} = durParts(sec); return [d ? d + ' d' : '', h ? h + ' h' : '', m ? m + ' min' : '', (s || (!d && !h && !m)) ? s + ' s' : ''].filter(Boolean).join(' '); }
+function timing(t){
+  const start = t.first_started_at, end = t.finished_at;
+  const count = t.execution_count == null ? '—' : String(t.execution_count);
+  let dur = '<span class="muted">—</span>';
+  if (start && end){ const sec = (Date.parse(end) - Date.parse(start)) / 1000; dur = `<code>${isoDur(sec)}</code> <span class="muted">(${humanDur(sec)})</span>`; }
+  else if (start && t.status === 'IN_PROGRESS'){ const sec = (Date.now() - Date.parse(start)) / 1000; dur = `<code>${isoDur(sec)}</code> <span class="muted">(en curso, ${humanDur(sec)})</span>`; }
+  const row = (k, v) => `<div><span class="muted">${k}</span> ${v}</div>`;
+  return `<div class="info" style="margin:10px 0">${row('Inicio (primera ejecución):', esc(fmtWhen(start)))}${row('Fin:', esc(fmtWhen(end)))}${row('Ejecuciones:', esc(count))}${row('Duración desde la primera ejecución:', dur)}</div>`;
+}
 function renderDetail(t){
-  const logBlock = (t.status === 'IN_PROGRESS' && t.session) ? `<h3 style="margin:16px 0 6px;font-size:14px">Log de la sesión <span class="muted">(local)</span></h3><div id="tasklog" class="tlog">cargando…</div>` : '';
+  const logBlock = t.status === 'IN_PROGRESS' ?`<div class="btns" style="margin-top:14px"><button class="btn" type="button" id="logbtn">Ver log de la sesión</button></div>` : '';
   const ready = t.ready ? 'sí' : 'no';
+  // Estado de ejecución: el visor solo sabe lo que dejó la sesión vinculada (transcripción), no si hay un proceso activo.
+  const agoTxt = s => { const m = Math.round((Date.now() / 1000 - s) / 60); return m < 1 ? 'hace menos de 1 min' : m < 60 ? 'hace ' + m + ' min' : 'hace ' + Math.round(m / 60) + ' h'; };
+  let execBox = '';
+  if (t.status === 'IN_PROGRESS' && !t.session) execBox = `<div class="info warn"><strong>Sin sesión vinculada</strong>${t.updated_at ? ' desde ' + esc(t.updated_at) : ''}. El inicio desde la web solo cambia el estado: no hay un proceso de Claude CLI asociado. Para seguirla, usa «Vincular sesión» en la sesión de Claude Code que la trabaje.</div>`;
+  else if (t.status === 'IN_PROGRESS' && t.session_activity == null) execBox = `<div class="info warn"><strong>Sesión ${esc(t.session.slice(0, 8))}… vinculada</strong>, sin transcripción local: no hay log que mostrar.</div>`;
+  else if (t.status === 'IN_PROGRESS') {
+    const stale = Date.now() / 1000 - t.session_activity > 600;
+    execBox = `<div class="info"><strong>Sesión ${esc(t.session.slice(0, 8))}… vinculada</strong> · última actividad ${agoTxt(t.session_activity)}${stale ? ' <span class="bad">(sin actividad reciente: puede estar detenida)</span>' : ''}</div>`;
+  }
   const risk = t.at_risk ? `<p class="bad" style="margin:8px 0 0">En riesgo: ${esc(t.at_risk.reason || t.at_risk)}</p>` : '';
   const outs = t.outputs.map(o => `<div class="ev">${esc(o.type)} · ${docLink(o.path, o.kb)}<br><span class="${(EVIDENCE[o.state] || EVIDENCE.unhashed).cls}">${esc((EVIDENCE[o.state] || EVIDENCE.unhashed).text)}</span></div>`).join('') || '<p class="muted">Sin salidas declaradas.</p>';
-  const actions = ACTIONS.map(([label, cmd], i) => `<button class="btn ${i === ACTIONS.length - 1 ? 'pri' : ''}" data-copy="${esc(cmd === 'attach-session' && t.attach_cmd ? t.attach_cmd : 'python workflow.py ' + cmd + ' --run-id ' + S.detail.run_id + ' --task ' + t.id)}">${esc(label)}</button>`).join('');
+  const running = t.status === 'IN_PROGRESS';
+  const act = (label, cmd, ok, why, cls) => ok
+    ? `<button class="btn ${cls || ''}" data-play="task|${esc(t.id)}|${cmd}">${esc(label)}</button>`
+    : `<button class="btn ${cls || ''}" disabled title="${esc(why)}">${esc(label)}</button>`;
+  const actions = act('Iniciar', 'start', STARTABLE.has(t.status) && t.ready, 'Solo tareas PENDING, BLOCKED o FAILED con dependencias y gates cumplidos', 'pri') +
+    act('Enviar a revisión', 'review', running, 'Solo tareas IN_PROGRESS') +
+    act('Completar', 'complete', running, 'Solo tareas IN_PROGRESS') +
+    act('Cancelar', 'cancel', running, 'Solo tareas IN_PROGRESS') +
+    (running ? `<button class="btn pri" type="button" data-attach="${esc(t.id)}">Vincular sesión…</button>` : '') +
+    `<button class="btn" data-copy="${esc(t.attach_cmd || 'python workflow.py attach-session --run-id ' + S.detail.run_id + ' --task ' + t.id)}">Copiar comando de vinculación</button>`;
   return `
     <p style="margin:0 0 6px;font-weight:600">${esc(t.skill)}</p>
     <p class="muted">Gate de cierre ${esc(t.gate)} · dependencias: ${esc(t.depends_on.join(', ') || 'ninguna')} · gates requeridos: ${esc(t.requires_gates.join(', ') || 'ninguno')}</p>
     <p class="muted" style="margin-top:8px">Estado: ${badge(TASK_BADGE[t.status] || 's-pend', t.status)} · READY (derivado): ${ready}</p>
+    ${timing(t)}
+    ${execBox}
     ${logBlock}
     ${risk}
     <h3 style="margin:16px 0 6px;font-size:14px">Salidas</h3>${outs}
-    <h3 style="margin:16px 0 6px;font-size:14px">Acciones</h3><div class="btns">${actions}</div><div class="cmd" id="lastcmd">Copia el comando y ejecútalo en la CLI: el panel no escribe en el run.</div>`;
+    <h3 style="margin:16px 0 6px;font-size:14px">Acciones</h3><div class="btns">${actions}</div><div class="cmd" id="lastcmd">Iniciar, enviar a revisión, completar y cancelar piden confirmación y ejecutan la acción sobre el run. Vincular sesión copia el comando para la CLI.</div>`;
 }
 
 const CHEV_LEFT = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="15 6 9 12 15 18"/></svg>';
