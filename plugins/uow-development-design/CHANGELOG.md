@@ -4,6 +4,19 @@ Versioned with SemVer 2.0.0. Current version is in `.claude-plugin/plugin.json`.
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-08
+
+### Añadido
+
+- `uow-package.yaml` v2 (`manifest_version: 2`) con bloque `execution`: punto de entrada (UAP), perfil y plugins requeridos, repositorio (`source_commit`, `target_branch`), rutas permitidas y prohibidas, condiciones de parada, protocolo de desviaciones y criterios de terminado. Se deriva de UCM y UAP.
+- `uow_package.py verify` comprueba además que `execution` coincide con los documentos.
+- Pruebas `skills/uow-orchestrator/tests/test_uow_package.py`.
+
+### Cambiado
+
+- ROMPE_COMPATIBILIDAD: `verify` falla cerrado con manifiestos anteriores a v2; hay que regenerarlos con `build`.
+- Versión MINOR por ser incompatible en plugin 0.y.z: plugin y todos los skills 0.4.0 → 0.5.0 (homogeneidad de versión del plugin).
+
 ## [0.4.0] - 2026-11-28
 
 ### Cambiado

@@ -1,6 +1,18 @@
-# Manifiesto del paquete de una UOW. Lo genera `scripts/uow_package.py build`; no se edita a mano.
+# Manifiesto del paquete de una UOW (manifest_version 2). Lo genera `scripts/uow_package.py build`; no se edita a mano.
+manifest_version: 2
 uow_id: UOW-001
 documents:   # [{id, path, sha256}]
   - {id: <PRODUCTO>-UOW-001, path: ../UOW-001-<slug>.md, sha256: <hash>}
+execution:   # derivado de UCM y UAP; `verify` falla si no coincide con los documentos
+  uow_id: UOW-001
+  entrypoint: {id: <PRODUCTO>-UAP-001, path: UAP-001.md}
+  profile: claude-code-superpowers   # neutral | claude-code-superpowers
+  plugins_required: [superpowers]
+  repository: {project: <proyecto>, source_ref: <ref>, source_commit: <sha>, target_branch: <rama>}
+  allowed_paths: []
+  forbidden_paths: []
+  stop_conditions: []
+  deviation_protocol: {escalate_to: <persona>, record_in: <ruta o issue>}
+  definition_of_done: []
 digest: <sha256 del conjunto>
 approval: null   # la aprobación humana vive en el estado operativo (UOW_READY_GATE), ligada a este digest
