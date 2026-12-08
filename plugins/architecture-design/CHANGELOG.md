@@ -2,7 +2,33 @@
 
 Versioned with SemVer 2.0.0. Current version is in `.claude-plugin/plugin.json`.
 
-## [Unreleased]
+## [0.11.0] - 2026-12-08
+
+### Añadido
+
+- `assets/templates/dasp.md`: sección `# Diagrama de arquitectura de la solución` con un diagrama Mermaid `flowchart` que usa los IDs `C-nn` de la tabla de componentes.
+
+### Cambiado
+
+- `architecture-decision-governor` 0.5.0: el diagrama de arquitectura en «Representación visual» pasa a ser obligatorio en todo ADR. La plantilla `okf-artifact.md` muestra el diagrama de contenedores con los elementos `E01`… del catálogo. La salida `Visual: no aplica — <motivo>` sigue admitida por el validador.
+
+## [0.10.0] - 2026-12-08
+
+### Añadido
+
+- Pathmap 1.3.0: ubicaciones para `ACP` (`architecture/context/`), `ADH` (`architecture/handoffs/`), `CFR` (`architecture/conformance/`) y `GOV` (`architecture/governance/`), aprobadas por el usuario.
+- `assets/pathmap.json` declara las salidas de cada skill en `skill_outputs`, como `output_files` en solution-ideation. Las tareas del plan de `workflow.py` rellenan `outputs` a partir de esa declaración.
+- Plantillas compartidas `assets/templates/c4.md`, `seq.md` y `dasp.md`, con secciones fijas para que el contenido sea predecible.
+
+### Cambiado
+
+- Los SKILL.md declaran sus salidas OKF y su carpeta: contexto `ACP`, `C4`; ASR y solución `ASR`, `DASP`, `C4`, `SEQ`; decisiones `ADR`; conformidad `CFR`, `C4`; evolución `GOV`, `C4`; handoff `ADH`, `DASP`, `C4`, `SEQ`. Versión MINOR en los seis skills afectados.
+- `workflow.py` valida que cada tipo declarado tenga carpeta en el pathmap.
+- `workflow.py` ya no deja `outputs` vacío en las tareas del plan.
+
+### Eliminado
+
+- `RCP` de las salidas de `architecture-context-and-evidence-designer` y `architecture-development-handoff`: pertenece a Requirements Engineering y el pathmap prohíbe generarlo desde este plugin.
 
 ## [0.9.0] - 2026-12-05
 

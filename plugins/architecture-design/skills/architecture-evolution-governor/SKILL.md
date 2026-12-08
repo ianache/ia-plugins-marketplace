@@ -4,7 +4,7 @@ description: Use when change signals, impacto, gobierno y curaduría is required
   a governed architecture workflow; consumes evidence and produces traceable architecture
   artifacts under STD-OKF-001 v0.4.0-stable.
 metadata:
-  version: "0.3.0"
+  version: "0.4.0"
 ---
 
 # architecture-evolution-governor
@@ -28,7 +28,7 @@ Change signals, impacto, gobierno y curaduría. No asumir aprobación, no invent
 
 ## Contrato de salida
 - `output-manifest.json` con `producer`, `inputs`, `outputs`, `sources`, `open_questions`, `gate`, `status`.
-- Tipos OKF preferentes: C4, GOV. Los ADR que surjan de un cambio se redactan con `architecture-decision-governor`, único productor de ADR del plugin.
+- Salidas OKF declaradas (`assets/pathmap.json`, `skill_outputs`): GOV → `architecture/governance/` (plantilla `templates/okf-artifact.md`); C4 → `architecture/views/c4/` (plantilla `../../assets/templates/c4.md`). Los ADR que surjan de un cambio se redactan con `architecture-decision-governor`, único productor de ADR del plugin.
 - Si el tipo no está aprobado, conservar `draft` y bloquear publicación estable.
 
 ## Capacidades integradas

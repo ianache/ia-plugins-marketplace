@@ -2,7 +2,7 @@
 
 Plugin de Claude Code para ingeniería de arquitectura gobernada: contexto y evidencia, ASR y solución, decisiones (ADR), conformidad, evolución y handoff a desarrollo. Funciona con **un orquestador y seis skills especialistas**, y cada etapa termina en un **gate con aprobación humana**.
 
-- **Versión:** 1.2.0 · **Estándar de documentos:** STD-OKF-001 v0.4.0-stable
+- **Versión:** 0.10.0 · **Pathmap:** 1.3.0 · **Estándar de documentos:** STD-OKF-001 v0.4.0-stable
 - **Origen:** rediseño de 30 skills originales en 6 especialistas más 1 orquestador (ver `COVERAGE-MATRIX.md`).
 - **Invocación:** `/architecture-design:architecture-design-orchestrator`
 
@@ -10,15 +10,15 @@ Plugin de Claude Code para ingeniería de arquitectura gobernada: contexto y evi
 
 ## 1. Skills
 
-| Skill | Gate | Qué hace | Tipos OKF preferentes |
+| Skill | Gate | Qué hace | Salidas OKF declaradas (`assets/pathmap.json`, `skill_outputs`) |
 | :--- | :-: | :--- | :--- |
 | `architecture-design-orchestrator` | G0–G6 | Planifica, encadena y controla los gates. Genera plan, estado y contratos de ruta por tarea. No produce documentos de arquitectura. | ninguno (planes y gates operativos JSON/YAML) |
-| `architecture-context-and-evidence-designer` | G1 | Descubrimiento, contexto y evidencia: discovery, investigación, reconstrucción AS-IS, impacto y crítica del contexto. | `RCP`, `C4` |
+| `architecture-context-and-evidence-designer` | G1 | Descubrimiento, contexto y evidencia: discovery, investigación, reconstrucción AS-IS, impacto y crítica del contexto. | `ACP`, `C4` |
 | `architecture-asr-and-solution-designer` | G2 | ASR, escenarios de calidad, alternativas, trade-offs y diseño de la solución. | `ASR`, `DASP`, `C4`, `SEQ` |
 | `architecture-decision-governor` | G3 | Decisiones: descubrimiento, investigación, análisis, crítica, redacción de ADR y ciclo de vida. | `ADR` |
-| `architecture-conformance-assessor` | G4 | Reglas de conformidad, inspección de evidencia, fitness y drift. Condicional. | `C4`, `CFR` |
+| `architecture-conformance-assessor` | G4 | Reglas de conformidad, inspección de evidencia, fitness y drift. Condicional. | `CFR`, `C4` |
 | `architecture-evolution-governor` | G5 | Señales de cambio, impacto, modelo de gobierno y curaduría de conocimiento. Condicional. | `C4`, `GOV` (los ADR que surjan los redacta `architecture-decision-governor`) |
-| `architecture-development-handoff` | G6 | Handoff técnico, trazabilidad y contexto para desarrollo, solo con artefactos aprobados. | `RCP`, `DASP`, `C4`, `SEQ` |
+| `architecture-development-handoff` | G6 | Handoff técnico, trazabilidad y contexto para desarrollo, solo con artefactos aprobados. | `ADH`, `DASP`, `C4`, `SEQ` |
 
 Los 30 skills originales se fusionaron en estos siete. La asignación está en `COVERAGE-MATRIX.md`. Por ejemplo, `asr-discovery`, `asr-quality-scenario-builder` y `architecture-tradeoff-analyzer` pasaron a `architecture-asr-and-solution-designer`. Sus archivos originales (`references/legacy-skills/`) se eliminaron a propósito.
 
@@ -94,11 +94,10 @@ Cada tarea **entra por el gate anterior al que cierra**, para que nunca espere e
 | `SEQ` | Sequence Diagram | G2, G6 | `architecture/views/sequences/` |
 | `API` | API Contract | según escenario | `architecture/contracts/apis/` |
 | `DASP` | Detailed Solution Proposal | G2, G6 | `architecture/solutions/` |
-| `ACP` | Architecture Context Pack | G1 | sin carpeta asignada |
-| `CFR` | Conformance Report | G4 | sin carpeta asignada |
-| `ADH` | Architecture Development Handoff | G6 | sin carpeta asignada |
-| `GOV` | Architecture Governance Record | G5 | sin carpeta asignada |
-| `RCP` | Requirements Context Pack | G1, G6 | sin carpeta asignada |
+| `ACP` | Architecture Context Pack | G1 | `architecture/context/` |
+| `CFR` | Conformance Report | G4 | `architecture/conformance/` |
+| `ADH` | Architecture Development Handoff | G6 | `architecture/handoffs/` |
+| `GOV` | Architecture Governance Record | G5 | `architecture/governance/` |
 | `RUN` | Runbook | G4, G5 | sin carpeta asignada |
 
 - `ADR` y `ASR` están confirmados por el usuario. El resto son convenciones propuestas del plugin, pendientes de revisión corporativa.
@@ -165,7 +164,7 @@ python scripts/validate_pathmap.py ...
 ## 6. Observaciones detectadas al documentar
 
 1. **Resuelto:** las referencias a `references/legacy-skills/` y a `references/workflow.md` se retiraron de los `SKILL.md`, `assets/README.md`, `gate-checklist.md`, `technical-guidance.md`, `README.md` y `COVERAGE-MATRIX.md`.
-2. **`RCP` y `RUN` no tienen carpeta en el pathmap.** `RUN` ya no es preferente de G4 ni G5 (desde 1.1.0); `RCP` sigue siendo preferente de G1 y G6. Según las reglas del pathmap, un tipo sin mapeo queda `BLOCKED`. Además, el pathmap dice que el plugin no debe generar `RCP` porque es de Requirements Engineering, pero dos skills lo listan como preferente.
+2. **Resuelto (1.3.0):** `ACP`, `ADH`, `CFR` y `GOV` tienen carpeta en el pathmap, y `RCP` se quita de las salidas porque pertenece a Requirements Engineering (el skill de contexto lo usa solo como entrada). Cada skill declara sus salidas en `skill_outputs`, y el plan de `workflow.py` rellena `outputs` de cada tarea a partir de esa declaración. Pendiente: `RUN` sigue sin carpeta y ya no lo produce ningún skill.
 3. **Resuelto:** `workflow.py` planifica ahora cada escenario con su propia cadena, gates de entrada y de cierre, `check`, `start`/`review`/`complete`, `approve-gate`, `justify-omission` y `migrate-run`. Un manifiesto de salida válido es obligatorio para pasar una tarea a revisión o `DONE`.
-4. **Resuelto (1.1.0):** `plugin.json` y `README.md` declaran la misma versión. El pathmap está en 1.2.0.
+4. **Resuelto (1.1.0):** `plugin.json` y `README.md` declaran la misma versión. El pathmap está en 1.3.0.
 5. **`API` no tiene skill productor claro.** Está en el pathmap, pero ningún skill lo lista como tipo preferente.

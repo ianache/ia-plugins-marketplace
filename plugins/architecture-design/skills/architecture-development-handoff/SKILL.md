@@ -4,7 +4,7 @@ description: Use when handoff técnico, trazabilidad y contexto para desarrollo 
   required in a governed architecture workflow; consumes evidence and produces traceable
   architecture artifacts under STD-OKF-001 v0.4.0-stable.
 metadata:
-  version: "0.3.0"
+  version: "0.4.0"
 ---
 
 # architecture-development-handoff
@@ -28,7 +28,7 @@ Handoff técnico, trazabilidad y contexto para desarrollo. No asumir aprobación
 
 ## Contrato de salida
 - `output-manifest.json` con `producer`, `inputs`, `outputs`, `sources`, `open_questions`, `gate`, `status`.
-- Tipos OKF preferentes: RCP, DASP, C4, SEQ.
+- Salidas OKF declaradas (`assets/pathmap.json`, `skill_outputs`): ADH → `architecture/handoffs/` (plantilla `templates/okf-artifact.md`); DASP → `architecture/solutions/`, C4 → `architecture/views/c4/`, SEQ → `architecture/views/sequences/` (plantillas `../../assets/templates/`: `dasp.md`, `c4.md`, `seq.md`).
 - Si el tipo no está aprobado, conservar `draft` y bloquear publicación estable.
 
 ## Capacidades integradas
