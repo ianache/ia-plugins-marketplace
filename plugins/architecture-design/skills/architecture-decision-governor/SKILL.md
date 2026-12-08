@@ -4,7 +4,7 @@ description: Use when decisiones, investigación, adr y ciclo de vida is require
   a governed architecture workflow; consumes evidence and produces traceable architecture
   artifacts under STD-OKF-001 v0.4.0-stable.
 metadata:
-  version: "0.3.0"
+  version: "0.4.0"
 ---
 
 # architecture-decision-governor
@@ -28,7 +28,7 @@ Decisiones, investigación, ADR y ciclo de vida. No asumir aprobación, no inven
 
 ## Contrato de salida
 - `output-manifest.json` con `producer`, `inputs`, `outputs`, `sources`, `open_questions`, `gate`, `status`.
-- Tipos OKF preferentes: ADR.
+- Salida OKF declarada (`assets/pathmap.json`, `skill_outputs`): ADR → `architecture/adrs/`.
 - Único productor de ADR del plugin. No se redactan ADR con skills externos: `architecture-adr-writer` está deprecado.
 - Si el tipo no está aprobado, conservar `draft` y bloquear publicación estable.
 

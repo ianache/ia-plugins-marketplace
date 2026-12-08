@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate output paths against Architecture Design pathmap v1.2.0."""
+"""Validate output paths against Architecture Design pathmap v1.3.0."""
 import argparse, pathlib, sys
 MAP={k:v.rstrip('/') for k,v in __import__('json').loads((__import__('pathlib').Path(__file__).resolve().parents[1]/'assets'/'pathmap.json').read_text(encoding='utf-8'))['document_types'].items()}  # fuente unica: assets/pathmap.json
 def validate(workspace, document_type, destination, override=False, explicit_instruction=None):

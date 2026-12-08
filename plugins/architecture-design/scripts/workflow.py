@@ -27,6 +27,11 @@ ROUTES = {k: './' + v for k, v in PATHMAP['document_types'].items()}  # fuente Ã
 def _scenario(name): return ALIASES.get(name, name)
 
 
+def declared_outputs(skill):
+    """Salidas de una tarea: un tipo OKF por skill, con la carpeta que le asigna el pathmap (fuente Ãºnica)."""
+    return [{'type': t, 'path': PATHMAP['document_types'][t]} for t in PATHMAP['skill_outputs'].get(skill, [])]
+
+
 def init_args(p):
     p.add_argument('--scenario', required=True, choices=sorted(list(SCENARIOS) + list(ALIASES)))
 
@@ -34,8 +39,9 @@ def init_args(p):
 def build_plan(a):
     sc = _scenario(a.scenario); names = SCENARIOS[sc]; gates = ['G0'] + [GATE_OF[n] for n in names]; tasks = []
     for i, n in enumerate(names):
-        tasks.append({'id': 'T%02d' % (i + 1), 'skill': PREFIX + n, 'depends_on': ['T%02d' % i] if i else [], 'requires_gates': [gates[i]], 'gate': GATE_OF[n],
-                      'optional': n in OPTIONAL, 'outputs': []})  # los entregables los declara el output-manifest.json de cada tarea
+        skill = PREFIX + n
+        tasks.append({'id': 'T%02d' % (i + 1), 'skill': skill, 'depends_on': ['T%02d' % i] if i else [], 'requires_gates': [gates[i]], 'gate': GATE_OF[n],
+                      'optional': n in OPTIONAL, 'outputs': declared_outputs(skill)})  # salidas declaradas en assets/pathmap.json (skill_outputs)
     pg = [{'id': g, 'title': g, 'after': [t['id'] for t in tasks if t['gate'] == g], 'requires': [gates[i - 1]] if i else [], 'proposal': 'optional'} for i, g in enumerate(gates)]
     return {'scenario': sc, 'tasks': tasks, 'gates': pg}
 
@@ -117,6 +123,10 @@ def check_extra(r):
         n = t['skill'][len(PREFIX):] if t['skill'].startswith(PREFIX) else ''
         if n not in GATE_OF: out.append('skill desconocida: ' + t['skill'])
         elif t['gate'] != GATE_OF[n]: out.append('el gate no coincide con la skill: ' + t['id'])
+        if t['skill'] not in PATHMAP['skill_outputs']: out.append('skill sin salidas declaradas en el pathmap: ' + t['skill'])
+    for skill, types in PATHMAP['skill_outputs'].items():
+        for typ in types:
+            if typ not in PATHMAP['document_types']: out.append('tipo sin carpeta en el pathmap: %s (%s)' % (typ, skill))
     return out
 
 

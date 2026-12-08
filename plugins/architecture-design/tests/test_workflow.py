@@ -68,7 +68,7 @@ class T(unittest.TestCase):
         gates['G0'] = {'status': 'approved', 'approver': 'human:ana', 'decided_at': '2026-11-01T09:00:00+00:00', 'evidence': 'ev.md', 'artifacts': []}
         j('state.json', {'run_id': 'R1', 'scenario': 'greenfield', 'gates': gates, 'omissions': [{'gate': 'G4', 'skill': 'x', 'justification': None}],
                          'tasks': [{'id': t['id'], 'skill': t['skill'], 'status': 'PENDING', 'attempt': 0, 'history': []} for t in p['tasks']]})
-        j('scope-manifest.json', {'scenario': 'greenfield', 'sources': ['RCP-1'], 'adr_refs': [], 'missing_sources': []}); j('routing-contracts.json', {'pathmap_version': '1.2.0', 'document_type_paths': {}})
+        j('scope-manifest.json', {'scenario': 'greenfield', 'sources': ['RCP-1'], 'adr_refs': [], 'missing_sources': []}); j('routing-contracts.json', {'pathmap_version': '1.3.0', 'document_type_paths': {}})
         self.cli('migrate-run'); self.assertTrue((self.run_dir() / 'legacy' / 'state.json').is_file()); self.assertEqual(self.y('gates.yaml')['G0']['decision']['actor'], 'human:ana')
         self.assertEqual(self.y('run.yaml')['migrated_from'], 'architecture-state-json'); self.cli('check'); self.cli('migrate-run', ok=False)
 
