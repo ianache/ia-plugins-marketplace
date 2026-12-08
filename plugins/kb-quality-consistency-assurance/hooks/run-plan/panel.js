@@ -53,7 +53,13 @@ const tone = status =>
 
 // Busca el run pedido (o el más reciente en curso) leyendo los ficheros de `.iap_kbm/` del workspace.
 async function scan($, selected) {
-  const { runs, root } = await scanRuns($.fs);
+  // Las llamadas a $.fs van dentro de funciones: el módulo no pasa el objeto $.fs como valor.
+  const fs = {
+    list: path => $.fs.list(path),
+    read: path => $.fs.read(path),
+    stat: path => $.fs.stat(path),
+  };
+  const { runs, root } = await scanRuns(fs);
   if (!root) return { selected, run: null, message: `No se encuentra ${RUNS_ROOT}/ desde el directorio de trabajo.` };
   if (runs.length === 0) return { selected, run: null, message: 'No hay runs STD-RUN-001 en el workspace.' };
   const run = pickRun(runs, selected);
