@@ -1,3 +1,4 @@
+import { registerRunPlan } from './run-plan/panel.js';
 // KB-QCA v1.1.0: observe-only; does not approve, rewrite or block tool calls.
 // No file reads, network requests, process execution or external state writes.
 // Each signal keeps its rule, time, call number and a redacted command: verbs, flags and protected branch names only.
@@ -127,6 +128,7 @@ export function register(on) {
   on('session.start', async ($, e, next) => {
     await $.command.register({ name: 'kb-quality-status', description: 'Show KB-QCA tool risk observations and gate handoff guidance' });
     await $.command.register({ name: 'kb-quality-risks', description: 'Open the KB-QCA risk signals pane' });
+    await $.command.register({ name: 'run-plan', description: 'Muestra el plan del run de QA en curso en un panel. Uso: /run-plan [id-del-run]' });
     return next(e);
   });
   on('tool.call', async ($, e, next) => {
@@ -166,4 +168,6 @@ export function register(on) {
     const suffix = ` · KB-QCA: ${alerts.length} risk signal(s)${top ? ` · ${top.hits.length}× ${top.rule.label}` : ''}`;
     return next({ ...e, props: { ...e.props, suffix } });
   });
+  // Plan del run de qa-design (/run-plan): módulo propio, independiente de las señales de arriba.
+  registerRunPlan(on);
 }
