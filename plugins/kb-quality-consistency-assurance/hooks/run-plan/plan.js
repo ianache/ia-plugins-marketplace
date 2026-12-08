@@ -1,6 +1,6 @@
 // Lectura de plan.yaml y plan-status.yaml de un run de qa-design.
 // Parser por líneas para el formato que genera el orquestador: sin dependencias.
-export const RUNS_DIR = '.comsatel/qa-design/runs';
+export const RUNS_DIR = '.iap_kbm/qa-design/runs';
 
 const unquote = value => (value ?? '').trim().replace(/^['"]|['"]$/g, '');
 
