@@ -8,7 +8,7 @@ Las acciones se ejecutan con el `workflow.py` de cada plugin. Requiere PyYAML.
 
 Uso: python server.py --workspace <ruta> [--host 127.0.0.1] [--port 8765]
 """
-import argparse, datetime, getpass, hashlib, http.server, json, os, pathlib, re, shutil, subprocess, sys, threading
+import argparse, datetime, getpass, hashlib, http.server, json, os, pathlib, re, secrets, shutil, subprocess, sys, threading
 from urllib.parse import parse_qs, unquote, urlsplit
 
 import yaml
@@ -17,6 +17,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))  # plugins/
 import run_core  # noqa: E402
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import kb  # noqa: E402
+import terminal  # noqa: E402
 
 # Recursos junto al módulo; con PyInstaller (onefile) están en la carpeta temporal _MEIPASS.
 FROZEN = bool(getattr(sys, 'frozen', False))
@@ -34,6 +35,8 @@ ASK_MAX_CHARS = 2000
 ASK_TIMEOUT_S = 180
 ASK_LOCK = threading.Lock()  # una pregunta a la vez
 ACTION_LOCK = threading.Lock()  # una acción de escritura a la vez
+# Token de la terminal integrada: nuevo en cada arranque, solo lo recibe la página servida desde localhost.
+TERM_TOKEN = secrets.token_urlsafe(24)
 LOCAL_ADDRS = ('127.0.0.1', '::1')
 # Acciones de escritura (botones play): solo llaman a workflow.py con argumentos validados. Sin shell.
 ACTION_TIMEOUT_S = 120
@@ -409,6 +412,38 @@ def ask_run(run_dir, question, claude_cmd=('claude',), timeout=ASK_TIMEOUT_S):
     return {'ok': True, 'answer': out.get('result') or '', 'cost_usd': out.get('total_cost_usd')}
 
 
+def term_start(ws, repo, body):
+    """«Ejecutar en terminal»: inicia la tarea si está pendiente y abre Claude Code en el workspace con su prompt.
+    Devuelve (respuesta, código HTTP). La sesión queda vinculada al primer comando --task que ejecute."""
+    if body.get('confirm') is not True: return {'error': 'confirma la acción en el panel'}, 400
+    key, tid = str(body.get('key') or ''), str(body.get('task') or '')
+    if not TASK_RE.match(tid): return {'error': 'id de tarea no válido'}, 400
+    item = next((r for r in scan(ws) if r['key'] == key), None)
+    if item is None: return {'error': 'run no encontrado'}, 404
+    def estado():
+        return next((x for x in load_run(item['dir'], ws, item['plugin'])['tasks'] if x['id'] == tid), None)
+    try: task = estado()
+    except Exception as exc: return {'error': 'no se pudo leer el run: %s' % exc}, 500
+    if task is None: return {'error': 'tarea no encontrada'}, 404
+    if task['status'] in run_core.START_FROM:
+        if not ACTION_LOCK.acquire(blocking=False): return {'error': 'hay otra acción en curso'}, 429
+        try: res = run_action(ws, item, {'action': 'start', 'task': tid}, REPO_ROOT)
+        finally: ACTION_LOCK.release()
+        if not res.get('ok'): return {'error': res.get('error') or 'no se pudo iniciar la tarea'}, 422
+        task = estado()
+    if task['status'] != 'IN_PROGRESS': return {'error': 'la tarea está %s' % task['status']}, 409
+    claude = terminal.claude_bin()
+    if claude is None: return {'error': 'no se encuentra el ejecutable claude en el PATH'}, 503
+    wf = find_workflow(item['plugin'], repo or REPO_ROOT)
+    comando = ('python "%s" complete --workspace "%s" --run-id %s --task %s --evidence <ruta>' % (wf.as_posix(), pathlib.Path(ws).as_posix(), item['run_id'], tid)) if wf else 'el workflow del plugin'
+    prompt = ('Ejecuta la tarea %s del run %s (plugin %s) siguiendo su skill y el contrato del workflow. '
+              'Los comandos del workflow con --task %s vinculan esta sesión automáticamente. '
+              'Al terminar, registra el resultado con: %s' % (tid, item['run_id'], item['plugin'], tid, comando))
+    sid = terminal.start([*claude, prompt], ws)
+    if sid is None: return {'error': 'ya hay %d terminales abiertas' % terminal.MAX_SESSIONS}, 429
+    return {'id': sid, 'task': tid, 'run': item['run_id']}, 200
+
+
 class Handler(http.server.BaseHTTPRequestHandler):
     workspace = None  # fijado por make_server
     claude_cmd = ('claude',)
@@ -425,7 +460,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
         path = unquote(self.path.split('?', 1)[0])
         if path in ('/', '/index.html'):
-            return self._send(200, PAGE.read_bytes(), 'text/html; charset=utf-8')
+            return self._send(200, PAGE.read_bytes().replace(b'__VIEWER_TOKEN__', TERM_TOKEN.encode()), 'text/html; charset=utf-8')
         if path == '/kb':
             return self._send(200, KB_PAGE.read_bytes(), 'text/html; charset=utf-8')
         if path == '/api/kb':
@@ -452,6 +487,13 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 return self._json({'error': 'no se pudo leer el run: %s' % exc}, 500)
             if not task or not task.get('session'): return self._json({'error': 'la tarea no tiene sesión registrada'}, 404)
             return self._json(*session_log(task['session']))
+        if path.startswith('/api/term/'):
+            if not self._term_ok(): return self._json({'error': 'no autorizado'}, 403)
+            s = terminal.get(path[len('/api/term/'):])
+            if s is None: return self._json({'error': 'sesión no encontrada'}, 404)
+            try: pos = int((parse_qs(urlsplit(self.path).query).get('pos') or ['0'])[0])
+            except ValueError: pos = 0
+            return self._json(s.read_from(max(0, pos)))
         if path == '/api/whoami':
             who = os_actor()
             return self._json({'actor': who, 'inferred': who is not None, 'source': 'sesión del sistema operativo'})
@@ -467,10 +509,40 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 return self._json({'error': 'no se pudo leer el run: %s' % exc}, 500)
         self._send(404, 'no encontrado', 'text/plain; charset=utf-8')
 
+    def _term_ok(self):
+        """Terminal: Host y Origin deben ser del propio visor (frena DNS rebinding y páginas ajenas) y el token debe coincidir."""
+        port = self.server.server_address[1]
+        hosts = {'127.0.0.1:%d' % port, 'localhost:%d' % port}
+        origin = self.headers.get('Origin')
+        if self.headers.get('Host') not in hosts or (origin and origin not in {'http://' + h for h in hosts}): return False
+        return secrets.compare_digest(self.headers.get('X-Viewer-Token') or '', TERM_TOKEN)
+
+    def _term_post(self, path):
+        if not self._term_ok(): return self._json({'error': 'no autorizado'}, 403)
+        try: body = json.loads(self.rfile.read(int(self.headers.get('Content-Length') or 0)) or b'{}')
+        except (json.JSONDecodeError, ValueError): return self._json({'error': 'cuerpo JSON no válido'}, 400)
+        if not isinstance(body, dict): return self._json({'error': 'cuerpo no válido'}, 400)
+        if path == '/api/term/start': return self._json(*term_start(self.workspace, self.repo, body))
+        parts = path[len('/api/term/'):].split('/')
+        if len(parts) != 2: return self._json({'error': 'no encontrado'}, 404)
+        sid, op = parts
+        s = terminal.get(sid)
+        if s is None: return self._json({'error': 'sesión no encontrada'}, 404)
+        if op == 'input':
+            s.write(str(body.get('data') or '')[:4096]); return self._json({'ok': True})
+        if op == 'resize':
+            try: rows, cols = max(5, min(300, int(body.get('rows') or 30))), max(20, min(400, int(body.get('cols') or 120)))
+            except (TypeError, ValueError): return self._json({'error': 'tamaño no válido'}, 400)
+            s.resize(rows, cols); return self._json({'ok': True})
+        if op == 'close':
+            terminal.close(sid); return self._json({'ok': True})
+        return self._json({'error': 'no encontrado'}, 404)
+
     def do_POST(self):
         path = unquote(self.path.split('?', 1)[0])
         if self.client_address[0] not in LOCAL_ADDRS:
             return self._json({'error': 'solo se atiende desde localhost'}, 403)
+        if path.startswith('/api/term/'): return self._term_post(path)
         if path.startswith('/api/ask/'): kind, key = 'ask', path[len('/api/ask/'):]
         elif path.startswith('/api/action/'): kind, key = 'action', path[len('/api/action/'):]
         else: return self._json({'error': 'no encontrado'}, 404)

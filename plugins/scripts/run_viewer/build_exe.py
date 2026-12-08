@@ -23,6 +23,7 @@ def main(argv=None):
     sep = os.pathsep  # separador de --add-data: ';' en Windows, ':' en Linux/macOS
     cmd = [sys.executable, '-m', 'PyInstaller', '--noconfirm', '--clean', '--onefile', '--console',
            '--name', a.name,
+           *(['--collect-all', 'winpty'] if os.name == 'nt' else []),  # terminal integrada (ConPTY, pywinpty)
            '--paths', str(HERE.parent),                   # run_core.py (fuente común)
            '--add-data', str(HERE / 'index.html') + sep + '.',   # páginas del visor (rutas absolutas: el spec vive en build/)
            '--add-data', str(HERE / 'kb.html') + sep + '.',
