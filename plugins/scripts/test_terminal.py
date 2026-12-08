@@ -73,7 +73,8 @@ class TestAutorizacionTerminal(unittest.TestCase):
         try:
             with urllib.request.urlopen(r, timeout=10) as resp: return resp.status, resp.read().decode()
         except urllib.error.HTTPError as e:
-            return e.code, e.read().decode()
+            with e:
+                return e.code, e.read().decode()
 
     def test_pagina_recibe_el_token(self):
         page = self.pedir('/')[1]
