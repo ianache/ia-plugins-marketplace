@@ -32,11 +32,25 @@ sources: []
 
 (Descripción de la solución a nivel de responsabilidades. No repetir el detalle de las vistas C4 o las secuencias; enlazarlas.)
 
+# Diagrama de arquitectura de la solución
+
+(Obligatorio: contenedores o componentes de la solución y sus relaciones, con los mismos IDs `C-nn` que la tabla de componentes. Sin diagrama, escribir una sola línea `Diagrama: no aplica — <motivo>`.)
+
+```mermaid
+flowchart LR
+    subgraph SOL["[PENDIENTE: nombre de la solución]"]
+        C01["C-01 [PENDIENTE]"]
+        C02["C-02 [PENDIENTE]"]
+    end
+    C01 -->|"[PENDIENTE]"| C02
+```
+
 # Componentes y responsabilidades
 
 | ID | Componente | Responsabilidad | Vista C4 | Fuente |
 |---|---|---|---|---|
 | C-01 | [PENDIENTE] | [PENDIENTE] | [PENDIENTE] | [PENDIENTE] |
+| C-02 | [PENDIENTE] | [PENDIENTE] | [PENDIENTE] | [PENDIENTE] |
 
 # Interacciones clave
 

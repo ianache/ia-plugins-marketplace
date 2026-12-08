@@ -2,6 +2,16 @@
 
 Versioned with SemVer 2.0.0. Current version is in `.claude-plugin/plugin.json`.
 
+## [0.11.0] - 2026-12-08
+
+### Añadido
+
+- `assets/templates/dasp.md`: sección `# Diagrama de arquitectura de la solución` con un diagrama Mermaid `flowchart` que usa los IDs `C-nn` de la tabla de componentes.
+
+### Cambiado
+
+- `architecture-decision-governor` 0.5.0: el diagrama de arquitectura en «Representación visual» pasa a ser obligatorio en todo ADR. La plantilla `okf-artifact.md` muestra el diagrama de contenedores con los elementos `E01`… del catálogo. La salida `Visual: no aplica — <motivo>` sigue admitida por el validador.
+
 ## [0.10.0] - 2026-12-08
 
 ### Añadido
