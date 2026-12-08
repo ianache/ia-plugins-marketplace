@@ -23,6 +23,7 @@ export function buildRun({ plugin, runId, run, plan, ledger, gates, updatedAt })
   };
   const tasks = (plan.tasks ?? []).map(t => {
     const requiresGates = t.requires_gates ?? [];
+    const stored = ledger?.tasks?.[t.id] ?? {};
     return {
       id: t.id,
       skill: t.skill ?? '',
@@ -31,7 +32,10 @@ export function buildRun({ plugin, runId, run, plan, ledger, gates, updatedAt })
       requiresGates,
       status: taskStatus(statusOf.tasks[t.id], t.depends_on ?? [], requiresGates, statusOf),
       gateStatus: statusOf.gates[t.gate] ?? 'PENDING',
-      atRisk: Boolean(ledger?.tasks?.[t.id]?.at_risk),
+      atRisk: Boolean(stored.at_risk),
+      firstStartedAt: stored.first_started_at ?? null,
+      finishedAt: stored.finished_at ?? null,
+      executionCount: stored.execution_count ?? null,
     };
   });
   return {
@@ -45,6 +49,18 @@ export function buildRun({ plugin, runId, run, plan, ledger, gates, updatedAt })
     gates: (plan.gates ?? []).map(g => ({ id: g.id, title: g.title ?? '', status: statusOf.gates[g.id] })),
     updatedAt,
   };
+}
+
+// Segundos desde la primera ejecución de la tarea: hasta su cierre, o hasta `nowMs` si sigue en curso.
+// Devuelve null si la tarea no ha empezado o si la fecha no se puede leer.
+export function durationSeconds(task, nowMs) {
+  if (!task.firstStartedAt) return null;
+  const start = Date.parse(task.firstStartedAt);
+  let end = null;
+  if (task.finishedAt) end = Date.parse(task.finishedAt);
+  else if (task.status === 'IN_PROGRESS') end = nowMs;
+  if (Number.isNaN(start) || end === null || Number.isNaN(end)) return null;
+  return Math.max(0, Math.round((end - start) / 1000));
 }
 
 // Orden: runs en curso primero, y dentro de cada grupo el que se modificó más recientemente.

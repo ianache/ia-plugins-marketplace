@@ -4,6 +4,10 @@ Versioned with SemVer 2.0.0. Current version is in `.claude-plugin/plugin.json`.
 
 ## [Sin publicar]
 
+### Añadido
+
+- `/run-plan` muestra por tarea la fecha y hora de inicio y de fin, la duración y el número de ejecuciones, tomados de `ledger.yaml` (`first_started_at`, `finished_at`, `execution_count`). La duración de una tarea en curso avanza en cada sondeo.
+
 ### Cambiado
 
 - `/run-plan` muestra el run en curso de cualquier plugin, no solo de qa-design: lee `.iap_kbm/<plugin>/runs/<run-id>/` (STD-RUN-001: `run.yaml`, `plan.yaml`, `ledger.yaml`, `gates.yaml`). Acepta `/run-plan <plugin>/<run-id>` o `/run-plan <run-id>`. Las tareas muestran `READY` cuando sus dependencias y gates están cumplidos, y los gates muestran su estado.

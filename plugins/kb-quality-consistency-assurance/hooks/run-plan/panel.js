@@ -1,7 +1,7 @@
 // Módulo del plan de run (/run-plan): panel «Plan del run» con las tareas del run en curso de cualquier plugin
 // (STD-RUN-001, en `.iap_kbm/`). Sin efectos al iniciar sesión: el registro del comando vive en el session.start
 // de register.js y el sondeo del panel arranca la primera vez que se usa /run-plan. Estado en $.state.
-import { pickRun, scanRuns, RUNS_ROOT } from './plan.js';
+import { durationSeconds, pickRun, scanRuns, RUNS_ROOT } from './plan.js';
 
 const PANE = 'run-plan';
 const EVERY_MS = 2000;
@@ -34,6 +34,27 @@ const ESTADO_GATE = {
   OMITTED: 'omitido',
   REOPENED: 'reabierto',
 };
+
+// Fecha y hora de un instante ISO, en el formato del visor de runs.
+const fmtWhen = iso => (iso ? new Date(iso).toLocaleString('es-ES', { dateStyle: 'short', timeStyle: 'medium' }) : '—');
+
+// Duración en lenguaje llano: «1 h 5 min 3 s».
+function humanDur(sec) {
+  const d = Math.floor(sec / 86400);
+  const h = Math.floor((sec % 86400) / 3600);
+  const m = Math.floor((sec % 3600) / 60);
+  const s = Math.floor(sec % 60);
+  return [d ? `${d} d` : '', h ? `${h} h` : '', m ? `${m} min` : '', (s || (!d && !h && !m)) ? `${s} s` : '']
+    .filter(Boolean).join(' ');
+}
+
+// Línea de tiempos de una tarea: inicio, fin, duración y número de ejecuciones.
+function timingText(task, nowMs) {
+  const sec = durationSeconds(task, nowMs);
+  const dur = sec === null ? '—' : humanDur(sec) + (task.status === 'IN_PROGRESS' ? ' (en curso)' : '');
+  const count = task.executionCount ?? '—';
+  return `inicio ${fmtWhen(task.firstStartedAt)} · fin ${fmtWhen(task.finishedAt)} · ${dur} · ${count} ejec.`;
+}
 
 const glyph = status =>
   status === 'DONE' ? '✔'
@@ -76,10 +97,9 @@ async function refresh($) {
   try {
     const { value } = await $.state.get(VIEW);
     const current = value ?? INITIAL;
-    const next = await scan($, current.selected);
-    if (JSON.stringify(next) !== JSON.stringify(current)) {
-      await $.state.set(VIEW, next);
-    }
+    // observedAt cambia en cada sondeo: así el panel se repinta y las duraciones en curso avanzan.
+    const next = { ...(await scan($, current.selected)), observedAt: Date.now() };
+    await $.state.set(VIEW, next);
   } finally {
     busy = false;
   }
@@ -106,7 +126,8 @@ export function registerRunPlan(on) {
   on('ui.render', { component: 'Pane', requestId: PANE }, async ($, e) => {
     const { Box, Progress, Text } = $.ui.resolve(e);
     const { value } = await $.state.get(VIEW);
-    const { run, message } = value ?? INITIAL;
+    const { run, message, observedAt } = value ?? INITIAL;
+    const nowMs = observedAt ?? Date.now();
 
     if (!run) {
       return h(Box, { flexDirection: 'column', paddingX: 1 },
@@ -134,6 +155,7 @@ export function registerRunPlan(on) {
             task.atRisk ? h(Text, { color: 'warning' }, 'en riesgo') : null),
           h(Box, { flexDirection: 'column', paddingX: 2 },
             h(Text, { dimColor: true, wrap: 'truncate-end' }, task.skill),
+            h(Text, { dimColor: true, wrap: 'truncate-end' }, timingText(task, nowMs)),
             h(Text, { dimColor: true, wrap: 'truncate-end' },
               (task.dependsOn.length > 0 ? `tras ${task.dependsOn.join(', ')}` : 'sin dependencias') +
               ` · gate ${task.gate} ${ESTADO_GATE[task.gateStatus] ?? task.gateStatus}`)))),

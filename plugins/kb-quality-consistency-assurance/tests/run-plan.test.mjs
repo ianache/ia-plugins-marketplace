@@ -6,7 +6,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, statSync, readdirS
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { parseYaml } from '../hooks/run-plan/yaml.js';
-import { buildRun, pickRun, scanRuns, sortRuns } from '../hooks/run-plan/plan.js';
+import { buildRun, durationSeconds, pickRun, scanRuns, sortRuns } from '../hooks/run-plan/plan.js';
 
 // Adaptador con la forma de `$.fs` (list, read, stat), sobre una carpeta real.
 function fsAt(root) {
@@ -228,6 +228,40 @@ test('buildRun deja PENDING una tarea cuya dependencia no está hecha, y READY l
   // T01 no depende de nada y no requiere gates: lista. T02 espera a T01: pendiente.
   assert.equal(run.tasks[0].status, 'READY');
   assert.equal(run.tasks[1].status, 'PENDING');
+});
+
+test('buildRun toma inicio, fin y número de ejecuciones del ledger', () => {
+  const ledger = parseYaml(`tasks:
+  T01:
+    status: DONE
+    first_started_at: '2026-12-08T10:00:00-05:00'
+    finished_at: '2026-12-08T10:15:30-05:00'
+    execution_count: 2
+  T02:
+    status: IN_PROGRESS
+    first_started_at: '2026-12-08T10:20:00-05:00'
+    finished_at: null
+    execution_count: 1
+`);
+  const run = buildRun({ plugin: 'p', runId: 'r', run: { status: 'IN_PROGRESS' }, plan: parseYaml(PLAN_YAML), ledger, gates: {}, updatedAt: 0 });
+  assert.equal(run.tasks[0].firstStartedAt, '2026-12-08T10:00:00-05:00');
+  assert.equal(run.tasks[0].finishedAt, '2026-12-08T10:15:30-05:00');
+  assert.equal(run.tasks[0].executionCount, 2);
+  assert.equal(run.tasks[1].finishedAt, null);
+  // T03 no tiene ledger de tiempos: sin datos, no inventa valores.
+  assert.equal(run.tasks[2].firstStartedAt, null);
+  assert.equal(run.tasks[2].executionCount, null);
+});
+
+test('durationSeconds: cerrada usa finished_at; en curso usa el instante observado; sin inicio, null', () => {
+  const base = { firstStartedAt: '2026-12-08T10:00:00-05:00', finishedAt: null, status: 'DONE' };
+  const cerrada = { ...base, finishedAt: '2026-12-08T10:15:30-05:00', status: 'DONE' };
+  assert.equal(durationSeconds(cerrada, 0), 930);
+  const enCurso = { ...base, status: 'IN_PROGRESS' };
+  assert.equal(durationSeconds(enCurso, Date.parse('2026-12-08T10:01:05-05:00')), 65);
+  // Una tarea parada (no en curso) sin cierre no tiene duración que mostrar.
+  assert.equal(durationSeconds({ ...base, status: 'BLOCKED' }, Date.parse('2026-12-08T11:00:00-05:00')), null);
+  assert.equal(durationSeconds({ ...base, firstStartedAt: null }, 0), null);
 });
 
 test('pickRun elige por clave o por run-id, y sortRuns pone los runs en curso primero', () => {
