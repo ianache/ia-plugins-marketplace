@@ -16,6 +16,12 @@ export type RunPlanTask = {
   status: RunPlanTaskStatus
   gateStatus: RunPlanGateStatus
   atRisk: boolean
+  /** Primera ejecución de la tarea (ledger.yaml `first_started_at`), ISO 8601. */
+  firstStartedAt: string | null
+  /** Cierre de la tarea (ledger.yaml `finished_at`), ISO 8601. */
+  finishedAt: string | null
+  /** Número de ejecuciones (ledger.yaml `execution_count`). */
+  executionCount: number | null
 }
 
 export type RunPlanGate = {
@@ -44,6 +50,8 @@ export type RunPlanView = {
   selected: string | null
   run: RunPlanRun | null
   message: string
+  /** Instante del último sondeo, en ms: el panel calcula con él la duración de las tareas en curso. */
+  observedAt?: number
 }
 
 declare module 'claude-code' {
