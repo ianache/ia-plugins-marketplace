@@ -1,26 +1,46 @@
 // Contrato del módulo run-plan (kb-quality-consistency-assurance): valor que se guarda en $.state.
+// Los runs son STD-RUN-001 de cualquier plugin, en `.iap_kbm/<plugin>/runs/<run-id>/`.
+
+export type RunPlanTaskStatus =
+  | 'PENDING' | 'READY' | 'IN_PROGRESS' | 'IN_REVIEW' | 'DONE' | 'SKIPPED' | 'BLOCKED' | 'FAILED'
+
+export type RunPlanGateStatus = 'PENDING' | 'PROPOSED' | 'APPROVED' | 'OMITTED' | 'REOPENED'
 
 export type RunPlanTask = {
   id: string
   skill: string
   gate: string
   dependsOn: string[]
-  status: string
-  gateStatus: string
-  attempts: number
+  requiresGates: string[]
+  /** Estado almacenado, o READY si está derivado (dependencias y gates cumplidos). */
+  status: RunPlanTaskStatus
+  gateStatus: RunPlanGateStatus
+  atRisk: boolean
+}
+
+export type RunPlanGate = {
+  id: string
+  title: string
+  status: RunPlanGateStatus
 }
 
 export type RunPlanRun = {
+  /** `<plugin>/<run-id>`: identificador único entre plugins. */
+  key: string
+  plugin: string
   runId: string
-  planId: string
+  /** `status` de run.yaml: IN_PROGRESS o CLOSED. */
   status: string
+  createdAt: string | null
+  planId: string
   tasks: RunPlanTask[]
-  /** mtime de plan-status.yaml, en ms: sirve para elegir el run más reciente. */
+  gates: RunPlanGate[]
+  /** mtime de ledger.yaml (o run.yaml), en ms: sirve para elegir el run más reciente. */
   updatedAt: number
 }
 
 export type RunPlanView = {
-  /** Run elegido con /run-plan <id>; null = el run en curso más reciente. */
+  /** Run elegido con /run-plan <plugin>/<run-id> o /run-plan <run-id>; null = el run en curso más reciente. */
   selected: string | null
   run: RunPlanRun | null
   message: string

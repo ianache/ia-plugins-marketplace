@@ -2,6 +2,13 @@
 
 Versioned with SemVer 2.0.0. Current version is in `.claude-plugin/plugin.json`.
 
+## [Sin publicar]
+
+### Cambiado
+
+- `/run-plan` muestra el run en curso de cualquier plugin, no solo de qa-design: lee `.iap_kbm/<plugin>/runs/<run-id>/` (STD-RUN-001: `run.yaml`, `plan.yaml`, `ledger.yaml`, `gates.yaml`). Acepta `/run-plan <plugin>/<run-id>` o `/run-plan <run-id>`. Las tareas muestran `READY` cuando sus dependencias y gates están cumplidos, y los gates muestran su estado.
+- Lector YAML propio (`hooks/run-plan/yaml.js`) para la salida de PyYAML, sin dependencias. Contrato actualizado en `types/run-plan.d.ts`.
+
 ## [0.6.0] - 2026-12-08
 
 ### Añadido

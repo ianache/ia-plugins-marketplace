@@ -128,7 +128,7 @@ export function register(on) {
   on('session.start', async ($, e, next) => {
     await $.command.register({ name: 'kb-quality-status', description: 'Show KB-QCA tool risk observations and gate handoff guidance' });
     await $.command.register({ name: 'kb-quality-risks', description: 'Open the KB-QCA risk signals pane' });
-    await $.command.register({ name: 'run-plan', description: 'Muestra el plan del run de QA en curso en un panel. Uso: /run-plan [id-del-run]' });
+    await $.command.register({ name: 'run-plan', description: 'Muestra el plan del run en curso de cualquier plugin (.iap_kbm/) en un panel. Uso: /run-plan [plugin/run-id]' });
     return next(e);
   });
   on('tool.call', async ($, e, next) => {
@@ -168,6 +168,6 @@ export function register(on) {
     const suffix = ` · KB-QCA: ${alerts.length} risk signal(s)${top ? ` · ${top.hits.length}× ${top.rule.label}` : ''}`;
     return next({ ...e, props: { ...e.props, suffix } });
   });
-  // Plan del run de qa-design (/run-plan): módulo propio, independiente de las señales de arriba.
+  // Plan del run (/run-plan) de cualquier plugin en .iap_kbm/: módulo propio, independiente de las señales de arriba.
   registerRunPlan(on);
 }

@@ -1,90 +1,101 @@
-// Lectura de plan.yaml y plan-status.yaml de un run de qa-design.
-// Parser por líneas para el formato que genera el orquestador: sin dependencias.
-export const RUNS_DIR = '.iap_kbm/qa-design/runs';
+// Runs de cualquier plugin según STD-RUN-001: `.iap_kbm/<plugin>/runs/<run-id>/` con run.yaml, plan.yaml,
+// ledger.yaml y gates.yaml. Solo lectura. Los runs de formatos anteriores (sin run.yaml) se omiten.
+import { parseYaml } from './yaml.js';
 
-const unquote = value => (value ?? '').trim().replace(/^['"]|['"]$/g, '');
+export const RUNS_ROOT = '.iap_kbm';
 
-// Las tareas van en la sección `tasks:` como `- id: T01` (columna 0), con sus
-// campos a dos espacios: `skill`, `gate` y la lista `depends_on`.
-export function parsePlan(text) {
-  let planId = '';
-  const tasks = [];
-  let section = '';
-  let current = null;
-  let inDeps = false;
+const DONE_TASK = new Set(['DONE', 'SKIPPED']);
+const OPEN_GATE = new Set(['APPROVED', 'OMITTED']);
 
-  for (const line of text.split(/\r?\n/)) {
-    if (line.startsWith('- ')) {
-      const item = /^- id:\s*(.+)$/.exec(line);
-      if (section === 'tasks' && item) {
-        current = { id: unquote(item[1]), skill: '', gate: '', dependsOn: [] };
-        tasks.push(current);
-        inDeps = false;
+// Una tarea sin estado escrito y con dependencias y gates cumplidos se muestra como READY (no se almacena).
+function taskStatus(stored, dependsOn, requiresGates, gateOf) {
+  if (stored !== 'PENDING') return stored;
+  const depsOk = dependsOn.every(id => DONE_TASK.has(gateOf.tasks[id]));
+  const gatesOk = requiresGates.every(id => OPEN_GATE.has(gateOf.gates[id]));
+  return depsOk && gatesOk ? 'READY' : 'PENDING';
+}
+
+// Une los cuatro documentos de un run en la vista que muestra el panel. Entradas ya parseadas.
+export function buildRun({ plugin, runId, run, plan, ledger, gates, updatedAt }) {
+  const statusOf = {
+    tasks: Object.fromEntries((plan.tasks ?? []).map(t => [t.id, (ledger?.tasks?.[t.id]?.status) ?? 'PENDING'])),
+    gates: Object.fromEntries((plan.gates ?? []).map(g => [g.id, (gates?.[g.id]?.status) ?? 'PENDING'])),
+  };
+  const tasks = (plan.tasks ?? []).map(t => {
+    const requiresGates = t.requires_gates ?? [];
+    return {
+      id: t.id,
+      skill: t.skill ?? '',
+      gate: t.gate ?? '',
+      dependsOn: t.depends_on ?? [],
+      requiresGates,
+      status: taskStatus(statusOf.tasks[t.id], t.depends_on ?? [], requiresGates, statusOf),
+      gateStatus: statusOf.gates[t.gate] ?? 'PENDING',
+      atRisk: Boolean(ledger?.tasks?.[t.id]?.at_risk),
+    };
+  });
+  return {
+    key: `${plugin}/${runId}`,
+    plugin,
+    runId,
+    status: run?.status ?? '',
+    createdAt: run?.created_at ?? null,
+    planId: plan.run_id ?? runId,
+    tasks,
+    gates: (plan.gates ?? []).map(g => ({ id: g.id, title: g.title ?? '', status: statusOf.gates[g.id] })),
+    updatedAt,
+  };
+}
+
+// Orden: runs en curso primero, y dentro de cada grupo el que se modificó más recientemente.
+export function sortRuns(runs) {
+  return [...runs].sort((a, b) => (b.status === 'IN_PROGRESS') - (a.status === 'IN_PROGRESS') || b.updatedAt - a.updatedAt);
+}
+
+// Elige el run pedido (`<plugin>/<run-id>` o solo `<run-id>`) o, sin pedido, el más reciente.
+export function pickRun(runs, wanted) {
+  if (!wanted) return runs[0] ?? null;
+  return runs.find(run => run.key === wanted || run.runId === wanted) ?? null;
+}
+
+// Recorre `.iap_kbm/` con un adaptador de ficheros `{ list(path), read(path), stat(path) }` (el de `$.fs`).
+export async function scanRuns(fs) {
+  let plugins;
+  try {
+    plugins = (await fs.list(RUNS_ROOT)).filter(entry => entry.kind === 'dir').map(entry => entry.name);
+  } catch {
+    return { runs: [], root: false };
+  }
+  const runs = [];
+  for (const plugin of plugins) {
+    let ids;
+    try {
+      ids = (await fs.list(`${RUNS_ROOT}/${plugin}/runs`)).filter(entry => entry.kind === 'dir').map(entry => entry.name);
+    } catch {
+      continue;
+    }
+    for (const runId of ids) {
+      const dir = `${RUNS_ROOT}/${plugin}/runs/${runId}`;
+      try {
+        const run = parseYaml(await fs.read(`${dir}/run.yaml`));
+        if (!run || typeof run !== 'object') continue;
+        const plan = parseYaml(await fs.read(`${dir}/plan.yaml`));
+        const ledger = await optionalYaml(fs, `${dir}/ledger.yaml`);
+        const gates = await optionalYaml(fs, `${dir}/gates.yaml`);
+        const { mtimeMs } = await fs.stat(`${dir}/ledger.yaml`).catch(() => fs.stat(`${dir}/run.yaml`));
+        runs.push(buildRun({ plugin, runId: run.run_id ?? runId, run, plan, ledger, gates, updatedAt: mtimeMs }));
+      } catch {
+        // Un run a medio escribir o con otro formato se omite hasta el siguiente sondeo.
       }
-      continue;
     }
-    if (/^\S/.test(line)) {
-      const colon = line.indexOf(':');
-      section = colon === -1 ? '' : line.slice(0, colon);
-      if (section === 'plan_id') planId = unquote(line.slice(colon + 1));
-      current = null;
-      inDeps = false;
-      continue;
-    }
-    if (!current) continue;
-    const field = /^ {2}([a-z_]+):\s*(.*)$/.exec(line);
-    if (field) {
-      inDeps = field[1] === 'depends_on';
-      if (field[1] === 'skill') current.skill = unquote(field[2]);
-      if (field[1] === 'gate') current.gate = unquote(field[2]);
-      continue;
-    }
-    const dep = /^ {2}- (.+)$/.exec(line);
-    if (dep && inDeps) current.dependsOn.push(unquote(dep[1]));
   }
-  return { planId, tasks };
+  return { runs: sortRuns(runs), root: true };
 }
 
-// Estado: `status:` de primer nivel y, bajo `tasks:`, un bloque por id con
-// `status`, `gate_status` y `attempts` a cuatro espacios.
-export function parseStatus(text) {
-  let runStatus = '';
-  const tasks = {};
-  let inTasks = false;
-  let key = '';
-
-  for (const line of text.split(/\r?\n/)) {
-    if (/^\S/.test(line)) {
-      inTasks = line === 'tasks:';
-      key = '';
-      const top = /^status:\s*(.+)$/.exec(line);
-      if (top && !runStatus) runStatus = unquote(top[1]);
-      continue;
-    }
-    if (!inTasks) continue;
-    const id = /^ {2}([A-Za-z0-9_-]+):\s*$/.exec(line);
-    if (id?.[1]) {
-      key = id[1];
-      tasks[key] = { status: 'PENDING', gateStatus: 'PENDING', attempts: 0 };
-      continue;
-    }
-    const field = /^ {4}(status|gate_status|attempts):\s*(.*)$/.exec(line);
-    if (!field || !key) continue;
-    const task = tasks[key];
-    if (!task) continue;
-    if (field[1] === 'status') task.status = unquote(field[2]);
-    if (field[1] === 'gate_status') task.gateStatus = unquote(field[2]);
-    if (field[1] === 'attempts') task.attempts = Number.parseInt(field[2] ?? '', 10) || 0;
+async function optionalYaml(fs, path) {
+  try {
+    return parseYaml(await fs.read(path)) ?? {};
+  } catch {
+    return {};
   }
-  return { runStatus, tasks };
-}
-
-// Une el plan (orden y dependencias) con su estado. Una tarea sin estado
-// escrito aún se muestra como PENDING.
-export function buildRun(runId, plan, status, updatedAt) {
-  const tasks = plan.tasks.map(task => ({
-    ...task,
-    ...(status.tasks[task.id] ?? { status: 'PENDING', gateStatus: 'PENDING', attempts: 0 }),
-  }));
-  return { runId, planId: plan.planId, status: status.runStatus, tasks, updatedAt };
 }
