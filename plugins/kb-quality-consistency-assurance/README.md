@@ -1,4 +1,4 @@
-# KB Quality & Consistency Assurance — Claude Code Plugin v0.5.0
+# KB Quality & Consistency Assurance — Claude Code Plugin v0.6.0
 
 Plugin experimental compatible con estructura de plugins de Claude Code: `.claude-plugin/plugin.json` + `skills/*/SKILL.md`.
 
