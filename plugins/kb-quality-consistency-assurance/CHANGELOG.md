@@ -2,6 +2,12 @@
 
 Versioned with SemVer 2.0.0. Current version is in `.claude-plugin/plugin.json`.
 
+## [Sin publicar]
+
+### Añadido
+
+- Comando `/run-plan [id-del-run]` y panel «Plan del run» (`hooks/run-plan/`): tareas, estado, skill, gate y dependencias del run de qa-design en curso (`.comsatel/qa-design/runs/`), actualizado cada 2 s desde que se usa el comando. No se abre al iniciar sesión. Los hooks, comandos y skills existentes no cambian; el único añadido en `hooks/register.js` es el registro de `/run-plan` en su `session.start` y la llamada a `registerRunPlan`. Contrato de estado en `types/run-plan.d.ts`.
+
 ## [0.5.0] - 2026-11-28
 
 ### Añadido
