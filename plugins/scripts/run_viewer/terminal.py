@@ -42,7 +42,7 @@ class PtySession:
             while True:
                 try:
                     txt = self._p.read(4096)
-                except EOFError:
+                except (EOFError, OSError):  # OSError: el socket se cerró al cerrar la sesión
                     return
                 if not txt: return
                 yield txt.encode('utf-8', errors='replace')
@@ -96,7 +96,10 @@ class PtySession:
         if self._closed: return
         self._closed = True
         try:
-            if self._fd is None: self._p.terminate(force=True)
+            if self._fd is None:
+                # pywinpty abre dos sockets locales que solo libera close(); él mismo termina el proceso si sigue vivo.
+                # No llamar antes a terminate(): isalive() marca closed=True y close() se saltaría los sockets.
+                self._p.close(force=True)
             else:
                 if self._p.poll() is None: self._p.kill()
                 os.close(self._fd)
