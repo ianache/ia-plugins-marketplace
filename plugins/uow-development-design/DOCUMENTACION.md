@@ -2,7 +2,7 @@
 
 Lleva una User Story, el diseño de API y el diseño de BD hasta una **Unidad de Trabajo (UOW)** aprobada y lista para asignar a un developer que trabaja con un agente IA.
 
-- **Versión:** 1.2.0 · **Autor:** COMSATEL
+- **Versión:** 0.5.0 · **Autor:** COMSATEL
 - **Entrada:** US (id, versión, ruta), modo y, en Brownfield y Evolution, la línea base (`ref` y `commit`).
 - **Cadena:** `US → UOW → UCB, UCM, UAP → UWR → UOW_READY_GATE`
 - **Estado operativo:** `.iap_kbm/uow-development-design/runs/` (solo lo escribe el orquestador). Los documentos van a `./management/uows/`.
@@ -96,6 +96,8 @@ Cada gate suma checks `independent-review` (conflictos, tamaño asignable, contr
 | `UWR` | UOW Readiness Review | Hallazgos, alcance inventado, recomendación propuesta |
 
 Ruta canónica sin run-id: `./management/uows/UCX-NNN-<slug>.md`, `UOW-NNN-<slug>.md` y `UOW-NNN/` (UCB, UCM, UAP, UWR y `uow-package.yaml`). El ciclo de la UOW va en `scope_state` (`DRAFT`, `IN_REVIEW`, `READY_FOR_ASSIGNMENT`, `SUPERSEDED`); `status` queda para el estado documental.
+
+El manifiesto `uow-package.yaml` (v2, `manifest_version: 2`) incluye, además de los documentos y el digest, el bloque `execution`: punto de entrada (UAP), perfil y plugins requeridos, repositorio (`project`, `source_commit`, `target_branch`), rutas permitidas y prohibidas, condiciones de parada, protocolo de desviaciones y criterios de terminado. Se deriva de UCM y UAP. `verify` valida el digest y que `execution` coincida con los documentos; un manifiesto anterior a v2 falla cerrado y debe regenerarse con `build`.
 
 ---
 

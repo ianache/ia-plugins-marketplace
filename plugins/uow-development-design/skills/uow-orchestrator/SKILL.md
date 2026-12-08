@@ -2,7 +2,7 @@
 name: uow-orchestrator
 description: "Usar para planificar, controlar y reanudar la conversión de una User Story, el diseño de API y el diseño de BD en Unidades de Trabajo (UOW) asignables a un developer con agente IA, con gates fail-closed, intervención humana y aprobación del paquete ligada a su digest, sin diseñar ni redactar el contenido de la UOW."
 metadata:
-  version: "0.4.0"
+  version: "0.5.0"
   author: "COMSATEL"
   type: "development"
 ---
@@ -21,7 +21,7 @@ User Story (id, versión, ruta), objetivo, **modo** (`GREENFIELD`, `BROWNFIELD` 
 - Los especialistas entregan `gate_proposal`; el orquestador evalúa con `gate_governance.decide()` y registra el evento. `gate --pack <raíz>` **ejecuta por su cuenta** `check_uow_package.py` (los `runners` de `resources/gate-policies.yaml`; `{uow}` sale de la tarea) y su resultado manda sobre cualquier PASS declarado. Un check `script` sin verificador solo pasa con `attested_by: human:<id>`; un `independent-review` solo con `reviewer` (`human:<id>` o `agent:<skill>`) distinto del autor. Un check faltante, evidencia ausente o `UNCERTAIN` no aprueban.
 - `BLOCKED` o `FAIL` agotado abre una `human_intervention` y detiene la ejecución. Una decisión humana (`REVALIDATE`, `REWORK`, `CANCEL`) no equivale a PASS: se reevalúa el gate.
 - **Sin PASS parcial.** Lo diferido se declara con decisión humana o el gate falla.
-- `python scripts/uow_package.py build --root <dir> --uow UOW-001` genera `uow-package.yaml` (documentos, sha256 y digest) antes de T07.
+- `python scripts/uow_package.py build --root <dir> --uow UOW-001` genera `uow-package.yaml` v2 (documentos, sha256, digest y bloque `execution` derivado de UCM y UAP) antes de T07. `verify` comprueba digest y `execution`.
 - El runtime debe invocar `verify-authorization` antes de cada especialista.
 ## Insumos existentes
 Consume por ID y versión lo que producen los demás plugins (`US`, `DSP`, `SSP`, `FDT`, `API`, `LDM`, `PDM`, `DBM`, `HOF`, `WEB`, `MOB`, `HCB`, `ADR`, `ASR`); no los copia ni redefine. No existe un "Development Context Pack" único: se referencia el que corresponda.
