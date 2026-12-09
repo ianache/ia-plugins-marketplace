@@ -4,6 +4,20 @@ Versioned with SemVer 2.0.0. Current version is in `.claude-plugin/plugin.json`.
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-08
+
+### Añadido
+
+- `af-user-story-designer` 0.5.0: `scripts/us_body.py` (expuesto como `scripts/validate_us_body.py`) verifica el cuerpo de las US del workspace. Errores bloqueantes: dependencias circulares, dependencia ausente en `related`, dependencia inexistente, enlace roto, absoluto, externo o que sale de la KB, y documento OKF citado sin enlace. Avisos: ID sin documento en el workspace y término ambiguo en un criterio sin definir.
+- Plantilla `deliverable.md` con bloques dentro de las secciones existentes: `**Definiciones:**`, `**Preguntas abiertas:**` (owner y criterio bloqueado), `**Depende de:**`, `**Relacionada con:**` y `**Evidencia (no es criterio):**`.
+- Checklist G3: verificación de `validate_us_body.py`, avisos revisados y preguntas con owner.
+
+### Cambiado
+
+- Incompatible: la línea `**Depende de:**` es la única fuente de dependencias; las historias que la usaban con otra forma deben reescribirse. Las US deben enlazar todos los documentos OKF citados en el cuerpo; sin enlace, `validate_us_body.py` da error.
+- `af-user-story-designer` pasa de 0.4.0 a 0.5.0 (MINOR por decisión de gobierno, con nota de incompatibilidad).
+- `plugin.json` de Claude 0.9.0 → 0.10.0; `.codex-plugin/plugin.json` 0.5.0 → 0.10.0, para alinear ambos manifiestos.
+
 ## [0.9.0] - 2026-12-05
 
 ### Añadido
