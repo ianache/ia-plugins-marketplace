@@ -126,6 +126,49 @@ class Core(unittest.TestCase):
         self.cli('start', '--task', 'T01')                                                  # reinicio sin sesión en el entorno: conserva la sesión previa
         self.assertEqual(self.y('ledger.yaml')['tasks']['T01']['claude_session'], sid)
 
+    def test_usage_suma_tokens_del_transcript_sin_duplicados_y_dentro_de_la_ventana(self):
+        import datetime as dt, unittest.mock as mock
+        self.cli('init'); self.cli('start', '--task', 'T01')
+        sid = '0a1b2c3d-4e5f-6789-abcd-ef0123456789'
+        data = self.y('ledger.yaml'); data['tasks']['T01']['claude_session'] = sid
+        (self.run / 'ledger.yaml').write_text(yaml.safe_dump(data, allow_unicode=True, sort_keys=False), encoding='utf-8')
+        cfg = pathlib.Path(self.t.name) / 'cfg'; (cfg / 'projects' / 'C--ws').mkdir(parents=True)
+        ts = dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%S.%fZ')
+        u = {'input_tokens': 3, 'output_tokens': 100, 'cache_creation_input_tokens': 50, 'cache_read_input_tokens': 1000}
+        def line(stamp, mid, usage, typ='assistant'): return json.dumps({'type': typ, 'timestamp': stamp, 'message': {'id': mid, 'usage': usage}})
+        rows = [line('2020-01-01T00:00:00.000Z', 'm0', u), line(ts, 'm1', u), line(ts, 'm1', u),   # m0 fuera de ventana; m1 repetido en dos líneas
+                line(ts, 'm2', dict(u, output_tokens=7)), line(ts, 'm3', u, typ='user')]           # m3 no es del asistente
+        (cfg / 'projects' / 'C--ws' / (sid + '.jsonl')).write_text('\n'.join(rows) + '\n', encoding='utf-8')
+        with mock.patch.dict(os.environ, {'CLAUDE_CONFIG_DIR': str(cfg)}):
+            self.assertIn('T01 ->', self.cli('usage').stdout)
+        rec = yaml.safe_load((self.run / 'tasks/T01/usage.yaml').read_text(encoding='utf-8'))
+        self.assertEqual(rec['usage'], {'input_tokens': 6, 'output_tokens': 107, 'cache_creation_input_tokens': 100, 'cache_read_input_tokens': 2000, 'messages': 2})
+        self.assertEqual((rec['session'], rec['closed']), (sid, False))
+        self.assertFalse((self.run / 'tasks/T02/usage.yaml').exists())                          # sin iniciar: no se mide
+        with mock.patch.dict(os.environ, {'CLAUDE_CONFIG_DIR': str(self.d / 'vacio')}):
+            self.cli('usage', '--only-task', 'T01')
+        self.assertEqual(yaml.safe_load((self.run / 'tasks/T01/usage.yaml').read_text(encoding='utf-8'))['reason'], 'transcript no encontrado')
+
+    def test_cerrar_la_tarea_mide_sus_tokens_sin_bloquear_el_cierre(self):
+        import datetime as dt, unittest.mock as mock
+        self.cli('init'); e = self.ev(); self.cli('start', '--task', 'T01')
+        sid = '1a2b3c4d-5e6f-7890-abcd-ef0123456789'
+        data = self.y('ledger.yaml'); data['tasks']['T01']['claude_session'] = sid
+        (self.run / 'ledger.yaml').write_text(yaml.safe_dump(data, allow_unicode=True, sort_keys=False), encoding='utf-8')
+        cfg = pathlib.Path(self.t.name) / 'cfg2'; (cfg / 'projects' / 'C--ws').mkdir(parents=True)
+        ts = dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%S.%fZ')
+        u = {'input_tokens': 4, 'output_tokens': 20, 'cache_creation_input_tokens': 0, 'cache_read_input_tokens': 9}
+        (cfg / 'projects' / 'C--ws' / (sid + '.jsonl')).write_text(json.dumps({'type': 'assistant', 'timestamp': ts, 'message': {'id': 'm1', 'usage': u}}) + '\n', encoding='utf-8')
+        with mock.patch.dict(os.environ, {'CLAUDE_CONFIG_DIR': str(cfg)}):
+            self.cli('complete', '--task', 'T01', '--evidence', e)                        # sin ejecutar `usage`
+        rec = yaml.safe_load((self.run / 'tasks/T01/usage.yaml').read_text(encoding='utf-8'))
+        self.assertEqual((rec['closed'], rec['usage']['output_tokens'], rec['usage']['messages']), (True, 20, 1))
+        # sin transcript disponible: la tarea se cierra igual y el motivo queda en usage.yaml
+        self.cli('reopen-task', '--task', 'T01', '--actor', 'human:t', '--reason', 'rehacer')
+        self.cli('start', '--task', 'T01'); self.cli('complete', '--task', 'T01', '--evidence', e)
+        self.assertEqual(self.y('ledger.yaml')['tasks']['T01']['status'], 'DONE')
+        self.assertEqual(yaml.safe_load((self.run / 'tasks/T01/usage.yaml').read_text(encoding='utf-8'))['reason'], 'transcript no encontrado')
+
     def test_evidence_must_live_in_workspace_and_exist(self):
         self.cli('init'); self.cli('start', '--task', 'T01'); out = self.d / 'fuera.md'; out.write_text('x', encoding='utf-8')
         self.cli('complete', '--task', 'T01', '--evidence', out, ok=False); self.cli('complete', '--task', 'T01', '--evidence', self.ws / 'no.md', ok=False)
