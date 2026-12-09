@@ -15,8 +15,17 @@ function taskStatus(stored, dependsOn, requiresGates, gateOf) {
   return depsOk && gatesOk ? 'READY' : 'PENDING';
 }
 
+// Tokens de una tarea a partir de su tasks/<id>/usage.yaml (run_core): entrada + salida. Null si no se ha medido.
+// Las lecturas de caché no se suman: el total sirve para comparar tareas, no para facturar.
+export function tokensOf(record) {
+  const u = record?.usage;
+  if (!u || typeof u.input_tokens !== 'number' || typeof u.output_tokens !== 'number') return null;
+  return u.input_tokens + u.output_tokens;
+}
+
 // Une los cuatro documentos de un run en la vista que muestra el panel. Entradas ya parseadas.
-export function buildRun({ plugin, runId, run, plan, ledger, gates, updatedAt }) {
+// `usage`: mapa tarea → contenido de su usage.yaml (opcional).
+export function buildRun({ plugin, runId, run, plan, ledger, gates, usage = {}, updatedAt }) {
   const statusOf = {
     tasks: Object.fromEntries((plan.tasks ?? []).map(t => [t.id, (ledger?.tasks?.[t.id]?.status) ?? 'PENDING'])),
     gates: Object.fromEntries((plan.gates ?? []).map(g => [g.id, (gates?.[g.id]?.status) ?? 'PENDING'])),
@@ -36,6 +45,7 @@ export function buildRun({ plugin, runId, run, plan, ledger, gates, updatedAt })
       firstStartedAt: stored.first_started_at ?? null,
       finishedAt: stored.finished_at ?? null,
       executionCount: stored.execution_count ?? null,
+      tokensUsed: tokensOf(usage[t.id]),
     };
   });
   return {
@@ -98,8 +108,10 @@ export async function scanRuns(fs) {
         const plan = parseYaml(await fs.read(`${dir}/plan.yaml`));
         const ledger = await optionalYaml(fs, `${dir}/ledger.yaml`);
         const gates = await optionalYaml(fs, `${dir}/gates.yaml`);
+        const usage = {};
+        for (const t of plan.tasks ?? []) usage[t.id] = await optionalYaml(fs, `${dir}/tasks/${t.id}/usage.yaml`);
         const { mtimeMs } = await fs.stat(`${dir}/ledger.yaml`).catch(() => fs.stat(`${dir}/run.yaml`));
-        runs.push(buildRun({ plugin, runId: run.run_id ?? runId, run, plan, ledger, gates, updatedAt: mtimeMs }));
+        runs.push(buildRun({ plugin, runId: run.run_id ?? runId, run, plan, ledger, gates, usage, updatedAt: mtimeMs }));
       } catch {
         // Un run a medio escribir o con otro formato se omite hasta el siguiente sondeo.
       }

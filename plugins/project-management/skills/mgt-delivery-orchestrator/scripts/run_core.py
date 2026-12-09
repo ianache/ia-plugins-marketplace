@@ -227,6 +227,10 @@ class Run:
         if to in ('DONE', 'SKIPPED'): extra.setdefault('finished_at', now())
         elif old in ('DONE', 'SKIPPED'): extra.setdefault('finished_at', None)   # reabierta: ya no está cerrada
         e.update(status=to, updated_at=now(), **extra); self.event(task=tid, to=to)
+        if to == 'DONE' and e.get('first_started_at'):
+            # Cierre de la tarea: mide sus tokens. Best-effort: si falla, la tarea se cierra igual y queda constancia en events.jsonl.
+            try: measure_task(self, tid)
+            except (OSError, ValueError) as ex: self.event(task=tid, usage_error=type(ex).__name__)
 
     # ---- promoción a stable y reapertura (STD-OKF-001 v0.4.0) ----
     def gate_files(self, gid):
@@ -645,7 +649,76 @@ def cmd_migrate(spec, a):
     r.event(run=a.run_id, migrated=kind); print('Run %s migrado a STD-RUN-001 (originales en legacy/)' % a.run_id)
 
 
-COMMANDS = {'status': cmd_status, 'check': cmd_check, 'start': cmd_start, 'review': cmd_review, 'complete': cmd_complete, 'update': cmd_update, 'submit-result': cmd_submit_result,
+USAGE_FIELDS = ('input_tokens', 'output_tokens', 'cache_creation_input_tokens', 'cache_read_input_tokens')
+
+
+def _instant(s):
+    """Instante ISO (con 'Z' o desfase) como datetime con zona."""
+    d = _rc_dt.datetime.fromisoformat(str(s).replace('Z', '+00:00'))
+    return d if d.tzinfo else d.astimezone()
+
+
+def _transcript(sid, base=None):
+    """Transcript (.jsonl) de una sesión de Claude Code, o None. Carpeta: CLAUDE_CONFIG_DIR o ~/.claude, bajo projects/."""
+    if not sid or not _okf_re.match(r'^[0-9a-fA-F-]{8,64}$', sid): return None
+    root = _okf_pl.Path(base or _rc_os.environ.get('CLAUDE_CONFIG_DIR') or _okf_pl.Path.home() / '.claude') / 'projects'
+    hits = sorted(root.glob('*/%s.jsonl' % sid)) if root.is_dir() else []
+    return hits[0] if hits else None
+
+
+def transcript_usage(path, start, end):
+    """Suma el uso de los mensajes del asistente con marca de tiempo en [start, end]. Cada mensaje cuenta una vez:
+    el transcript repite la línea por cada bloque de contenido, con el mismo message.id."""
+    msgs = {}
+    with open(path, encoding='utf-8') as fh:
+        for line in fh:
+            if '"usage"' not in line: continue
+            try: o = _rc_json.loads(line)
+            except ValueError: continue
+            m = o.get('message') if isinstance(o.get('message'), dict) else {}
+            if o.get('type') != 'assistant' or not isinstance(m.get('usage'), dict) or not o.get('timestamp'): continue
+            if start <= _instant(o['timestamp']) <= end: msgs[m.get('id') or o.get('uuid')] = m['usage']
+    tot = {k: 0 for k in USAGE_FIELDS}
+    for u in msgs.values():
+        for k in USAGE_FIELDS: tot[k] += int(u.get(k) or 0)
+    return dict(tot, messages=len(msgs))
+
+
+def measure_task(r, tid):
+    """Escribe tasks/<id>/usage.yaml: uso del transcript de la sesión enlazada entre first_started_at y finished_at
+    (o ahora, si la tarea sigue abierta). Sin sesión o sin transcript, registra el motivo. Lo llama el cierre a DONE."""
+    t = r.ledger['tasks'][tid]
+    start, end_raw = _instant(t['first_started_at']), t.get('finished_at')
+    closed_at = _instant(end_raw) if end_raw else None
+    # finished_at y now() se guardan al segundo, y los mensajes del transcript con milisegundos: en una tarea cerrada
+    # la ventana admite un segundo más, para no dejar fuera el mensaje que ejecuta el cierre.
+    window_end = closed_at + _rc_dt.timedelta(seconds=1) if closed_at else _rc_dt.datetime.now().astimezone()
+    duration = int(((closed_at or window_end) - start).total_seconds())
+    rec = {'task': tid, 'session': t.get('claude_session'), 'started_at': t['first_started_at'], 'finished_at': end_raw,
+           'closed': bool(end_raw), 'duration_seconds': duration, 'measured_at': now(), 'source': 'claude-code-transcript'}
+    path = _transcript(t.get('claude_session'))
+    if path is None: rec.update(usage=None, reason='sin sesión enlazada' if not t.get('claude_session') else 'transcript no encontrado')
+    else:
+        try: rec['usage'] = transcript_usage(path, start, window_end)
+        except (OSError, ValueError) as ex: rec.update(usage=None, reason='transcript ilegible: ' + type(ex).__name__)
+    _save(r.dir / 'tasks' / tid / 'usage.yaml', rec)
+    return rec
+
+
+def cmd_usage(r, a):
+    """Tokens y duración por tarea (ver measure_task). Muestra un resumen por tarea."""
+    ids = [a.only_task] if a.only_task else list(r.ledger['tasks'])
+    for tid in ids:
+        r.task(tid)
+        if not r.ledger['tasks'][tid].get('first_started_at'): print(tid, '-> sin iniciar'); continue
+        rec = measure_task(r, tid); u = rec['usage'] or {}
+        print(tid, '-> %ss; mensajes=%s; entrada=%s; salida=%s; caché_lectura=%s; caché_escritura=%s%s' % (
+            rec['duration_seconds'], u.get('messages', '—'), u.get('input_tokens', '—'), u.get('output_tokens', '—'),
+            u.get('cache_read_input_tokens', '—'), u.get('cache_creation_input_tokens', '—'), '' if rec['closed'] else ' (abierta)'))
+        if rec['usage'] is None: print('  ' + rec['reason'])
+
+
+COMMANDS = {'usage': cmd_usage, 'status': cmd_status, 'check': cmd_check, 'start': cmd_start, 'review': cmd_review, 'complete': cmd_complete, 'update': cmd_update, 'submit-result': cmd_submit_result,
             'attach-session': cmd_attach, 'propose-gate': cmd_propose, 'approve-gate': cmd_approve, 'reopen-gate': cmd_reopen_gate, 'reopen-task': cmd_reopen_task, 'accept-risk': cmd_accept_risk}
 
 
@@ -674,6 +747,7 @@ def main(spec, argv=None):
     ar = cmd('accept-risk', ('--actor', dict(required=True)), ('--reason', dict(required=True))); g = ar.add_mutually_exclusive_group(required=True)
     g.add_argument('--gate'); g.add_argument('--task')
     cmd('migrate-run', ('--actor', dict(default=None)))
+    cmd('usage', ('--only-task', dict(dest='only_task', default=None, help='solo esta tarea; por defecto, todas')))
     extra = spec.get('extra_commands') or {}
     for name, (pfn, _h) in extra.items(): pfn(cmd(name))
     a = ap.parse_args(argv)
