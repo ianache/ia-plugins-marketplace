@@ -1,6 +1,6 @@
 {
   "name": "business-knowledge",
-  "version": "0.10.0",
+  "version": "0.12.0",
   "description": "Conocimiento de negocio con 7 skills especializados y orchestrator: contexto y objetivos, actores y capacidades, glosario (TRM), reglas (BR), modelo de información (IMD), escenarios de negocio (BSN), validación y handoff",
   "skills": "./skills/",
   "author": {

@@ -2,6 +2,12 @@
 
 Versioned with SemVer 2.0.0. Current version is in `.claude-plugin/plugin.json`.
 
+## [0.12.0] - 2026-12-09
+
+### Añadido
+
+- `run_core.py` (STD-RUN-001): comando `usage` con tokens y duración por tarea, medidos también al cerrar la tarea (`DONE`), con desglose por modelo y esfuerzo (`by_model`). Lee el transcript de la sesión de Claude Code enlazada a la tarea, suma el uso de sus mensajes entre `first_started_at` y `finished_at` (o ahora, si sigue abierta), sin contar dos veces los mensajes repetidos, y escribe `tasks/<id>/usage.yaml`. Sin sesión o sin transcript, registra el motivo en lugar de cifras.
+
 ## [0.11.0] - 2026-12-08
 
 ### Añadido

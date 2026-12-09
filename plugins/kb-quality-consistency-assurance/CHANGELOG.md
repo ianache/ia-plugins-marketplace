@@ -2,6 +2,12 @@
 
 Versioned with SemVer 2.0.0. Current version is in `.claude-plugin/plugin.json`.
 
+## [0.8.0] - 2026-12-09
+
+### Añadido
+
+- `/run-plan` muestra una fila `tokens used` por tarea: entrada + salida de `tasks/<id>/usage.yaml`. Ese fichero lo escribe run_core al cerrar la tarea (`DONE`); si no existe, la fila muestra `—`. Debajo, una línea por modelo y esfuerzo (`by_model`). Las lecturas y escrituras de caché no se suman.
+
 ## [0.7.0] - 2026-12-08
 
 ### Añadido

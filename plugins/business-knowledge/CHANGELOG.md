@@ -4,7 +4,7 @@ Versioned with SemVer 2.0.0. Current version is in `.claude-plugin/plugin.json`.
 
 ## [Unreleased]
 
-## [0.10.0] - 2026-12-08
+## [0.12.0] - 2026-12-08
 
 ### Añadido
 
@@ -17,12 +17,17 @@ Versioned with SemVer 2.0.0. Current version is in `.claude-plugin/plugin.json`.
 - Incompatible: `rules.py from-json` exige `rule_type`, `origin` y `evidence_level`. Las condiciones, los estados y los ejemplos sin datos de fuente exigen una pregunta abierta; el texto «No registradas en las fuentes» desaparece y se sustituye por «Pendiente; ver preguntas abiertas.».
 - Incompatible: «Trazabilidad» no repite `related` ni `sources`. `rules.py check` lo marca como error en los BR existentes.
 - La plantilla de BR y el `generated.by` pasan a `biz-rules-modeler/0.5.0`.
-- `plugin.json` de Claude 0.9.0 → 0.10.0; `.codex-plugin/plugin.json` alineado a 0.10.0.
+- `plugin.json` de Claude 0.11.0 → 0.12.0; `.codex-plugin/plugin.json` alineado a 0.12.0.
 
 ### Pendiente
 
 - Los 11 BR de `ea-bundles-skeleton/business/rules/` no cumplen las nuevas reglas (falta `rule_type`, `evidence_level`, `## Ejemplos`, y su Trazabilidad repite datos del frontmatter). Hay que migrarlos antes de que `rules.py check` pase.
 - Propuesta de propiedad `rule_type` en STD-OKF-001: sin aprobar ni propagar.
+## [0.11.0] - 2026-12-09
+
+### Añadido
+
+- `run_core.py` (STD-RUN-001): comando `usage` con tokens y duración por tarea, medidos también al cerrar la tarea (`DONE`), con desglose por modelo y esfuerzo (`by_model`). Lee el transcript de la sesión de Claude Code enlazada a la tarea, suma el uso de sus mensajes entre `first_started_at` y `finished_at` (o ahora, si sigue abierta), sin contar dos veces los mensajes repetidos, y escribe `tasks/<id>/usage.yaml`. Sin sesión o sin transcript, registra el motivo en lugar de cifras.
 
 ## [0.9.0] - 2026-12-05
 
