@@ -666,9 +666,19 @@ def _transcript(sid, base=None):
     return hits[0] if hits else None
 
 
+COUNT_FIELDS = USAGE_FIELDS + ('thinking_tokens', 'messages')
+
+
+def _usage_counts(u):
+    d = {k: int(u.get(k) or 0) for k in USAGE_FIELDS}
+    d['thinking_tokens'] = int((u.get('output_tokens_details') or {}).get('thinking_tokens') or 0)
+    return d
+
+
 def transcript_usage(path, start, end):
     """Suma el uso de los mensajes del asistente con marca de tiempo en [start, end]. Cada mensaje cuenta una vez:
-    el transcript repite la línea por cada bloque de contenido, con el mismo message.id."""
+    el transcript repite la línea por cada bloque de contenido, con el mismo message.id. Devuelve los totales y
+    `by_model`: el mismo uso desglosado por modelo y esfuerzo (campos `message.model` y `effort` de cada mensaje)."""
     msgs = {}
     with open(path, encoding='utf-8') as fh:
         for line in fh:
@@ -677,11 +687,18 @@ def transcript_usage(path, start, end):
             except ValueError: continue
             m = o.get('message') if isinstance(o.get('message'), dict) else {}
             if o.get('type') != 'assistant' or not isinstance(m.get('usage'), dict) or not o.get('timestamp'): continue
-            if start <= _instant(o['timestamp']) <= end: msgs[m.get('id') or o.get('uuid')] = m['usage']
-    tot = {k: 0 for k in USAGE_FIELDS}
-    for u in msgs.values():
-        for k in USAGE_FIELDS: tot[k] += int(u.get(k) or 0)
-    return dict(tot, messages=len(msgs))
+            if start <= _instant(o['timestamp']) <= end:
+                msgs[m.get('id') or o.get('uuid')] = (m['usage'], m.get('model') or 'desconocido', o.get('effort') or 'desconocido')
+    rows = {}
+    for u, model, effort in msgs.values():
+        r = rows.setdefault((model, effort), dict.fromkeys(COUNT_FIELDS, 0))
+        for k, v in _usage_counts(u).items(): r[k] += v
+        r['messages'] += 1
+    tot, by_model = dict.fromkeys(COUNT_FIELDS, 0), []
+    for (model, effort), r in sorted(rows.items(), key=lambda kv: -kv[1]['output_tokens']):
+        for k in COUNT_FIELDS: tot[k] += r[k]
+        by_model.append(dict(model=model, effort=effort, **r))
+    return dict(tot, by_model=by_model)
 
 
 def measure_task(r, tid):

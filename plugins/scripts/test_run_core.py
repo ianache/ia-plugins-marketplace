@@ -142,12 +142,30 @@ class Core(unittest.TestCase):
         with mock.patch.dict(os.environ, {'CLAUDE_CONFIG_DIR': str(cfg)}):
             self.assertIn('T01 ->', self.cli('usage').stdout)
         rec = yaml.safe_load((self.run / 'tasks/T01/usage.yaml').read_text(encoding='utf-8'))
-        self.assertEqual(rec['usage'], {'input_tokens': 6, 'output_tokens': 107, 'cache_creation_input_tokens': 100, 'cache_read_input_tokens': 2000, 'messages': 2})
+        self.assertEqual({k: rec['usage'][k] for k in ('input_tokens', 'output_tokens', 'cache_creation_input_tokens', 'cache_read_input_tokens', 'messages')},
+                         {'input_tokens': 6, 'output_tokens': 107, 'cache_creation_input_tokens': 100, 'cache_read_input_tokens': 2000, 'messages': 2})
+        self.assertEqual(rec['usage']['by_model'], [{'model': 'desconocido', 'effort': 'desconocido', 'input_tokens': 6, 'output_tokens': 107,
+                                                    'cache_creation_input_tokens': 100, 'cache_read_input_tokens': 2000, 'thinking_tokens': 0, 'messages': 2}])
         self.assertEqual((rec['session'], rec['closed']), (sid, False))
         self.assertFalse((self.run / 'tasks/T02/usage.yaml').exists())                          # sin iniciar: no se mide
         with mock.patch.dict(os.environ, {'CLAUDE_CONFIG_DIR': str(self.d / 'vacio')}):
             self.cli('usage', '--only-task', 'T01')
         self.assertEqual(yaml.safe_load((self.run / 'tasks/T01/usage.yaml').read_text(encoding='utf-8'))['reason'], 'transcript no encontrado')
+
+    def test_transcript_usage_desglosa_por_modelo_y_esfuerzo(self):
+        import datetime as dt, importlib.util as iu
+        spec = iu.spec_from_file_location('run_core_desglose', HERE / 'run_core.py'); run_core = iu.module_from_spec(spec); spec.loader.exec_module(run_core)
+        now = dt.datetime.now(dt.timezone.utc); ts = now.strftime('%Y-%m-%dT%H:%M:%S.%fZ')
+        sonnet = {'input_tokens': 5, 'output_tokens': 100, 'output_tokens_details': {'thinking_tokens': 40}, 'cache_creation_input_tokens': 0, 'cache_read_input_tokens': 10}
+        haiku = {'input_tokens': 1, 'output_tokens': 7, 'cache_creation_input_tokens': 0, 'cache_read_input_tokens': 0}
+        def row(mid, model, effort, usage): return json.dumps({'type': 'assistant', 'timestamp': ts, 'effort': effort, 'message': {'id': mid, 'model': model, 'usage': usage}})
+        f = self.d / 'modelos.jsonl'
+        f.write_text('\n'.join([row('a', 'claude-sonnet-5-5', 'high', sonnet), row('b', 'claude-haiku-5-5', 'medium', haiku),
+                                row('a', 'claude-sonnet-5-5', 'high', sonnet)]) + '\n', encoding='utf-8')   # 'a' repetido: cuenta una vez
+        out = run_core.transcript_usage(f, now - dt.timedelta(days=1), now + dt.timedelta(hours=1))
+        self.assertEqual(out['output_tokens'], 107); self.assertEqual(out['thinking_tokens'], 40); self.assertEqual(out['messages'], 2)
+        self.assertEqual([(r['model'], r['effort'], r['output_tokens'], r['thinking_tokens'], r['messages']) for r in out['by_model']],
+                         [('claude-sonnet-5-5', 'high', 100, 40, 1), ('claude-haiku-5-5', 'medium', 7, 0, 1)])
 
     def test_cerrar_la_tarea_mide_sus_tokens_sin_bloquear_el_cierre(self):
         import datetime as dt, unittest.mock as mock

@@ -23,6 +23,18 @@ export function tokensOf(record) {
   return u.input_tokens + u.output_tokens;
 }
 
+// Desglose de tokens de una tarea por modelo y esfuerzo (usage.yaml `by_model`): entrada + salida de cada grupo.
+// Lista vacía si el fichero no trae desglose (medición anterior).
+export function breakdownOf(record) {
+  const rows = record?.usage?.by_model;
+  if (!Array.isArray(rows)) return [];
+  return rows.map(r => ({
+    model: String(r.model ?? 'desconocido'),
+    effort: String(r.effort ?? 'desconocido'),
+    tokens: (Number(r.input_tokens) || 0) + (Number(r.output_tokens) || 0),
+  }));
+}
+
 // Une los cuatro documentos de un run en la vista que muestra el panel. Entradas ya parseadas.
 // `usage`: mapa tarea → contenido de su usage.yaml (opcional).
 export function buildRun({ plugin, runId, run, plan, ledger, gates, usage = {}, updatedAt }) {
@@ -46,6 +58,7 @@ export function buildRun({ plugin, runId, run, plan, ledger, gates, usage = {}, 
       finishedAt: stored.finished_at ?? null,
       executionCount: stored.execution_count ?? null,
       tokensUsed: tokensOf(usage[t.id]),
+      tokensByModel: breakdownOf(usage[t.id]),
     };
   });
   return {

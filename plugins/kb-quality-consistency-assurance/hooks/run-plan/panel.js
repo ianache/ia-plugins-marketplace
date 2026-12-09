@@ -157,6 +157,8 @@ export function registerRunPlan(on) {
             h(Text, { dimColor: true, wrap: 'truncate-end' }, task.skill),
             h(Text, { dimColor: true, wrap: 'truncate-end' }, timingText(task, nowMs)),
             h(Text, { dimColor: true, wrap: 'truncate-end' }, `tokens used: ${task.tokensUsed ?? '—'}`),
+            ...task.tokensByModel.map(b => h(Text, { key: `${b.model}-${b.effort}`, dimColor: true, wrap: 'truncate-end' },
+              `  ${b.model.replace(/^claude-/, '')} · ${b.effort}: ${b.tokens}`)),
             h(Text, { dimColor: true, wrap: 'truncate-end' },
               (task.dependsOn.length > 0 ? `tras ${task.dependsOn.join(', ')}` : 'sin dependencias') +
               ` · gate ${task.gate} ${ESTADO_GATE[task.gateStatus] ?? task.gateStatus}`)))),
