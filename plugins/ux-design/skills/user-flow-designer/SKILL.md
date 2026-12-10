@@ -52,5 +52,8 @@ Lineage `US → UXR → FLW` resoluble; `screens` presente; ninguna pregunta cr�
 - PRESERVE IDS AND PROVENANCE. HUMAN DECISIONS MUST REMAIN EXPLICIT.
 - No definir diseño visual ni referenciar herramientas externas.
 
+## Protocolo Epistémico (CA-04.3 de RF-04)
+Este skill genera especificaciones UX que dependen de línea base de requirements-engineering. Si continúa sin esa línea base `stable`, heredar `x-condition: waived-upstream` en sus entregables.
+
 ## Definition of Done
 FLW con requisitos y `screens`, listo para revisión humana y para que `ui-spec-writer` especifique cada SCR.

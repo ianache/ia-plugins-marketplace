@@ -24,6 +24,9 @@ RCP, HU, reglas, capacidades. Revisar `references/contract.md`; no suponer que u
 ## Salidas
 documento OKF `IMP` con análisis de impacto y superficie de cambio. Publicar borradores bajo `requirements/` en la KB de producto; payloads de ejecución devueltos al orchestrator; solo el orchestrator persiste evidencias y estado bajo `.iap_kbm/requirements-engineering/runs/<run-id>/`.
 
+## Protocolo Epistémico (CA-04.3 de RF-04)
+Este skill genera requisitos que dependen de línea base de business-knowledge. Si continúa sin esa línea base `stable`, heredar `x-condition: waived-upstream` en sus entregables.
+
 ## Gate G5
 Estado `READY`, `CONDITIONAL` o `NOT_READY` **no equivale a aprobación**. Una persona autorizada aprueba el gate; sin aprobación no habilitar tareas dependientes. Consultar `references/gate-checklist.md`.
 

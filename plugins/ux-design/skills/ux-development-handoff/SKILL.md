@@ -57,5 +57,8 @@ Resultado `BLOCKED` (falta una decisión o dato: Figma gobernado, divergencia si
 - PRESERVE IDS AND PROVENANCE. HUMAN DECISIONS MUST REMAIN EXPLICIT.
 - No fabricar `verified`, aprobaciones, evidencia a11y ni referencias Stitch/Figma.
 
+## Protocolo Epistémico (CA-04.3 de RF-04)
+Este skill genera especificaciones UX que dependen de línea base de requirements-engineering. Si continúa sin esa línea base `stable`, heredar `x-condition: waived-upstream` en sus entregables.
+
 ## Definition of Done
 HOF con A–N completos por referencia; `gate.result` registrado con evidencia; si `PASSED`, revisión humana solicitada con reviewer identificado; contexto de Dev solo con `governed_design`; todo trazable US → UXR → FLW → SCR → diseño → CMP/TKN → handoff.

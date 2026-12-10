@@ -71,6 +71,9 @@ Ausencias y conflictos:
   - `gaps`: cargas no cubiertas y motivo (por ejemplo, consumo de Kafka sin cobertura);
   - `k6`: objeto con `estado` (`EXECUTED` o `NOT_EXECUTED`) y `resumen` o `razon`. El check `load-automation-subordinate-traceable` lee `k6.estado`.
 
+## Protocolo Epistémico (CA-04.3 de RF-04)
+Este skill diseña pruebas que validan entregables de orquestadores upstream. Si alguno procede bajo `x-condition: waived-upstream`, registrar en ledger las brechas y bloquear certificación de calidad.
+
 ## Gate y evidencia
 | Check | Criterio | Tipo |
 |---|---|---|

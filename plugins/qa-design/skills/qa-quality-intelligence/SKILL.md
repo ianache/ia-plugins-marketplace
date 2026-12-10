@@ -19,5 +19,8 @@ Segmentar por `execution_mode`, `automation_status`, test surface, entorno, pipe
 Todos los archivos generados por este skill se almacenan en la carpeta `testing\<DSP-ID>\[<SSP-ID>\]\`. Excepción: el `gate-report-T07.yaml` (gate_proposal) se escribe en `.iap_kbm/qa-design/runs/<run-id>/evidence/QUALITY_INTELLIGENCE_GATE/gate-report-T07.yaml`, la carpeta de evidencia del orquestador, y es lo único que este skill escribe allí.
 ## Autorización y estado
 Ejecutar solo con una autorización del orquestador verificada por el runtime. No editar `plan-status.yaml` ni `task-status.yaml`, no lanzar otros skills y no autoaprobar el gate.
+## Protocolo Epistémico (CA-04.3 de RF-04)
+Este skill diseña pruebas que validan entregables de orquestadores upstream. Si alguno procede bajo `x-condition: waived-upstream`, registrar en ledger las brechas y bloquear certificación de calidad.
+
 ## Gate proposal
 Entregar `gate_proposal` con los checks de `resources/gates/QUALITY_INTELLIGENCE_GATE.yaml` (`{id, result, evidence_ref}`). Sin evidencia: `UNCERTAIN` o `FAIL`. El skill nunca emite `decision`/`PASS`; lo decide el orquestador. Sin PASS parcial: lo no listo se declara en `deferred_items` con decisión humana o el gate falla.

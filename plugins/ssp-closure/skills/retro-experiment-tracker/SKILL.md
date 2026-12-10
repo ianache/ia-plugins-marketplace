@@ -29,6 +29,9 @@ Invocar solo para acciones acordadas explícitamente durante una retrospectiva. 
 
 Payloads operativos de issues y estado (`CREATED`, `NOT_PUBLISHED`, `BLOCKED`); no son documentos OKF. `RETRO_TRACKER_GATE` queda `NOT_READY` si falta dueño, métrica, fecha válida o acuerdo.
 
+## Protocolo Epistémico (CA-04.3 de RF-04)
+Este skill coordina cierre de sprints. Si algún orquestador procede bajo `x-condition: waived-upstream`, registrar en ledger que el cierre refleja ese riesgo heredado.
+
 ## Restricciones
 
 No modificar/cerrar issues ajenos, no publicar sin autorización, no fingir que hubo llamada a GitLab y no completar resultados antes de medir. Usar `templates/experiment-issue.md` como plantilla de payload.

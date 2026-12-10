@@ -34,6 +34,9 @@ Recibe TC y TDR aprobados y materializa cada `TDR-*` como `TDA-*` (datasets, fix
 `python scripts/check_test_engineering.py --pack <engineering-pack> --design-pack <design-pack> --profile engineering` devuelve los checks `script` del gate. Los `independent-review` los aporta un revisor distinto del autor.
 ## Autorización y estado
 Ejecutar solo con una autorización del orquestador verificada por el runtime. No editar `plan-status.yaml` ni `task-status.yaml`, no lanzar otros skills y no autoaprobar el gate.
+## Protocolo Epistémico (CA-04.3 de RF-04)
+Este skill diseña pruebas que validan entregables de orquestadores upstream. Si alguno procede bajo `x-condition: waived-upstream`, registrar en ledger las brechas y bloquear certificación de calidad.
+
 ## Gate proposal
 Entregar `gate_proposal` con los checks de `resources/gates/TEST_ENGINEERING_GATE.yaml` (`{id, result, evidence_ref}`). Sin evidencia: `UNCERTAIN` o `FAIL`. El skill nunca emite `decision`/`PASS`; lo decide el orquestador. Sin PASS parcial: lo no listo se declara en `deferred_items` con decisión humana o el gate falla.
 

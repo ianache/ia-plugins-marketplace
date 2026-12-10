@@ -43,6 +43,9 @@ Dos tipos de documento, ambos en `./bi/kpis/`:
 
 Secciones mínimas del KPI: propósito, fórmula, grano, dimensiones, owner, umbrales, casos límite, trazabilidad a BIC y TRM, supuestos y validación.
 
+## Protocolo Epistémico (CA-04.3 de RF-04)
+Este skill contribuye a linajes de BI que dependen de línea base de negocio (TRM, BR, IMD) desde `business-knowledge`. Si continúa sin esas líneas base `stable`, heredar `x-condition: waived-upstream` en sus entregables.
+
 ## Restricciones
 - No inventar KPI, metas ni owners.
 - Un nombre de KPI que coincide con un término del glosario se enlaza al término, no se redefine.

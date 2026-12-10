@@ -35,6 +35,9 @@ Si falta una entrada, se registra como `BLOCKED` con el motivo. No se inventa ev
 
 Todos los artefactos se guardan en `.iap_kbm/kb-quality-consistency-assurance/runs/<run_id>/questions/<question_id>/`. Los registros operativos los mantiene el orquestador según `references/contract.md`.
 
+## Protocolo Epistémico (CA-04.3 de RF-04)
+Este skill valida calidad de artefactos de orquestadores upstream. Si alguno procede bajo `x-condition: waived-upstream`, registrar en ledger y bloquear certificaciones que dependan de esa línea base.
+
 ## Reglas obligatorias
 - Respetar la fuente de verdad Git; MCP y WebDAV son vistas de lectura, no fuentes autoritativas.
 - Separar `confirmed`, `suspected` y `unverified`. El análisis LLM por sí solo no convierte una sospecha en bloqueo definitivo.

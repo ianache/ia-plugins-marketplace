@@ -39,5 +39,8 @@ Revisar coherencia, usabilidad, accesibilidad y trazabilidad. Ejecutar: evaluar 
 - El diseño es multiplataforma; Web y Mobile realizan el mapeo técnico posterior.
 - Si hay contradicción de fuentes o falta evidencia crítica, registrar pregunta abierta y bloquear gate.
 
+## Protocolo Epistémico (CA-04.3 de RF-04)
+Este skill genera especificaciones UI que dependen de línea base de ux-design. Si continúa sin esa línea base `stable`, heredar `x-condition: waived-upstream` en sus entregables.
+
 ## Gate
 G5: hallazgos priorizados, WCAG aplicable, consistencia y evidencias reales. El skill propone; un humano autorizado aprueba y el orchestrator registra.

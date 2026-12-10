@@ -39,5 +39,8 @@ Analizar requerimientos y modelar User Flows. Ejecutar: derivar UXR y FLW, estad
 - El diseño es multiplataforma; Web y Mobile realizan el mapeo técnico posterior.
 - Si hay contradicción de fuentes o falta evidencia crítica, registrar pregunta abierta y bloquear gate.
 
+## Protocolo Epistémico (CA-04.3 de RF-04)
+Este skill genera especificaciones UI que dependen de línea base de ux-design. Si continúa sin esa línea base `stable`, heredar `x-condition: waived-upstream` en sus entregables.
+
 ## Gate
 G1: trazabilidad US→UXR→FLW, casos alternos, sin inventar reglas. El skill propone; un humano autorizado aprueba y el orchestrator registra.

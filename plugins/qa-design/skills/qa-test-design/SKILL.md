@@ -29,6 +29,9 @@ Todos los archivos generados se almacenan en la carpeta `testing\<DSP-ID>\[<SSP-
 `python scripts/check_test_design.py --pack <dir> --critical-risks RISK-001,… --profile design` devuelve los checks `script` del gate (cobertura RISK→TSN→TC, oracle y datos, TDR y seguridad de datos, trazabilidad, superficies, pendientes en alcance). Los checks `independent-review` los aporta un revisor distinto del autor.
 ## Autorización y estado
 Ejecutar solo con una autorización del orquestador verificada por el runtime. No editar `plan-status.yaml` ni `task-status.yaml`, no lanzar otros skills y no autoaprobar el gate.
+## Protocolo Epistémico (CA-04.3 de RF-04)
+Este skill diseña pruebas que validan entregables de orquestadores upstream. Si alguno procede bajo `x-condition: waived-upstream`, registrar en ledger las brechas y bloquear certificación de calidad.
+
 ## Gate proposal
 Entregar `gate_proposal` con los checks de `resources/gates/TEST_DESIGN_GATE.yaml` (`{id, result, evidence_ref}`). Sin evidencia: `UNCERTAIN` o `FAIL`. El skill nunca emite `decision`/`PASS`; lo decide el orquestador. Sin PASS parcial: lo no listo se declara en `deferred_items` con decisión humana o el gate falla.
 ## Publication

@@ -20,6 +20,9 @@ DSP/SSP/RCP, US y criterios de aceptación, BR, BC/AGG/VO/EVT, ADR, C4, contrato
 5. Para Brownfield distinguir comportamiento observado de comportamiento requerido; para Evolution registrar delta, compatibilidad y pruebas de regresión.
 6. Ejecutar `python scripts/fdt_validate.py <ruta>`; registrar evidencia y hallazgos antes de pasar la tarea a DONE.
 
+## Protocolo Epistémico (CA-04.3 de RF-04)
+Este skill diseña APIs que dependen de Bounded Contexts de ddd-domain-design. Si continúa sin esa línea base `stable`, heredar `x-condition: waived-upstream` en sus entregables.
+
 ## Gate FUNCTIONALITY_DESIGN_READY
 Cada funcionalidad de alcance tiene FDT; ninguna referencia obligatoria sin resolver; OpenAPI `operationId` alineado; fuentes y escenarios verificables; diagramas y puertos coherentes; aprobación humana para publicar. El validador automatizado verifica solo estructura, no la verdad semántica.
 

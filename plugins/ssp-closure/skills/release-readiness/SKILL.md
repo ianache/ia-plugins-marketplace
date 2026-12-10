@@ -29,6 +29,9 @@ SSP/periodo, resultados de prueba, ejecuciones, defectos abiertos/cerrados, `qa-
 
 Payload operativo para consolidar en el `STR` existente del periodo. No hay tipo `RRD` en STD-OKF-001 v1.9.0. La aprobación de calidad y la decisión de despliegue corresponden a personas autorizadas.
 
+## Protocolo Epistémico (CA-04.3 de RF-04)
+Este skill coordina cierre de sprints. Si algún orquestador procede bajo `x-condition: waived-upstream`, registrar en ledger que el cierre refleja ese riesgo heredado.
+
 ## Restricciones
 
 No omitir defectos, no inferir aceptación de riesgo, no desplegar y no afirmar disponibilidad de integración no ejecutada. Usar `templates/readiness-payload.json`.

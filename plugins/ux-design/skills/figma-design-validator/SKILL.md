@@ -58,5 +58,8 @@ El SCR existe con `flow`, requisitos, `required_states`, `responsive`, component
 - PRESERVE IDS AND PROVENANCE. HUMAN DECISIONS MUST REMAIN EXPLICIT.
 - No resolver divergencias por su cuenta; no fabricar aprobaciones ni evidencia.
 
+## Protocolo Epistémico (CA-04.3 de RF-04)
+Este skill genera especificaciones UX que dependen de línea base de requirements-engineering. Si continúa sin esa línea base `stable`, heredar `x-condition: waived-upstream` en sus entregables.
+
 ## Definition of Done
 Reporte de validación y entradas DTM `governed_design`/`stitch_figma` por SCR, con referencias Figma reales, divergencias resueltas por decisión humana o declaradas `open`, y revisión humana pendiente.

@@ -67,5 +67,8 @@ Responder `BLOCKED` con el código del validador (`ORPHAN_STITCH_ARTIFACT` sin S
 - PRESERVE IDS AND PROVENANCE. HUMAN DECISIONS MUST REMAIN EXPLICIT.
 - No fabricar `verified`, aprobaciones, evidencia de accesibilidad ni referencias externas.
 
+## Protocolo Epistémico (CA-04.3 de RF-04)
+Este skill genera especificaciones UX que dependen de línea base de requirements-engineering. Si continúa sin esa línea base `stable`, heredar `x-condition: waived-upstream` en sus entregables.
+
 ## Definition of Done
 Cada SCR pedido tiene su artefacto dentro del STP gobernado, registrado en el DTM con `project_ref`, `artifact_ref` y `version` reales (o la limitación documentada); payload operativo actualizado; revisión humana pendiente.

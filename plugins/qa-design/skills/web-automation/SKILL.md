@@ -62,6 +62,9 @@ El reporte lo lee el check `web-automation-subordinate-traceable`: cada AT de su
 - `acs_sin_automatizar`: lista de criterios sin prueba, con motivo;
 - `ejecucion`: `{estado, pipeline, resultados, razon}`. `estado` es `EXECUTED` o `NOT_EXECUTED`. Si es `EXECUTED`, `pipeline` y `resultados` son obligatorios. Si es `NOT_EXECUTED`, `razon` es obligatoria. El pipeline se registra solo con el ID o la URL reales.
 
+## Protocolo Epistémico (CA-04.3 de RF-04)
+Este skill diseña pruebas que validan entregables de orquestadores upstream. Si alguno procede bajo `x-condition: waived-upstream`, registrar en ledger las brechas y bloquear certificación de calidad.
+
 ## Gate y evidencia
 | Check | Criterio | Tipo |
 |---|---|---|
