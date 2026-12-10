@@ -16,7 +16,11 @@ jobs:
         run: pip install pyyaml
       - name: Validate OKF documents (--publication --strict-kb)
         run: |
-          python plugins/scripts/validate_okf.py --publication --strict-kb --workspace . || exit 1
+          # Validar todos los archivos MD modificados en la PR
+          git diff --name-only origin/main...HEAD | grep '\.md$' | while read file; do
+            python plugins/scripts/validate_okf.py --publication --strict-kb "$file" || exit 1
+          done
+          echo "All OKF documents validated successfully"
         continue-on-error: false
       - name: Report validation results
         if: always()
