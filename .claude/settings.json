@@ -19,7 +19,11 @@
       "Bash(python test_rf03_orchestration_gates.py -v)",
       "Bash(python test_rf03_orchestration_gates.py)",
       "Bash(python -m unittest plugins.scripts.test_rf03_orchestration_gates -v)",
-      "Bash(python plugins/scripts/validate_okf.py --strict-kb plugins/STD-OKF-001-v0.4.0-stable.md)"
+      "Bash(python plugins/scripts/validate_okf.py --strict-kb plugins/STD-OKF-001-v0.4.0-stable.md)",
+      "Bash(python .github/scripts/ci-check-drift.py)",
+      "Bash(python -m unittest plugins.scripts.test_governance_gates -v)",
+      "Bash(python plugins/scripts/test_governance_gates.py)",
+      "PowerShell(Get-Content \"d:\\\\02-PERSONAL\\\\01-PROJECTS\\\\43-ia-plugins-marketplace\\\\plugins\\\\scripts\\\\run_core.py\" | Select-String \"^def cmd_\" | ForEach-Object { $_.Line })"
     ]
   }
 }
