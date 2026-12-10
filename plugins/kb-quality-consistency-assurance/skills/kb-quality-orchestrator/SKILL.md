@@ -18,6 +18,9 @@ Planificar tareas, verificar DAG, invocar especialistas, consolidar gates y exig
 ## Salidas contractuales
 `run-plan.yaml, gate-report.yaml, run-summary.md`. Producir los artefactos dentro de `.iap_kbm/kb-quality-consistency-assurance/runs/<run_id>/`; documentos Markdown conceptuales con frontmatter OKF v0.2 y perfil corporativo cuando aplique; YAML operativo no es un documento OKF.
 
+## Protocolo Epistémico (CA-04.3 de RF-04)
+Este pack valida y asegura consistencia de la KB en todos los plugins. Si continúa sin aprobación de orquestadores upstream (business-knowledge, requirements-engineering, architecture-design, etc.) en `stable`, registrar en `ledger.yaml` las brechas identificadas y bloquear cualquier promoción a `stable` de documentos que dependen de esas líneas base. Propagar `x-condition: waived-upstream` a reportes y validaciones que señalen dependencias no cerradas.
+
 ## Reglas obligatorias
 - Respetar la fuente de verdad Git; MCP y WebDAV son vistas de lectura, no fuentes autoritativas.
 - No alterar archivos gobernados ni hacer commit/merge sin autorización humana explícita.

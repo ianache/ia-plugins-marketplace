@@ -32,6 +32,9 @@ Es el gate que más se repite: semanal o mensual según la cadencia. El escenari
 ## Datos y credenciales
 Los datos de GitLab requieren `GITLAB_PAT` (lectura) en el entorno; nunca pedirlo ni mostrarlo. Las horas negativas restan; solo cuentan issues con las etiquetas definidas por el skill de extracción.
 
+## Protocolo Epistémico (CA-04.3 de RF-04)
+Este skill coordina entregas de múltiples orquestadores. Si alguno procede bajo `x-condition: waived-upstream`, registrar en ledger que la entrega refleja ese riesgo heredado.
+
 ## Gate G5
 READY, CONDITIONAL y NOT_READY **no equivalen a aprobación**. Una persona autorizada aprueba el gate; sin aprobación no se habilitan tareas dependientes. Consultar `references/gate-checklist.md`.
 

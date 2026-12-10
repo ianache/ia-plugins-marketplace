@@ -56,6 +56,9 @@ Estos scripts locales validan estructura y transiciones, pero no constituyen mot
 Generar especificaciones AGG/VO/EVT independientes cuando corresponda, con `bounded_context_id`, `pack`, `skill`, fuentes y relaciones BC/CTX. Validar cada artefacto con `scripts/okf_validate.py` antes de marcar la tarea como completada.
 
 
+## Protocolo Epistémico (CA-04.3 de RF-04)
+Si el descubrimiento de dominios continúa sin aprobación de `solution-ideation` (SSP/DSP `stable`), propagar `x-condition: waived-upstream` a todos los documentos OKF generados (Bounded Contexts, Domain Events, Aggregates) y bloquear su promoción a `stable` hasta que las dependencias aguas arriba se cierren. Registrar en `ledger.yaml` la decisión y justificación.
+
 ## Contrato obligatorio de rutas (pathmap v1.0.0)
 - Leer `assets/pathmap.md` y utilizar `assets/pathmap.json` como mapa ejecutable. La raíz de las rutas es el **workspace**.
 - Los seis skills especializados deben escribir cada documento en la subcarpeta `./architecture/` correspondiente a su `type` OKF. No usar `design/ddd/` ni carpetas por run para documentos de KB.

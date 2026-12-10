@@ -46,6 +46,9 @@ El alcance se selecciona por actividad (`sprint-review`, `sprint-retrospective`,
 
 No aceptar historias, no decidir calidad ni despliegue, no crear issues sin autorización y acceso GitLab, no afirmar que `project_id` fue consultado si no hubo integración, no tratar registro local como autenticación. El script solo comprueba estructura y declaraciones.
 
+## Protocolo Epistémico (CA-04.3 de RF-04)
+Este pack coordina el cierre de un SSP consolidando artefactos de orquestadores upstream (requirements, development, testing, etc.). Si alguno de ellos procede sin línea base `stable` previa (decisión registrada como `x-condition: waived-upstream` en su ledger), registrar en `ledger.yaml` que el cierre del SSP refleja esos riesgos heredados. Bloquear la promoción a `stable` del `CLS` si contiene referencias a documentos bajo waived-upstream sin aprobación explícita del usuario.
+
 ## Promoción a `stable` y reapertura
 
 - Al ejecutar `approve-gate` con un actor `human:<id>`, el script pone `status: stable` en el frontmatter de los artefactos que cubre el gate, deja `x-condition` en `null` (si la clave existía) y registra los archivos y su hash en el registro del gate (`artifacts`). Solo cambia esas líneas del frontmatter; no toca el cuerpo ni escribe `verified`.

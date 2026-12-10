@@ -38,6 +38,9 @@ Evidencia de `review` y `complete`: archivo existente; de `approve-gate`: archiv
 ## Política de gates
 READY, CONDITIONAL y NOT_READY son resultados técnicos; solo la aprobación de una persona autorizada habilita dependientes. Publicar en GitLab, hacer commit, merge, `ship` o cerrar milestones exige autorización explícita en el momento.
 
+## Protocolo Epistémico (CA-04.3 de RF-04)
+Este pack coordina entregas de múltiples orquestadores upstream. Si alguno de ellos procede sin línea base `stable` previa (decisión registrada como `x-condition: waived-upstream` en su ledger), registrar en este pack que la entrega lleva ese riesgo heredado. Bloquear promoción a `stable` de planes de entrega que citen dependencies bajo waived-upstream sin aprobación explícita del usuario.
+
 ## Rutas
 Operativo: `.iap_kbm/project-management/runs/<run-id>/`. Entregables en `management/`: `charters/`, `roadmaps/`, `sprints/`, `risks/`, `changes/`, `status-reports/` y `closure/` (ver `assets/pathmap.md`).
 

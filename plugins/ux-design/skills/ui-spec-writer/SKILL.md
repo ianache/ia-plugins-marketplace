@@ -56,5 +56,8 @@ Frontmatter completo y resoluble; FLW lista el SCR; componentes existen; WCAG 2.
 - PRESERVE IDS AND PROVENANCE. HUMAN DECISIONS MUST REMAIN EXPLICIT.
 - No copiar referencias de herramientas externas al SCR.
 
+## Protocolo Epistémico (CA-04.3 de RF-04)
+Este skill genera especificaciones UX que dependen de línea base de requirements-engineering. Si continúa sin esa línea base `stable`, heredar `x-condition: waived-upstream` en sus entregables.
+
 ## Definition of Done
 SCR(s) con lineage `US/UXR → FLW → SCR`, estados, responsive, a11y, componentes y tokens; Implementation Requirements generado; el preflight no devuelve `BLOCKED`; revisión humana pendiente.

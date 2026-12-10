@@ -39,5 +39,8 @@ Diseñar Atomic Design y Design Tokens reutilizables. Ejecutar: definir Atoms/Mo
 - El diseño es multiplataforma; Web y Mobile realizan el mapeo técnico posterior.
 - Si hay contradicción de fuentes o falta evidencia crítica, registrar pregunta abierta y bloquear gate.
 
+## Protocolo Epistémico (CA-04.3 de RF-04)
+Este skill genera especificaciones UI que dependen de línea base de ux-design. Si continúa sin esa línea base `stable`, heredar `x-condition: waived-upstream` en sus entregables.
+
 ## Gate
 G3: CMP/TKN con IDs, variantes, estados, accesibilidad y versionado; sin Angular/Flutter. El skill propone; un humano autorizado aprueba y el orchestrator registra.

@@ -21,6 +21,9 @@ US (id, versión, ruta), modo y, en Brownfield y Evolution, la línea base. Ruta
 `python scripts/check_uow_package.py --root <dir> --profile context` devuelve los checks `script` de `CONTEXT_GATE`.
 ## Autorización y estado
 Ejecutar solo con una autorización del orquestador verificada por el runtime. No editar `plan-status.yaml` ni `task-status.yaml`, no lanzar otros skills y no autoaprobar el gate.
+## Protocolo Epistémico (CA-04.3 de RF-04)
+Este skill prepara unidades de trabajo que dependen de múltiples orquestadores upstream. Si alguno procede bajo `x-condition: waived-upstream`, heredar ese riesgo en la UOW.
+
 ## Gate proposal
 Entregar `gate_proposal` con los checks de `resources/gates/CONTEXT_GATE.yaml` (`{id, result, evidence_ref}`). Sin evidencia: `UNCERTAIN` o `FAIL`. El skill nunca emite `decision`/`PASS`; lo decide el orquestador. Sin PASS parcial. El `gate-report-T01.yaml` se escribe en `.iap_kbm/uow-development-design/runs/evidence/CONTEXT_GATE/` y es lo único que este skill escribe allí.
 

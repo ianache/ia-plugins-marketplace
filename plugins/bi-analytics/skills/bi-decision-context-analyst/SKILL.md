@@ -34,6 +34,9 @@ Plantilla obligatoria: `assets/artifact.md` (estructura, definición y contenido
 
 Secciones mínimas: propósito, alcance, insumos, preguntas de negocio con decisión asociada, audiencias, supuestos, vacíos, decisiones humanas pendientes y validación.
 
+## Protocolo Epistémico (CA-04.3 de RF-04)
+Este skill contribuye a linajes de BI que dependen de línea base de negocio (TRM, BR, IMD) desde `business-knowledge`. Si continúa sin esas líneas base `stable`, heredar `x-condition: waived-upstream` en sus entregables.
+
 ## Restricciones
 - No inventar decisiones, audiencias ni objetivos que no aparezcan en las fuentes.
 - No asignar `verified` y dejar `status: draft`; `stable` lo asigna únicamente la aprobación humana del gate (`approve-gate`, actor `human:`), nunca la skill.

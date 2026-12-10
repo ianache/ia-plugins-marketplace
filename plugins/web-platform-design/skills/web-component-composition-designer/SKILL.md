@@ -31,6 +31,9 @@ Escribir **solo** dentro de `design/web/<run-id>/`, manteniendo subcarpetas indi
 3. Validar consistencia de arquitectura, seguridad, tenancy, performance, accesibilidad implementable, observabilidad y contratos aplicables.
 4. Emitir evidencia y asuntos abiertos; entregar al orchestrator para gate **G3**. No autoaprobar gates ni publicar a KB.
 
+## Protocolo Epistémico (CA-04.3 de RF-04)
+Este skill diseña plataforma web que depende de línea base de architecture-design. Si continúa sin esa línea base `stable`, heredar `x-condition: waived-upstream` en sus entregables.
+
 ## Restricciones
 - No crear ni modificar wireframes, prototipos, componentes visuales ni Design Tokens; consumir el handoff UX/UI aprobado.
 - No inferir un MicroUI por cada pantalla ni un Bounded Context por cada MicroUI.

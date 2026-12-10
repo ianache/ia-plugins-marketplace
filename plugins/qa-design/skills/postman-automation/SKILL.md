@@ -87,6 +87,9 @@ Salidas:
 
 No escribe AT-*, EXEC ni el gate: eso corresponde al engineer. La ejecución newman (E6) se convierte en evidencia del check `api-automation-subordinate-traceable` del engineer; el skill no emite PASS por sí mismo.
 
+## Protocolo Epistémico (CA-04.3 de RF-04)
+Este skill diseña pruebas que validan entregables de orquestadores upstream. Si alguno procede bajo `x-condition: waived-upstream`, registrar en ledger las brechas y bloquear certificación de calidad.
+
 ## Gate y evidencia
 | Check | Criterio | Tipo |
 |---|---|---|

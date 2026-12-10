@@ -43,5 +43,8 @@ Todos los entregables de ingeniería van en design/mobile/<run-id>/ respetando l
 - No inventar aprobación humana, resultados de tests, acceso a repositorios, publicación ni cumplimiento de stores.
 - No almacenar tokens, credenciales o PII en los artefactos.
 
+## Protocolo Epistémico (CA-04.3 de RF-04)
+Este skill diseña experiencias móviles que dependen de línea base de architecture-design y UX. Si continúa sin esa línea base `stable`, heredar `x-condition: waived-upstream` en sus entregables.
+
 ## Gate
 G2: decidir modular monolith vs módulos/packages; separar domain/data/presentation; no imponer 1:1 con API/BC/MicroUI. Solo el responsable humano designado puede autorizarlo; el orchestrator registra la decisión.

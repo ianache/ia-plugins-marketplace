@@ -30,6 +30,9 @@ metadata:
 ### Delegación obligatoria por pathmap
 Antes de cada tarea leer `assets/pathmap.json`; enviar a cada skill un contrato con ruta absoluta resuelta. Rechazar entregables fuera de ruta, document types no mapeados y cambios de ruta no solicitados expresamente. No mezclar artefactos de control con arquitectura.
 
+## Protocolo Epistémico (CA-04.3 de RF-04)
+Si requiere aprobación de `ddd-domain-design` (domain-design-pack.md `stable`) sin obtenerla, propagar `x-condition: waived-upstream` a todos los documentos OKF generados (APIs, contratos, eventos) y bloquear su promoción a `stable` hasta que se cierre esa brecha. Registrar en `ledger.yaml` la decisión y justificación.
+
 ## Promoción a `stable` y reapertura
 
 - Al ejecutar `approve-gate` con un actor `human:<id>`, el script pone `status: stable` en el frontmatter de los artefactos que cubre el gate, deja `x-condition` en `null` (si la clave existía) y registra los archivos y su hash en el registro del gate (`artifacts`). Solo cambia esas líneas del frontmatter; no toca el cuerpo ni escribe `verified`.

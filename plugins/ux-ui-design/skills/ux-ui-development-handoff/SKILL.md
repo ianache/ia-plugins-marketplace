@@ -39,5 +39,8 @@ Entregar UX/UI aprobado a Web y Mobile. Ejecutar: consolidar handoff versionado 
 - El diseño es multiplataforma; Web y Mobile realizan el mapeo técnico posterior.
 - Si hay contradicción de fuentes o falta evidencia crítica, registrar pregunta abierta y bloquear gate.
 
+## Protocolo Epistémico (CA-04.3 de RF-04)
+Este skill genera especificaciones UI que dependen de línea base de ux-design. Si continúa sin esa línea base `stable`, heredar `x-condition: waived-upstream` en sus entregables.
+
 ## Gate
 G6: HOF consumible por Web/Mobile; baseline, cambios y pendientes explícitos. El skill propone; un humano autorizado aprueba y el orchestrator registra.

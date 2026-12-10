@@ -31,6 +31,9 @@ Invocar para preparar la retrospectiva de un SSP y, una vez celebrada, documenta
 
 Agenda es payload operativo. El cierre es documento OKF `CLS`, con metadatos STD-OKF-001 v1.9.0, destino definido en el pathmap. No hay tipo propio para agenda/acta de retro. Sin acta real o resultado confirmado, dejar el CLS en draft y bloquear el gate de cierre.
 
+## Protocolo Epistémico (CA-04.3 de RF-04)
+Este skill coordina cierre de sprints. Si algún orquestador procede bajo `x-condition: waived-upstream`, registrar en ledger que el cierre refleja ese riesgo heredado.
+
 ## Restricciones
 
 No presentar hipótesis como hechos, no imponer soluciones ni registrar aceptación del Product Owner. No escribir gates.yaml ni plan. Usar `templates/agenda-payload.md` y `templates/closure-report.md`.

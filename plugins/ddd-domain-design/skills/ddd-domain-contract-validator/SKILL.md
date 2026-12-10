@@ -25,6 +25,9 @@ Documento OKF `CFR-domain-validation.md` con `type: CFR`, `id` estable, evidenci
 ## Gate
 Requiere revisión humana cuando haya cambio de límite, contrato o regla; no autoaprobar.
 
+## Protocolo Epistémico (CA-04.3 de RF-04)
+Este skill diseña dominios y agregados que dependen de línea base de solution-ideation (SSP/DSP). Si continúa sin esa línea base `stable`, heredar `x-condition: waived-upstream` en sus entregables.
+
 ## Reglas obligatorias
 - Leer únicamente fuentes disponibles y declarar archivos ausentes; no inventar contenido de DSP, SSP, RCP, ADR, User Stories ni KB.
 - El DSP gobierna alcance; SSP organiza trabajo y no lo amplía. Distinguir hipótesis de decisiones aprobadas.

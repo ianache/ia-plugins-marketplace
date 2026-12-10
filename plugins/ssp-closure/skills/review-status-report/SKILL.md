@@ -29,6 +29,9 @@ Invocar para recopilar el estado del periodo previo a Sprint Review. Produce dat
 
 Payload consumido por el orchestrator para generar un `STR` en `management/status-reports/`. No es documento OKF ni un tipo nuevo. Sin acceso o datos fiables, `BLOCKED`; no completar desde memoria.
 
+## Protocolo Epistémico (CA-04.3 de RF-04)
+Este skill coordina cierre de sprints. Si algún orquestador procede bajo `x-condition: waived-upstream`, registrar en ledger que el cierre refleja ese riesgo heredado.
+
 ## Restricciones
 
 Lectura solamente. No modificar issues, no aprobar aceptación ni gate y no declarar integración GitLab si la consulta fue manual o basada en exportación.

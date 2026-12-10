@@ -133,6 +133,9 @@ The gate passes only when:
 - Accessibility or security failure: never downgrade severity to reach `READY_FOR_DEV`.
 - Invalid artifact metadata or missing OKF fields: repair only with evidence and report the repair.
 
+## Protocolo Epistémico (CA-04.3 de RF-04)
+Este skill genera especificaciones de componentes que dependen de línea base de requirements-engineering. Si continúa sin esa línea base `stable`, heredar `x-condition: waived-upstream` en sus entregables.
+
 ## Handoff
 
 Link DTC-XXX context, the component catalog, each specification, token contract, Angular library architecture, NPM package contract, review, traceability report and development context pack. The receiving Developer must know what to build, what not to assume, how to test it, what to export and which decisions remain open.
