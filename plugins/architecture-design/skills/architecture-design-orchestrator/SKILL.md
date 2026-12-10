@@ -12,6 +12,8 @@ metadata:
 ## Propósito y límites
 Planificar, encadenar y controlar gates G0–G6. No asumir aprobación, no inventar fuentes, no convertir hipótesis en hechos.
 
+**Protocolo Epistémico (CA-04.3 de RF-04):** Si requiere linea base requirements-engineering o business-knowledge sin `status: stable`, propagar `x-condition: waived-upstream` a todos los documentos OKF generados (ADR, C4, etc.) y bloquear su promoción a `stable` hasta que las dependencias aguas arriba se cierren.
+
 ## Entradas obligatorias
 - Requirements Context Pack, US/BR, product KB, existing ADR/ASR/C4, repos and evidence links
 - Scope, assumptions, source provenance, decisions and approvals from prior gates
