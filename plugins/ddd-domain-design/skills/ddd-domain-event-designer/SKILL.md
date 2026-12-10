@@ -66,3 +66,15 @@ Generar especificaciones AGG/VO/EVT independientes cuando corresponda, con `boun
 - Usar `templates/ctlg-evt-okf.md` para el catálogo `domain-events.md`: OKF `type: CTLG` con `indexes: EVT` (tipo asignado por `assets/pathmap.json`, `typed_outputs`). El catálogo solo indexa los EVT (una fila por documento) y no repite sus definiciones; cada fila debe tener su documento `EVT`.
 - Usar `templates/evt-okf.md` para cada Domain Event (`type: EVT`, con `bounded_context_id`).
 - Validar el catálogo con `scripts/validate_pathmap.py verify --kind domain-events.md` y cada EVT con `--kind EVT`, y todos con `scripts/okf_validate.py --level profile`, antes de pasar la tarea a revisión (`review`).
+
+
+## CA-04.2
+
+**Protocolo de Emisión (CA-04.2):**
+
+No emitir secciones vacías, TBD, TODO o `por definir`. Si falta información para completar una sección obligatoria de la plantilla:
+1. DETENER la emisión del archivo
+2. Devolver al usuario una lista PUNTUAL de preguntas bloqueantes
+3. NO redactar con placeholders
+
+Ejemplo correcto: En lugar de emitir "## Criterios de Aceptación" vacío, responder: "¿Cuáles son los 3 criterios de aceptación clave para esta US?"

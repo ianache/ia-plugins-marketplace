@@ -54,3 +54,15 @@ G0–G6: G0 alcance; G1 requerimientos; G2 pantallas; G3 sistema visual; G4 prot
 - Un artefacto aprobado que se edita después de la aprobación vuelve a `draft` y reabre su gate; el script lo detecta por hash en el siguiente comando.
 - `approve-gate` no autentica identidad: registra la declaración `human:` recibida. Ver `STD-OKF-001-v0.4.0-stable.md` y `scripts/workflow.py <comando> --help`.
 - Gates aprobados antes de esta regla no tienen `artifacts` en su registro y sus documentos siguen en `draft`: para promoverlos, un humano ejecuta `reopen-gate` y luego `approve-gate` con su propio actor `human:<id>` (los gates posteriores quedan `at_risk` y se resuelven con `accept-risk`). Ningún agente promueve sin esa decisión.
+
+
+## CA-04.2
+
+**Protocolo de Emisión (CA-04.2):**
+
+No emitir secciones vacías, TBD, TODO o `por definir`. Si falta información para completar una sección obligatoria de la plantilla:
+1. DETENER la emisión del archivo
+2. Devolver al usuario una lista PUNTUAL de preguntas bloqueantes
+3. NO redactar con placeholders
+
+Ejemplo correcto: En lugar de emitir "## Criterios de Aceptación" vacío, responder: "¿Cuáles son los 3 criterios de aceptación clave para esta US?"

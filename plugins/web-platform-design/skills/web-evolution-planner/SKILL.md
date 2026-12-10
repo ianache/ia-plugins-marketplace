@@ -62,3 +62,15 @@ Activa este skill cuando el orchestrator lo seleccione para su tarea especializa
 - `assets/diagram-conventions.md`: convenciones de diagramas editables.
 - `scripts/validate_resources.py`: verificación de integridad de recursos.
 Leer los recursos especializados antes de generar entregables; no limitarse al `SKILL.md`.
+
+
+## CA-04.2
+
+**Protocolo de Emisión (CA-04.2):**
+
+No emitir secciones vacías, TBD, TODO o `por definir`. Si falta información para completar una sección obligatoria de la plantilla:
+1. DETENER la emisión del archivo
+2. Devolver al usuario una lista PUNTUAL de preguntas bloqueantes
+3. NO redactar con placeholders
+
+Ejemplo correcto: En lugar de emitir "## Criterios de Aceptación" vacío, responder: "¿Cuáles son los 3 criterios de aceptación clave para esta US?"

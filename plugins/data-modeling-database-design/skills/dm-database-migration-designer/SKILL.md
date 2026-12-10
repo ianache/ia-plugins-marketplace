@@ -29,3 +29,25 @@ Diseñar cambios Flyway/DDL, expand-contract, backfill, compatibilidad, validaci
 - Documentos OKF (`STD-OKF-001 v0.4.0-stable`): metadatos obligatorios, SemVer, `generated.by`, `generated.at`, `sources`, `pack`, `skill`, `bounded_context_id` y `schema_id` cuando apliquen.
 - No publicar ni modificar repositorios sin aprobación humana; no asumir BC=esquema ni AGG=tabla.
 - La ubicación final de migraciones depende de ADR y convenciones verificadas de la codebase.
+
+
+## CA-04.2
+
+**Protocolo de Emisión (CA-04.2):**
+
+No emitir secciones vacías, TBD, TODO o `por definir`. Si falta información para completar una sección obligatoria de la plantilla:
+1. DETENER la emisión del archivo
+2. Devolver al usuario una lista PUNTUAL de preguntas bloqueantes
+3. NO redactar con placeholders
+
+Ejemplo correcto: En lugar de emitir "## Criterios de Aceptación" vacío, responder: "¿Cuáles son los 3 criterios de aceptación clave para esta US?"
+
+
+## CA-04.3
+
+**Protocolo Epistémico (CA-04.3):**
+
+Si alguna entrada obligatoria (documento OKF requerido) está en `draft` o no es `stable`:
+- Marcar documento de salida con `x-condition: waived-upstream`
+- NO promocionar a `stable` hasta que la entrada sea `stable`
+- Registrar en `ledger.yaml` la decisión y justificación

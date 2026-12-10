@@ -65,3 +65,15 @@ El check `web-automation-subordinate-traceable` (perfil engineering) falla si fa
 
 ## Carga subordinada (loadtest-automation)
 Los AT de TC `test_type: rendimiento` no van a postman-automation. Los implementa `loadtest-automation` (suite k6 en `test/load/`) y su reporte va en `automated-tests/k6/<microservicio>/loadtest-automation-report.yaml`, un reporte por microservicio. Cada AT de rendimiento corresponde a un módulo `scenarios/TC-<ID>.js`. El reporte declara `criterio` (`BASELINE` o `APROBADO <DATA-xx|NFR-xx>`), lista el TC con `estado: IMPLEMENTED` y tiene `k6.estado: EXECUTED`. El check `load-automation-subordinate-traceable` falla si falta cualquiera de estos elementos. Sin AT de rendimiento, pasa.
+
+
+## CA-04.2
+
+**Protocolo de Emisión (CA-04.2):**
+
+No emitir secciones vacías, TBD, TODO o `por definir`. Si falta información para completar una sección obligatoria de la plantilla:
+1. DETENER la emisión del archivo
+2. Devolver al usuario una lista PUNTUAL de preguntas bloqueantes
+3. NO redactar con placeholders
+
+Ejemplo correcto: En lugar de emitir "## Criterios de Aceptación" vacío, responder: "¿Cuáles son los 3 criterios de aceptación clave para esta US?"

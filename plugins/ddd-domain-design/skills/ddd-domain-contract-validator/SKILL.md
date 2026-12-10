@@ -66,3 +66,15 @@ Generar especificaciones AGG/VO/EVT independientes cuando corresponda, con `boun
 - Usar `templates/cfr-okf.md` para `CFR-domain-validation.md`: OKF `type: CFR` (tipo asignado por `assets/pathmap.json`, `typed_outputs`).
 - Generar `domain-design-contract.yaml` a partir de `templates/domain-design-contract.yaml` y verificarlo con `scripts/workflow.py validate-contract`.
 - Validar `CFR-domain-validation.md` con `scripts/validate_pathmap.py verify --kind CFR-domain-validation.md` y `scripts/okf_validate.py --level profile`, antes de pasar la tarea a revisión (`review`).
+
+
+## CA-04.2
+
+**Protocolo de Emisión (CA-04.2):**
+
+No emitir secciones vacías, TBD, TODO o `por definir`. Si falta información para completar una sección obligatoria de la plantilla:
+1. DETENER la emisión del archivo
+2. Devolver al usuario una lista PUNTUAL de preguntas bloqueantes
+3. NO redactar con placeholders
+
+Ejemplo correcto: En lugar de emitir "## Criterios de Aceptación" vacío, responder: "¿Cuáles son los 3 criterios de aceptación clave para esta US?"

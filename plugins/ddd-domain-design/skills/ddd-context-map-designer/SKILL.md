@@ -65,3 +65,15 @@ Generar especificaciones AGG/VO/EVT independientes cuando corresponda, con `boun
 - Las plantillas de este skill están en su propia carpeta: `skills/ddd-context-map-designer/templates/` (en las rutas de abajo, `templates/` es esa carpeta).
 - Usar `templates/context-map-okf.md` para el mapa como documento OKF `type: CTX`. La plantilla cumple el perfil corporativo STD-OKF-001 v1.9.0.
 - Cada relación declara par, dirección, patrón propuesto, alternativas y estado; la decisión la toma un humano.
+
+
+## CA-04.2
+
+**Protocolo de Emisión (CA-04.2):**
+
+No emitir secciones vacías, TBD, TODO o `por definir`. Si falta información para completar una sección obligatoria de la plantilla:
+1. DETENER la emisión del archivo
+2. Devolver al usuario una lista PUNTUAL de preguntas bloqueantes
+3. NO redactar con placeholders
+
+Ejemplo correcto: En lugar de emitir "## Criterios de Aceptación" vacío, responder: "¿Cuáles son los 3 criterios de aceptación clave para esta US?"

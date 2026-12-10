@@ -103,3 +103,15 @@ Resultados: `PASS`, `UNCERTAIN` o `FAIL`. L7 `NOT_EXECUTED` impide declarar la s
 
 ## Modo subordinado (T05-API)
 Lo invoca `qa-agentic-test-engineer` dentro de `T05-API`, igual que `postman-automation`, para los TC `rendimiento`. Su reporte lo verifica el check `load-automation-subordinate-traceable` del gate de ingeniería: criterio declarado, cada TC `IMPLEMENTED` y `k6.estado` `EXECUTED`. El skill no emite PASS.
+
+
+## CA-04.2
+
+**Protocolo de Emisión (CA-04.2):**
+
+No emitir secciones vacías, TBD, TODO o `por definir`. Si falta información para completar una sección obligatoria de la plantilla:
+1. DETENER la emisión del archivo
+2. Devolver al usuario una lista PUNTUAL de preguntas bloqueantes
+3. NO redactar con placeholders
+
+Ejemplo correcto: En lugar de emitir "## Criterios de Aceptación" vacío, responder: "¿Cuáles son los 3 criterios de aceptación clave para esta US?"

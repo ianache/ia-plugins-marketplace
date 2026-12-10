@@ -38,3 +38,15 @@ Todo TC identifica inequívocamente su elemento bajo prueba según `resources/su
 Revisar cada TC en: SCOPE, TRACEABILITY, INTENT, PRECONDITIONS, TEST_DATA, STEPS, STEP_EXPECTATIONS, ORACLE, POSTCONDITIONS, CLEANUP, EVIDENCE_REQUIREMENTS, EXECUTION_CONSTRAINTS, AUTOMATION_STATUS y SECURITY.
 Debe detectar: TC sin TSN, sin requirement o sin risk; scope inventado; TDR inexistente; precondición no verificable; step ambiguo; resultado esperado no observable; oracle débil; contradicción entre expected y oracle; destructive sin autorización; PRODUCTION permitido indebidamente; PII o secretos; automation_status inconsistente.
 No corrige silenciosamente el TC: emite REWORK con acciones correctivas. El validador determinista (`scripts/check_tc_detail.py`) cubre la estructura; la semántica queda en esta revisión.
+
+
+## CA-04.2
+
+**Protocolo de Emisión (CA-04.2):**
+
+No emitir secciones vacías, TBD, TODO o `por definir`. Si falta información para completar una sección obligatoria de la plantilla:
+1. DETENER la emisión del archivo
+2. Devolver al usuario una lista PUNTUAL de preguntas bloqueantes
+3. NO redactar con placeholders
+
+Ejemplo correcto: En lugar de emitir "## Criterios de Aceptación" vacío, responder: "¿Cuáles son los 3 criterios de aceptación clave para esta US?"

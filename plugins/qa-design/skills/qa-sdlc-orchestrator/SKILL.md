@@ -44,3 +44,15 @@ El orquestador no calcula riesgos, no diseña TSN/TC, no implementa AT y no inte
 
 ## Plantillas
 - Los registros operativos de control del flujo están en `templates/`: `gate-report.yaml` (lo escriben los especialistas como gate_proposal; el orquestador lo lee). Son registros operativos sin `type` OKF.
+
+
+## CA-04.2
+
+**Protocolo de Emisión (CA-04.2):**
+
+No emitir secciones vacías, TBD, TODO o `por definir`. Si falta información para completar una sección obligatoria de la plantilla:
+1. DETENER la emisión del archivo
+2. Devolver al usuario una lista PUNTUAL de preguntas bloqueantes
+3. NO redactar con placeholders
+
+Ejemplo correcto: En lugar de emitir "## Criterios de Aceptación" vacío, responder: "¿Cuáles son los 3 criterios de aceptación clave para esta US?"

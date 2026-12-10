@@ -88,3 +88,15 @@ Un reporte con `NOT_EXECUTED` impide un `PASS` total y se declara pendiente; no 
 - Estructura de la suite y del reporte: `references/estructura-web.md`.
 - Validación del reporte: `python scripts/validar_reporte_web.py <reporte>`. Código de salida `0` sin hallazgos, `1` con hallazgos, `2` si el archivo no se puede leer.
 - Limitación declarada: el validador comprueba estructura, campos obligatorios y ausencia de secretos. No comprueba que las aserciones reproduzcan el oracle del TC ni que la ejecución en el pipeline haya pasado; eso exige revisión humana y la evidencia del pipeline.
+
+
+## CA-04.2
+
+**Protocolo de Emisión (CA-04.2):**
+
+No emitir secciones vacías, TBD, TODO o `por definir`. Si falta información para completar una sección obligatoria de la plantilla:
+1. DETENER la emisión del archivo
+2. Devolver al usuario una lista PUNTUAL de preguntas bloqueantes
+3. NO redactar con placeholders
+
+Ejemplo correcto: En lugar de emitir "## Criterios de Aceptación" vacío, responder: "¿Cuáles son los 3 criterios de aceptación clave para esta US?"

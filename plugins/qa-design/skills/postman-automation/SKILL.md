@@ -115,3 +115,15 @@ Resultados: `PASS`, `UNCERTAIN` o `FAIL`. E6 `NOT_EXECUTED` impide un `PASS` tot
 - Estructura y nomenclatura: `references/estructura-coleccion.md`.
 - Validación: `python scripts/validar_coleccion.py <ruta-a-postman.json>`. Código de salida `0` sin hallazgos, `1` con hallazgos, `2` si el archivo no se puede leer.
 - Limitación declarada: el validador comprueba estructura, documentación y ausencia de secretos. No comprueba que los criterios coincidan con la historia ni que las aserciones sean correctas; eso exige revisión humana y ejecución en ambiente.
+
+
+## CA-04.2
+
+**Protocolo de Emisión (CA-04.2):**
+
+No emitir secciones vacías, TBD, TODO o `por definir`. Si falta información para completar una sección obligatoria de la plantilla:
+1. DETENER la emisión del archivo
+2. Devolver al usuario una lista PUNTUAL de preguntas bloqueantes
+3. NO redactar con placeholders
+
+Ejemplo correcto: En lugar de emitir "## Criterios de Aceptación" vacío, responder: "¿Cuáles son los 3 criterios de aceptación clave para esta US?"
