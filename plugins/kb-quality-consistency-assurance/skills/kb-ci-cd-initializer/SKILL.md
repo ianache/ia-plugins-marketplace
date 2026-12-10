@@ -52,8 +52,9 @@ El inicializador genera scripts de validación que **excluyen** la carpeta `code
 - `business/` — Modelos y contextos de negocio
 - `architecture/` — Decisiones y diseños arquitectónicos
 - `requirements/` — Especificaciones de requisitos
-- `textins/` — Instrucciones y documentación técnica
+- `testing/` — Estrategias, casos y documentación de pruebas
 - `design/` — Diseño de UX/UI
+- `management/` — Gestión de proyectos y procesos
 
 Los scripts generados (`.github/scripts/ci-check-drift.py` y `.gitlab/scripts/check-drift.py`) implementan este filtrado automáticamente en la detección de drift y validación de artefactos `stable`.
 
@@ -100,7 +101,7 @@ No genera documentos OKF; solo infraestructura CI/CD. No propaga `x-condition` n
 ## Configuración de Carpetas
 
 El script de drift generado filtra automáticamente archivos OKF según estas reglas:
-- **Incluir:** `business`, `architecture`, `requirements`, `textins`, `design`, `plugins/`
+- **Incluir:** `business`, `architecture`, `requirements`, `testing`, `design`, `management`, `plugins/`
 - **Excluir:** `codebase`, cualquier archivo fuera de las carpetas incluidas
 
 Esto garantiza que en repositorios monorepo donde `codebase/` contiene código fuente, la validación OKF se ejecute solo sobre la Knowledge Base.

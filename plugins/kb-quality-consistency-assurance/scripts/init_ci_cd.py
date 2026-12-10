@@ -177,7 +177,7 @@ import os
 import hashlib
 from pathlib import Path
 
-KB_FOLDERS = {"business", "architecture", "requirements", "textins", "design"}
+KB_FOLDERS = {"business", "architecture", "requirements", "testing", "design", "management"}
 EXCLUDED_FOLDERS = {"codebase"}
 
 def find_okf_files(root="."):
