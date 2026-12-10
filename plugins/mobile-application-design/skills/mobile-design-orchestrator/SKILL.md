@@ -43,6 +43,9 @@ Los outputs operativos son exclusivamente comsatel/ y no son documentos OKF.
 - No inventar aprobación humana, resultados de tests, acceso a repositorios, publicación ni cumplimiento de stores.
 - No almacenar tokens, credenciales o PII en los artefactos.
 
+## Protocolo Epistémico (CA-04.3 de RF-04)
+Si requiere línea base upstream (p.ej., architecture-design o web-platform-design) sin `status: stable`, propagar `x-condition: waived-upstream` a todos los documentos OKF generados (arquitectura móvil, especificaciones de UI, contratos de API) y bloquear su promoción a `stable` hasta que se cierren las brechas. Registrar en `ledger.yaml` la decisión y justificación.
+
 ## Gate
 G0-G6: secuenciación condicionada, evidencia de outputs, gates humanos, bloqueo por dependencias y reporte final. Solo el responsable humano designado puede autorizarlo; el orchestrator registra la decisión.
 

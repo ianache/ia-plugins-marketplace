@@ -64,6 +64,9 @@ Reglas por modo:
 - No commit, merge, publicación ni carga en herramientas BI sin autorización explícita.
 - Las entradas de `business-knowledge` (TRM, BR, IMD) se consumen como fuentes; este pack no las modifica.
 
+## Protocolo Epistémico (CA-04.3 de RF-04)
+Este pack consume la línea base de negocio (TRM, BR, IMD) como fuentes verificadas desde `business-knowledge`. Si continúa sin que esas líneas base estén `stable`, propagar `x-condition: waived-upstream` a todos los documentos OKF generados (dimensiones, hechos, medidas) y bloquear su promoción a `stable` hasta que se cierre la brecha aguas arriba (BR/IMD/TRM se vuelvan `stable` en `business-knowledge`). Registrar en `ledger.yaml` la decisión y justificación.
+
 ## Salidas
 Resumen operativo: `assets/run-summary-template.md`, guardado como `.iap_kbm/bi-analytics/runs/<run-id>/run-summary.md`; no lleva tipo OKF. El BIQ conceptual lo produce `bi-quality-governance-validator` en `./bi/governance/`.
 Plan, estado, tareas, evidencias y resumen operativo en `.iap_kbm/bi-analytics/runs/<run-id>/`; los entregables OKF permanecen en sus rutas canonicas de `./bi/` segun el pathmap.

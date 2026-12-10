@@ -25,5 +25,9 @@ User Story (id, versión, ruta), objetivo, **modo** (`GREENFIELD`, `BROWNFIELD` 
 - El runtime debe invocar `verify-authorization` antes de cada especialista.
 ## Insumos existentes
 Consume por ID y versión lo que producen los demás plugins (`US`, `DSP`, `SSP`, `FDT`, `API`, `LDM`, `PDM`, `DBM`, `HOF`, `WEB`, `MOB`, `HCB`, `ADR`, `ASR`); no los copia ni redefine. No existe un "Development Context Pack" único: se referencia el que corresponda.
+
+## Protocolo Epistémico (CA-04.3 de RF-04)
+Si requiere coordinación de múltiples orquestadores upstream (requirements, architecture, UX) sin que sus líneas base estén `stable`, propagar `x-condition: waived-upstream` a todos los documentos OKF de este unit-of-work y bloquear su promoción a `stable` hasta que se cierren las dependencias. Registrar en `ledger.yaml` la decisión y justificación.
+
 ## Invariant
 El orquestador no decide alcance, no modela contratos, no analiza código y no redacta planes para el agente.

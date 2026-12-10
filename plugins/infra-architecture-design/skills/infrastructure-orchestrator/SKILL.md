@@ -58,6 +58,9 @@ python scripts/workflow.py approve-gate --run-id <run-id> --gate G1_BASELINE_APP
 
 Rules: a gate can only be approved by `human:<id>` after every task in its `after` list is COMPLETED; a task cannot become READY until its dependencies are COMPLETED and its `requires_gates` are APPROVED; a specialist never reports COMPLETED.
 
+## Protocolo Epistémico (CA-04.3 de RF-04)
+Si requiere aprobación de arquitectura upstream (p.ej., architecture-design) sin `status: stable`, propagar `x-condition: waived-upstream` a todos los documentos OKF generados y bloquear su promoción a `stable` hasta que las dependencias se cierren. Registrar en `ledger.yaml` la decisión y justificación.
+
 ## Promoción a `stable` y reapertura
 
 - Al ejecutar `approve-gate` con un actor `human:<id>`, el script pone `status: stable` en el frontmatter de los artefactos que cubre el gate, deja `x-condition` en `null` (si la clave existía) y registra los archivos y su hash en el registro del gate (`artifacts`). Solo cambia esas líneas del frontmatter; no toca el cuerpo ni escribe `verified`.

@@ -177,6 +177,9 @@ Cierra con un resumen breve, en este orden: escenario y ruta ejecutada; artefact
 - `templates/run-summary-template.md` — plantilla operativa del resumen del run, no un documento OKF.
 - `scripts/audit_ux.py` — auditoría determinista (`--json` para salida estructurada).
 
+## Protocolo Epistémico (CA-04.3 de RF-04)
+Si requiere línea base upstream (p.ej., requirements-engineering, architecture-design o web-platform-design) sin `status: stable`, propagar `x-condition: waived-upstream` a todos los documentos OKF generados (specs de UI, flujos de usuario) y bloquear su promoción a `stable` hasta que se cierren las brechas. Registrar en `ledger.yaml` la decisión y justificación.
+
 ## Promoción a `stable` y reapertura
 
 - Al ejecutar `approve-gate` con un actor `human:<id>`, el script pone `status: stable` en el frontmatter de los artefactos que cubre el gate, deja `x-condition` en `null` (si la clave existía) y registra los archivos y su hash en el registro del gate (`artifacts`). Solo cambia esas líneas del frontmatter; no toca el cuerpo ni escribe `verified`.

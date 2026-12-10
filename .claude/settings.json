@@ -1,0 +1,19 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(rtk find *)",
+      "Bash(rtk ls *)",
+      "Bash(rtk pytest *)",
+      "PowerShell(python -m pytest test_governance_gates.py -v 2>&1)",
+      "PowerShell(python -m pytest test_governance_gates.py -v --tb=short 2>&1)",
+      "Read(//d/02-PERSONAL/01-PROJECTS/43-ia-plugins-marketplace/plugins/**)",
+      "Bash(rtk grep *)",
+      "Bash(findstr /r \"business-knowledge.*orchestrator\\\\|ddd.*pack\\\\|solution-ideation\" plugins/*/skills/*-orchestrator/SKILL.md)",
+      "Bash(python C:\\\\Users\\\\ilver\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\s\\\\153334728658\\\\scratchpad\\\\add_epistemic_protocol.py)",
+      "Bash(python \"C:\\\\Users\\\\ilver\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\s\\\\153334728658\\\\scratchpad\\\\add_epistemic_protocol.py\")",
+      "Bash(python \"C:\\\\Users\\\\ilver\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\s\\\\153334728658\\\\scratchpad\\\\add_ca043.py\")",
+      "Bash(python \"C:\\\\Users\\\\ilver\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\s\\\\153334728658\\\\scratchpad\\\\update_ca043.py\")",
+      "Bash(python \"C:\\\\Users\\\\ilver\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\s\\\\153334728658\\\\scratchpad\\\\smart_update.py\")"
+    ]
+  }
+}

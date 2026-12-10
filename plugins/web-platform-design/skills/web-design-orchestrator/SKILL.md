@@ -32,6 +32,9 @@ Activa este skill cuando el orchestrator lo seleccione para su tarea especializa
 - Los Markdown conceptuales deben ajustarse a Google OKF v0.2 y STD-OKF-001 v0.4.0-stable; usar solo tipos registrados en el estándar (`WEB` está aprobado en v0.4.0-stable).
 - Devuelve un resumen con archivos generados, fuentes utilizadas, riesgos, bloqueos y gate solicitado.
 
+## Protocolo Epistémico (CA-04.3 de RF-04)
+Si requiere línea base upstream (p.ej., architecture-design o requirements-engineering) sin `status: stable`, propagar `x-condition: waived-upstream` a todos los documentos OKF generados (arquitectura web, componentes, contratos) y bloquear su promoción a `stable` hasta que se cierren las brechas. Registrar en `ledger.yaml` la decisión y justificación.
+
 ## Recursos obligatorios del skill (Claude Code)
 - `references/technical-guidance.md`: método especializado y criterios técnicos.
 - `templates/deliverable-specific.md`: estructura de salida especializada; `type: WEB` (aprobado en STD-OKF-001 v0.4.0-stable).
