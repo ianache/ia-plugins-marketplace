@@ -4,6 +4,16 @@ Versioned with SemVer 2.0.0. Current version is in `.claude-plugin/plugin.json`.
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-09
+
+### Añadido
+
+- `af-user-story-designer` 0.5.0: cada historia declara explícitamente los objetos de negocio del IMD aprobado (`business-knowledge`) que toca, con la información de entrada y de salida sobre cada uno. Nueva tabla «Objetos de negocio e información cubierta» en `templates/deliverable.md`, con fuente y criterios `CA-NN` que la cubren. Se añaden el IMD como entrada obligatoria, dos reglas de la checklist G3 y la postcondición del contrato.
+
+### Cambiado
+
+- `af-user-story-designer` 0.4.0 → 0.5.0 (MINOR, incompatible en la salida: las historias nuevas o revisadas necesitan la tabla de objetos de negocio). Las historias ya existentes no se migran automáticamente.
+
 ## [0.10.0] - 2026-12-09
 
 ### Añadido
