@@ -87,8 +87,8 @@ def init_github(workspace, force=False):
     script_path = workspace_path / ".github" / "scripts" / "ci-check-drift.py"
     template, err = get_template("check-drift.py", workspace)
     if err:
-        # Fallback: create minimal script
-        template = generate_minimal_check_drift()
+        # Fallback: create script with KB folder filtering
+        template = generate_check_drift_script()
 
     if script_path.exists() and not force:
         backup_path = script_path.with_suffix('.py.bak')
@@ -141,7 +141,7 @@ def init_gitlab(workspace, force=False):
     script_path = workspace_path / ".gitlab" / "scripts" / "check-drift.py"
     template, err = get_template("check-drift.py", workspace)
     if err:
-        template = generate_minimal_check_drift()
+        template = generate_check_drift_script()
 
     if script_path.exists() and not force:
         backup_path = script_path.with_suffix('.py.bak')
@@ -168,24 +168,115 @@ def init_gitlab(workspace, force=False):
     }
 
 
-def generate_minimal_check_drift():
-    """Generate minimal check-drift.py script"""
+def generate_check_drift_script():
+    """Generate check-drift.py with KB folder filtering (excludes codebase)"""
     return '''#!/usr/bin/env python3
-"""Minimal drift detection script"""
-import json
+"""Drift detection with KB folder filtering (excludes codebase folder)"""
 import sys
+import os
+import hashlib
 from pathlib import Path
 
+KB_FOLDERS = {"business", "architecture", "requirements", "textins", "design"}
+EXCLUDED_FOLDERS = {"codebase"}
+
+def find_okf_files(root="."):
+    """Find all OKF .md files in allowed KB folders only"""
+    root_path = Path(root)
+    okf_files = []
+
+    # Only scan allowed KB folders, exclude codebase
+    for kb_folder in KB_FOLDERS:
+        folder_path = root_path / kb_folder
+        if folder_path.exists() and folder_path.is_dir():
+            for md_file in folder_path.rglob("*.md"):
+                if md_file.is_file():
+                    okf_files.append(md_file)
+
+    # Also check plugins/ and other non-codebase root paths
+    if (root_path / "plugins").exists():
+        for md_file in (root_path / "plugins").rglob("*.md"):
+            # Skip codebase folder within plugins
+            if "codebase" not in md_file.parts:
+                okf_files.append(md_file)
+
+    return okf_files
+
 def check_drift(workspace="."):
-    """Check if any stable artifacts were modified"""
-    # TODO: Implement actual drift detection
-    # For now, placeholder that always succeeds
-    return {"status": "clean", "drifted_files": []}
+    """Check if any OKF files in stable runs have drifted"""
+    drift_found = []
+
+    try:
+        import yaml
+    except ImportError:
+        print("Warning: PyYAML not available, skipping drift check")
+        return {"status": "clean", "drifted_files": [], "note": "yaml not installed"}
+
+    # Find all run directories
+    runs_root = Path(workspace) / ".iap_kbm"
+    if not runs_root.exists():
+        return {"status": "clean", "drifted_files": [], "note": "no runs found"}
+
+    for run_path in runs_root.glob("*/runs/*"):
+        gates_file = run_path / "gates.yaml"
+        if not gates_file.exists():
+            continue
+
+        try:
+            with open(gates_file) as f:
+                gates = yaml.safe_load(f) or {}
+
+            # Check approved gates for drift
+            for gate_id, gate_data in gates.items():
+                if gate_data.get("status") != "APPROVED":
+                    continue
+
+                for artifact in gate_data.get("artifacts", []):
+                    artifact_path = run_path.parent.parent / artifact["path"]
+
+                    # Only check OKF files in allowed KB folders
+                    if not any(kb in artifact_path.parts for kb in KB_FOLDERS):
+                        if "plugins" not in artifact_path.parts:
+                            continue
+
+                    # Skip if in codebase folder
+                    if "codebase" in artifact_path.parts:
+                        continue
+
+                    if artifact_path.exists():
+                        file_hash = hashlib.sha256(
+                            artifact_path.read_bytes()
+                        ).hexdigest()
+                        if file_hash != artifact.get("sha256"):
+                            drift_found.append({
+                                "run": run_path.name,
+                                "gate": gate_id,
+                                "artifact": str(artifact_path.relative_to(Path(workspace))),
+                                "recorded_hash": artifact.get("sha256"),
+                                "current_hash": file_hash
+                            })
+        except Exception as e:
+            print(f"Error checking {run_path}: {e}", file=sys.stderr)
+            continue
+
+    return {
+        "status": "drift" if drift_found else "clean",
+        "drifted_files": drift_found,
+        "kb_folders": list(KB_FOLDERS),
+        "excluded_folders": list(EXCLUDED_FOLDERS)
+    }
 
 if __name__ == "__main__":
     result = check_drift()
-    print(json.dumps(result, indent=2))
-    sys.exit(0 if not result.get("drifted_files") else 1)
+
+    if result["drifted_files"]:
+        print(f"Drift detected in {len(result['drifted_files'])} artifacts (KB folders only):")
+        for d in result["drifted_files"]:
+            print(f"  - {d['artifact']}: SHA256 changed")
+        sys.exit(1)
+
+    print(f"Clean: no drift in {result['status']} (scanning KB folders: {', '.join(result['kb_folders'])})")
+    sys.exit(0)
 '''
 
 

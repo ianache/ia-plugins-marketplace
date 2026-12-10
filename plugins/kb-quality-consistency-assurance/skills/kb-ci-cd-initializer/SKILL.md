@@ -1,8 +1,8 @@
 ---
 name: kb-ci-cd-initializer
-description: Inicializador de CI/CD que detecta GitHub/GitLab y genera workflows
+description: Inicializador de CI/CD que detecta GitHub/GitLab y genera workflows con filtrado de carpetas KB
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # KB CI/CD Initializer
@@ -40,12 +40,22 @@ python plugins/kb-quality-consistency-assurance/scripts/init_ci_cd.py <ruta-repo
 #### Para GitHub
 Crea/actualiza:
 - `.github/workflows/kb-quality-gate.yml` — Validación OKF + drift + reportes
-- `.github/scripts/ci-check-drift.py` — Script de detección de drift
+- `.github/scripts/ci-check-drift.py` — Script de detección de drift (solo carpetas KB)
 
 #### Para GitLab
 Crea:
 - `.gitlab-ci.yml` — Pipeline equivalente con jobs para validación, drift, reportes
-- `.gitlab/scripts/check-drift.py` — Script de detección de drift en sintaxis GitLab
+- `.gitlab/scripts/check-drift.py` — Script de detección de drift en sintaxis GitLab (solo carpetas KB)
+
+#### Filtrado de Carpetas (Monorepo)
+El inicializador genera scripts de validación que **excluyen** la carpeta `codebase` (código fuente) y **solo analizan** estas carpetas KB:
+- `business/` — Modelos y contextos de negocio
+- `architecture/` — Decisiones y diseños arquitectónicos
+- `requirements/` — Especificaciones de requisitos
+- `textins/` — Instrucciones y documentación técnica
+- `design/` — Diseño de UX/UI
+
+Los scripts generados (`.github/scripts/ci-check-drift.py` y `.gitlab/scripts/check-drift.py`) implementan este filtrado automáticamente en la detección de drift y validación de artefactos `stable`.
 
 ### 3. Idempotencia
 - Si los archivos ya existen, respalda con `.bak` antes de sobrescribir
@@ -84,8 +94,16 @@ No genera documentos OKF; solo infraestructura CI/CD. No propaga `x-condition` n
 
 - `templates/github-workflow.yml` — Plantilla GitHub Actions
 - `templates/gitlab-ci.yml` — Plantilla GitLab CI
-- `templates/check-drift.py` — Plantilla de script de drift
-- `scripts/init_ci_cd.py` — Implementación del inicializador
+- `scripts/init_ci_cd.py` — Implementación del inicializador (genera `check-drift.py` con filtrado de carpetas KB)
+- `scripts/validate_workflow.py` — Validador del DAG de workflows
+
+## Configuración de Carpetas
+
+El script de drift generado filtra automáticamente archivos OKF según estas reglas:
+- **Incluir:** `business`, `architecture`, `requirements`, `textins`, `design`, `plugins/`
+- **Excluir:** `codebase`, cualquier archivo fuera de las carpetas incluidas
+
+Esto garantiza que en repositorios monorepo donde `codebase/` contiene código fuente, la validación OKF se ejecute solo sobre la Knowledge Base.
 
 ## Relación con Oleada 1
 

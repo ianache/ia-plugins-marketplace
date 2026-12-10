@@ -2,6 +2,12 @@
 
 Versioned with SemVer 2.0.0. Current version is in `.claude-plugin/plugin.json`.
 
+## [0.9.0] - 2026-12-10
+
+### Añadido
+
+- **kb-ci-cd-initializer**: filtrado de carpetas en scripts de validación. Los scripts generados (`ci-check-drift.py`, `.gitlab/scripts/check-drift.py`) ahora excluyen la carpeta `codebase` (código fuente en monorepo) y solo analizan carpetas KB: `business`, `architecture`, `requirements`, `textins`, `design`. Garantiza que validación OKF se ejecute solo sobre Knowledge Base, no sobre código fuente.
+
 ## [0.8.0] - 2026-12-09
 
 ### Añadido
