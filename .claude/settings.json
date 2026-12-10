@@ -15,7 +15,9 @@
       "Bash(python \"C:\\\\Users\\\\ilver\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\s\\\\153334728658\\\\scratchpad\\\\update_ca043.py\")",
       "Bash(python \"C:\\\\Users\\\\ilver\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\s\\\\153334728658\\\\scratchpad\\\\smart_update.py\")",
       "Bash(python \"C:\\\\Users\\\\ilver\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\s\\\\153334728658\\\\scratchpad\\\\update_skills_ca043.py\")",
-      "Bash(rtk read *)"
+      "Bash(rtk read *)",
+      "Bash(python test_rf03_orchestration_gates.py -v)",
+      "Bash(python test_rf03_orchestration_gates.py)"
     ]
   }
 }
