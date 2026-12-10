@@ -2,7 +2,11 @@
 
 Versioned with SemVer 2.0.0. Current version is in `.claude-plugin/plugin.json`.
 
-## [Unreleased]
+## [1.0.0] - 2026-12-10
+
+### Cambiado
+
+- **qa-sdlc-orchestrator**: realineamiento estructural con modelo de `requirements-engineering-orchestrator`. Reorganizada documentación en secciones temáticas: Activación, Responsabilidad, Flujo base, Entidades canónicas, Coordinación dinámica, Alcance DSP/SSP, Control del run, Política de gates, Restricciones operativas, Protocolo Epistémico, Requerimientos, Plantillas y CA-04.2. Skill versión: 0.5.0
 
 ## [0.4.0] - 2026-11-28
 
