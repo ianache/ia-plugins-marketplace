@@ -13,7 +13,7 @@ metadata:
 ASR, escenarios de calidad, alternativas y solución. No asumir aprobación, no inventar fuentes, no convertir hipótesis en hechos.
 
 ## Entradas obligatorias
-- Requirements Context Pack, US/BR, product KB, existing ADR/ASR/C4, repos and evidence links
+- Requirements Context Pack (RCP), US/BR, product KB, existing ADR/ASR/C4, repos and evidence links
 - Scope, assumptions, source provenance, decisions and approvals from prior gates
 - Contrato anterior y evidencia de gate aprobada cuando corresponda.
 
