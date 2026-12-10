@@ -6,6 +6,14 @@ Cada plugin declara un `spec` (grafo y particularidades) y llama a `run_core.mai
 """
 import argparse, datetime as _rc_dt, hashlib as _rc_hl, json as _rc_json, os as _rc_os, shutil as _rc_sh, sys, tempfile as _rc_tmp, uuid as _rc_uuid
 import yaml as _rc_yaml
+_sys_path_base = str(_okf_pl.Path(__file__).parent) if '_okf_pl' in dir() else ''
+if _sys_path_base: sys.path.insert(0, _sys_path_base)
+try:
+    from validate_okf import validate_okf_file
+    _has_validate = True
+except ImportError:
+    _has_validate = False
+    def validate_okf_file(f, **kw): return []
 
 # BEGIN okf-promote
 # Bloque común (fuente: plugins/scripts/okf_promote_block.py; se copia con plugins/scripts/sync_promote.py; no editar a mano).
@@ -356,6 +364,22 @@ def cmd_status(r, a):
 
 
 def cmd_check(r, a):
+    # CA-03.3: check --ci detecta derivación SHA256
+    if getattr(a, 'ci', False):
+        drift = []
+        for gid, g in r.gates.items():
+            if g['status'] == 'APPROVED':
+                for art in g.get('artifacts', []):
+                    drift_items = okf_drift(r.ws, [art])
+                    if drift_items:
+                        drift.append({'artifact': art['path'], 'gate': gid, 'reason': 'SHA256 changed or missing'})
+        if drift:
+            print('Derivación detectada en %d artefactos stable:' % len(drift))
+            for d in drift:
+                print('  - %s (gate %s): %s' % (d['artifact'], d['gate'], d['reason']))
+            sys.exit(1)
+        print('✓ No hay derivación SHA256 detectada en artefactos stable')
+        return
     p = r.problems(); print(_rc_yaml.safe_dump({'problems': p, 'gates_at_risk': [k for k, v in r.gates.items() if v.get('at_risk')], 'tasks_at_risk': [k for k, v in r.ledger['tasks'].items() if v.get('at_risk')]}, allow_unicode=True))
     if p: sys.exit(1)
 
@@ -402,6 +426,14 @@ def cmd_complete(r, a):
     r.task(a.task); ok = ('IN_REVIEW',) if r.spec.get('require_review') else ('IN_PROGRESS', 'IN_REVIEW')
     if r.tstat(a.task) not in ok: fail('la tarea está %s%s' % (r.tstat(a.task), '; debe pasar por revisión (review)' if r.spec.get('require_review') else ''))
     if not a.evidence: fail('complete exige al menos una evidencia')
+    # CA-03.1: Validar outputs antes de DONE
+    task_spec = r.spec.get('tasks', {}).get(a.task, {})
+    for out in task_spec.get('outputs', []):
+        out_path = r.ws / out.get('path', '')
+        if out_path.is_file():
+            errs = validate_okf_file(str(out_path), strict_kb=True)
+            if errs:
+                fail('Validación OKF fallida en %s: %s' % (out['path'], errs[0]))
     r.pending_evidence = list(a.evidence); _task_checks(r, a.task, 'DONE'); ev = r.ledger['tasks'][a.task]['evidence'] + _stash(r, a.task, a.evidence); r.move(a.task, 'DONE', actor=a.actor, reason=a.reason, evidence=ev, at_risk=None); r.save(); print(a.task, '-> DONE;', len(ev), 'evidencia(s)')
 
 
@@ -480,7 +512,13 @@ def cmd_approve(r, a):
         if mode == 'file': fail('la evidencia debe ser un archivo existente dentro del workspace: ' + str(a.evidence))
         if mode == 'file-or-ref' and not _okf_re.match(r.spec.get('evidence_ref_re', r'^(https?://\S+|[A-Za-z][A-Za-z0-9]*-\d+)$'), str(a.evidence)):
             fail('la evidencia debe ser un archivo existente o una referencia (URL o ID como MR-12): ' + str(a.evidence))
-    files = r.gate_files(a.gate); recs = okf_promote(r.ws, files)
+    # CA-03.2: Validar artifacts antes de promoción
+    files = r.gate_files(a.gate)
+    for f in files:
+        is_promotable, check_errs = okf_check_promotable(r.ws, f, force=False)
+        if not is_promotable:
+            fail('Gate artifact no promotable (%s): %s' % (f, check_errs[0] if check_errs else 'unknown error'))
+    recs = okf_promote(r.ws, files)
     x.update(status='APPROVED', decision={'actor': a.actor, 'evidence': ev, 'at': now(), 'actor_authenticated_by_script': False}, artifacts=recs, at_risk=None)
     _save(r.dir / 'gates' / a.gate / 'decision.yaml', x['decision']); r.save(); r.event(gate=a.gate, approved_by=a.actor)
     print('%s APPROVED (declaración registrada; la identidad no se autentica); documentos stable: %d' % (a.gate, len(recs)))
@@ -749,7 +787,7 @@ def main(spec, argv=None):
         return p
     ip = cmd('init')
     if spec.get('init_args'): spec['init_args'](ip)
-    cmd('status'); cmd('check')
+    cmd('status'); cmd('check', ('--ci', dict(action='store_true', help='Modo CI: detectar derivación SHA256 (CA-03.3)')))
     act = ('--actor', dict(default=None, help='human:<id>, team:<id> o process:<id>'))
     cmd('start', ('--task', dict(required=True)), act)
     cmd('review', ('--task', dict(required=True)), ('--evidence', dict(nargs='+', default=[])), act, ('--reason', dict(default=None)))
