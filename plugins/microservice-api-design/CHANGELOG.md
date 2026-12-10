@@ -2,7 +2,11 @@
 
 Versioned with SemVer 2.0.0. Current version is in `.claude-plugin/plugin.json`.
 
-## [Unreleased]
+## [1.0.0] - 2026-12-10
+
+### Cambiado
+
+- **microservice-design-orchestrator**: realineamiento estructural con modelo de `requirements-engineering-orchestrator`. Reorganizada documentación en secciones temáticas: Activación, Responsabilidad, Flujo base, Control del run, Enrutamiento obligatorio, Funcionalidades y FDT, Conformidad documental, Política de gates, Protocolo Epistémico, Promoción a stable y CA-04.2. Skill versión: 0.5.0
 
 ## [0.9.0] - 2026-12-09
 
