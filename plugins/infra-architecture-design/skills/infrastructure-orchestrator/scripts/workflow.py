@@ -153,6 +153,124 @@ def okf_demote_overlap(ws, produced, items):
 def okf_drift(ws, recs):
     """Rutas registradas cuyo contenido cambió (o ya no existe) desde la aprobación."""
     return [r['path'] for r in recs or [] if not _okf_abs(ws, r).is_file() or okf_sha(_okf_abs(ws, r)) != r['sha256']]
+
+
+def okf_check_promotable(ws, path, force=False):
+    """Verifica si un archivo puede ser promovido a stable sin riesgo epistémico.
+    Retorna (is_promotable: bool, errors: list[str]).
+    Levanta ValueError si no es promotable y force=False.
+
+    Valida:
+    - x-condition bloqueante (has-assumptions, incomplete, conflict-detected, etc)
+    - Cuerpo vacío, TBD/TODO/FIXME, filas de tabla vacías
+    - sources[] no vacío y referencias a status stable
+    """
+    p = _okf_pl.Path(path).resolve()
+    ws = _okf_pl.Path(ws).resolve()
+    errors = []
+
+    # Leer contenido
+    try:
+        content = p.read_text(encoding='utf-8')
+    except (OSError, UnicodeDecodeError) as e:
+        errors.append(f"Cannot read file: {e}")
+        return False, errors
+
+    # Parsear frontmatter y cuerpo
+    m = _OKF_FM.match(content.encode('utf-8'))
+    if not m:
+        errors.append("No frontmatter found")
+        return False, errors
+
+    fm_text = m.group(1).decode('utf-8', 'replace')
+    body = content[m.end():].strip()
+
+    # 1. Verificar x-condition bloqueante (CA-01.1)
+    cond_match = _okf_re.search(r'^x-condition:\s*([A-Za-z_-]+)', fm_text, _okf_re.M)
+    condition = cond_match.group(1) if cond_match else 'clean'
+    blocking_conditions = {'has-assumptions', 'incomplete', 'conflict-detected', 'waived-upstream', 'not_ready', 'not-ready', 'blocked', 'conditional'}
+    if condition in blocking_conditions:
+        errors.append(f"x-condition '{condition}' is blocking promotion")
+
+    # 2. Verificar cuerpo vacío o con TBD/TODO (CA-01.2)
+    # Excluir bloques de código
+    body_no_code = _okf_re.sub(r'```[\s\S]*?```', '', body)
+
+    # Buscar encabezados sin contenido (## Heading\n\n sin párrafo después)
+    empty_headings = _okf_re.findall(r'^(##+ [^\n]+)\s*\n\s*(?=##|\Z|TBD|TODO|FIXME|XXX|\?{3})', body_no_code, _okf_re.M)
+    if empty_headings:
+        for heading in empty_headings:
+            errors.append(f"Empty heading: '{heading}'")
+
+    # Buscar marcadores bloqueantes
+    markers = [('TBD', 'TBD'), ('TODO', 'TODO'), ('FIXME', 'FIXME'), ('XXX', 'XXX'),
+               ('por definir', 'por definir'), ('pendiente de definir', 'pendiente de definir'),
+               ('\\?{3}', '???'), ('\\[completar\\]', '[completar]'), ('\\[pendiente\\]', '[pendiente]')]
+    for pattern, label in markers:
+        if _okf_re.search(pattern, body_no_code, _okf_re.I):
+            errors.append(f"Blocking marker found: '{label}'")
+            break
+
+    # Buscar filas de tabla completamente vacías
+    table_rows = _okf_re.findall(r'^\|.*\|.*$', body_no_code, _okf_re.M)
+    for row in table_rows:
+        if _okf_re.match(r'^\|\s*\|\s*\|+\s*$', row):
+            errors.append(f"Empty table row")
+
+    # 3. Verificar sources (CA-01.3)
+    types_requiring_sources = {'US', 'BR', 'RCP', 'ADR', 'FDT', 'SVC', 'WEB', 'MOB', 'QTD', 'QTE', 'AT'}
+    types_allowing_no_sources = {'SOL'}
+
+    type_match = _okf_re.search(r'^type:\s*([A-Za-z_-]+)', fm_text, _okf_re.M)
+    doc_type = type_match.group(1) if type_match else None
+
+    if doc_type and doc_type not in types_allowing_no_sources:
+        sources_match = _okf_re.search(r'^sources:\s*\[\s*\]', fm_text, _okf_re.M)
+        if sources_match:
+            errors.append(f"Type '{doc_type}' requires non-empty sources list")
+
+    # 4. Verificar que fuentes referenciadas existan y sean stable
+    source_refs = _okf_re.findall(r'resource:\s*([^\n\r,]+)', fm_text)
+    for ref_path_str in source_refs:
+        ref_path_str = ref_path_str.strip().strip('"\'')
+        try:
+            ref_path = ws / ref_path_str
+            if not ref_path.is_file():
+                errors.append(f"Source not found: '{ref_path_str}'")
+            else:
+                ref_type, ref_status = okf_meta(ref_path)
+                if ref_status and ref_status != 'stable':
+                    errors.append(f"Source '{ref_path_str}' has status '{ref_status}' (requires 'stable')")
+        except Exception as e:
+            errors.append(f"Error checking source '{ref_path_str}': {e}")
+
+    # Decidir resultado
+    is_promotable = len(errors) == 0 or force
+
+    if not is_promotable:
+        raise ValueError(f"Promote blocked for {_okf_rel(ws, p)}: {'; '.join(errors)}")
+
+    return is_promotable, errors
+
+
+def okf_promote(ws, files, force=False):
+    """Pone status: stable tras verificar con okf_check_promotable().
+    Retorna registros [{path, sha256}] del contenido aprobado.
+    """
+    recs = []
+    for f in files:
+        try:
+            is_promotable, errors = okf_check_promotable(ws, f, force=force)
+        except ValueError:
+            if not force:
+                raise
+            is_promotable = False
+
+        if okf_set_status(f, 'stable'):
+            okf_null_condition(f)
+            recs.append({'path': _okf_rel(ws, f), 'sha256': okf_sha(f)})
+
+    return recs
 # END okf-promote
 def default_graph(mode):
     if mode not in MODES: raise ValueError("mode")

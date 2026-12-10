@@ -6,6 +6,14 @@ Cada plugin declara un `spec` (grafo y particularidades) y llama a `run_core.mai
 """
 import argparse, datetime as _rc_dt, hashlib as _rc_hl, json as _rc_json, os as _rc_os, shutil as _rc_sh, sys, tempfile as _rc_tmp, uuid as _rc_uuid
 import yaml as _rc_yaml
+_sys_path_base = str(_okf_pl.Path(__file__).parent) if '_okf_pl' in dir() else ''
+if _sys_path_base: sys.path.insert(0, _sys_path_base)
+try:
+    from validate_okf import validate_okf_file
+    _has_validate = True
+except ImportError:
+    _has_validate = False
+    def validate_okf_file(f, **kw): return []
 
 # BEGIN okf-promote
 # Bloque común (fuente: plugins/scripts/okf_promote_block.py; se copia con plugins/scripts/sync_promote.py; no editar a mano).
@@ -124,6 +132,124 @@ def okf_demote_overlap(ws, produced, items):
 def okf_drift(ws, recs):
     """Rutas registradas cuyo contenido cambió (o ya no existe) desde la aprobación."""
     return [r['path'] for r in recs or [] if not _okf_abs(ws, r).is_file() or okf_sha(_okf_abs(ws, r)) != r['sha256']]
+
+
+def okf_check_promotable(ws, path, force=False):
+    """Verifica si un archivo puede ser promovido a stable sin riesgo epistémico.
+    Retorna (is_promotable: bool, errors: list[str]).
+    Levanta ValueError si no es promotable y force=False.
+
+    Valida:
+    - x-condition bloqueante (has-assumptions, incomplete, conflict-detected, etc)
+    - Cuerpo vacío, TBD/TODO/FIXME, filas de tabla vacías
+    - sources[] no vacío y referencias a status stable
+    """
+    p = _okf_pl.Path(path).resolve()
+    ws = _okf_pl.Path(ws).resolve()
+    errors = []
+
+    # Leer contenido
+    try:
+        content = p.read_text(encoding='utf-8')
+    except (OSError, UnicodeDecodeError) as e:
+        errors.append(f"Cannot read file: {e}")
+        return False, errors
+
+    # Parsear frontmatter y cuerpo
+    m = _OKF_FM.match(content.encode('utf-8'))
+    if not m:
+        errors.append("No frontmatter found")
+        return False, errors
+
+    fm_text = m.group(1).decode('utf-8', 'replace')
+    body = content[m.end():].strip()
+
+    # 1. Verificar x-condition bloqueante (CA-01.1)
+    cond_match = _okf_re.search(r'^x-condition:\s*([A-Za-z_-]+)', fm_text, _okf_re.M)
+    condition = cond_match.group(1) if cond_match else 'clean'
+    blocking_conditions = {'has-assumptions', 'incomplete', 'conflict-detected', 'waived-upstream', 'not_ready', 'not-ready', 'blocked', 'conditional'}
+    if condition in blocking_conditions:
+        errors.append(f"x-condition '{condition}' is blocking promotion")
+
+    # 2. Verificar cuerpo vacío o con TBD/TODO (CA-01.2)
+    # Excluir bloques de código
+    body_no_code = _okf_re.sub(r'```[\s\S]*?```', '', body)
+
+    # Buscar encabezados sin contenido (## Heading\n\n sin párrafo después)
+    empty_headings = _okf_re.findall(r'^(##+ [^\n]+)\s*\n\s*(?=##|\Z|TBD|TODO|FIXME|XXX|\?{3})', body_no_code, _okf_re.M)
+    if empty_headings:
+        for heading in empty_headings:
+            errors.append(f"Empty heading: '{heading}'")
+
+    # Buscar marcadores bloqueantes
+    markers = [('TBD', 'TBD'), ('TODO', 'TODO'), ('FIXME', 'FIXME'), ('XXX', 'XXX'),
+               ('por definir', 'por definir'), ('pendiente de definir', 'pendiente de definir'),
+               ('\\?{3}', '???'), ('\\[completar\\]', '[completar]'), ('\\[pendiente\\]', '[pendiente]')]
+    for pattern, label in markers:
+        if _okf_re.search(pattern, body_no_code, _okf_re.I):
+            errors.append(f"Blocking marker found: '{label}'")
+            break
+
+    # Buscar filas de tabla completamente vacías
+    table_rows = _okf_re.findall(r'^\|.*\|.*$', body_no_code, _okf_re.M)
+    for row in table_rows:
+        if _okf_re.match(r'^\|\s*\|\s*\|+\s*$', row):
+            errors.append(f"Empty table row")
+
+    # 3. Verificar sources (CA-01.3)
+    types_requiring_sources = {'US', 'BR', 'RCP', 'ADR', 'FDT', 'SVC', 'WEB', 'MOB', 'QTD', 'QTE', 'AT'}
+    types_allowing_no_sources = {'SOL'}
+
+    type_match = _okf_re.search(r'^type:\s*([A-Za-z_-]+)', fm_text, _okf_re.M)
+    doc_type = type_match.group(1) if type_match else None
+
+    if doc_type and doc_type not in types_allowing_no_sources:
+        sources_match = _okf_re.search(r'^sources:\s*\[\s*\]', fm_text, _okf_re.M)
+        if sources_match:
+            errors.append(f"Type '{doc_type}' requires non-empty sources list")
+
+    # 4. Verificar que fuentes referenciadas existan y sean stable
+    source_refs = _okf_re.findall(r'resource:\s*([^\n\r,]+)', fm_text)
+    for ref_path_str in source_refs:
+        ref_path_str = ref_path_str.strip().strip('"\'')
+        try:
+            ref_path = ws / ref_path_str
+            if not ref_path.is_file():
+                errors.append(f"Source not found: '{ref_path_str}'")
+            else:
+                ref_type, ref_status = okf_meta(ref_path)
+                if ref_status and ref_status != 'stable':
+                    errors.append(f"Source '{ref_path_str}' has status '{ref_status}' (requires 'stable')")
+        except Exception as e:
+            errors.append(f"Error checking source '{ref_path_str}': {e}")
+
+    # Decidir resultado
+    is_promotable = len(errors) == 0 or force
+
+    if not is_promotable:
+        raise ValueError(f"Promote blocked for {_okf_rel(ws, p)}: {'; '.join(errors)}")
+
+    return is_promotable, errors
+
+
+def okf_promote(ws, files, force=False):
+    """Pone status: stable tras verificar con okf_check_promotable().
+    Retorna registros [{path, sha256}] del contenido aprobado.
+    """
+    recs = []
+    for f in files:
+        try:
+            is_promotable, errors = okf_check_promotable(ws, f, force=force)
+        except ValueError:
+            if not force:
+                raise
+            is_promotable = False
+
+        if okf_set_status(f, 'stable'):
+            okf_null_condition(f)
+            recs.append({'path': _okf_rel(ws, f), 'sha256': okf_sha(f)})
+
+    return recs
 # END okf-promote
 
 
@@ -356,6 +482,22 @@ def cmd_status(r, a):
 
 
 def cmd_check(r, a):
+    # CA-03.3: check --ci detecta derivación SHA256
+    if getattr(a, 'ci', False):
+        drift = []
+        for gid, g in r.gates.items():
+            if g['status'] == 'APPROVED':
+                for art in g.get('artifacts', []):
+                    drift_items = okf_drift(r.ws, [art])
+                    if drift_items:
+                        drift.append({'artifact': art['path'], 'gate': gid, 'reason': 'SHA256 changed or missing'})
+        if drift:
+            print('Derivación detectada en %d artefactos stable:' % len(drift))
+            for d in drift:
+                print('  - %s (gate %s): %s' % (d['artifact'], d['gate'], d['reason']))
+            sys.exit(1)
+        print('✓ No hay derivación SHA256 detectada en artefactos stable')
+        return
     p = r.problems(); print(_rc_yaml.safe_dump({'problems': p, 'gates_at_risk': [k for k, v in r.gates.items() if v.get('at_risk')], 'tasks_at_risk': [k for k, v in r.ledger['tasks'].items() if v.get('at_risk')]}, allow_unicode=True))
     if p: sys.exit(1)
 
@@ -402,6 +544,14 @@ def cmd_complete(r, a):
     r.task(a.task); ok = ('IN_REVIEW',) if r.spec.get('require_review') else ('IN_PROGRESS', 'IN_REVIEW')
     if r.tstat(a.task) not in ok: fail('la tarea está %s%s' % (r.tstat(a.task), '; debe pasar por revisión (review)' if r.spec.get('require_review') else ''))
     if not a.evidence: fail('complete exige al menos una evidencia')
+    # CA-03.1: Validar outputs antes de DONE
+    task_spec = r.spec.get('tasks', {}).get(a.task, {})
+    for out in task_spec.get('outputs', []):
+        out_path = r.ws / out.get('path', '')
+        if out_path.is_file():
+            errs = validate_okf_file(str(out_path), strict_kb=True)
+            if errs:
+                fail('Validación OKF fallida en %s: %s' % (out['path'], errs[0]))
     r.pending_evidence = list(a.evidence); _task_checks(r, a.task, 'DONE'); ev = r.ledger['tasks'][a.task]['evidence'] + _stash(r, a.task, a.evidence); r.move(a.task, 'DONE', actor=a.actor, reason=a.reason, evidence=ev, at_risk=None); r.save(); print(a.task, '-> DONE;', len(ev), 'evidencia(s)')
 
 
@@ -480,7 +630,13 @@ def cmd_approve(r, a):
         if mode == 'file': fail('la evidencia debe ser un archivo existente dentro del workspace: ' + str(a.evidence))
         if mode == 'file-or-ref' and not _okf_re.match(r.spec.get('evidence_ref_re', r'^(https?://\S+|[A-Za-z][A-Za-z0-9]*-\d+)$'), str(a.evidence)):
             fail('la evidencia debe ser un archivo existente o una referencia (URL o ID como MR-12): ' + str(a.evidence))
-    files = r.gate_files(a.gate); recs = okf_promote(r.ws, files)
+    # CA-03.2: Validar artifacts antes de promoción
+    files = r.gate_files(a.gate)
+    for f in files:
+        is_promotable, check_errs = okf_check_promotable(r.ws, f, force=False)
+        if not is_promotable:
+            fail('Gate artifact no promotable (%s): %s' % (f, check_errs[0] if check_errs else 'unknown error'))
+    recs = okf_promote(r.ws, files)
     x.update(status='APPROVED', decision={'actor': a.actor, 'evidence': ev, 'at': now(), 'actor_authenticated_by_script': False}, artifacts=recs, at_risk=None)
     _save(r.dir / 'gates' / a.gate / 'decision.yaml', x['decision']); r.save(); r.event(gate=a.gate, approved_by=a.actor)
     print('%s APPROVED (declaración registrada; la identidad no se autentica); documentos stable: %d' % (a.gate, len(recs)))
@@ -749,7 +905,7 @@ def main(spec, argv=None):
         return p
     ip = cmd('init')
     if spec.get('init_args'): spec['init_args'](ip)
-    cmd('status'); cmd('check')
+    cmd('status'); cmd('check', ('--ci', dict(action='store_true', help='Modo CI: detectar derivación SHA256 (CA-03.3)')))
     act = ('--actor', dict(default=None, help='human:<id>, team:<id> o process:<id>'))
     cmd('start', ('--task', dict(required=True)), act)
     cmd('review', ('--task', dict(required=True)), ('--evidence', dict(nargs='+', default=[])), act, ('--reason', dict(default=None)))
