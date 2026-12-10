@@ -1,0 +1,63 @@
+stages:
+  - validate
+  - check
+  - report
+
+variables:
+  PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
+  PYTHON_VERSION: "3.11"
+
+cache:
+  paths:
+    - .cache/pip
+    - venv/
+
+before_script:
+  - python -m venv venv || true
+  - source venv/bin/activate || . venv/Scripts/activate
+  - pip install pyyaml
+
+validate-okf:
+  stage: validate
+  image: python:${PYTHON_VERSION}
+  script:
+    - python plugins/scripts/validate_okf.py --check --strict-kb
+  on_failure:
+    script:
+      - echo "OKF validation failed. Check document structure and markers."
+  allow_failure: false
+
+check-drift:
+  stage: check
+  image: python:${PYTHON_VERSION}
+  script:
+    - python .gitlab/scripts/check-drift.py
+  on_failure:
+    script:
+      - echo "Drift detected in stable artifacts. See logs above."
+  allow_failure: false
+
+quality-report:
+  stage: report
+  image: python:${PYTHON_VERSION}
+  script:
+    - python plugins/scripts/quality_report.py --format json --output quality-report.json
+  artifacts:
+    paths:
+      - quality-report.json
+    name: "kb-quality-report-${CI_JOB_ID}"
+    expire_in: 30 days
+  when: always
+
+pages:
+  stage: report
+  image: python:${PYTHON_VERSION}
+  script:
+    - mkdir -p public
+    - python plugins/scripts/quality_report.py --format html --output public/quality-report.html
+  artifacts:
+    paths:
+      - public
+  only:
+    - main
+  when: always

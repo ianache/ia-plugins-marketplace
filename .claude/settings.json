@@ -23,7 +23,8 @@
       "Bash(python .github/scripts/ci-check-drift.py)",
       "Bash(python -m unittest plugins.scripts.test_governance_gates -v)",
       "Bash(python plugins/scripts/test_governance_gates.py)",
-      "PowerShell(Get-Content \"d:\\\\02-PERSONAL\\\\01-PROJECTS\\\\43-ia-plugins-marketplace\\\\plugins\\\\scripts\\\\run_core.py\" | Select-String \"^def cmd_\" | ForEach-Object { $_.Line })"
+      "PowerShell(Get-Content \"d:\\\\02-PERSONAL\\\\01-PROJECTS\\\\43-ia-plugins-marketplace\\\\plugins\\\\scripts\\\\run_core.py\" | Select-String \"^def cmd_\" | ForEach-Object { $_.Line })",
+      "Bash(grep -v \"^scripts$\")"
     ]
   }
 }
