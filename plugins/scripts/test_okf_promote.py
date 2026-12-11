@@ -54,8 +54,19 @@ class Block(unittest.TestCase):
         self.assertIn('status: stable\nx-condition: null   # nota\n', a.read_text(encoding='utf-8'))
         self.assertNotIn('x-condition', b.read_text(encoding='utf-8'))
         self.assertIn('x-condition: null\n---', c.read_text(encoding='utf-8')); self.assertTrue(c.read_text(encoding='utf-8').endswith('x-condition: BLOCKED\n'))
-        self.assertEqual(recs[0]['sha256'], ns['okf_sha'](a))
+        self.assertEqual(recs[0]['sha256'], ns['okf_digest'](a))
         demote(self.d, recs); self.assertIn('x-condition: null', a.read_text(encoding='utf-8'))  # la restituye la skill productora, no el bloque
+
+    def test_verified_keeps_digest_and_history(self):
+        p = doc(self.d, 'a.md', 'type: SOL\nstatus: draft'); recs = promote(self.d, [p])
+        ns['okf_add_verified'](p, {'by': 'human:ana', 'at': 't1', 'gate': 'G1', 'evidence': 'e1'})
+        self.assertEqual(drift(self.d, recs), [])
+        setst(p, 'draft'); promote(self.d, [p])
+        ns['okf_add_verified'](p, {'by': 'human:luis', 'at': 't2', 'gate': 'G1', 'evidence': 'e2'})
+        text = p.read_text(encoding='utf-8')
+        self.assertEqual(text.count('verified:'), 1); self.assertIn('human:ana', text); self.assertIn('human:luis', text)
+        p.write_text(p.read_text(encoding='utf-8').replace('Cuerpo', 'Otro'), encoding='utf-8')
+        self.assertEqual(drift(self.d, recs), ['a.md'])
 
     def test_drift_missing_file(self):
         p = doc(self.d, 'a.md', 'type: RCP'); recs = promote(self.d, [p]); p.unlink(); self.assertEqual(drift(self.d, recs), ['a.md'])
