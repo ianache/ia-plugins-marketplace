@@ -105,26 +105,39 @@ async function refresh($) {
   }
 }
 
-async function handleRunPlan($, e) {
-  const wanted = String(e?.args ?? '').trim();
-  const { value } = await $.state.get(VIEW);
-  await $.state.set(VIEW, { ...(value ?? INITIAL), selected: wanted || null });
-  await refresh($);
-  if (!stopTimer) {
-    stopTimer = $.clock.every(EVERY_MS, () => {
-      refresh($).catch(() => undefined);
-    });
-  }
-  await $.ui.open({ id: PANE, title: 'Plan del run' });
-
-  return {
-    text: wanted ? `Panel del plan: ${wanted}.` : 'Panel del plan: run en curso más reciente.',
-  };
-}
-
 export function registerRunPlan(on) {
-  on('command.run', { command: 'run-plan' }, handleRunPlan);
-  on('command.run', { command: 'workflow-status' }, handleRunPlan);
+  on('command.run', { command: 'run-plan' }, async ($, e) => {
+    const wanted = String(e?.args ?? '').trim();
+    const { value } = await $.state.get(VIEW);
+    await $.state.set(VIEW, { ...(value ?? INITIAL), selected: wanted || null });
+    await refresh($);
+    if (!stopTimer) {
+      stopTimer = $.clock.every(EVERY_MS, () => {
+        refresh($).catch(() => undefined);
+      });
+    }
+    await $.ui.open({ id: PANE, title: 'Plan del run' });
+
+    return {
+      text: wanted ? `Panel del plan: ${wanted}.` : 'Panel del plan: run en curso más reciente.',
+    };
+  });
+  on('command.run', { command: 'workflow-status' }, async ($, e) => {
+    const wanted = String(e?.args ?? '').trim();
+    const { value } = await $.state.get(VIEW);
+    await $.state.set(VIEW, { ...(value ?? INITIAL), selected: wanted || null });
+    await refresh($);
+    if (!stopTimer) {
+      stopTimer = $.clock.every(EVERY_MS, () => {
+        refresh($).catch(() => undefined);
+      });
+    }
+    await $.ui.open({ id: PANE, title: 'Plan del run' });
+
+    return {
+      text: wanted ? `Panel del plan: ${wanted}.` : 'Panel del plan: run en curso más reciente.',
+    };
+  });
 
   on('ui.render', { component: 'Pane', requestId: PANE }, async ($, e) => {
     const { Box, Progress, Text } = $.ui.resolve(e);
