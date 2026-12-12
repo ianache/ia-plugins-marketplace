@@ -1,0 +1,102 @@
+DAG Example — Postman Test Automation Orchestrator
+
+═══════════════════════════════════════════════════════════════════════════
+
+                             ORCHESTRATOR
+
+                              G0 (Scope)
+                                 ↓
+                                 │
+                                 ↓
+                     ┌─ Validate Scope ─┐
+                     │ Branch Auth       │
+                     │ Sources Resolved  │
+                     │ Permissions OK    │
+                     └───────┬───────────┘
+                             ↓
+                             │ APPROVED
+                             ↓
+                            T01
+              ┌─ Context & Impact Analyzer ─┐
+              │ - FDT Inventory              │
+              │ - TC Mapping                 │
+              │ - Impact Analysis            │
+              └──────────────┬────────────────┘
+                             ↓
+                             │
+                             ↓
+                            G1 (Context Ready)
+                             ↓
+              ┌──────────────┴──────────────┐
+              ↓                              ↓
+              │                              │
+             T02                            T03
+   ┌─ Collection Designer ─┐    ┌─ Test Data Manager ─┐
+   │ - FCTM Structure      │    │ - Dataset Design    │
+   │ - Folder Mapping      │    │ - Cleanup Strategy  │
+   │ - Endpoint Link       │    │ - Isolation         │
+   └─────────┬─────────────┘    └─────────┬───────────┘
+             ↓                             ↓
+             │                             │
+             ↓                             ↓
+            G2 (Collection Ready)   G3 (Data Ready)
+             │                             │
+             └─────────────┬───────────────┘
+                           ↓
+                          T04
+              ┌─ Test Case Automator ─┐
+              │ - Implement in Collection
+              │ - Map TC to Requests
+              │ - Add Assertions
+              │ - Preserve Oracle
+              └──────────────┬──────────┘
+                             ↓
+                             │
+                             ↓
+                            G4 (Implementation Ready)
+                             ↓
+                            T05
+              ┌─ Automation Reviewer ─────┐
+              │ - Independent Review      │
+              │ - Schema Validation       │
+              │ - Oracle Preservation     │
+              │ - Traceability Check      │
+              └──────────────┬────────────┘
+                             ↓
+                             │
+                             ↓
+                            G5 (Quality Ready)
+                             ↓
+                            T06
+              ┌─ Newman Executor ─────────┐
+              │ - Execute Collection      │
+              │ - Normalize Results       │
+              │ - Produce Evidence        │
+              │ - Cleanup & Recovery      │
+              └──────────────┬────────────┘
+                             ↓
+                             │
+                             ↓
+                            G6 (Execution Ready)
+                             ↓
+                        [HANDOFF TO QA]
+
+═══════════════════════════════════════════════════════════════════════════
+
+PARALLEL EXECUTION:
+  After G1 approval, T02 and T03 run in parallel.
+  T04 waits for both G2 and G3 (collected from T02 and T03).
+
+GATES (G0–G6):
+  - Proposal: Task checks and proposes READY/CONDITIONAL/NOT_READY
+  - Decision: Human approves or rejects via decision_ref: human:<actor>
+  - Blocking: No human approval → downstream tasks blocked
+
+ARTIFACTS:
+  - Control: .iap_kbm/postman-test-automation/runs/<run-id>/
+  - Collection: codebase/<service>/test/functional/postman.json
+  - Report: <pack>/automated-tests/postman/<service>/postman-automation-report.yaml
+
+═══════════════════════════════════════════════════════════════════════════
+
+Specification: postman-test-automation-spec-v0.1.0.md, section 7
