@@ -8,11 +8,18 @@ def execute_tc_mapping(run_id, microservice, environment, workspace='.'):
     fm = f"---\ntype: TC-MAPPING\nstatus: draft\nmetadata:\n  run_id: {run_id}\n  microservice: {microservice}\n  created_at: {datetime.utcnow().isoformat()}Z\n  skill: postman-test-case-automator\n  version: 0.1.0\n---\n# TC-MAPPING\nContent.\n"
     with open(path, "w") as f: f.write(fm)
 
-    # Also create Postman.json
+    # Also create Postman.json with environment parameters
     postman_dir = os.path.join(workspace, f"codebase/{microservice}/tests/functional")
     os.makedirs(postman_dir, exist_ok=True)
     ppath = os.path.join(postman_dir, "Postman.json")
-    pdata = {"info": {"name": microservice}, "item": [{"name": "Test", "request": {"url": environment.get("base_url", "https://api.test.com")}}]}
+    pdata = {
+        "info": {"name": microservice},
+        "variable": [
+            {"key": "base_url", "value": environment.get("base_url", "https://api.test.com")},
+            {"key": "client_credentials", "value": environment.get("client_credentials", "")},
+        ],
+        "item": [{"name": "Test", "request": {"url": "{{base_url}}/test"}}]
+    }
     with open(ppath, "w") as f: json.dump(pdata, f)
 
     return path
