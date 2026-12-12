@@ -1,0 +1,50 @@
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+[Sin publicar]
+
+---
+
+## [0.1.0] — 2026-12-11
+
+### Added
+
+- **Plugin scaffold:** Estructura base `plugins/postman-test-automation/` con manifiestos `.claude-plugin` y `.codex-plugin`, documentación (README, DOCUMENTACION, OUTPUT-PATH-POLICY, VALIDATION), pathmap (JSON y Markdown).
+- **Orquestador (T0):** `postman-automation-orchestrator` skill (v0.1.0) con:
+  - Contratos de entrada/salida (JSON schema)
+  - DAG sin ciclos (G0 → T01 → G1 → T02 ⥂ T03 → T04 → T05 → T06 → G6)
+  - Gate register con HIL enforcement (decision_ref requerido para aprobación)
+  - Plantillas: execution-plan.yaml, task-ledger.yaml, gate-register.yaml
+- **Task 01 (T01):** `postman-context-impact-analyzer` skill (v0.1.0) con:
+  - Análisis de FDT, OpenAPI, QTD, TC
+  - Inventario de funcionalidades e impacto (CREATE/UPDATE/NO_CHANGE/RETIRE)
+  - Detección de huérfanos y conflictos
+  - Gate G1 (Context & Impact Ready)
+- **Task 02 (T02):** `postman-collection-designer` skill (v0.1.0) con:
+  - Diseño de estructura FCTM (Funcionalidades → Carpetas → TC → Fases)
+  - Mapeo de TC a endpoint principal
+  - Detección de colisiones de nombres
+  - Gate G2 (Collection Design Ready)
+- **Estándar OKF-001:** Copia de `standards/STD-OKF-001-v0.4.0-stable.md` (read-only).
+- **Tests de integración MVP 1:**
+  - `test_plugin_structure.py`: Validación de estructura de directorios y archivos
+  - `test_oaf_compliance.py`: Cumplimiento de OKF-001 (frontmatter, schemas)
+  - `test_pathmap_coverage.py`: Consistencia de pathmap.json
+  - `test_greenfield_simple.py`: Flujo greenfield end-to-end (orquestador → T01 → T02 → gates)
+- **Marketplace registration:** Entrada en `.claude-plugin/marketplace.json` y `.codex-plugin/marketplace.json`.
+
+### Planned
+
+- **MVP 2 (Test Automation):** Task 03–05 (datos, fases, revisión independiente), Assertions con oráculos preservados.
+- **MVP 3 (Execution Engineering):** Task 06 (Newman), GitLab CI/CD, Allure, Metrics, recuperación.
+- **MVP 4 (Marketplace Integration):** Compatibilidad y paridad con `qa-design/skills/postman-automation`, retiro gobernado.
+
+---
+
+**Línea base:** 0.1.0 (2026-11-22 reset según AGENTS.md)

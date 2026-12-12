@@ -1,0 +1,6 @@
+{
+  "name": "postman-test-automation",
+  "version": "0.1.0",
+  "description": "Automatización funcional FCTM con Postman y Newman. Incluye seis skills especializados y un orquestador.",
+  "author": {"name": "COMSATEL"}
+}
