@@ -2,6 +2,12 @@
 
 Versioned with SemVer 2.0.0. Current version is in `.claude-plugin/plugin.json`.
 
+## [0.9.1] - 2026-12-12
+
+### Corregido
+
+- Comando `/workflow-status`: agregado handler de `command.run` que faltaba. El comando estaba registrado pero no respondía; ahora abre el panel con el estado del workflow como se esperaba.
+
 ## [0.9.0] - 2026-12-10
 
 ### Añadido

@@ -106,7 +106,7 @@ async function refresh($) {
 }
 
 export function registerRunPlan(on) {
-  on('command.run', { command: 'run-plan' }, async ($, e) => {
+  const handleRunPlan = async ($, e) => {
     const wanted = String(e?.args ?? '').trim();
     const { value } = await $.state.get(VIEW);
     await $.state.set(VIEW, { ...(value ?? INITIAL), selected: wanted || null });
@@ -121,7 +121,10 @@ export function registerRunPlan(on) {
     return {
       text: wanted ? `Panel del plan: ${wanted}.` : 'Panel del plan: run en curso más reciente.',
     };
-  });
+  };
+
+  on('command.run', { command: 'run-plan' }, handleRunPlan);
+  on('command.run', { command: 'workflow-status' }, handleRunPlan);
 
   on('ui.render', { component: 'Pane', requestId: PANE }, async ($, e) => {
     const { Box, Progress, Text } = $.ui.resolve(e);
