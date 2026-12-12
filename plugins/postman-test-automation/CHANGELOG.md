@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-12
+
+### Añadido
+
+- **Mejora de artefactos del orchestrator:** Nuevos documentos de referencia para garantizar alineación a STD-RUN-001 y STD-OKF-001:
+  - `references/workflow-contract.md`: Contrato de skills especializados (T01–T06), gate control, handoff interoperable.
+  - `references/gate-checklist.md`: Criterios detallados de aprobación por gate (G0–G6), checks de propuesta, decisiones HIL.
+  - `scripts/validate.py`: Validador de documentos OKF para orchestrator.
+
+### Cambiado
+
+- **SKILL.md del orchestrador:** Restructurado con secciones más detalladas: Objetivo, Activación y Escenarios, Ejecución, Protocolo Epistémico, Gates (tabla), Documentos y Gobierno, Recursos. Versión bump: 0.2.0 → 0.3.0.
+- **Outputs:** Aclaración explícita de que genera artefactos operativos (run.yaml, plan.yaml, ledger.yaml, gates.yaml) y documentos OKF en `testing/<microservice>/` según `pathmap.json`.
+
+### Corregido
+
+- Documentación de outputs en SKILL.md frontmatter ahora refleja correctamente los 4 artefactos STD-RUN-001 + documentos OKF.
+
 ## [0.2.0] - 2026-12-12
 
 ### Cambiado
