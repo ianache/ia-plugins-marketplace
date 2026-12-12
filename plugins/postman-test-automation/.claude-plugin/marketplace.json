@@ -1,6 +1,6 @@
 {
   "id": "postman-test-automation",
-  "name": "Postman Test Automation",
+  "name": "postman-test-automation",
   "version": "0.1.0",
   "description": "Automatización funcional FCTM con Postman y Newman. MVPs 1-4 completos: orquestador, gestión de datos, revisión, ejecución Newman, integración marketplace.",
   "author": {
