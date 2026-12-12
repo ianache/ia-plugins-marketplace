@@ -3,7 +3,7 @@ import sys
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[3]
 sys.path.insert(0,str(ROOT/'scripts'))
-from validate_okf import main as validate_okf_main
+from iap_kbm_core.validators import main as validate_okf_main
 from validate_adr_body import main as validate_adr_body_main
 if __name__=='__main__':
     argv=sys.argv[1:]
