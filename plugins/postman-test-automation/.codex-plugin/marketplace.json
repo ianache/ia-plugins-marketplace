@@ -2,17 +2,21 @@
   "id": "postman-test-automation",
   "name": "Postman Test Automation",
   "version": "0.1.0",
-  "description": "Automatización funcional FCTM con Postman y Newman. MVP 1 Foundation: orquestador y contratos de gates.",
+  "description": "Automatización funcional FCTM con Postman y Newman. MVPs 1-4 completos: orquestador, gestión de datos, revisión, ejecución Newman, integración marketplace.",
   "author": {
     "name": "COMSATEL"
   },
-  "keywords": ["postman", "automation", "functional-testing", "fctm", "newman", "qa"],
+  "keywords": ["postman", "automation", "functional-testing", "fctm", "newman", "qa", "test-data", "allure", "gates"],
   "category": "qa",
-  "status": "draft",
+  "status": "active",
   "skills": [
     "postman-automation-orchestrator",
     "postman-context-impact-analyzer",
-    "postman-collection-designer"
+    "postman-collection-designer",
+    "postman-test-data-manager",
+    "postman-test-case-automator",
+    "postman-automation-reviewer",
+    "postman-newman-executor"
   ],
   "roadmap": {
     "mvp1": "Foundation (orquestador, T01–T02, gates G0–G6)",
