@@ -19,12 +19,12 @@ metadata:
 # Test Case Mapping
 
 ## Endpoint Mappings
-- GET /health → Health Check (TC-001)
-- GET /api/items → List Items (TC-002, TC-003)
-- POST /api/items → Create Item (TC-004)
-- GET /api/items/:id → Get Item (TC-005)
-- PUT /api/items/:id → Update Item (TC-006)
-- DELETE /api/items/:id → Delete Item (TC-007)
+- GET /health: Health Check (TC-001)
+- GET /api/items: List Items (TC-002, TC-003)
+- POST /api/items: Create Item (TC-004)
+- GET /api/items/:id: Get Item (TC-005)
+- PUT /api/items/:id: Update Item (TC-006)
+- DELETE /api/items/:id: Delete Item (TC-007)
 
 ## Test Scenarios
 - Success cases: 6 endpoints
