@@ -2,9 +2,9 @@
 name: postman-test-case-automator
 description: Implementación de TC aprobados en Postman Collection v2.1 con Assertions y trazabilidad.
 metadata:
-  version: 0.1.0
+  version: 0.2.0
   gate: "G4 (Automation Implementation Ready)"
-  inputs: "Collection Design, TC, OpenAPI, TDA, FDT"
+  inputs: "Collection Design, TC, OpenAPI, TDA-OKF (qa-design), PTA, FDT"
   outputs: "postman.json, tc-request-mapping.yaml, propuesta G4"
 ---
 

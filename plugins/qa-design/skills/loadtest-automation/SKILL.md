@@ -26,7 +26,7 @@ Usar cuando:
 
 Exclusiones:
 - Microservicios sin API HTTP de negocio, que consumen solo eventos (Kafka): k6 no consume Kafka de forma nativa. Declarar `NOT_APPLICABLE` o `GAP` según corresponda; no sustituir la carga real por un health check y presentarlo como prueba de carga.
-- Pruebas funcionales (las cubre `postman-automation`) y pruebas de integración Java.
+- Pruebas funcionales (las cubre `postman-test-automation`) y pruebas de integración Java.
 - Escenarios de carga sin definición de carga (usuarios, duración o tasa): bloquear hasta que el TC las declare.
 
 ## Modos de criterio
@@ -102,7 +102,7 @@ Resultados: `PASS`, `UNCERTAIN` o `FAIL`. L7 `NOT_EXECUTED` impide declarar la s
 - Limitación declarada: el validador comprueba estructura, cableado, criterio, secretos y referencias. No comprueba que el perfil de carga sea el aprobado ni que la carga sea representativa; eso exige revisión humana y ejecución en ambiente.
 
 ## Modo subordinado (T05-API)
-Lo invoca `qa-agentic-test-engineer` dentro de `T05-API`, igual que `postman-automation`, para los TC `rendimiento`. Su reporte lo verifica el check `load-automation-subordinate-traceable` del gate de ingeniería: criterio declarado, cada TC `IMPLEMENTED` y `k6.estado` `EXECUTED`. El skill no emite PASS.
+Lo invoca `qa-agentic-test-engineer` dentro de `T05-API`, igual que `postman-test-automation`, para los TC `rendimiento`. Su reporte lo verifica el check `load-automation-subordinate-traceable` del gate de ingeniería: criterio declarado, cada TC `IMPLEMENTED` y `k6.estado` `EXECUTED`. El skill no emite PASS.
 
 
 ## CA-04.2

@@ -1,6 +1,6 @@
 {
   "name": "postman-test-automation",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Automatización funcional FCTM con Postman y Newman. MVPs 1-4: orquestador, gestión de datos, revisión, ejecución Newman.",
   "author": {"name": "Ilver Anache"},
   "license": "MIT"

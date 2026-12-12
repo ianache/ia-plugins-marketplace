@@ -122,7 +122,7 @@ If cleanup fails during run:
 
 **Input:** TC-001 "Register Distributor"
 
-**TDA output:**
+**PTA output:**
 ```yaml
 test_data_architecture:
   scheme: uuid-v4-per-run

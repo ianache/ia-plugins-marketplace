@@ -2,7 +2,7 @@
 name: postman-automation-orchestrator
 description: Orquestación del workflow FCTM de Postman/Newman. Validación de alcance, construcción de DAG, asignación de tareas, gestión de gates y autorización HIL.
 metadata:
-  version: 0.1.0
+  version: 0.2.0
   activation: "Solicitud de automatización Postman/Newman: Greenfield, Brownfield, Evolution o Regression."
   gate: "G0 (Scope & Authorization) → G1–G6 (task gates)"
   inputs: "Alcance, producto, microservicio, rama/commit, modo, FDT, OpenAPI, QTD/TC, fuentes, permisos."
@@ -22,7 +22,7 @@ Coordinar la automatización funcional de APIs HTTP desde la especificación de 
 1. **Validación de Alcance (G0):** Verificar rama autorizada, fuentes, permisos.
 2. **Construcción de DAG:** Basada en modo (Greenfield/Brownfield/Evolution/Regression).
 3. **Asignación de Tareas:** T01 → T06 con dependencias acíclicas.
-4. **Verificación de Contratos:** FDT, OpenAPI, QTD disponibles; versiones compatibles.
+4. **Verificación de Contratos:** FDT, OpenAPI, QTD disponibles; versiones compatibles; artefactos requeridos de qa-design (TC aprobados, `test-data-manifest.yaml`, TDA-OKF) presentes o solicitados mediante `qa-request.yaml`.
 5. **Inicialización de Gates:** Criterios de aprobación para G0–G6.
 6. **Registro HIL:** Decisiones humanas en gate-register.yaml; sin autoaprobación.
 7. **Handoff:** Entregar execution-plan.yaml y gate-register.yaml a T01.

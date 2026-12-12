@@ -2,7 +2,7 @@
 name: postman-collection-designer
 description: Diseño de estructura FCTM de Collection. Mapeo de TC a identidad funcional, folders, fases.
 metadata:
-  version: 0.1.0
+  version: 0.2.0
   activation: "Recepción de automation-context.yaml con G1 aprobado."
   gate: "G2 (Collection Design Ready)"
   inputs: "automation-context.yaml, FDT, test-impact-matrix.yaml, baseline Collection"
@@ -21,6 +21,10 @@ metadata:
 4. Detectar colisiones de nombres y pérdida de cobertura
 5. Emitir collection-design.yaml y suite-manifest.yaml
 6. Proponer G2
+
+## Convención de carpetas
+
+Estructura en `references/estructura-coleccion.md`: carpeta de primer nivel `RF##-<funcionalidad>` y una carpeta por caso `<ID> - <Nombre>`, con la trazabilidad en la descripción de la carpeta. El validador `scripts/validar_coleccion.py <ruta>` comprueba la estructura antes de entregar.
 
 ## Gate: G2 Collection Design Ready
 

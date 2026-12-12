@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-12
+
+### Cambiado
+
+- **Integración con qa-design:** el orquestador declara los artefactos que requiere (TC aprobados, `test-data-manifest.yaml`, TDA-OKF) y deja `qa-request.yaml` si faltan. Skill `postman-automation-orchestrator` 0.2.0.
+- **Documento de datos renombrado:** el documento de arquitectura de datos pasa de tipo `TDA` a `PTA`, para no chocar con el `TDA` (Test Data Asset) de qa-design. Skill `postman-test-data-manager` 0.2.0.
+- Skill `postman-test-case-automator` 0.2.0: entradas `TDA-OKF (qa-design)` y `PTA`.
+- Convención de carpetas `RF##-<funcionalidad>` / `<ID> - <Nombre>` y validador `validar_coleccion.py` incorporados desde el skill retirado de qa-design. Skill `postman-collection-designer` 0.2.0.
+
 [Sin publicar]
 
 ---

@@ -19,14 +19,14 @@ Alternativamente, agregar este directorio a un marketplace de plugins de Claude 
 - `qa-agentic-test-engineer`
 - `qa-agentic-test-reviewer`
 - `qa-quality-intelligence`
-- `postman-automation`
+- `postman-test-automation`
 - `loadtest-automation`
 
 ## Clasificación de skills
 
 - **Especialistas del plan (6):** `qa-feature-analyzer`, `qa-test-design`, `qa-test-design-reviewer`, `qa-agentic-test-engineer`, `qa-agentic-test-reviewer`, `qa-quality-intelligence`.
 - **Orquestador (1):** `qa-sdlc-orchestrator`.
-- **Subordinados:** `postman-automation` (TC de API funcional) y `loadtest-automation` (TC `rendimiento`), uno por microservicio API y tipo de prueba. No tienen tarea propia en el plan: los invoca `qa-agentic-test-engineer` dentro de `T05-API`, y el gate de ingeniería verifica sus reportes.
+- **Subordinados:** `postman-test-automation` (TC de API funcional) y `loadtest-automation` (TC `rendimiento`), uno por microservicio API y tipo de prueba. No tienen tarea propia en el plan: los invoca `qa-agentic-test-engineer` dentro de `T05-API`, y el gate de ingeniería verifica sus reportes.
 
 ## Política de Test Cases
 

@@ -47,7 +47,7 @@ Audiencia: responsables de `qa-design` que aprueban el diseño antes de implemen
 
 | Superficie | Framework | Código en el componente | Ejecución |
 |---|---|---|---|
-| API (funcional) | Postman / newman, mediante `postman-automation` (subordinado) | `test/functional/postman.json` | Plantilla `postman-testing.yaml` |
+| API (funcional) | Postman / newman, mediante `postman-test-automation` (subordinado) | `test/functional/postman.json` | Plantilla `postman-testing.yaml` |
 | API (carga) | k6, mediante `loadtest-automation` (subordinado) | `test/load/k6.js` | Plantilla `k6loadtesting.yaml` |
 | Web | Playwright o Selenium, según el stack declarado por el producto | `test/functional/` del Shell o de la aplicación web | Por componente (tarea de CI pendiente) |
 | Móvil | Appium + Cucumber (suite existente) | `test/functional/` de la aplicación | Plantilla `appmobile-android.yaml` (pendiente de revisión por CI/CD) |

@@ -2,11 +2,11 @@
 name: postman-test-data-manager
 description: Diseño de datos de prueba aislados, fixtures, cleanup y recuperación externa.
 metadata:
-  version: 0.1.0
+  version: 0.2.0
   activation: "Recepción de automation-context.yaml con G1 aprobado."
   gate: "G3 (Test Data Ready)"
   inputs: "TC, TDR, FDT, restricciones de ambiente"
-  outputs: "TDA, test-data-manifest.yaml, cleanup-strategy.yaml, propuesta G3"
+  outputs: "PTA, test-data-manifest.yaml, cleanup-strategy.yaml, propuesta G3"
 ---
 
 # postman-test-data-manager (T03)
@@ -21,7 +21,7 @@ metadata:
 4. Especificar cleanup strategy (externo, idempotente, tolerante a fallos)
 5. Verificar aislamiento: dos ejecuciones no contaminan
 6. Registrar ownership y dependencias
-7. Emitir TDA, test-data-manifest.yaml, cleanup-strategy.yaml
+7. Emitir PTA, test-data-manifest.yaml, cleanup-strategy.yaml
 8. Proponer G3
 
 ## Gate: G3 Test Data Ready
@@ -34,7 +34,7 @@ metadata:
 
 ## Outputs
 
-- **TDA:** Documento OKF-001 con arquitectura de datos, test_run_id scheme, PII policy, cleanup responsabilidades
+- **PTA:** Documento OKF-001 (tipo `PTA`, distinto del `TDA` de qa-design) con la arquitectura de datos de la automatización, test_run_id scheme, PII policy, cleanup responsabilidades
 - **test-data-manifest.yaml:** Inventario de datasets, fixtures, factories por TC, ownership, cleanup trigger
 - **cleanup-strategy.yaml:** Plan de recuperación (scripts, dependencias, timeout, retry, alert)
 

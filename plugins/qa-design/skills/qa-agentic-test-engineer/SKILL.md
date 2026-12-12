@@ -2,7 +2,7 @@
 name: qa-agentic-test-engineer
 description: Usar cuando un QA Test Design Pack aprobado y Development Context deban convertirse en Test Execution Plan, harness, tests automatizados, ejecuciones y evidencia por test surface.
 metadata:
-  version: "0.4.0"
+  version: "0.4.1"
   author: "COMSATEL"
   type: "qa"
 ---
@@ -44,8 +44,8 @@ Entregar `gate_proposal` con los checks de `resources/gates/TEST_ENGINEERING_GAT
 Antes de generar un AT: 1) comprobar que el TC fue aprobado por el gate (readiness READY en `coverage-matrix.yaml`) y pasa `check_tc_detail.py`; 2) leer `automation_status`; 3) leer `Restricciones de ejecución`; 4) leer los TDR; 5) materializar TDA cuando corresponda; 6) derivar el AT preservando el oracle del TC; 7) no modificar el TC.
 El AT declara `testcase_ref: TC-...`. Flujos: AUTOMATED_STANDALONE, TC → AT → runtime → EXEC → EVD; AUTOMATED_CICD, TC → AT → pipeline/job GitLab → EXEC → EVD. El EXEC conserva `testcase_ref` y `at_ref`. No se inventan identificadores de CI/CD. Solo se exigen las evidencias del modo utilizado.
 
-## Automatización API subordinada (postman-automation)
-Para los TC aprobados de superficie API, T05-API delega la implementación en `postman-automation` (modo subordinado; excepto los TC de `test_type: rendimiento`, ver la sección de carga). Reglas:
+## Automatización API subordinada (postman-test-automation)
+Para los TC aprobados de superficie API, T05-API delega la implementación en `postman-test-automation` (modo subordinado; excepto los TC de `test_type: rendimiento`, ver la sección de carga). Reglas:
 1. El engineer no escribe por su cuenta los AT-* de superficie API: cada AT API corresponde a un caso de la colección del microservicio (carpeta `<TC-ID> - <Nombre>`).
 2. El skill escribe la colección en el repositorio del microservicio (`test/functional/postman.json`) y el reporte en el pack de ingeniería: `automated-tests/postman/<microservicio>/postman-automation-report.yaml` (un subordinado por microservicio).
 3. Cada AT API declara `surface: API` y `testcase_ref: TC-...`. El reporte debe listar ese TC con `estado` `AUTOMATED` o `PARTIAL`.
@@ -64,7 +64,7 @@ Para los TC aprobados de superficie `WEB` de un AUT, `T05-WEB` delega la impleme
 El check `web-automation-subordinate-traceable` (perfil engineering) falla si falta el reporte, si un TC de un AT web no aparece como `AUTOMATED` o `PARTIAL`, o si `ejecucion.estado` no es `EXECUTED`. Sin AT de superficie WEB, el check pasa.
 
 ## Carga subordinada (loadtest-automation)
-Los AT de TC `test_type: rendimiento` no van a postman-automation. Los implementa `loadtest-automation` (suite k6 en `test/load/`) y su reporte va en `automated-tests/k6/<microservicio>/loadtest-automation-report.yaml`, un reporte por microservicio. Cada AT de rendimiento corresponde a un módulo `scenarios/TC-<ID>.js`. El reporte declara `criterio` (`BASELINE` o `APROBADO <DATA-xx|NFR-xx>`), lista el TC con `estado: IMPLEMENTED` y tiene `k6.estado: EXECUTED`. El check `load-automation-subordinate-traceable` falla si falta cualquiera de estos elementos. Sin AT de rendimiento, pasa.
+Los AT de TC `test_type: rendimiento` no van a postman-test-automation. Los implementa `loadtest-automation` (suite k6 en `test/load/`) y su reporte va en `automated-tests/k6/<microservicio>/loadtest-automation-report.yaml`, un reporte por microservicio. Cada AT de rendimiento corresponde a un módulo `scenarios/TC-<ID>.js`. El reporte declara `criterio` (`BASELINE` o `APROBADO <DATA-xx|NFR-xx>`), lista el TC con `estado: IMPLEMENTED` y tiene `k6.estado: EXECUTED`. El check `load-automation-subordinate-traceable` falla si falta cualquiera de estos elementos. Sin AT de rendimiento, pasa.
 
 
 ## CA-04.2

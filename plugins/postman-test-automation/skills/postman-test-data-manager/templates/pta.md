@@ -1,6 +1,6 @@
 ---
-type: TDA
-title: "Test Data Architecture - [Service Name]"
+type: PTA
+title: "Plan de Test Data de Automatización - [Service Name]"
 version: 0.1.0
 status: draft
 owner: QA Team
@@ -8,7 +8,7 @@ created_at: 2026-12-11
 x-okf-version: STD-OKF-001-v0.4.0-stable
 ---
 
-# Test Data Architecture (TDA)
+# Plan de Test Data de Automatización (PTA)
 
 ## Data Architecture
 
