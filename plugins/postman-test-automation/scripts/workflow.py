@@ -1,0 +1,92 @@
+#!/usr/bin/env python3
+"""Orquestador de Postman Test Automation (T01-T06) con STD-RUN-001."""
+import json, pathlib, sys
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import run_core
+
+PATHMAP_VERSION = '1.0.0'
+GATES = ['G0', 'G1', 'G2', 'G3', 'G4', 'G5', 'G6']
+TASKS = [
+    ('T01', 'postman-context-impact-analyzer', 'G1', ['TC-ANALYSIS']),
+    ('T02', 'postman-collection-designer', 'G2', ['COLLECTION-DESIGN']),
+    ('T03', 'postman-test-data-manager', 'G3', ['TEST-DATA-PLAN']),
+    ('T04', 'postman-test-case-automator', 'G4', ['TC-MAPPING']),
+    ('T05', 'postman-automation-reviewer', 'G5', ['AUTOMATION-REVIEW']),
+    ('T06', 'postman-newman-executor', 'G6', ['NEWMAN-RESULTS']),
+]
+
+
+def _find(rel):
+    for d in pathlib.Path(__file__).resolve().parents:
+        f = d / rel
+        if f.is_file(): return json.loads(f.read_text(encoding='utf-8'))
+    raise SystemExit(rel + ' no encontrado')
+
+
+_PM = _find('assets/pathmap.json')
+OUT_DIR = {k: v.rstrip('/') for k, v in _PM['document_types'].items()}
+ORCH_ROOT = _PM['orchestrator_root'].strip('/')
+PLUGIN_VERSION = _find('.claude-plugin/plugin.json')['version']
+SCENARIOS = {'greenfield': [], 'brownfield': [], 'evolution': [], 'regression': []}
+
+
+def _omitted(a):
+    return list(SCENARIOS.get(a.scenario, []))
+
+
+def init_args(p):
+    p.add_argument('--scenario', required=True, choices=sorted(SCENARIOS))
+
+
+def build_plan(a):
+    omitted = _omitted(a)
+    chosen = [t for t in TASKS if t[2] not in omitted]
+    inc = [g for g in GATES if g not in omitted]
+    tasks = []
+    prev = None
+    for tid, skill, gate, outs in chosen:
+        deps = [prev] if prev else []
+        tasks.append({
+            'id': tid, 'skill': skill, 'gate': gate, 'depends_on': deps,
+            'requires_gates': [inc[inc.index(gate) - 1]] if inc.index(gate) > 0 else [],
+            'outputs': [{'type': o, 'path': OUT_DIR.get(o, 'testing/' + o)} for o in outs]
+        })
+        prev = tid
+    gates = []
+    for g in GATES:
+        e = {
+            'id': g, 'title': g,
+            'after': [t['id'] for t in tasks if t['gate'] == g],
+            'proposal': 'optional',
+            'requires': [inc[inc.index(g) - 1]] if g in inc and inc.index(g) > 0 else []
+        }
+        if g in omitted:
+            e['omitted'] = {}
+        gates.append(e)
+    return {'tasks': tasks, 'gates': gates}
+
+
+def init_meta(a):
+    return {'scenario': a.scenario, 'omitted_gates': _omitted(a)}
+
+
+def check_extra(r):
+    return [] if r.run.get('pathmap_version') == PATHMAP_VERSION else ['pathmap version distinta de ' + PATHMAP_VERSION]
+
+
+SPEC = {
+    'plugin': 'postman-test-automation',
+    'plugin_version': PLUGIN_VERSION,
+    'pathmap_version': PATHMAP_VERSION,
+    'orchestrator_root': ORCH_ROOT,
+    'build_plan': build_plan,
+    'init_args': init_args,
+    'init_meta': init_meta,
+    'check_extra': check_extra,
+    'require_review': True,
+    'gate_evidence': 'file',
+}
+
+if __name__ == '__main__':
+    run_core.main(SPEC)
