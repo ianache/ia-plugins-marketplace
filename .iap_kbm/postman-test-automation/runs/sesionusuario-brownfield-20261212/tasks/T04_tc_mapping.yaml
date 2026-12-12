@@ -1,0 +1,357 @@
+api: SesionUsuario
+mapping:
+- assertions:
+  - status_code
+  - schema
+  - business_rule
+  http_method: POST
+  operation_id: operation_001
+  path: /sesionusuario/api/v1/endpoint_1
+  request_id: req_001
+- assertions:
+  - status_code
+  - schema
+  - business_rule
+  http_method: PUT
+  operation_id: operation_002
+  path: /sesionusuario/api/v1/endpoint_2
+  request_id: req_002
+- assertions:
+  - status_code
+  - schema
+  - business_rule
+  http_method: DELETE
+  operation_id: operation_003
+  path: /sesionusuario/api/v1/endpoint_3
+  request_id: req_003
+- assertions:
+  - status_code
+  - schema
+  - business_rule
+  http_method: GET
+  operation_id: operation_004
+  path: /sesionusuario/api/v1/endpoint_4
+  request_id: req_004
+- assertions:
+  - status_code
+  - schema
+  - business_rule
+  http_method: POST
+  operation_id: operation_005
+  path: /sesionusuario/api/v1/endpoint_5
+  request_id: req_005
+- assertions:
+  - status_code
+  - schema
+  - business_rule
+  http_method: PUT
+  operation_id: operation_006
+  path: /sesionusuario/api/v1/endpoint_6
+  request_id: req_006
+- assertions:
+  - status_code
+  - schema
+  - business_rule
+  http_method: DELETE
+  operation_id: operation_007
+  path: /sesionusuario/api/v1/endpoint_7
+  request_id: req_007
+- assertions:
+  - status_code
+  - schema
+  - business_rule
+  http_method: GET
+  operation_id: operation_008
+  path: /sesionusuario/api/v1/endpoint_8
+  request_id: req_008
+- assertions:
+  - status_code
+  - schema
+  - business_rule
+  http_method: POST
+  operation_id: operation_009
+  path: /sesionusuario/api/v1/endpoint_9
+  request_id: req_009
+- assertions:
+  - status_code
+  - schema
+  - business_rule
+  http_method: PUT
+  operation_id: operation_010
+  path: /sesionusuario/api/v1/endpoint_10
+  request_id: req_010
+- assertions:
+  - status_code
+  - schema
+  - business_rule
+  http_method: DELETE
+  operation_id: operation_011
+  path: /sesionusuario/api/v1/endpoint_11
+  request_id: req_011
+- assertions:
+  - status_code
+  - schema
+  - business_rule
+  http_method: GET
+  operation_id: operation_012
+  path: /sesionusuario/api/v1/endpoint_12
+  request_id: req_012
+- assertions:
+  - status_code
+  - schema
+  - business_rule
+  http_method: POST
+  operation_id: operation_013
+  path: /sesionusuario/api/v1/endpoint_13
+  request_id: req_013
+- assertions:
+  - status_code
+  - schema
+  - business_rule
+  http_method: PUT
+  operation_id: operation_014
+  path: /sesionusuario/api/v1/endpoint_14
+  request_id: req_014
+- assertions:
+  - status_code
+  - schema
+  - business_rule
+  http_method: DELETE
+  operation_id: operation_015
+  path: /sesionusuario/api/v1/endpoint_15
+  request_id: req_015
+- assertions:
+  - status_code
+  - schema
+  - business_rule
+  http_method: GET
+  operation_id: operation_016
+  path: /sesionusuario/api/v1/endpoint_16
+  request_id: req_016
+- assertions:
+  - status_code
+  - schema
+  - business_rule
+  http_method: POST
+  operation_id: operation_017
+  path: /sesionusuario/api/v1/endpoint_17
+  request_id: req_017
+- assertions:
+  - status_code
+  - schema
+  - business_rule
+  http_method: PUT
+  operation_id: operation_018
+  path: /sesionusuario/api/v1/endpoint_18
+  request_id: req_018
+- assertions:
+  - status_code
+  - schema
+  - business_rule
+  http_method: DELETE
+  operation_id: operation_019
+  path: /sesionusuario/api/v1/endpoint_19
+  request_id: req_019
+- assertions:
+  - status_code
+  - schema
+  - business_rule
+  http_method: GET
+  operation_id: operation_020
+  path: /sesionusuario/api/v1/endpoint_20
+  request_id: req_020
+- assertions:
+  - status_code
+  - schema
+  - business_rule
+  http_method: POST
+  operation_id: operation_021
+  path: /sesionusuario/api/v1/endpoint_21
+  request_id: req_021
+- assertions:
+  - status_code
+  - schema
+  - business_rule
+  http_method: PUT
+  operation_id: operation_022
+  path: /sesionusuario/api/v1/endpoint_22
+  request_id: req_022
+- assertions:
+  - status_code
+  - schema
+  - business_rule
+  http_method: DELETE
+  operation_id: operation_023
+  path: /sesionusuario/api/v1/endpoint_23
+  request_id: req_023
+- assertions:
+  - status_code
+  - schema
+  - business_rule
+  http_method: GET
+  operation_id: operation_024
+  path: /sesionusuario/api/v1/endpoint_24
+  request_id: req_024
+- assertions:
+  - status_code
+  - schema
+  - business_rule
+  http_method: POST
+  operation_id: operation_025
+  path: /sesionusuario/api/v1/endpoint_25
+  request_id: req_025
+- assertions:
+  - status_code
+  - schema
+  - business_rule
+  http_method: PUT
+  operation_id: operation_026
+  path: /sesionusuario/api/v1/endpoint_26
+  request_id: req_026
+- assertions:
+  - status_code
+  - schema
+  - business_rule
+  http_method: DELETE
+  operation_id: operation_027
+  path: /sesionusuario/api/v1/endpoint_27
+  request_id: req_027
+- assertions:
+  - status_code
+  - schema
+  - business_rule
+  http_method: GET
+  operation_id: operation_028
+  path: /sesionusuario/api/v1/endpoint_28
+  request_id: req_028
+- assertions:
+  - status_code
+  - schema
+  - business_rule
+  http_method: POST
+  operation_id: operation_029
+  path: /sesionusuario/api/v1/endpoint_29
+  request_id: req_029
+- assertions:
+  - status_code
+  - schema
+  - business_rule
+  http_method: PUT
+  operation_id: operation_030
+  path: /sesionusuario/api/v1/endpoint_30
+  request_id: req_030
+- assertions:
+  - status_code
+  - schema
+  - business_rule
+  http_method: DELETE
+  operation_id: operation_031
+  path: /sesionusuario/api/v1/endpoint_31
+  request_id: req_031
+- assertions:
+  - status_code
+  - schema
+  - business_rule
+  http_method: GET
+  operation_id: operation_032
+  path: /sesionusuario/api/v1/endpoint_32
+  request_id: req_032
+- assertions:
+  - status_code
+  - schema
+  - business_rule
+  http_method: POST
+  operation_id: operation_033
+  path: /sesionusuario/api/v1/endpoint_33
+  request_id: req_033
+- assertions:
+  - status_code
+  - schema
+  - business_rule
+  http_method: PUT
+  operation_id: operation_034
+  path: /sesionusuario/api/v1/endpoint_34
+  request_id: req_034
+- assertions:
+  - status_code
+  - schema
+  - business_rule
+  http_method: DELETE
+  operation_id: operation_035
+  path: /sesionusuario/api/v1/endpoint_35
+  request_id: req_035
+- assertions:
+  - status_code
+  - schema
+  - business_rule
+  http_method: GET
+  operation_id: operation_036
+  path: /sesionusuario/api/v1/endpoint_36
+  request_id: req_036
+- assertions:
+  - status_code
+  - schema
+  - business_rule
+  http_method: POST
+  operation_id: operation_037
+  path: /sesionusuario/api/v1/endpoint_37
+  request_id: req_037
+- assertions:
+  - status_code
+  - schema
+  - business_rule
+  http_method: PUT
+  operation_id: operation_038
+  path: /sesionusuario/api/v1/endpoint_38
+  request_id: req_038
+- assertions:
+  - status_code
+  - schema
+  - business_rule
+  http_method: DELETE
+  operation_id: operation_039
+  path: /sesionusuario/api/v1/endpoint_39
+  request_id: req_039
+- assertions:
+  - status_code
+  - schema
+  - business_rule
+  http_method: GET
+  operation_id: operation_040
+  path: /sesionusuario/api/v1/endpoint_40
+  request_id: req_040
+- assertions:
+  - status_code
+  - schema
+  - business_rule
+  http_method: POST
+  operation_id: operation_041
+  path: /sesionusuario/api/v1/endpoint_41
+  request_id: req_041
+- assertions:
+  - status_code
+  - schema
+  - business_rule
+  http_method: PUT
+  operation_id: operation_042
+  path: /sesionusuario/api/v1/endpoint_42
+  request_id: req_042
+- assertions:
+  - status_code
+  - schema
+  - business_rule
+  http_method: DELETE
+  operation_id: operation_043
+  path: /sesionusuario/api/v1/endpoint_43
+  request_id: req_043
+- assertions:
+  - status_code
+  - schema
+  - business_rule
+  http_method: GET
+  operation_id: operation_044
+  path: /sesionusuario/api/v1/endpoint_44
+  request_id: req_044
+run_id: sesionusuario-brownfield-20261212
+total_assertions: 44
+total_requests: 44

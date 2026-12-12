@@ -1,0 +1,107 @@
+run_id: sesionusuario-brownfield-20261212
+version: 1.0.0
+created: '2026-12-12T01:03:23.756158'
+data_isolation_strategy:
+  scheme: UUID-per-run
+  test_run_id: fdccecb7-1964-4f89-a4dd-3ac7f0cc5793
+  purpose: Ensure each test execution has independent datasets
+  scope: All 44 endpoints, 9 functional groups
+fixtures_by_group:
+  User Management:
+    data_template:
+      tenant_code: tenant-${test_run_id}
+      user_id: ${uuid()}
+      language: es
+      country: PE
+    creation_method: synthetic
+    cleanup_trigger: test_complete
+    isolation_scope: per_test_run
+    pii_fields:
+    - user_id
+    pii_masking: UUID-based synthetic
+  Role Management:
+    data_template:
+      role_name: TestRole-${test_run_id}
+      role_id: ${random_int_32}
+      description: Synthetic test role for ${test_run_id}
+    creation_method: synthetic
+    cleanup_trigger: test_complete
+    isolation_scope: per_test_run
+    pii_fields: []
+    pii_masking: masked
+  Tenant Features:
+    data_template:
+      tenant_code: tenant-${test_run_id}
+      feature_code: feature-${random_hex_8}
+      enabled: true
+    creation_method: synthetic
+    cleanup_trigger: test_complete
+    isolation_scope: per_test_run
+    pii_fields: []
+    pii_masking: masked
+  Base Roles:
+    data_template:
+      tenant_code: tenant-${test_run_id}
+      role_id: ${random_int_32}
+      role_name: BaseRole-${test_run_id}
+      features:
+      - feature1
+      - feature2
+    creation_method: synthetic
+    cleanup_trigger: test_complete
+    isolation_scope: per_test_run
+    pii_fields: []
+    pii_masking: masked
+  Module & Screen Management:
+    data_template:
+      module_name: Module-${test_run_id}
+      module_id: ${random_int_32}
+      screen_name: Screen-${test_run_id}
+      screen_id: ${random_int_32}
+    creation_method: synthetic
+    cleanup_trigger: test_complete
+    isolation_scope: per_test_run
+    pii_fields: []
+    pii_masking: masked
+  Configuration:
+    data_template:
+      user_id: ${uuid()}
+      option_id: ${random_int_64}
+      visible: true
+    creation_method: synthetic
+    cleanup_trigger: test_complete
+    isolation_scope: per_test_run
+    pii_fields:
+    - user_id
+    pii_masking: UUID-based synthetic
+  Reference Data:
+    data_template:
+      language_code: es
+      country_code: PE
+      note: Reference data is read-only, no fixtures needed
+    creation_method: synthetic
+    cleanup_trigger: test_complete
+    isolation_scope: per_test_run
+    pii_fields: []
+    pii_masking: masked
+  Internal APIs:
+    data_template:
+      tenant_code: tenant-${test_run_id}
+      user_id: ${uuid()}
+      correlation_id: ${uuid()}
+    creation_method: synthetic
+    cleanup_trigger: test_complete
+    isolation_scope: per_test_run
+    pii_fields:
+    - user_id
+    pii_masking: UUID-based synthetic
+  Favorites & Misc:
+    data_template:
+      user_id: ${uuid()}
+      module_id: ${random_int_32}
+    creation_method: synthetic
+    cleanup_trigger: test_complete
+    isolation_scope: per_test_run
+    pii_fields:
+    - user_id
+    pii_masking: UUID-based synthetic

@@ -1,0 +1,5 @@
+decision_ref: human:ilver
+decision_timestamp: '2026-12-12T01:02:57.005432'
+gate_id: G2
+note: FCTM collection design approved. 44 endpoints mapped to 9 functional groups.
+proposal_status: APPROVED

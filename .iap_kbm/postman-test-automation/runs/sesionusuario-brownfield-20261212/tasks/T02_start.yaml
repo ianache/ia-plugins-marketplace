@@ -1,0 +1,9 @@
+deliverables:
+- collection_design.yaml
+- folder_structure.md
+inputs:
+- T01_fdt.yaml
+name: Collection Designer
+started_at: '2026-12-12T01:01:34.231564'
+status: STARTED
+task_id: T02
