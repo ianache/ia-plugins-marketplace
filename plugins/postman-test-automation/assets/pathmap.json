@@ -81,6 +81,14 @@
       "evidence": "tasks/T06/evidence.jsonl"
     }
   },
+  "skill_outputs": {
+    "postman-context-impact-analyzer": ["TC-ANALYSIS"],
+    "postman-collection-designer": ["COLLECTION-DESIGN"],
+    "postman-test-data-manager": ["TEST-DATA-PLAN"],
+    "postman-test-case-automator": ["TC-MAPPING"],
+    "postman-automation-reviewer": ["AUTOMATION-REVIEW"],
+    "postman-newman-executor": ["NEWMAN-RESULTS"]
+  },
   "variable_placeholders": {
     "run_id": "RUN-YYYYMMDD-###",
     "microservice": "microservice name (e.g., customer-service)",
