@@ -1,12 +1,13 @@
-import os, json
+import os
 from datetime import datetime
+
 
 def execute_tc_analysis(run_id, microservice, environment):
     os.makedirs(f"testing/{microservice}/context", exist_ok=True)
     path = f"testing/{microservice}/context/TC-ANALYSIS-{run_id}.md"
     fm = f"""---
 type: TC-ANALYSIS
-title: "TC-ANALYSIS — {microservice}"
+title: "TC-ANALYSIS - {microservice}"
 status: draft
 metadata:
   run_id: {run_id}
@@ -18,5 +19,6 @@ metadata:
 # TC-ANALYSIS
 Document content.
 """
-    with open(path, "w") as f: f.write(fm)
+    with open(path, "w") as f:
+        f.write(fm)
     return path

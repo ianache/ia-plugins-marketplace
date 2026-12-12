@@ -1,12 +1,13 @@
-import os, json
+import os
 from datetime import datetime
+
 
 def execute_collection_design(run_id, microservice, environment):
     os.makedirs(f"testing/{microservice}/collection", exist_ok=True)
     path = f"testing/{microservice}/collection/COLLECTION-DESIGN-{run_id}.md"
     fm = f"""---
 type: COLLECTION-DESIGN
-title: "COLLECTION-DESIGN — {microservice}"
+title: "COLLECTION-DESIGN - {microservice}"
 status: draft
 metadata:
   run_id: {run_id}
@@ -18,5 +19,6 @@ metadata:
 # COLLECTION-DESIGN
 Document content.
 """
-    with open(path, "w") as f: f.write(fm)
+    with open(path, "w") as f:
+        f.write(fm)
     return path
