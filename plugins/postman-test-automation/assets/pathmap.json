@@ -1,98 +1,16 @@
 {
-  "pathmap_version": "1.0.0",
+  "version": "1.0.0",
   "plugin": "postman-test-automation",
-  "workspace_relative": true,
-  "document_types": {
-    "TC-ANALYSIS": "testing/<microservice>/context/",
-    "COLLECTION-DESIGN": "testing/<microservice>/collection/",
-    "TEST-DATA-PLAN": "testing/<microservice>/data/",
-    "TC-MAPPING": "testing/<microservice>/mapping/",
-    "AUTOMATION-REVIEW": "testing/<microservice>/review/",
-    "NEWMAN-RESULTS": "testing/<microservice>/results/"
-  },
-  "artifacts": {
-    "TC-ANALYSIS": {
-      "name": "Test Context Analysis",
-      "basis": "Salida de T01 (postman-context-impact-analyzer)"
-    },
-    "COLLECTION-DESIGN": {
-      "name": "Postman Collection Design",
-      "basis": "Salida de T02 (postman-collection-designer)"
-    },
-    "TEST-DATA-PLAN": {
-      "name": "Test Data Plan",
-      "basis": "Salida de T03 (postman-test-data-manager)"
-    },
-    "TC-MAPPING": {
-      "name": "Test Case to Request Mapping",
-      "basis": "Salida de T04 (postman-test-case-automator)"
-    },
-    "AUTOMATION-REVIEW": {
-      "name": "Automation Review Findings",
-      "basis": "Salida de T05 (postman-automation-reviewer)"
-    },
-    "NEWMAN-RESULTS": {
-      "name": "Newman Execution Results",
-      "basis": "Salida de T06 (postman-newman-executor)"
-    }
-  },
   "artifact_routing": {
-    "postman_collection": "codebase/<microservice>/tests/functional/Postman.json",
+    "collection": "codebase/<service>/test/functional/postman.json",
     "test_data": "codebase/<service>/test/functional/data/",
     "suite_manifest": "codebase/<service>/test/functional/suites/manifest.yaml",
-    "recovery_scripts": "codebase/<service>/test/functional/scripts/",
-    "report_qa_compatible": "<pack>/automated-tests/postman/<service>/postman-automation-report.yaml",
-    "run_control": ".iap_kbm/postman-test-automation/runs/<run-id>/",
-    "newman_artifacts": ".iap_kbm/postman-test-automation/runs/<run-id>/newman/",
-    "allure_results": "allure-results/postman/<microservice>/"
+    "report": "<pack>/automated-tests/postman/<service>/postman-automation-report.yaml",
+    "run_control": ".iap_kbm/postman-test-automation/runs/<run-id>/"
   },
-  "orchestrator_root": ".iap_kbm/postman-test-automation/runs/",
   "run_artifacts": {
     "execution_plan": "execution-plan.yaml",
     "task_ledger": "task-ledger.yaml",
-    "gate_register": "gate-register.yaml",
-    "task_outputs": "tasks/{T01,T02,T03,T04,T05,T06}/",
-    "gates_evidence": "gates/"
-  },
-  "task_outputs": {
-    "T01": {
-      "okf_document": "tasks/T01/tc-analysis.md",
-      "evidence": "tasks/T01/evidence.jsonl"
-    },
-    "T02": {
-      "okf_document": "tasks/T02/collection-design.md",
-      "evidence": "tasks/T02/evidence.jsonl"
-    },
-    "T03": {
-      "okf_document": "tasks/T03/test-data-plan.md",
-      "evidence": "tasks/T03/evidence.jsonl"
-    },
-    "T04": {
-      "okf_document": "tasks/T04/tc-mapping.md",
-      "postman_collection": "tasks/T04/postman.json",
-      "evidence": "tasks/T04/evidence.jsonl"
-    },
-    "T05": {
-      "okf_document": "tasks/T05/automation-review.md",
-      "evidence": "tasks/T05/evidence.jsonl"
-    },
-    "T06": {
-      "okf_document": "tasks/T06/newman-results.md",
-      "evidence": "tasks/T06/evidence.jsonl"
-    }
-  },
-  "skill_outputs": {
-    "postman-context-impact-analyzer": ["TC-ANALYSIS"],
-    "postman-collection-designer": ["COLLECTION-DESIGN"],
-    "postman-test-data-manager": ["TEST-DATA-PLAN"],
-    "postman-test-case-automator": ["TC-MAPPING"],
-    "postman-automation-reviewer": ["AUTOMATION-REVIEW"],
-    "postman-newman-executor": ["NEWMAN-RESULTS"]
-  },
-  "variable_placeholders": {
-    "run_id": "RUN-YYYYMMDD-###",
-    "microservice": "microservice name (e.g., customer-service)",
-    "pack": "engineering pack identifier (e.g., cgo-engineering-pack-v1.0)",
-    "CLAUDE_PLUGIN_ROOT": "plugins/postman-test-automation/"
+    "gate_register": "gate-register.yaml"
   }
 }
