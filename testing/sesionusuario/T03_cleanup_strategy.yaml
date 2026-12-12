@@ -1,0 +1,44 @@
+strategy_id: cleanup-sesionusuario-brownfield
+api: SesionUsuario
+version: 1.0.0
+created: '2026-12-12T01:03:23.756233'
+approach: External idempotent cleanup
+phases:
+  phase1_immediate:
+    trigger: test_complete
+    timeout_seconds: 30
+    operations:
+    - Delete created roles by role_id
+    - Delete created modules by module_id
+    - Delete created screens by screen_id
+    - Delete created favorites by (user_id, module_id)
+    - Delete created users by user_id
+    idempotency: All operations are DELETE by ID; non-existent resources return 404
+      (safe)
+  phase2_delayed:
+    trigger: daily_scheduled
+    timeout_seconds: 300
+    operations:
+    - Scan for orphaned test roles (name contains test_run_id)
+    - Scan for orphaned test modules (name contains test_run_id)
+    - Scan for orphaned test configurations (older than 24h)
+    - Delete found orphans
+    idempotency: List operations are safe on empty results
+  phase3_recovery:
+    trigger: interrupt_detected
+    timeout_seconds: 60
+    operations:
+    - Query all resources created in last 1 hour
+    - Filter by test_run_id pattern
+    - Delete matching resources
+    - Alert on failures
+    idempotency: Same logic as phase1, with retry on timeout
+script_location: cleanup/sesionusuario-cleanup.sh
+retry_policy:
+  max_retries: 3
+  backoff_seconds: 5
+  fail_on_final_retry: false
+alert_conditions:
+- Cleanup fails after retries
+- Orphaned resources found > 10 items
+- Cleanup duration > timeout_seconds

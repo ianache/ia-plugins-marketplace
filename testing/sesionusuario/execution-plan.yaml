@@ -1,0 +1,116 @@
+run_id: sesionusuario-brownfield-20261212
+plan_created: '2026-12-12T01:00:03.538508'
+api: SesionUsuario v1.18.8
+mode: Brownfield
+dag:
+  mode: Brownfield
+  tasks:
+  - task_id: T01
+    name: Context Analyzer
+    description: Analyze OpenAPI spec, identify all endpoints, map to functional domains
+    inputs:
+    - openapi_spec
+    outputs:
+    - fdt.md
+    - impact_analysis.yaml
+    gate_in: G1
+    gate_out: G1
+    dependencies: []
+  - task_id: T02
+    name: Collection Designer
+    description: Design FCTM folder structure, map endpoints to functional groups
+    inputs:
+    - fdt.md
+    outputs:
+    - collection_design.yaml
+    gate_in: G2
+    gate_out: G2
+    dependencies:
+    - T01
+  - task_id: T03
+    name: Test Data Manager
+    description: Design test data isolation, fixtures, cleanup strategy
+    inputs:
+    - openapi_spec
+    - collection_design.yaml
+    outputs:
+    - test_data_strategy.yaml
+    - cleanup_strategy.yaml
+    gate_in: G3
+    gate_out: G3
+    dependencies:
+    - T02
+  - task_id: T04
+    name: Test Case Automator
+    description: Generate Postman requests + assertions for all endpoints
+    inputs:
+    - collection_design.yaml
+    - test_data_strategy.yaml
+    outputs:
+    - postman_collection.json
+    - tc_mapping.yaml
+    gate_in: G4
+    gate_out: G4
+    dependencies:
+    - T03
+  - task_id: T05
+    name: Automation Reviewer
+    description: 'Independent review: schema, secrets, oracle coverage, traceability'
+    inputs:
+    - postman_collection.json
+    - tc_mapping.yaml
+    outputs:
+    - review_report.yaml
+    - qa_checklist.yaml
+    gate_in: G5
+    gate_out: G5
+    dependencies:
+    - T04
+  - task_id: T06
+    name: Newman Executor
+    description: Execute collection, normalize results, generate Allure report
+    inputs:
+    - postman_collection.json
+    - cleanup_strategy.yaml
+    outputs:
+    - normalized_results.yaml
+    - allure_report.html
+    gate_in: G6
+    gate_out: G6
+    dependencies:
+    - T05
+  gates:
+  - gate_id: G1
+    name: Context Approved
+    criteria: FDT coverage, domain mapping validated
+  - gate_id: G2
+    name: Design Approved
+    criteria: FCTM structure, folder mapping validated
+  - gate_id: G3
+    name: Data Strategy Approved
+    criteria: Isolation, cleanup, PII masking validated
+  - gate_id: G4
+    name: Collection Approved
+    criteria: Requests, assertions, traceability validated
+  - gate_id: G5
+    name: Quality Approved
+    criteria: Schema, secrets, oracle coverage validated
+  - gate_id: G6
+    name: Execution Approved
+    criteria: Results normalized, Allure report generated
+task_sequence:
+- T01
+- T02
+- T03
+- T04
+- T05
+- T06
+critical_path: T01 -> T02 -> T03 -> T04 -> T05 -> T06
+estimated_duration_hours: 8
+deliverables:
+  T01: fdt.md, impact_analysis.yaml
+  T02: collection_design.yaml
+  T03: test_data_strategy.yaml, cleanup_strategy.yaml
+  T04: postman_collection.json, tc_mapping.yaml
+  T05: review_report.yaml, qa_checklist.yaml
+  T06: normalized_results.yaml, allure_report.html

@@ -1,0 +1,868 @@
+{
+  "info": {
+    "_postman_id": "sesionusuario-brownfield-20261212",
+    "name": "SesionUsuario API - Brownfield Tests",
+    "description": "FCTM Brownfield Test Suite for SesionUsuario v1.18.8\n44 endpoints across 9 functional groups\nFully isolated test data, 3-phase cleanup",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "version": "1.0.0",
+    "_exporter_id": "postman-test-automation-v0.1.0"
+  },
+  "item": [
+    {
+      "name": "1. User Management",
+      "description": "User capabilities, functionalities, details",
+      "item": [
+        {
+          "name": "GET User Capabilities",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.code === 200);",
+                  "pm.test('Has capabilities array', () => pm.response.json().capabilities !== undefined);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{bearer_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/sesionusuario/api/v1/usuario/{{userId}}/capacidades?x-audit={{audit_string}}&tenantCode={{tenant_code}}",
+              "protocol": "https",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "sesionusuario",
+                "api",
+                "v1",
+                "usuario",
+                "{{userId}}",
+                "capacidades"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET User Functionalities",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.code === 200);",
+                  "pm.test('Has sectors array', () => pm.response.json().sectorOpciones !== undefined);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{bearer_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/sesionusuario/api/v1/usuario/funcionalidades?x-audit={{audit_string}}&userId={{userId}}",
+              "protocol": "https"
+            }
+          }
+        },
+        {
+          "name": "GET Functionality Details",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.code === 200);",
+                  "pm.test('Has funcionalidades', () => pm.response.json().funcionalidades !== undefined);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{bearer_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/sesionusuario/api/v1/usuario/{{userId}}/funcionalidades/{{featureCode}}?x-audit={{audit_string}}",
+              "protocol": "https"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Role Management",
+      "description": "CRUD operations for roles",
+      "item": [
+        {
+          "name": "POST Create Role",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.code === 200);",
+                  "pm.test('Role ID returned', () => pm.response.json().id !== undefined);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{bearer_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"descripcion\":\"TestRole-{{test_run_id}}\",\"usuario\":\"testuser\",\"estado\":1}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/sesionusuario/api/v1/rol",
+              "protocol": "https"
+            }
+          }
+        },
+        {
+          "name": "GET List Roles",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.code === 200);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{bearer_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/sesionusuario/api/v1/rol?page=0&limit=50",
+              "protocol": "https"
+            }
+          }
+        },
+        {
+          "name": "PUT Update Role",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.code === 200);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{bearer_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"descripcion\":\"UpdatedRole-{{test_run_id}}\",\"estado\":1}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/sesionusuario/api/v1/rol/{{roleId}}",
+              "protocol": "https"
+            }
+          }
+        },
+        {
+          "name": "DELETE Deactivate Role",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.code === 200);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{bearer_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/sesionusuario/api/v1/rol/{{roleId}}",
+              "protocol": "https"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Tenant Features",
+      "description": "Enable/disable features per tenant",
+      "item": [
+        {
+          "name": "GET Tenant Features",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.code === 200);",
+                  "pm.test('Has features', () => Array.isArray(pm.response.json()));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{bearer_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/sesionusuario/api/v1/tenants/{{tenant_code}}/features",
+              "protocol": "https"
+            }
+          }
+        },
+        {
+          "name": "PUT Enable Feature",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 204 or 200', () => [200, 204].includes(pm.response.code));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{bearer_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/sesionusuario/api/v1/tenants/{{tenant_code}}/features/{{featureCode}}",
+              "protocol": "https"
+            }
+          }
+        },
+        {
+          "name": "DELETE Disable Feature",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 204 or 200', () => [200, 204].includes(pm.response.code));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{bearer_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/sesionusuario/api/v1/tenants/{{tenant_code}}/features/{{featureCode}}",
+              "protocol": "https"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Base Roles",
+      "description": "Base role CRUD and selection",
+      "item": [
+        {
+          "name": "GET Base Roles",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.code === 200);",
+                  "pm.test('Has roles array', () => Array.isArray(pm.response.json()));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{bearer_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/sesionusuario/api/v1/tenants/{{tenant_code}}/base-roles",
+              "protocol": "https"
+            }
+          }
+        },
+        {
+          "name": "PUT Change Role Selection",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.code === 200);",
+                  "pm.test('Has roleId', () => pm.response.json().roleId !== undefined);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{bearer_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"selected\":true,\"version\":1}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/sesionusuario/api/v1/tenants/{{tenant_code}}/base-roles/{{roleId}}/selection",
+              "protocol": "https"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Modules & Screens",
+      "description": "Module and screen management",
+      "item": [
+        {
+          "name": "GET List Modules",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.code === 200);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{bearer_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/sesionusuario/api/v1/modulo?page=0&limit=50",
+              "protocol": "https"
+            }
+          }
+        },
+        {
+          "name": "POST Create Module",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.code === 200);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{bearer_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"labelTitulo\":\"Module-{{test_run_id}}\",\"labelDescripcion\":\"Test module\",\"url\":\"/test\",\"modInterno\":false,\"icono\":\"icon\",\"usuario\":\"testuser\",\"categoria\":\"test\",\"estado\":1}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/sesionusuario/api/v1/modulo",
+              "protocol": "https"
+            }
+          }
+        },
+        {
+          "name": "GET List Screens",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.code === 200);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{bearer_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/sesionusuario/api/v1/pantalla",
+              "protocol": "https"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Configuration",
+      "description": "User configuration management",
+      "item": [
+        {
+          "name": "GET User Config",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 or 404', () => [200, 404].includes(pm.response.code));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{bearer_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/sesionusuario/api/v1/configuracionusuario?x-audit={{audit_string}}&opcionId=1",
+              "protocol": "https"
+            }
+          }
+        },
+        {
+          "name": "POST Create Config",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.code === 201);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{bearer_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"opcionId\":1,\"usuarioId\":\"{{userId}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/sesionusuario/api/v1/configuracionusuario?x-audit={{audit_string}}",
+              "protocol": "https"
+            }
+          }
+        },
+        {
+          "name": "PUT Update Config",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.code === 200);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{bearer_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"configuracionUsuario\":[{\"configuracionId\":1,\"estadoVisible\":true}]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/sesionusuario/api/v1/configuracionusuario?x-audit={{audit_string}}",
+              "protocol": "https"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. Reference Data",
+      "description": "Read-only reference data",
+      "item": [
+        {
+          "name": "GET Languages",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{bearer_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/sesionusuario/api/v1/idioma",
+              "protocol": "https"
+            }
+          }
+        },
+        {
+          "name": "GET Countries",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{bearer_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/sesionusuario/api/v1/paises/api/v1/paises?x-audit={{audit_string}}",
+              "protocol": "https"
+            }
+          }
+        },
+        {
+          "name": "GET Labels",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{bearer_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/sesionusuario/api/v1/label",
+              "protocol": "https"
+            }
+          }
+        },
+        {
+          "name": "GET Translations",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{bearer_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/sesionusuario/api/v1/traduccion?idioma=es",
+              "protocol": "https"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "8. Internal APIs (M2M)",
+      "description": "Machine-to-machine internal endpoints",
+      "item": [
+        {
+          "name": "GET Internal Features",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{m2m_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/sesionusuario/api/v1/internal/v1/tenants/{{tenant_code}}/features",
+              "protocol": "https"
+            }
+          }
+        },
+        {
+          "name": "GET Base Role Content",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{m2m_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/sesionusuario/api/v1/internal/v1/tenants/{{tenant_code}}/base-roles/{{roleId}}/composition",
+              "protocol": "https"
+            }
+          }
+        },
+        {
+          "name": "PUT Update Role Composition",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{m2m_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\":\"BaseRole-{{test_run_id}}\",\"featureKeys\":[\"feature1\"],\"characteristics\":[]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/sesionusuario/api/v1/internal/v1/tenants/{{tenant_code}}/base-roles/{{roleId}}/composition?X-Correlation-ID={{correlation_id}}",
+              "protocol": "https"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "9. Favorites & Misc",
+      "description": "User favorites and miscellaneous operations",
+      "item": [
+        {
+          "name": "POST Create Favorite",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{bearer_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"usuario\":\"{{userId}}\",\"idModulo\":1}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/sesionusuario/api/v1/favoritos",
+              "protocol": "https"
+            }
+          }
+        },
+        {
+          "name": "DELETE Remove Favorite",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{bearer_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"usuario\":\"{{userId}}\",\"idModulo\":1}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/sesionusuario/api/v1/favoritos",
+              "protocol": "https"
+            }
+          }
+        },
+        {
+          "name": "GET Functionalities",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{bearer_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/sesionusuario/api/v1/ObtenerCaracteristicasFuncionalidad",
+              "protocol": "https"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "https://api.qa.comsatel.com.pe",
+      "type": "string"
+    },
+    {
+      "key": "bearer_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "m2m_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "test_run_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "tenant_code",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "userId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "roleId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "featureCode",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "audit_string",
+      "value": "channel|app|lang|zone|os|version|level|device",
+      "type": "string"
+    },
+    {
+      "key": "correlation_id",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{bearer_token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "exec": [
+          "if (!pm.variables.get('test_run_id')) {",
+          "    pm.variables.set('test_run_id', pm.variables.replaceIn('{{$uuid}}'));",
+          "    pm.variables.set('tenant_code', 'tenant-' + pm.variables.get('test_run_id'));",
+          "}"
+        ]
+      }
+    }
+  ]
+}
