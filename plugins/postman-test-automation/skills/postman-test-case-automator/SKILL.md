@@ -24,7 +24,8 @@ metadata:
 4. Documentar objetivo y AC literales en request description
 5. Usar baseUrl y tokens por rol mediante variables
 6. Generar tc-request-mapping.yaml con trazabilidad
-7. Proponer G4
+7. **Producir TC-MAPPING.md** (OKF documento con frontmatter type: TC-MAPPING, status: draft) en testing/<microservice>/mapping/: tabla de TC → request, cobertura
+8. Proponer G4 con TC-MAPPING.md como evidencia
 
 ## Gate: G4 Automation Implementation Ready
 
