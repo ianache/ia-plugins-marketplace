@@ -2,9 +2,9 @@ import os, json
 from datetime import datetime
 
 def execute_tc_mapping(run_id, microservice, environment, workspace='.'):
-    output_dir = os.path.join(workspace, f"testing/{microservice}/mapping")
+    output_dir = os.path.join(workspace, '.iap_kbm', 'postman-test-automation', 'runs', run_id, 'tasks', 'T04')
     os.makedirs(output_dir, exist_ok=True)
-    path = os.path.join(output_dir, f"TC-MAPPING-{run_id}.md")
+    path = os.path.join(output_dir, f"tc-request-mapping.yaml")
     fm = f"""---
 type: TC-MAPPING
 title: "Test Case to Endpoint Mapping - {microservice}"

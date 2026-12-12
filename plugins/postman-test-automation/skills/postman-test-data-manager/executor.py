@@ -2,9 +2,9 @@ import os
 from datetime import datetime
 
 def execute_test_data_plan(run_id, microservice, environment, workspace='.'):
-    output_dir = os.path.join(workspace, f"testing/{microservice}/data")
+    output_dir = os.path.join(workspace, '.iap_kbm', 'postman-test-automation', 'runs', run_id, 'tasks', 'T03')
     os.makedirs(output_dir, exist_ok=True)
-    path = os.path.join(output_dir, f"TEST-DATA-PLAN-{run_id}.md")
+    path = os.path.join(output_dir, f"PTA.md")
     fm = f"""---
 type: TEST-DATA-PLAN
 title: "Test Data Management - {microservice}"

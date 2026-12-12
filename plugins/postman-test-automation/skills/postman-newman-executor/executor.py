@@ -2,9 +2,9 @@ import os, json
 from datetime import datetime
 
 def execute_newman_results(run_id, microservice, environment, workspace='.'):
-    output_dir = os.path.join(workspace, f"testing/{microservice}/results")
+    output_dir = os.path.join(workspace, '.iap_kbm', 'postman-test-automation', 'runs', run_id, 'tasks', 'T06')
     os.makedirs(output_dir, exist_ok=True)
-    path = os.path.join(output_dir, f"NEWMAN-RESULTS-{run_id}.md")
+    path = os.path.join(output_dir, f"normalized-results.yaml")
     fm = f"""---
 type: NEWMAN-RESULTS
 title: "Newman Test Results - {microservice}"

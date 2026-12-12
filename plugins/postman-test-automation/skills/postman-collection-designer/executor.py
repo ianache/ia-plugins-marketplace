@@ -3,9 +3,9 @@ from datetime import datetime
 
 
 def execute_collection_design(run_id, microservice, environment, workspace='.'):
-    output_dir = os.path.join(workspace, f"testing/{microservice}/collection")
+    output_dir = os.path.join(workspace, '.iap_kbm', 'postman-test-automation', 'runs', run_id, 'tasks', 'T02')
     os.makedirs(output_dir, exist_ok=True)
-    path = os.path.join(output_dir, f"COLLECTION-DESIGN-{run_id}.md")
+    path = os.path.join(output_dir, f"collection-design.yaml")
     fm = f"""---
 type: COLLECTION-DESIGN
 title: "COLLECTION-DESIGN - {microservice}"
