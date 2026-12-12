@@ -1,0 +1,1 @@
+---\nname: postman-automation-reviewer\nmetadata:\n  version: 0.1.0\n---\n# postman-automation-reviewer (MVP 2+)

@@ -1,0 +1,1 @@
+---\nname: postman-test-case-automator\nmetadata:\n  version: 0.1.0\n---\n# postman-test-case-automator (MVP 2+)
