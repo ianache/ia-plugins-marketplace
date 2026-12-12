@@ -38,7 +38,6 @@
   },
   "artifact_routing": {
     "postman_collection": "codebase/<microservice>/tests/functional/Postman.json",
-    "collection": "codebase/<microservice>/tests/functional/postman.json",
     "test_data": "codebase/<service>/test/functional/data/",
     "suite_manifest": "codebase/<service>/test/functional/suites/manifest.yaml",
     "recovery_scripts": "codebase/<service>/test/functional/scripts/",
