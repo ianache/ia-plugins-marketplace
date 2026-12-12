@@ -63,10 +63,11 @@ def test_skill_generates_okf_document():
         assert Path(output_path).exists(), "Generated file not found: " + output_path
         assert Path(output_path).stat().st_size > 0, "Generated file is empty: " + output_path
 
-        # Verify path matches expected routing (normalize for cross-platform)
+        # Verify path matches expected routing per pathmap.json
+        # Route: .iap_kbm/postman-test-automation/runs/<run-id>/tasks/T01/automation-context.yaml
         normalized_path = output_path.replace('\\', '/')
-        expected_path_part = 'testing/test-svc/context/TC-ANALYSIS'
-        assert expected_path_part in normalized_path, "Path doesn't match expected routing: " + output_path
+        expected_path_part = '.iap_kbm/postman-test-automation/runs/test-orch-001/tasks/T01'
+        assert expected_path_part in normalized_path, "Path doesn't match pathmap.json routing: " + output_path
 
         # Verify frontmatter and content
         with open(output_path) as f:

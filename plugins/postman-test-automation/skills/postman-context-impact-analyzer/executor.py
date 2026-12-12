@@ -3,9 +3,10 @@ from datetime import datetime
 
 
 def execute_tc_analysis(run_id, microservice, environment, workspace='.'):
-    output_dir = os.path.join(workspace, f"testing/{microservice}/context")
+    # Route to correct location per pathmap.json: .iap_kbm/postman-test-automation/runs/<run-id>/tasks/T01/
+    output_dir = os.path.join(workspace, '.iap_kbm', 'postman-test-automation', 'runs', run_id, 'tasks', 'T01')
     os.makedirs(output_dir, exist_ok=True)
-    path = os.path.join(output_dir, f"TC-ANALYSIS-{run_id}.md")
+    path = os.path.join(output_dir, f"automation-context.yaml")
     fm = f"""---
 type: TC-ANALYSIS
 title: "Test Case Analysis - {microservice}"
