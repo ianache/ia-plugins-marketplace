@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "description": "Automatización funcional FCTM con Postman y Newman. MVPs 1-4 completos: orquestador, gestión de datos, revisión, ejecución Newman, integración marketplace.",
   "author": {
-    "name": "COMSATEL"
+    "name": "Ilver Anache"
   },
   "keywords": ["postman", "automation", "functional-testing", "fctm", "newman", "qa", "test-data", "allure", "gates"],
   "category": "qa",
