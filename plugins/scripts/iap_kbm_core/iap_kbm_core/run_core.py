@@ -1,15 +1,13 @@
 #!/usr/bin/env python3
 """Núcleo común de los orquestadores (STD-RUN-001). Requiere PyYAML.
 
-Fuente: plugins/scripts/run_core.py. Se copia a cada plugin con plugins/scripts/sync_core.py; no editar las copias.
+Fuente única: paquete iap-kbm-core (plugins/scripts/iap_kbm_core). Los plugins lo importan; no se copia.
 Cada plugin declara un `spec` (grafo y particularidades) y llama a `run_core.main(spec)`.
 """
 import argparse, datetime as _rc_dt, hashlib as _rc_hl, json as _rc_json, os as _rc_os, shutil as _rc_sh, sys, tempfile as _rc_tmp, uuid as _rc_uuid
 import yaml as _rc_yaml
-_sys_path_base = str(_okf_pl.Path(__file__).parent) if '_okf_pl' in dir() else ''
-if _sys_path_base: sys.path.insert(0, _sys_path_base)
 try:
-    from validate_okf import validate_okf_file
+    from .validate_okf import validate_okf_file
     _has_validate = True
 except ImportError:
     _has_validate = False

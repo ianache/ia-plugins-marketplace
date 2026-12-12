@@ -3,9 +3,7 @@ import yaml
 
 HERE = pathlib.Path(__file__).resolve().parent
 TOY = '''
-import pathlib, sys
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-import run_core
+from iap_kbm_core import run_core
 def build_plan(a):
     return {'tasks': [
         {'id': 'T01', 'skill': 'toy-a', 'gate': 'G1', 'depends_on': [], 'outputs': [{'type': 'DOC', 'path': 'design/docs/'}]},
@@ -23,13 +21,14 @@ def fm(p): return p.read_text(encoding='utf-8').split('---')[1]
 class Core(unittest.TestCase):
     def setUp(self):
         self.t = tempfile.TemporaryDirectory(); self.d = pathlib.Path(self.t.name).resolve()
-        self.ws = self.d / 'ws'; self.ws.mkdir(); (self.d / 'run_core.py').write_bytes((HERE / 'run_core.py').read_bytes()); (self.d / 'workflow.py').write_text(TOY, encoding='utf-8')
+        self.ws = self.d / 'ws'; self.ws.mkdir(); (self.d / 'workflow.py').write_text(TOY, encoding='utf-8')
         self.run = self.ws / '.iap_kbm/toy/runs/r1'
 
     def tearDown(self): self.t.cleanup()
 
     def cli(self, *a, ok=True):
         env = {k: v for k, v in os.environ.items() if k != 'CLAUDE_CODE_SESSION_ID'}  # las pruebas no enlazan la sesión que las ejecuta
+        env['PYTHONPATH'] = str(HERE / 'iap_kbm_core')
         r = subprocess.run([sys.executable, str(self.d / 'workflow.py'), a[0], '--workspace', str(self.ws), '--run-id', 'r1', *map(str, a[1:])], capture_output=True, text=True, env=env)
         if ok: self.assertEqual(r.returncode, 0, ' '.join(map(str, a)) + '\n' + r.stdout + r.stderr)
         else: self.assertNotEqual(r.returncode, 0, ' '.join(map(str, a)) + '\n' + r.stdout)
@@ -154,7 +153,7 @@ class Core(unittest.TestCase):
 
     def test_transcript_usage_desglosa_por_modelo_y_esfuerzo(self):
         import datetime as dt, importlib.util as iu
-        spec = iu.spec_from_file_location('run_core_desglose', HERE / 'run_core.py'); run_core = iu.module_from_spec(spec); spec.loader.exec_module(run_core)
+        from iap_kbm_core import run_core
         now = dt.datetime.now(dt.timezone.utc); ts = now.strftime('%Y-%m-%dT%H:%M:%S.%fZ')
         sonnet = {'input_tokens': 5, 'output_tokens': 100, 'output_tokens_details': {'thinking_tokens': 40}, 'cache_creation_input_tokens': 0, 'cache_read_input_tokens': 10}
         haiku = {'input_tokens': 1, 'output_tokens': 7, 'cache_creation_input_tokens': 0, 'cache_read_input_tokens': 0}
@@ -208,7 +207,6 @@ class Core(unittest.TestCase):
 
     def test_runid_validation_and_sync(self):
         r = subprocess.run([sys.executable, str(self.d / 'workflow.py'), 'init', '--workspace', str(self.ws), '--run-id', '../x'], capture_output=True, text=True); self.assertNotEqual(r.returncode, 0)
-        s = subprocess.run([sys.executable, str(HERE / 'sync_core.py'), '--check'], capture_output=True, text=True); self.assertEqual(s.returncode, 0, s.stdout + s.stderr)
 
 
 if __name__ == '__main__':

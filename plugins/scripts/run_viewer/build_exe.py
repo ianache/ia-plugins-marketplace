@@ -24,7 +24,7 @@ def main(argv=None):
     cmd = [sys.executable, '-m', 'PyInstaller', '--noconfirm', '--clean', '--onefile', '--console',
            '--name', a.name,
            *(['--collect-all', 'winpty'] if os.name == 'nt' else []),  # terminal integrada (ConPTY, pywinpty)
-           '--paths', str(HERE.parent),                   # run_core.py (fuente común)
+           '--paths', str(HERE.parent / 'iap_kbm_core'),  # paquete iap-kbm-core (fuente común)
            '--add-data', str(HERE / 'index.html') + sep + '.',   # páginas del visor (rutas absolutas: el spec vive en build/)
            '--add-data', str(HERE / 'kb.html') + sep + '.',
            '--distpath', str(HERE / 'dist'), '--workpath', str(HERE / 'build'), '--specpath', str(HERE / 'build'),

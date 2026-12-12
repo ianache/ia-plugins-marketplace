@@ -357,24 +357,24 @@ class TestValidateOkf:
     """RF-02 Validación Estricta"""
 
     def test_validate_x_condition_draft_clean(self):
-        from validate_okf import validate_okf_x_condition
+        from iap_kbm_core.validate_okf import validate_okf_x_condition
         errors = validate_okf_x_condition("x-condition: clean", "draft")
         assert len(errors) == 0
 
     def test_validate_stable_null_required(self):
-        from validate_okf import validate_okf_x_condition
+        from iap_kbm_core.validate_okf import validate_okf_x_condition
         errors = validate_okf_x_condition("x-condition: has-assumptions", "stable")
         assert len(errors) > 0
 
     def test_validate_citations_declared_not_cited(self):
-        from validate_okf import validate_okf_citations
+        from iap_kbm_core.validate_okf import validate_okf_citations
         fm = "sources:\n  - id: ref1\n    resource: doc.md"
         body = "No cita aquí"
         errors = validate_okf_citations(fm, body, strict=True)
         assert len(errors) > 0 and "ref1" in errors[0]
 
     def test_validate_contract_requires_bounded_context(self):
-        from validate_okf import validate_okf_contracts
+        from iap_kbm_core.validate_okf import validate_okf_contracts
         errors = validate_okf_contracts("type: AGG", "AGG", strict=True)
         assert len(errors) > 0 and "bounded_context_id" in errors[0]
 

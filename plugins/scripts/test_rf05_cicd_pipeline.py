@@ -15,7 +15,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 
 from okf_promote_block import okf_promote, okf_drift, okf_meta, _okf_rel
-from validate_okf import validate_okf_file
+from iap_kbm_core.validate_okf import validate_okf_file
 
 
 class TestCA051DocumentValidation(unittest.TestCase):
@@ -210,7 +210,7 @@ class TestRF05CIDriftScript(unittest.TestCase):
         content = script.read_text()
 
         # Check required imports
-        self.assertIn('from run_core import', content)
+        self.assertIn('from iap_kbm_core.run_core import', content)
         self.assertIn('import yaml', content)
         self.assertIn('import hashlib', content)
 

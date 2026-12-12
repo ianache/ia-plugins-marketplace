@@ -6,9 +6,9 @@ import os
 import tempfile
 from pathlib import Path
 
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', '..', 'plugins', 'scripts'))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', '..', 'plugins', 'scripts', 'iap_kbm_core'))
 
-from run_core import Run, cmd_check
+from iap_kbm_core.run_core import Run, cmd_check
 import argparse
 import yaml
 
