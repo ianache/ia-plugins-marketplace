@@ -25,7 +25,7 @@ def test_plugin_json_valid_json():
         with open(plugin_file) as f:
             data = json.load(f)
         assert data.get("name") == "postman-test-automation", f"Invalid name in {plugin_dir}/plugin.json"
-        assert data.get("version") == "0.1.0", f"Invalid version in {plugin_dir}/plugin.json"
+        assert data.get("version") == "0.2.0", f"Invalid version in {plugin_dir}/plugin.json"
         assert "description" in data, f"Missing description in {plugin_dir}/plugin.json"
 
 def test_documentation_files_exist():

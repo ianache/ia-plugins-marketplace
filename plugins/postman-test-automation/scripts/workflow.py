@@ -10,7 +10,7 @@ GATES = ['G0', 'G1', 'G2', 'G3', 'G4', 'G5', 'G6']
 TASKS = [
     ('T01', 'postman-context-impact-analyzer', 'G1', ['TC-ANALYSIS']),
     ('T02', 'postman-collection-designer', 'G2', ['COLLECTION-DESIGN']),
-    ('T03', 'postman-test-data-manager', 'G3', ['TEST-DATA-PLAN']),
+    ('T03', 'postman-test-data-manager', 'G3', ['PTA']),
     ('T04', 'postman-test-case-automator', 'G4', ['TC-MAPPING']),
     ('T05', 'postman-automation-reviewer', 'G5', ['AUTOMATION-REVIEW']),
     ('T06', 'postman-newman-executor', 'G6', ['NEWMAN-RESULTS']),
@@ -25,8 +25,17 @@ def _find(rel):
 
 
 _PM = _find('assets/pathmap.json')
-OUT_DIR = {k: v.rstrip('/') for k, v in _PM['document_types'].items()}
-ORCH_ROOT = _PM['orchestrator_root'].strip('/')
+# Map output types to their task directories
+OUT_DIR = {
+    'TC-ANALYSIS': 'tasks/T01',
+    'COLLECTION-DESIGN': 'tasks/T02',
+    'TEST-DATA-PLAN': 'tasks/T03',
+    'PTA': 'tasks/T03',
+    'TC-MAPPING': 'tasks/T04',
+    'AUTOMATION-REVIEW': 'tasks/T05',
+    'NEWMAN-RESULTS': 'tasks/T06'
+}
+ORCH_ROOT = _PM['artifact_routing']['run_control'].rstrip('/').replace('<run-id>', '')
 PLUGIN_VERSION = _find('.claude-plugin/plugin.json')['version']
 SCENARIOS = {'greenfield': [], 'brownfield': [], 'evolution': [], 'regression': []}
 
