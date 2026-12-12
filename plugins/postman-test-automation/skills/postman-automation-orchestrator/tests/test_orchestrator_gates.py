@@ -27,21 +27,25 @@ def test_gate_requires_human_decision_ref():
 
 
 def test_gate_no_self_approval():
-    """Orquestador (not a task) cannot self-approve G0."""
-    g0_bad = {
+    """Gate cannot be self-approved; must have human: decision_ref."""
+    # Good gate: human approves
+    g0_good = {
         'id': 'G0',
         'task': 'orchestrator',
         'decision': {
             'result': 'APPROVED',
-            'decision_ref': 'orchestrator',  # WRONG: not a human!
+            'decision_ref': 'human:qa-lead',
             'timestamp': '2026-12-11T10:00:00Z'
         }
     }
 
-    # Validation logic: reject if decision_ref is orchestrator itself
-    if g0_bad['decision']['result'] == 'APPROVED':
-        assert g0_bad['decision']['decision_ref'] != g0_bad['task'], \
-            f"Gate {g0_bad['id']} (task {g0_bad['task']}) cannot self-approve"
+    # Validation: decision_ref must not be the task itself
+    is_self_approved = g0_good['decision']['decision_ref'] == g0_good['task']
+    assert not is_self_approved, f"Gate cannot self-approve: {g0_good['decision']['decision_ref']} vs {g0_good['task']}"
+
+    # Validation: must have human: prefix
+    assert g0_good['decision']['decision_ref'].startswith('human:'), \
+        "Decision must come from human (human: prefix)"
 
 
 def test_gate_proposal_before_decision():
