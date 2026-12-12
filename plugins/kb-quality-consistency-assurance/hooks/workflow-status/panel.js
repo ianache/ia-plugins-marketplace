@@ -38,8 +38,8 @@ const ESTADO_GATE = {
 // Fecha y hora de un instante ISO, en el formato del visor de runs.
 const fmtWhen = iso => (iso ? new Date(iso).toLocaleString('es-ES', { dateStyle: 'short', timeStyle: 'medium' }) : '—');
 
-// Handler para /run-plan y /workflow-status - necesita ser const en la sección superior del módulo
-let handleRunPlan;
+let busy = false;
+let stopTimer = null;
 
 // Duración en lenguaje llano: «1 h 5 min 3 s».
 function humanDur(sec) {
@@ -91,9 +91,6 @@ async function scan($, selected) {
   return { selected, run, message: '' };
 }
 
-let busy = false;
-let stopTimer = null;
-
 async function refresh($) {
   if (busy) return;
   busy = true;
@@ -108,7 +105,7 @@ async function refresh($) {
   }
 }
 
-handleRunPlan = async ($, e) => {
+async function handleRunPlan($, e) {
   const wanted = String(e?.args ?? '').trim();
   const { value } = await $.state.get(VIEW);
   await $.state.set(VIEW, { ...(value ?? INITIAL), selected: wanted || null });
@@ -123,7 +120,7 @@ handleRunPlan = async ($, e) => {
   return {
     text: wanted ? `Panel del plan: ${wanted}.` : 'Panel del plan: run en curso más reciente.',
   };
-};
+}
 
 export function registerRunPlan(on) {
   on('command.run', { command: 'run-plan' }, handleRunPlan);
