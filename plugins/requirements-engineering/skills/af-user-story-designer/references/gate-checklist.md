@@ -11,6 +11,9 @@
 - [ ] Cada entrada y salida de la tabla cita al menos un criterio `CA-NN` de la historia
 - [ ] Si hay épicas: ID `RCP-NNN-EPC-NNN`, cada `related` apunta a una US existente y ninguna US está en dos épicas
 - [ ] Si hay épicas: criterio de agrupación explícito y cada criterio de la épica trazado a criterios de sus historias
+- [ ] `scripts/validate_us_body.py --workspace <raíz>` en 0 errores: sin dependencias circulares, `related` con todas las dependencias, sin dependencias inexistentes, sin enlaces rotos, absolutos ni fuera de la KB, y todo documento OKF citado con enlace
+- [ ] Avisos de `validate_us_body.py` revisados: cada ID sin documento y cada término ambiguo está registrado como pregunta abierta o resuelto
+- [ ] Cada pregunta abierta tiene owner (o «por asignar») y dice qué criterio bloquea
 - [ ] Contradicciones, preguntas y owners registrados
 - [ ] OKF v0.2 y STD-OKF-001 aplicados
 - [ ] Evidencia del gate registrada

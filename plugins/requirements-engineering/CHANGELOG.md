@@ -4,27 +4,19 @@ Versioned with SemVer 2.0.0. Current version is in `.claude-plugin/plugin.json`.
 
 ## [Unreleased]
 
-## [0.11.1] - 2026-12-12
-
-### Cambiado
-
-- Núcleo STD-RUN-001 movido al paquete `iap-kbm-core` (tag `core-v0.2.0`). El workflow importa el paquete y lo instala la primera vez si falta; se elimina la copia local de `run_core.py`. Sin cambios de comportamiento del CLI. Skill `af-requirements-orchestrator` 0.10.1.
-
-## [0.11.0] - 2026-12-09
+## [0.10.0] - 2026-12-08
 
 ### Añadido
 
-- `af-user-story-designer` 0.5.0: cada historia declara explícitamente los objetos de negocio del IMD aprobado (`business-knowledge`) que toca, con la información de entrada y de salida sobre cada uno. Nueva tabla «Objetos de negocio e información cubierta» en `templates/deliverable.md`, con fuente y criterios `CA-NN` que la cubren. Se añaden el IMD como entrada obligatoria, dos reglas de la checklist G3 y la postcondición del contrato.
+- `af-user-story-designer` 0.5.0: `scripts/us_body.py` (expuesto como `scripts/validate_us_body.py`) verifica el cuerpo de las US del workspace. Errores bloqueantes: dependencias circulares, dependencia ausente en `related`, dependencia inexistente, enlace roto, absoluto, externo o que sale de la KB, y documento OKF citado sin enlace. Avisos: ID sin documento en el workspace y término ambiguo en un criterio sin definir.
+- Plantilla `deliverable.md` con bloques dentro de las secciones existentes: `**Definiciones:**`, `**Preguntas abiertas:**` (owner y criterio bloqueado), `**Depende de:**`, `**Relacionada con:**` y `**Evidencia (no es criterio):**`.
+- Checklist G3: verificación de `validate_us_body.py`, avisos revisados y preguntas con owner.
 
 ### Cambiado
 
-- `af-user-story-designer` 0.4.0 → 0.5.0 (MINOR, incompatible en la salida: las historias nuevas o revisadas necesitan la tabla de objetos de negocio). Las historias ya existentes no se migran automáticamente.
-
-## [0.10.0] - 2026-12-09
-
-### Añadido
-
-- `run_core.py` (STD-RUN-001): comando `usage` con tokens y duración por tarea, medidos también al cerrar la tarea (`DONE`), con desglose por modelo y esfuerzo (`by_model`). Lee el transcript de la sesión de Claude Code enlazada a la tarea, suma el uso de sus mensajes entre `first_started_at` y `finished_at` (o ahora, si sigue abierta), sin contar dos veces los mensajes repetidos, y escribe `tasks/<id>/usage.yaml`. Sin sesión o sin transcript, registra el motivo en lugar de cifras.
+- Incompatible: la línea `**Depende de:**` es la única fuente de dependencias; las historias que la usaban con otra forma deben reescribirse. Las US deben enlazar todos los documentos OKF citados en el cuerpo; sin enlace, `validate_us_body.py` da error.
+- `af-user-story-designer` pasa de 0.4.0 a 0.5.0 (MINOR por decisión de gobierno, con nota de incompatibilidad).
+- `plugin.json` de Claude 0.9.0 → 0.10.0; `.codex-plugin/plugin.json` 0.5.0 → 0.10.0, para alinear ambos manifiestos.
 
 ## [0.9.0] - 2026-12-05
 
