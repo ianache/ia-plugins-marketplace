@@ -3,24 +3,43 @@ name: postman-newman-executor
 description: Ejecución Newman determinista, normalización de resultados, cleanup y recuperación.
 metadata:
   version: 0.1.0
+  activation: "Recepción de postman.json con G5 aprobado."
   gate: "G6 (Execution & Handoff Ready)"
+  inputs: "Collection (postman.json), environment variables, test_run_id"
+  outputs: "newman-results.json, normalized-results.yaml, allure-results/, evidence.jsonl"
 ---
 
 # postman-newman-executor (T06)
 
-**MVP 3: Execution Engineering.** Ejecutar Collection en ambiente autorizado con Newman. Capturar resultados. Normalizar. Registrar cleanup. Proponer G6.
+**MVP 3: Execution Engineering.** Ejecutar Collection con Newman en ambiente autorizado. Capturar resultados brutos. Normalizar a formato estándar. Verificar cleanup. Generar Allure reportes. Proponer G6.
 
-## Procedure
+## Procedimiento
 
-1. Verificar ambiente y permisos
-2. Ejecutar Newman: `newman run postman.json`
-3. Capturar JSON, códigos de salida, evidencia
-4. Normalizar resultados a standard format
-5. Verificar cleanup (activar recuperación si falla)
-6. Generar reporte con resultados
-7. Proponer G6
+1. **Validar ambiente:** Verificar conectividad, permisos, variables de ambiente
+2. **Ejecutar Newman:** `newman run postman.json --environment env.json --reporters json,allure`
+3. **Capturar resultados:** JSON bruto de Newman, códigos de salida, timings
+4. **Normalizar:** Convertir a STD-RUN-001 normalized format
+5. **Verificar cleanup:** Validar que cleanup scripts ejecutaron (idempotent)
+6. **Generar reportes:** Allure HTML, métricas, evidencia
+7. **Proponer G6**
 
 ## Gate: G6 Execution & Handoff Ready
 
-Criterio: Ejecución verificable, resultados normalizados, cleanup verificado.
-Propuesta: evidence_ref → newman-results.json, normalized-results.yaml
+**Criterio:** Ejecución verificable, resultados normalizados, cleanup exitoso, reportes generados.
+
+**Bloqueo:** Newman falló, cleanup no idempotente, resultados no normalizables.
+
+**Propuesta:** evidence_ref → [newman-results.json, normalized-results.yaml, allure-results/]
+
+## Outputs
+
+- **newman-results.json:** Raw Newman execution output (passes, failures, timings)
+- **normalized-results.yaml:** STD-RUN-001 normalized format (run_id, results[], summary)
+- **allure-results/:** Allure HTML report with charts and test history
+- **evidence.jsonl:** Execution logs, cleanup verification, error handling
+
+## Tests
+
+- `test_newman_execution.py`: Newman runs and returns valid JSON
+- `test_result_normalization.py`: Raw results normalize to STD-RUN-001
+- `test_cleanup_verification.py`: Cleanup scripts idempotent check passes
