@@ -2,7 +2,7 @@
 name: qa-sdlc-orchestrator
 description: Planifica, coordina y controla el workflow QA completo sobre un DSP, resolviendo contratos, gates fail-closed, dependencias, paralelismo, intervención humana y publicación de Test Cases sin ejecutar lógica QA de dominio.
 metadata:
-  version: "0.5.0"
+  version: "0.6.0"
   author: "COMSATEL"
   type: "qa"
 ---
@@ -57,7 +57,7 @@ El plan se ejecuta sobre un DSP y opcionalmente sobre un SSP (`init --ssp-id <SS
 
 Sin SSP, G0 registra `ssp-scope` como alcance DSP completo.
 
-**Superficies y subordinados:** En T05-API, un subordinado por microservicio API y tipo de prueba: `SUB-<ms>-FUN` (postman-automation) y `SUB-<ms>-CARGA` (loadtest-automation). Tras T03, cada TC API declara su `api_id` y los subordinados se crean a partir de esos TC. G0 añade `subordinates-declared`: superficie API sin microservicios bloquea el plan.
+**Superficies y subordinados:** En T05-API, un subordinado por microservicio API y tipo de prueba: `SUB-<ms>-FUN` (plugin `postman-test-automation`, skill `postman-automation-orchestrator`) y `SUB-<ms>-CARGA` (loadtest-automation). Antes de activar `SUB-<ms>-FUN`, el run debe tener los artefactos que el plugin `postman-test-automation` declara como requeridos: TC aprobados, `test-data-manifest.yaml` y un TDA-OKF por activo de datos. Si falta alguno, el subordinado no se activa. Si el plugin de Postman deja un `qa-request.yaml` en su run, este orquestador produce los artefactos indicados y después reactiva el subordinado. Tras T03, cada TC API declara su `api_id` y los subordinados se crean a partir de esos TC. G0 añade `subordinates-declared`: superficie API sin microservicios bloquea el plan.
 
 ## Control del run (scripts/qa_orchestrator.py)
 Ciclo: `init` → `g0` → `authorize` → `start` → `complete` → `gate`; comandos adicionales: `human`, `reopen`, `invalidate`, `cancel`, `waive`, `status`, `eligible`, `verify-authorization`.

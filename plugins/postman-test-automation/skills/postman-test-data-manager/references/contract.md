@@ -61,7 +61,7 @@ environment_restrictions:
    - No global DB modifications (restore entire DB on failure)
 
 5. **Document:**
-   - TDA (Test Data Architecture) OKF-001 document
+   - PTA (Plan de Test Data de Automatización) OKF-001 document
    - test-data-manifest.yaml (inventory of fixtures/factories)
    - cleanup-strategy.yaml (recovery procedures)
 
@@ -69,8 +69,8 @@ environment_restrictions:
 
 ## Outputs
 
-**TDA Document** (OKF-001 format):
-- Type: TDA
+**PTA Document** (OKF-001 format):
+- Type: PTA
 - Frontmatter: title, version, status, owner, generated.by, generated.at
 - Sections:
   - **Data Architecture:** test_run_id scheme, PII policy, ownership rules
@@ -113,7 +113,7 @@ cleanup_plan:
 
 ## Postcondition
 
-- TDA exists as valid OKF-001 document
+- PTA exists as valid OKF-001 document
 - test-data-manifest.yaml lists all TC datasets and cleanup triggers
 - cleanup-strategy.yaml specifies external cleanup procedures
 - All TC can be executed independently (no cross-TC data dependency)
@@ -122,7 +122,7 @@ cleanup_plan:
 ## Readiness
 
 **Result: READY** if:
-- TDA passes OKF-001 validation
+- PTA passes OKF-001 validation
 - Cleanup strategy is idempotent and timeout is specified
 - No PII hardcoded (all masked or synthetic)
 - test-data-manifest covers all TC in context
@@ -135,17 +135,17 @@ cleanup_plan:
 ## Evidence
 
 Stored in `.iap_kbm/postman-test-automation/runs/<run-id>/tasks/T03/`:
-- TDA (OKF-001 document)
+- PTA (OKF-001 document)
 - test-data-manifest.yaml
 - cleanup-strategy.yaml
 - evidence.jsonl (test run logs, isolation verification)
 
-**Gate proposal evidence_ref:** ["TDA", "test-data-manifest.yaml", "cleanup-strategy.yaml"]
+**Gate proposal evidence_ref:** ["PTA", "test-data-manifest.yaml", "cleanup-strategy.yaml"]
 
 ## Bloqueo
 
 Gates **block T04** if:
-- TDA is invalid (frontmatter incomplete, type not TDA)
+- PTA is invalid (frontmatter incomplete, type not PTA)
 - Cleanup strategy is missing timeout or is non-idempotent
 - Real data (PII) detected without documented authorization
 - T03 decision.result ≠ APPROVED

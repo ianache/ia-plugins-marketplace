@@ -34,6 +34,18 @@
 }
 ```
 
+## Artefactos requeridos de qa-design
+
+El plugin no define casos de prueba ni datos de prueba de QA: los consume. Antes de G0 verifica que el run tiene estos artefactos, producidos por el orquestador de `qa-design` para la superficie API del microservicio:
+
+| Artefacto | Tipo | Producido por | Uso en Postman |
+|---|---|---|---|
+| Casos de prueba aprobados | TC | qa-design (diseño de pruebas aprobado) | `tc_list` y carpetas `RF##` |
+| `test-data-manifest.yaml` | manifiesto | qa-design (`qa-agentic-test-engineer`) | `test_data_manifest` (rutas de fixtures) |
+| TDA-OKF por activo de datos | TDA | qa-design (`qa-agentic-test-engineer`) | origen de datos; PTA los referencia |
+
+Si falta algún artefacto, G0 queda BLOQUEADO y el orquestador escribe `tasks/T00/qa-request.yaml` con el `api_id`, los artefactos faltantes y el run de origen. El orquestador de qa-design consume esa petición y produce los artefactos antes de reactivar el subordinado `SUB-<ms>-FUN`. Postman no genera estos artefactos por su cuenta.
+
 ## Precondition
 
 - Branch name matches exactly `feature/postman-test-automation` (no typos, no detached HEAD).

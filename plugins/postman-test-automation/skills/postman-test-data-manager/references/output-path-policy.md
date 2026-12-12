@@ -4,7 +4,7 @@
 
 | Artifact | Path | Responsible | Purpose |
 |---|---|---|---|
-| **TDA Document** | `.iap_kbm/postman-test-automation/runs/<run-id>/tasks/T03/TDA.md` | T03 | Test Data Architecture (OKF-001) |
+| **PTA Document** | `.iap_kbm/postman-test-automation/runs/<run-id>/tasks/T03/PTA.md` | T03 | Test Data Architecture (OKF-001) |
 | **Test Data Manifest** | `.iap_kbm/postman-test-automation/runs/<run-id>/tasks/T03/test-data-manifest.yaml` | T03 | Fixture inventory, cleanup triggers |
 | **Cleanup Strategy** | `.iap_kbm/postman-test-automation/runs/<run-id>/tasks/T03/cleanup-strategy.yaml` | T03 | Recovery procedures, timeout, retry |
 | **Evidence Log** | `.iap_kbm/postman-test-automation/runs/<run-id>/tasks/T03/evidence.jsonl` | T03 | Isolation tests, cleanup verification |
@@ -13,10 +13,10 @@
 
 ## Naming Conventions
 
-### TDA Document
-- Filename: `TDA.md` (singular, standard name)
-- Frontmatter type: `TDA`
-- Example ID: `TDA-<service>-001`
+### PTA Document
+- Filename: `PTA.md` (singular, standard name)
+- Frontmatter type: `PTA`
+- Example ID: `PTA-<service>-001`
 
 ### Test Data Manifest
 - Filename: `test-data-manifest.yaml`
@@ -40,7 +40,7 @@
 ## Handoff to T04
 
 T03 produces:
-1. TDA (OKF-001 document) → evidence for G3 gate
+1. PTA (OKF-001 document) → evidence for G3 gate
 2. test-data-manifest.yaml → T04 consumes for fixture paths
 3. cleanup-strategy.yaml → T06 uses for execution cleanup
 

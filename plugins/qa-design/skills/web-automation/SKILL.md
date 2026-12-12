@@ -25,7 +25,7 @@ Usar cuando:
 - lo invoca `qa-agentic-test-engineer` desde `T05-WEB`, como subordinado.
 
 Exclusiones:
-- TC de superficie `API`: los implementa `postman-automation` o `loadtest-automation`.
+- TC de superficie `API`: los implementa `postman-test-automation` o `loadtest-automation`.
 - TC de superficie `MOBILE`: se implementan en la suite Appium del AUT móvil.
 - TC manuales (`automation_status: MANUAL_ONLY`): no se automatizan.
 - Pruebas de carga web: fuera de alcance en esta versión.

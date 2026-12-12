@@ -75,7 +75,7 @@ def test_plugin_json_structure():
             data = json.load(f)
 
         assert data["name"] == "postman-test-automation"
-        assert data["version"] == "0.1.0"
+        assert data["version"] == "0.2.0"
         assert "description" in data
         assert "author" in data
 
