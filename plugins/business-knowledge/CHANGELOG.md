@@ -4,6 +4,37 @@ Versioned with SemVer 2.0.0. Current version is in `.claude-plugin/plugin.json`.
 
 ## [Unreleased]
 
+## [0.12.1] - 2026-12-12
+
+### Cambiado
+
+- Núcleo STD-RUN-001 movido al paquete `iap-kbm-core` (tag `core-v0.2.0`). El workflow importa el paquete y lo instala la primera vez si falta; se elimina la copia local de `run_core.py`. Sin cambios de comportamiento del CLI. Skill `biz-knowledge-orchestrator` 0.9.1.
+
+## [0.12.0] - 2026-12-08
+
+### Añadido
+
+- `biz-rules-modeler` 0.5.0: `rule_type` en el frontmatter de cada BR (enum `restriccion`, `validacion`, `derivacion`, `autorizacion`, `alcance`), propiedad condicional de `type: BR`. Propuesta pendiente de aprobar y propagar al STD-OKF-001; hasta entonces la exige este plugin.
+- Cada BR declara `origin` (fuente de negocio) y `evidence_level` (fact, inference, assumption, hypothesis, decision o gap, como en `assets/evidence-schema.md`) en «Trazabilidad», y una sección `## Ejemplos` con al menos un caso válido y uno inválido.
+- `rules.py` añade la columna «Tipo» al catálogo `CTLG-BR.md`.
+
+### Cambiado
+
+- Incompatible: `rules.py from-json` exige `rule_type`, `origin` y `evidence_level`. Las condiciones, los estados y los ejemplos sin datos de fuente exigen una pregunta abierta; el texto «No registradas en las fuentes» desaparece y se sustituye por «Pendiente; ver preguntas abiertas.».
+- Incompatible: «Trazabilidad» no repite `related` ni `sources`. `rules.py check` lo marca como error en los BR existentes.
+- La plantilla de BR y el `generated.by` pasan a `biz-rules-modeler/0.5.0`.
+- `plugin.json` de Claude 0.11.0 → 0.12.0; `.codex-plugin/plugin.json` alineado a 0.12.0.
+
+### Pendiente
+
+- Los 11 BR de `ea-bundles-skeleton/business/rules/` no cumplen las nuevas reglas (falta `rule_type`, `evidence_level`, `## Ejemplos`, y su Trazabilidad repite datos del frontmatter). Hay que migrarlos antes de que `rules.py check` pase.
+- Propuesta de propiedad `rule_type` en STD-OKF-001: sin aprobar ni propagar.
+## [0.11.0] - 2026-12-09
+
+### Añadido
+
+- `run_core.py` (STD-RUN-001): comando `usage` con tokens y duración por tarea, medidos también al cerrar la tarea (`DONE`), con desglose por modelo y esfuerzo (`by_model`). Lee el transcript de la sesión de Claude Code enlazada a la tarea, suma el uso de sus mensajes entre `first_started_at` y `finished_at` (o ahora, si sigue abierta), sin contar dos veces los mensajes repetidos, y escribe `tasks/<id>/usage.yaml`. Sin sesión o sin transcript, registra el motivo en lugar de cifras.
+
 ## [0.9.0] - 2026-12-05
 
 ### Añadido

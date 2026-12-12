@@ -43,5 +43,20 @@ Todos los entregables de ingeniería van en design/mobile/<run-id>/ respetando l
 - No inventar aprobación humana, resultados de tests, acceso a repositorios, publicación ni cumplimiento de stores.
 - No almacenar tokens, credenciales o PII en los artefactos.
 
+## Protocolo Epistémico (CA-04.3 de RF-04)
+Este skill diseña experiencias móviles que dependen de línea base de architecture-design y UX. Si continúa sin esa línea base `stable`, heredar `x-condition: waived-upstream` en sus entregables.
+
 ## Gate
 G5: migración incremental, versionado API/app, feature flags, observabilidad, pruebas y plan de reversión realista. Solo el responsable humano designado puede autorizarlo; el orchestrator registra la decisión.
+
+
+## CA-04.2
+
+**Protocolo de Emisión (CA-04.2):**
+
+No emitir secciones vacías, TBD, TODO o `por definir`. Si falta información para completar una sección obligatoria de la plantilla:
+1. DETENER la emisión del archivo
+2. Devolver al usuario una lista PUNTUAL de preguntas bloqueantes
+3. NO redactar con placeholders
+
+Ejemplo correcto: En lugar de emitir "## Criterios de Aceptación" vacío, responder: "¿Cuáles son los 3 criterios de aceptación clave para esta US?"

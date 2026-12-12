@@ -18,6 +18,9 @@ Comprobar YAML, tipo, rutas, archivos reservados, IDs, versiones, estados y meta
 ## Salidas contractuales
 `structure-findings.yaml, structural-gate.yaml`. Producir los artefactos dentro de `.iap_kbm/kb-quality-consistency-assurance/runs/<run_id>/`; documentos Markdown conceptuales con frontmatter OKF v0.2 y perfil corporativo cuando aplique; YAML operativo no es un documento OKF.
 
+## Protocolo Epistémico (CA-04.3 de RF-04)
+Este skill valida calidad de artefactos de orquestadores upstream. Si alguno procede bajo `x-condition: waived-upstream`, registrar en ledger y bloquear certificaciones que dependan de esa línea base.
+
 ## Reglas obligatorias
 - Respetar la fuente de verdad Git; MCP y WebDAV son vistas de lectura, no fuentes autoritativas.
 - No alterar archivos gobernados ni hacer commit/merge sin autorización humana explícita.

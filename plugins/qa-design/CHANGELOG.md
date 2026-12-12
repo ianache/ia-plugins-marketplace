@@ -2,7 +2,19 @@
 
 Versioned with SemVer 2.0.0. Current version is in `.claude-plugin/plugin.json`.
 
-## [Unreleased]
+## [2.0.0] - 2026-12-12
+
+### Cambiado
+
+- **Incompatible:** se elimina el skill `postman-automation`. El subordinado `SUB-<ms>-FUN` lo implementa ahora el plugin `postman-test-automation` (skill `postman-automation-orchestrator`).
+- `qa-sdlc-orchestrator` 0.6.0: activa el plugin de Postman; antes de `SUB-<ms>-FUN` exige los artefactos requeridos (TC aprobados, `test-data-manifest.yaml`, TDA-OKF) y atiende `qa-request.yaml`. Se corrige la versión registrada, que estaba en 0.5.0 sin entrada.
+- `qa-agentic-test-engineer` 0.4.1: texto de delegación actualizado al plugin de Postman. El reporte `postman-automation-report.yaml` se mantiene como ruta compatible.
+
+## [1.0.0] - 2026-12-10
+
+### Cambiado
+
+- **qa-sdlc-orchestrator**: realineamiento estructural con modelo de `requirements-engineering-orchestrator`. Reorganizada documentación en secciones temáticas: Activación, Responsabilidad, Flujo base, Entidades canónicas, Coordinación dinámica, Alcance DSP/SSP, Control del run, Política de gates, Restricciones operativas, Protocolo Epistémico, Requerimientos, Plantillas y CA-04.2. Skill versión: 0.5.0
 
 ## [0.4.0] - 2026-11-28
 

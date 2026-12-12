@@ -243,6 +243,23 @@
       "category": "Developer tools"
     },
     {
+      "name": "postman-test-automation",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/ianache/ia-plugins-marketplace.git",
+        "path": "./plugins/postman-test-automation",
+        "ref": "main"
+      },
+      "interface": {
+        "displayName": "postman-test-automation"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer tools"
+    },
+    {
       "name": "requirements-engineering",
       "source": {
         "source": "git-subdir",

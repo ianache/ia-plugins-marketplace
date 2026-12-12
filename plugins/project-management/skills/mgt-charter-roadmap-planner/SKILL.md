@@ -28,6 +28,9 @@ PCH; RMP. `management/charters/PCH-NNN-<slug>.md` y `management/roadmaps/RMP-NNN
 ## Frontera
 No define requisitos, historias de usuario, arquitectura ni diseño; planifica la entrega. Una fecha, un costo o una capacidad sin fuente es una pregunta abierta con responsable, nunca un dato.
 
+## Protocolo Epistémico (CA-04.3 de RF-04)
+Este skill coordina entregas de múltiples orquestadores. Si alguno procede bajo `x-condition: waived-upstream`, registrar en ledger que la entrega refleja ese riesgo heredado.
+
 ## Gate G1
 READY, CONDITIONAL y NOT_READY **no equivalen a aprobación**. Una persona autorizada aprueba el gate; sin aprobación no se habilitan tareas dependientes. Consultar `references/gate-checklist.md`.
 

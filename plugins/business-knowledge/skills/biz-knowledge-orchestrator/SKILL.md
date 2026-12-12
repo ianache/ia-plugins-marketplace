@@ -2,7 +2,7 @@
 name: biz-knowledge-orchestrator
 description: Planifica, coordina y controla los seis skills de conocimiento de negocio (contexto y objetivos, actores y capacidades, glosario, reglas, modelo de información, validación y handoff), sus contratos, dependencias, gates y rutas bajo ./business.
 metadata:
-  version: "0.8.0"
+  version: "0.9.1"
 ---
 
 # Business Knowledge Orchestrator
@@ -20,6 +20,8 @@ Usar ante iniciativas Greenfield, Brownfield o Evolution que requieran construir
 
 ## Flujo base
 G0 alcance y fuentes -> G1 contexto y objetivos (`biz-context-objectives-analyst`: BCP, BO) -> G2 actores y capacidades (`biz-stakeholder-capability-mapper`: STK, BCAP) -> G3 glosario (`biz-glossary-curator`: TRM) -> G4 reglas (`biz-rules-modeler`: BR) -> G5 modelo de información (`biz-information-model-designer`: IMD; `biz-scenario-modeler`: BSN) -> G6 validación y handoff (`biz-pack-validator-publisher`).
+
+**Protocolo Epistémico (CA-04.3 de RF-04):** Todos los documentos que genera este run (BR, IMD, TRM, BCP, STK, BCAP, BSN) se promocionan a `stable` bajo G6 y son línea base upstream para otros paquetes (requirements-engineering, architecture, etc.). Si un downstream (p.ej., requirements-engineering) continúa sin aprobar G6 de este run, propagar `x-condition: waived-upstream` a sus documentos y bloquear su promoción a `stable`.
 
 El orden no es arbitrario: reglas y modelo de información usan términos del glosario, y el modelo cita las reglas. (El plan generado por `workflow.py` es el mismo en Greenfield, Brownfield y Evolution; partir de la línea base existente depende de estas instrucciones y de la revisión humana, sin tarea ni gate de línea base. La evidencia de `review`, `complete` y `approve-gate` debe ser un archivo existente dentro del workspace.) Brownfield y Evolution parten de la búsqueda de artefactos existentes en `business/`: se actualizan, no se reemplazan. El escenario `incremental` actualiza una línea base ya aprobada y omite G1 y G2 (exige `--justification`).
 

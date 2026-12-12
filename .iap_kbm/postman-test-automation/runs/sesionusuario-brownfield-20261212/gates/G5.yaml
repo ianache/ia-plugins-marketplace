@@ -1,0 +1,6 @@
+decision_ref: null
+findings:
+  passed: 5
+  quality_checks: 5
+gate_id: G5
+proposal_status: READY

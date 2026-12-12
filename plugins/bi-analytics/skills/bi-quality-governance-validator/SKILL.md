@@ -35,6 +35,9 @@ Plantilla obligatoria: `assets/artifact.md` (estructura, definición y contenido
 
 Secciones mínimas: alcance validado, matriz de trazabilidad, huérfanos, calidad de datos, gobierno y acceso, veredictos por criterio, riesgos, decisiones humanas pendientes y handoff.
 
+## Protocolo Epistémico (CA-04.3 de RF-04)
+Este skill contribuye a linajes de BI que dependen de línea base de negocio (TRM, BR, IMD) desde `business-knowledge`. Si continúa sin esas líneas base `stable`, heredar `x-condition: waived-upstream` en sus entregables.
+
 ## Restricciones
 - No declarar PASS por la existencia de archivos; cada criterio requiere evidencia verificable.
 - La aprobación del gate G6 la da una persona autorizada, no este skill.

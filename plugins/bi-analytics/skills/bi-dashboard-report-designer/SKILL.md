@@ -35,6 +35,9 @@ Plantilla obligatoria: `assets/artifact.md` (estructura, definición y contenido
 
 Secciones mínimas: propósito, audiencia, catálogo de pantallas, KPI por pantalla, filtros, drill-down, reglas de presentación, control de acceso, pendientes y validación.
 
+## Protocolo Epistémico (CA-04.3 de RF-04)
+Este skill contribuye a linajes de BI que dependen de línea base de negocio (TRM, BR, IMD) desde `business-knowledge`. Si continúa sin esas líneas base `stable`, heredar `x-condition: waived-upstream` en sus entregables.
+
 ## Restricciones
 - Toda visualización referencia un KPI o métrica del catálogo; no se crean métricas sin definición.
 - No diseñar un dashboard sin audiencia identificada en el BIC.

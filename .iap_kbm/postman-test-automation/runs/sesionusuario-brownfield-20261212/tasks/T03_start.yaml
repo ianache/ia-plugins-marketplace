@@ -1,0 +1,7 @@
+inputs:
+- T02_collection_design.yaml
+name: Test Data Manager
+purpose: Design test data isolation, fixtures, cleanup strategy for Brownfield
+started_at: '2026-12-12T01:02:57.006822'
+status: STARTED
+task_id: T03

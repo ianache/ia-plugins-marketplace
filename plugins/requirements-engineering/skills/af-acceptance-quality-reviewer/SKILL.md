@@ -24,6 +24,9 @@ HU (G3) y reglas BR de la línea base de negocio (G2, plugin `business-knowledge
 ## Salidas
 revisión de aceptación incorporada en US/RCP; métricas de cobertura y DoR devueltas como payload al orchestrator. Publicar borradores bajo `requirements/` en la KB de producto; payloads de ejecución devueltos al orchestrator; solo el orchestrator persiste evidencias y estado bajo `.iap_kbm/requirements-engineering/runs/<run-id>/`.
 
+## Protocolo Epistémico (CA-04.3 de RF-04)
+Este skill genera requisitos que dependen de línea base de business-knowledge. Si continúa sin esa línea base `stable`, heredar `x-condition: waived-upstream` en sus entregables.
+
 ## Gate G4
 Estado `READY`, `CONDITIONAL` o `NOT_READY` **no equivale a aprobación**. Una persona autorizada aprueba el gate; sin aprobación no habilitar tareas dependientes. Consultar `references/gate-checklist.md`.
 

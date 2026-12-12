@@ -1,6 +1,6 @@
 {
   "name": "ux-design",
-  "version": "0.9.0",
+  "version": "0.10.1",
   "description": "Diseño UX/UI gobernado desde UXR hasta HOF: un orchestrator y nueve especialistas, con tipos STD-OKF-001 v1.9.0, modos Greenfield/Brownfield/Evolution y runs en .iap_kbm.",
   "author": {
     "name": "Comsatel"

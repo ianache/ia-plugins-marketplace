@@ -24,6 +24,9 @@ fuentes autorizadas, objetivo, alcance y, si existe, la línea base de negocio a
 ## Salidas
 RCP en `requirements/context-packs/` (borrador publicable). Devuelve `evidence-register` y `source-inventory` como JSON al orchestrator; solo este los persiste y conserva evidencias/gates bajo `.iap_kbm/requirements-engineering/runs/<run-id>/`.
 
+## Protocolo Epistémico (CA-04.3 de RF-04)
+Este skill genera requisitos que dependen de línea base de business-knowledge. Si continúa sin esa línea base `stable`, heredar `x-condition: waived-upstream` en sus entregables.
+
 ## Gate G1
 Estado `READY`, `CONDITIONAL` o `NOT_READY` **no equivale a aprobación**. Una persona autorizada aprueba el gate; sin aprobación no habilitar tareas dependientes. Consultar `references/gate-checklist.md`.
 

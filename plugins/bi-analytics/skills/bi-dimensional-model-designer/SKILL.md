@@ -40,6 +40,9 @@ Plantilla obligatoria: `assets/artifact.md` (estructura, definición y contenido
 
 Secciones mínimas: propósito, procesos y grano, tablas de hechos, dimensiones, jerarquías, SCD, matriz KPI-medida-fuente, reglas de carga, nombres y objetos, gaps, diagrama y validación.
 
+## Protocolo Epistémico (CA-04.3 de RF-04)
+Este skill contribuye a linajes de BI que dependen de línea base de negocio (TRM, BR, IMD) desde `business-knowledge`. Si continúa sin esas líneas base `stable`, heredar `x-condition: waived-upstream` en sus entregables.
+
 ## Restricciones
 - Un KPI no calculable desde el modelo bloquea G4.
 - No mezclar grano en una misma tabla de hechos.

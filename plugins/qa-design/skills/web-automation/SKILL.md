@@ -25,7 +25,7 @@ Usar cuando:
 - lo invoca `qa-agentic-test-engineer` desde `T05-WEB`, como subordinado.
 
 Exclusiones:
-- TC de superficie `API`: los implementa `postman-automation` o `loadtest-automation`.
+- TC de superficie `API`: los implementa `postman-test-automation` o `loadtest-automation`.
 - TC de superficie `MOBILE`: se implementan en la suite Appium del AUT móvil.
 - TC manuales (`automation_status: MANUAL_ONLY`): no se automatizan.
 - Pruebas de carga web: fuera de alcance en esta versión.
@@ -62,6 +62,9 @@ El reporte lo lee el check `web-automation-subordinate-traceable`: cada AT de su
 - `acs_sin_automatizar`: lista de criterios sin prueba, con motivo;
 - `ejecucion`: `{estado, pipeline, resultados, razon}`. `estado` es `EXECUTED` o `NOT_EXECUTED`. Si es `EXECUTED`, `pipeline` y `resultados` son obligatorios. Si es `NOT_EXECUTED`, `razon` es obligatoria. El pipeline se registra solo con el ID o la URL reales.
 
+## Protocolo Epistémico (CA-04.3 de RF-04)
+Este skill diseña pruebas que validan entregables de orquestadores upstream. Si alguno procede bajo `x-condition: waived-upstream`, registrar en ledger las brechas y bloquear certificación de calidad.
+
 ## Gate y evidencia
 | Check | Criterio | Tipo |
 |---|---|---|
@@ -85,3 +88,15 @@ Un reporte con `NOT_EXECUTED` impide un `PASS` total y se declara pendiente; no 
 - Estructura de la suite y del reporte: `references/estructura-web.md`.
 - Validación del reporte: `python scripts/validar_reporte_web.py <reporte>`. Código de salida `0` sin hallazgos, `1` con hallazgos, `2` si el archivo no se puede leer.
 - Limitación declarada: el validador comprueba estructura, campos obligatorios y ausencia de secretos. No comprueba que las aserciones reproduzcan el oracle del TC ni que la ejecución en el pipeline haya pasado; eso exige revisión humana y la evidencia del pipeline.
+
+
+## CA-04.2
+
+**Protocolo de Emisión (CA-04.2):**
+
+No emitir secciones vacías, TBD, TODO o `por definir`. Si falta información para completar una sección obligatoria de la plantilla:
+1. DETENER la emisión del archivo
+2. Devolver al usuario una lista PUNTUAL de preguntas bloqueantes
+3. NO redactar con placeholders
+
+Ejemplo correcto: En lugar de emitir "## Criterios de Aceptación" vacío, responder: "¿Cuáles son los 3 criterios de aceptación clave para esta US?"

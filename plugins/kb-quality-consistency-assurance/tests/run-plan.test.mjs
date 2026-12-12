@@ -253,6 +253,54 @@ test('buildRun toma inicio, fin y número de ejecuciones del ledger', () => {
   assert.equal(run.tasks[2].executionCount, null);
 });
 
+test('buildRun suma tokens de entrada y salida desde usage.yaml; sin medición, null', () => {
+  const usage = {
+    T01: parseYaml(`task: T01
+usage:
+  input_tokens: 1200
+  output_tokens: 300
+  cache_creation_input_tokens: 5000
+  cache_read_input_tokens: 90000
+  messages: 4
+`),
+    T02: parseYaml('task: T02\nusage: null\nreason: sin sesión enlazada\n'),
+  };
+  const run = buildRun({ plugin: 'p', runId: 'r', run: { status: 'IN_PROGRESS' }, plan: parseYaml(PLAN_YAML), ledger: {}, gates: {}, usage, updatedAt: 0 });
+  assert.equal(run.tasks[0].tokensUsed, 1500);      // las lecturas y escrituras de caché no entran en el total
+  assert.equal(run.tasks[1].tokensUsed, null);      // usage: null, con motivo
+  assert.equal(run.tasks[2].tokensUsed, null);      // sin usage.yaml
+});
+
+test('buildRun desglosa los tokens por modelo y esfuerzo; sin desglose, lista vacía', () => {
+  const usage = {
+    T01: parseYaml(`task: T01
+usage:
+  input_tokens: 10
+  output_tokens: 90
+  messages: 3
+  by_model:
+  - model: claude-sonnet-5-5
+    effort: high
+    input_tokens: 6
+    output_tokens: 80
+    messages: 2
+  - model: claude-haiku-5-5
+    effort: medium
+    input_tokens: 4
+    output_tokens: 10
+    messages: 1
+`),
+    T02: parseYaml('task: T02\nusage:\n  input_tokens: 1\n  output_tokens: 2\n'),
+  };
+  const run = buildRun({ plugin: 'p', runId: 'r', run: { status: 'IN_PROGRESS' }, plan: parseYaml(PLAN_YAML), ledger: {}, gates: {}, usage, updatedAt: 0 });
+  assert.deepEqual(run.tasks[0].tokensByModel, [
+    { model: 'claude-sonnet-5-5', effort: 'high', tokens: 86 },
+    { model: 'claude-haiku-5-5', effort: 'medium', tokens: 14 },
+  ]);
+  assert.deepEqual(run.tasks[1].tokensByModel, []);   // medición sin desglose
+  assert.deepEqual(run.tasks[2].tokensByModel, []);   // sin usage.yaml
+});
+
 test('durationSeconds: cerrada usa finished_at; en curso usa el instante observado; sin inicio, null', () => {
   const base = { firstStartedAt: '2026-12-08T10:00:00-05:00', finishedAt: null, status: 'DONE' };
   const cerrada = { ...base, finishedAt: '2026-12-08T10:15:30-05:00', status: 'DONE' };

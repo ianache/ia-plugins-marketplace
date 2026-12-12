@@ -1,0 +1,158 @@
+api: SesionUsuario
+version: 1.18.8
+mode: Brownfield
+total_endpoints: 44
+functional_groups: 9
+created: '2026-12-12T01:01:57.378032'
+structure:
+  collection_root: SesionUsuario API v1.18.8
+  folders:
+    User Management:
+      index: 1
+      domains:
+      - usuario
+      - usuario
+      operations:
+      - READ
+      - LIST
+      endpoints: 3
+      primary_endpoints:
+      - obtenerCapacidades
+      - obtenerFuncionalidades
+      - obtenerDetalleFuncionalidad
+      requests: []
+    Role Management:
+      index: 2
+      domains:
+      - rol
+      - asociacon_roles
+      operations:
+      - CREATE
+      - READ
+      - UPDATE
+      - DELETE
+      endpoints: 4
+      primary_endpoints:
+      - listarRoles
+      - registrarRoles
+      - modificarRoles
+      - inactivarRol
+      requests: []
+    Tenant Features:
+      index: 3
+      domains:
+      - tenants
+      - tenants
+      operations:
+      - CREATE
+      - DELETE
+      - READ
+      endpoints: 3
+      primary_endpoints:
+      - listarFuncionalidadesDelTenant
+      - habilitarFuncionalidadDelTenant
+      - retirarFuncionalidadDelTenant
+      requests: []
+    Base Roles:
+      index: 4
+      domains:
+      - tenants
+      operations:
+      - CREATE
+      - READ
+      - UPDATE
+      - DELETE
+      endpoints: 4
+      primary_endpoints:
+      - listarRolesBaseDelTenant
+      - cambiarEleccionRolBase
+      - crearRolBaseInterno
+      - actualizarComposicionRolBaseInterno
+      requests: []
+    Module & Screen Management:
+      index: 5
+      domains:
+      - modulos
+      - pantalla
+      operations:
+      - CREATE
+      - READ
+      - UPDATE
+      - DELETE
+      endpoints: 6
+      primary_endpoints:
+      - listarModulos
+      - registrarFabricante
+      - modificarFabricante
+      - inactivarMdulo
+      - listarPantallas
+      - modificarPantalla
+      requests: []
+    Configuration:
+      index: 6
+      domains:
+      - configuracionusuario
+      operations:
+      - CREATE
+      - READ
+      - UPDATE
+      endpoints: 3
+      primary_endpoints:
+      - obtenerConfiguracionesUsuario
+      - actualizarConfiguracionUsuario
+      - crearConfiguracionUsuario
+      requests: []
+    Reference Data:
+      index: 7
+      domains:
+      - idioma
+      - paises
+      - label
+      - traduccion
+      operations:
+      - READ
+      - LIST
+      endpoints: 4
+      primary_endpoints:
+      - listarIdiomas
+      - paisesApiV1PaisesGet
+      - listadoLabels
+      - listadoTraduccion
+      requests: []
+    Internal APIs:
+      index: 8
+      domains:
+      - internal
+      operations:
+      - CREATE
+      - READ
+      - UPDATE
+      endpoints: 6
+      primary_endpoints:
+      - listarFuncionalidadesHabilitadasInterno
+      - consultarContenidoRolBaseInterno
+      - actualizarComposicionRolBaseInterno
+      - crearRolBaseInterno
+      - obtenerEstadoMfaInterno
+      - actualizarPreferenciasMfaInterno
+      requests: []
+    Favorites & Misc:
+      index: 9
+      domains:
+      - favoritos
+      - ObtenerCaracteristicasFuncionalidad
+      operations:
+      - CREATE
+      - DELETE
+      - READ
+      endpoints: 3
+      primary_endpoints:
+      - registrarFavoritos
+      - deleteFavoritos
+      - listarFuncionalidades
+      requests: []
+sevt_phases:
+  Setup: Initialize test data, authentication tokens, tenant context
+  Execute: Call primary endpoint with test data
+  Verify: Assert response status, schema, business rules
+  Teardown: Clean up test data, restore state

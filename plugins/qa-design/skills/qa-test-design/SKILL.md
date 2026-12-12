@@ -29,6 +29,9 @@ Todos los archivos generados se almacenan en la carpeta `testing\<DSP-ID>\[<SSP-
 `python scripts/check_test_design.py --pack <dir> --critical-risks RISK-001,… --profile design` devuelve los checks `script` del gate (cobertura RISK→TSN→TC, oracle y datos, TDR y seguridad de datos, trazabilidad, superficies, pendientes en alcance). Los checks `independent-review` los aporta un revisor distinto del autor.
 ## Autorización y estado
 Ejecutar solo con una autorización del orquestador verificada por el runtime. No editar `plan-status.yaml` ni `task-status.yaml`, no lanzar otros skills y no autoaprobar el gate.
+## Protocolo Epistémico (CA-04.3 de RF-04)
+Este skill diseña pruebas que validan entregables de orquestadores upstream. Si alguno procede bajo `x-condition: waived-upstream`, registrar en ledger las brechas y bloquear certificación de calidad.
+
 ## Gate proposal
 Entregar `gate_proposal` con los checks de `resources/gates/TEST_DESIGN_GATE.yaml` (`{id, result, evidence_ref}`). Sin evidencia: `UNCERTAIN` o `FAIL`. El skill nunca emite `decision`/`PASS`; lo decide el orquestador. Sin PASS parcial: lo no listo se declara en `deferred_items` con decisión humana o el gate falla.
 ## Publication
@@ -51,3 +54,15 @@ Todo TC identifica inequívocamente su elemento bajo prueba según `resources/su
 Cada TC nuevo declara `tc_contract: "1.4"` y `api_id` en el frontmatter si `surface: API` (debe coincidir con `api_id` de la tabla Surface Target); completa: `## Intención`; el oracle con `Pass when:` y `Fail when:`; `## Postcondiciones y limpieza` con `Idempotencia`, `cleanup.required` y `cleanup.strategy_ref`; `## Requisitos de evidencia` por modo (`MANUAL`, `AUTOMATED_STANDALONE`, `AUTOMATED_CICD`; `none` si no aplica); `## Restricciones de ejecución` (PRODUCTION siempre prohibido; `destructive: true` exige `requires_human_authorization: true`); `## Trazabilidad` coherente con el frontmatter; y `test_level` y `criticality`. Esquema: `resources/schemas/test-case.schema.yaml`. Los TC sin `tc_contract` se validan con las reglas previas (legacy) y no se migran masivamente.
 - Responsabilidades: generar TC conforme al contrato; definir Intención; generar PC-*; asociar TDR-*; generar STEP-* con resultado esperado por paso; definir oracle global; definir postcondiciones y cleanup; definir requisitos de evidencia y restricciones de ejecución; definir automation_status; preservar provenance.
 - Prohibido: generar AT; seleccionar un execution mode final; ejecutar TC; materializar TDA; introducir código específico de framework; modificar el scope del DSP.
+
+
+## CA-04.2
+
+**Protocolo de Emisión (CA-04.2):**
+
+No emitir secciones vacías, TBD, TODO o `por definir`. Si falta información para completar una sección obligatoria de la plantilla:
+1. DETENER la emisión del archivo
+2. Devolver al usuario una lista PUNTUAL de preguntas bloqueantes
+3. NO redactar con placeholders
+
+Ejemplo correcto: En lugar de emitir "## Criterios de Aceptación" vacío, responder: "¿Cuáles son los 3 criterios de aceptación clave para esta US?"

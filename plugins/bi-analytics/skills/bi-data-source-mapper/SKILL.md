@@ -35,6 +35,9 @@ Plantilla obligatoria: `assets/artifact.md` (estructura, definición y contenido
 
 Secciones mínimas: propósito, inventario de fuentes, linaje, calidad esperada, clasificación de datos, matriz KPI-fuente, gaps, supuestos y validación.
 
+## Protocolo Epistémico (CA-04.3 de RF-04)
+Este skill contribuye a linajes de BI que dependen de línea base de negocio (TRM, BR, IMD) desde `business-knowledge`. Si continúa sin esas líneas base `stable`, heredar `x-condition: waived-upstream` en sus entregables.
+
 ## Restricciones
 - No conectarse a sistemas ni ejecutar consultas contra fuentes productivas.
 - No afirmar calidad de datos sin evidencia; sin evidencia es `gap`.

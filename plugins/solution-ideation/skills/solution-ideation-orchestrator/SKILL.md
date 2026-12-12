@@ -2,7 +2,7 @@
 name: solution-ideation-orchestrator
 description: Usar para planificar, coordinar y gobernar ideación e innovación de soluciones nuevas o existentes, activando seis skills especializados, contratos y gates antes del handoff a requirements-engineering.
 metadata:
-  version: "0.6.0"
+  version: "0.7.1"
 ---
 
 # Solution Ideation Orchestrator
@@ -24,6 +24,9 @@ Maximizar exploración creativa y aprendizaje validable sin confundir ideación 
 5. En G1–G5 solicitar revisión humana cuando proceda; `READY` técnico no equivale a `APPROVED` en `gates.yaml`.
 6. Solo activar `innovation-requirements-handoff` con concepto seleccionado por humano y evidencia o incertidumbre explícita; bloquear G6 si falta decisión.
 7. Entregar a `requirements-engineering` una propuesta SOL en borrador + `handoff.yaml` y fuentes, **no** User Stories aprobadas ni RCP ficticio. El receptor reconstruye RCP y valida requisitos.
+
+## Protocolo Epistémico (CA-04.3 de RF-04)
+Este pack es el primero en la cadena de gobernanza epistémica: produce DSP/SSP que son línea base para `ddd-domain-design` y otros downstream. Los documentos que genera se promocionan a `stable` al cierre de gates finales y son línea base upstream. Si un orquestador downstream continúa sin aprobar el gate final de este run, registrar en su `ledger.yaml` que procede bajo `x-condition: waived-upstream`.
 
 ## Gates
 G0 iniciativa y alcance; G1 oportunidades; G2 problem framing; G3 diversidad creativa; G4 conceptos y alternativas; G5 experimentos y riesgos; G6 handoff aceptable.

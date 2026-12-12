@@ -1,0 +1,12 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Newman Executor Output",
+  "type": "object",
+  "required": ["run_id", "newman_results", "normalized_results"],
+  "properties": {
+    "run_id": {"type": "string", "pattern": "^RUN-[0-9]{8}-[0-9]{3}$"},
+    "newman_results": {"type": "object"},
+    "normalized_results": {"type": "object"},
+    "allure_report_path": {"type": "string"}
+  }
+}

@@ -69,6 +69,11 @@
       "description": "Diseño detallado de planes, estrategias, casos de prueba, revisión independiente, Surface Targets, automatización y gates gobernados."
     },
     {
+      "name": "postman-test-automation",
+      "source": "./plugins/postman-test-automation",
+      "description": "Automatización funcional FCTM con Postman y Newman: orquestador, gestión de datos, revisión, ejecución con Allure, integración marketplace."
+    },
+    {
       "name": "requirements-engineering",
       "source": "./plugins/requirements-engineering",
       "description": "Ingeniería de requisitos con 5 skills especializados y orchestrator, contratos, gates y trazabilidad"

@@ -2,7 +2,7 @@
 name: af-requirements-orchestrator
 description: Planifica, coordina y controla los cinco skills de ingeniería de requisitos, sus contratos, dependencias, gates y handoff, preservando cobertura AF-101/102/103.
 metadata:
-  version: "0.9.0"
+  version: "0.10.1"
 ---
 
 # Requirements Engineering Orchestrator
@@ -25,6 +25,8 @@ G0 alcance y fuentes -> G1 evidencia/RCP -> G2 línea base de negocio (gate huma
 
 ## Línea base de negocio (G2)
 Las reglas de negocio (`BR`), el modelo de información (`IMD`) y el glosario (`TRM`) los produce el plugin `business-knowledge` (`biz-knowledge-orchestrator`). G2 no tiene tarea ni skill: una persona autorizada lo aprueba (`approve-gate --gate G2 --actor human:<nombre> --evidence <ref>`) citando el handoff G6 aprobado de ese pack, o registrando una decisión explícita de continuar sin línea base. Si faltan BR, IMD o TRM que el RCP o las HU necesitan, registrar el bloqueo y solicitar su creación en `business-knowledge`; no redactarlos aquí. Los skills de este pack referencian esos documentos por ID.
+
+**Protocolo Epistémico (CA-04.3 de RF-04):** Si se aprueba G2 sin línea base `stable` previa en `business-knowledge`, propagar `x-condition: waived-upstream` a todos los documentos OKF que genera este run (US, RCP, etc.). Bloquear su promoción a `stable` hasta que se cierre la brecha aguas arriba (BR/IMD/TRM se vuelven `stable` en `business-knowledge`). Registrar en `ledger.yaml` la decisión y justificación.
 
 ## Control del run
 Usar `python scripts/workflow.py init --workspace <raíz> --run-id <id> --scenario greenfield|brownfield|evolution|impact-only` (`impact-only` exige `--justification` y omite G3/G4). Ciclo por tarea: `start` → `review --evidence` → `complete --evidence`; los registros del run son YAML (STD-RUN-001) y los runs JSON anteriores se convierten con `migrate-run`. El gate de entrada de cada tarea es el gate previo; el de cierre es el propio. `check` rechaza ciclos de gates. Cada gate se aprueba con `approve-gate --actor human:<nombre> --evidence <ref>`; los scripts no autentican identidad.

@@ -22,6 +22,10 @@ export type RunPlanTask = {
   finishedAt: string | null
   /** Número de ejecuciones (ledger.yaml `execution_count`). */
   executionCount: number | null
+  /** Tokens de entrada + salida de la tarea (tasks/<id>/usage.yaml, medido por run_core al cerrar); null si no se ha medido. */
+  tokensUsed: number | null
+  /** Desglose de tokensUsed por modelo y esfuerzo (usage.yaml `by_model`). Vacío si no hay desglose. */
+  tokensByModel: { model: string; effort: string; tokens: number }[]
 }
 
 export type RunPlanGate = {

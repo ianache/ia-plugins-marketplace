@@ -1,0 +1,97 @@
+suite_id: sesionusuario-brownfield-20261212
+api: SesionUsuario
+total_functional_groups: 9
+total_endpoints: 44
+coverage_target: 100%
+groups:
+- name: User Management
+  endpoint_count: 3
+  test_scenarios:
+  - Happy path - READ
+  - Happy path - LIST
+  - Error handling (401, 403, 404, 422, 503)
+  - Data validation
+  - Authorization checks
+  priority: MEDIUM
+- name: Role Management
+  endpoint_count: 4
+  test_scenarios:
+  - Happy path - CREATE
+  - Happy path - READ
+  - Happy path - UPDATE
+  - Happy path - DELETE
+  - Error handling (401, 403, 404, 422, 503)
+  - Data validation
+  - Authorization checks
+  priority: HIGH
+- name: Tenant Features
+  endpoint_count: 3
+  test_scenarios:
+  - Happy path - CREATE
+  - Happy path - DELETE
+  - Happy path - READ
+  - Error handling (401, 403, 404, 422, 503)
+  - Data validation
+  - Authorization checks
+  priority: MEDIUM
+- name: Base Roles
+  endpoint_count: 4
+  test_scenarios:
+  - Happy path - CREATE
+  - Happy path - READ
+  - Happy path - UPDATE
+  - Happy path - DELETE
+  - Error handling (401, 403, 404, 422, 503)
+  - Data validation
+  - Authorization checks
+  priority: HIGH
+- name: Module & Screen Management
+  endpoint_count: 6
+  test_scenarios:
+  - Happy path - CREATE
+  - Happy path - READ
+  - Happy path - UPDATE
+  - Happy path - DELETE
+  - Error handling (401, 403, 404, 422, 503)
+  - Data validation
+  - Authorization checks
+  priority: HIGH
+- name: Configuration
+  endpoint_count: 3
+  test_scenarios:
+  - Happy path - CREATE
+  - Happy path - READ
+  - Happy path - UPDATE
+  - Error handling (401, 403, 404, 422, 503)
+  - Data validation
+  - Authorization checks
+  priority: MEDIUM
+- name: Reference Data
+  endpoint_count: 4
+  test_scenarios:
+  - Happy path - READ
+  - Happy path - LIST
+  - Error handling (401, 403, 404, 422, 503)
+  - Data validation
+  - Authorization checks
+  priority: HIGH
+- name: Internal APIs
+  endpoint_count: 6
+  test_scenarios:
+  - Happy path - CREATE
+  - Happy path - READ
+  - Happy path - UPDATE
+  - Error handling (401, 403, 404, 422, 503)
+  - Data validation
+  - Authorization checks
+  priority: HIGH
+- name: Favorites & Misc
+  endpoint_count: 3
+  test_scenarios:
+  - Happy path - CREATE
+  - Happy path - DELETE
+  - Happy path - READ
+  - Error handling (401, 403, 404, 422, 503)
+  - Data validation
+  - Authorization checks
+  priority: MEDIUM
