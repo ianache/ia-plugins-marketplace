@@ -105,7 +105,7 @@ async function refresh($) {
   }
 }
 
-async function handleRunPlan($, e) {
+export async function handleRunPlan($, e) {
   const wanted = String(e?.args ?? '').trim();
   const { value } = await $.state.get(VIEW);
   await $.state.set(VIEW, { ...(value ?? INITIAL), selected: wanted || null });
