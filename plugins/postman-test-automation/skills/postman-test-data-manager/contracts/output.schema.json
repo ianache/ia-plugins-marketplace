@@ -1,0 +1,68 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Test Data Manager Output",
+  "type": "object",
+  "required": ["run_id", "tda", "test_data_manifest", "cleanup_strategy"],
+  "properties": {
+    "run_id": {
+      "type": "string",
+      "pattern": "^RUN-[0-9]{8}-[0-9]{3}$",
+      "description": "Unique run identifier"
+    },
+    "tda": {
+      "type": "object",
+      "description": "Test Data Architecture document (OKF-001)",
+      "properties": {
+        "type": {"type": "string", "const": "TDA"},
+        "title": {"type": "string"},
+        "status": {"type": "string", "enum": ["draft", "stable"]},
+        "data_architecture": {
+          "type": "object",
+          "properties": {
+            "test_run_id_scheme": {"type": "string"},
+            "pii_policy": {"type": "string"},
+            "cleanup_external": {"type": "boolean"}
+          }
+        }
+      }
+    },
+    "test_data_manifest": {
+      "type": "object",
+      "properties": {
+        "run_id": {"type": "string"},
+        "test_data": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["tc_id"],
+            "properties": {
+              "tc_id": {"type": "string"},
+              "test_run_id": {"type": "string"},
+              "fixtures": {"type": "array"}
+            }
+          }
+        }
+      }
+    },
+    "cleanup_strategy": {
+      "type": "object",
+      "properties": {
+        "run_id": {"type": "string"},
+        "cleanup_plan": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["tc_id", "cleanup_script"],
+            "properties": {
+              "tc_id": {"type": "string"},
+              "cleanup_script": {"type": "string"},
+              "timeout_seconds": {"type": "number"},
+              "max_retries": {"type": "number"},
+              "idempotent": {"type": "boolean"}
+            }
+          }
+        }
+      }
+    }
+  }
+}
