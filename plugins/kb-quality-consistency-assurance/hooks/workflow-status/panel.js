@@ -1,12 +1,12 @@
-// Módulo del plan de run (/run-plan): panel «Plan del run» con las tareas del run en curso de cualquier plugin
+// Módulo de workflow-status (/workflow-status): panel «Estado del workflow» con las tareas del run en curso de cualquier plugin
 // (STD-RUN-001, en `.iap_kbm/`). Sin efectos al iniciar sesión: el registro del comando vive en el session.start
-// de register.js y el sondeo del panel arranca la primera vez que se usa /run-plan. Estado en $.state.
+// de register.js y el sondeo del panel arranca la primera vez que se usa /workflow-status. Estado en $.state.
 import { durationSeconds, pickRun, scanRuns, RUNS_ROOT } from './plan.js';
 
-const PANE = 'run-plan';
+const PANE = 'workflow-status';
 const EVERY_MS = 2000;
 const VIEW = { plugin: 'kb-quality-consistency-assurance', key: 'runPlanView' };
-const INITIAL = { selected: null, run: null, message: 'Usa /run-plan para ver el plan del run en curso.' };
+const INITIAL = { selected: null, run: null, message: 'Usa /workflow-status para ver el estado del workflow en curso.' };
 
 // Estados de tarea de STD-RUN-001 en español, para el panel.
 const ESTADO = {
