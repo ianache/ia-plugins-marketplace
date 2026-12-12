@@ -6,6 +6,10 @@ metadata:
   gate: "G4 (Automation Implementation Ready)"
   inputs: "Collection Design, TC, OpenAPI, TDA, FDT"
   outputs: "postman.json, tc-request-mapping.yaml, propuesta G4"
+  outputs:
+    - type: TC-MAPPING
+      description: "Test Case Mapping"
+      path: "testing/<microservice>/"
 ---
 
 # postman-test-case-automator (T04)

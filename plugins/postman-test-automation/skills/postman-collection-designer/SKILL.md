@@ -7,6 +7,10 @@ metadata:
   gate: "G2 (Collection Design Ready)"
   inputs: "automation-context.yaml, FDT, test-impact-matrix.yaml, baseline Collection"
   outputs: "collection-design.yaml, suite-manifest.yaml, propuesta G2"
+  outputs:
+    - type: COLLECTION-DESIGN
+      description: "Postman Collection Design"
+      path: "testing/<microservice>/"
 ---
 
 # postman-collection-designer (T02)

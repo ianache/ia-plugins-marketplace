@@ -7,6 +7,10 @@ metadata:
   gate: "G6 (Execution & Handoff Ready)"
   inputs: "Collection (postman.json), environment variables, test_run_id"
   outputs: "newman-results.json, normalized-results.yaml, allure-results/, evidence.jsonl"
+  outputs:
+    - type: NEWMAN-RESULTS
+      description: "Newman Execution Results"
+      path: "testing/<microservice>/"
 ---
 
 # postman-newman-executor (T06)

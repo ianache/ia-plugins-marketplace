@@ -7,6 +7,10 @@ metadata:
   gate: "G3 (Test Data Ready)"
   inputs: "TC, TDR, FDT, restricciones de ambiente"
   outputs: "TDA, test-data-manifest.yaml, cleanup-strategy.yaml, propuesta G3"
+  outputs:
+    - type: TEST-DATA-PLAN
+      description: "Test Data Plan"
+      path: "testing/<microservice>/"
 ---
 
 # postman-test-data-manager (T03)

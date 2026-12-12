@@ -4,6 +4,10 @@ description: Revisión independiente de Collection, Assertions, trazabilidad y s
 metadata:
   version: 0.1.0
   gate: "G5 (Automation Quality Ready)"
+  outputs:
+    - type: AUTOMATION-REVIEW
+      description: "Automation Review"
+      path: "testing/<microservice>/"
 ---
 
 # postman-automation-reviewer (T05)

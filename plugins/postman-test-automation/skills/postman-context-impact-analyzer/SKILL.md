@@ -7,6 +7,10 @@ metadata:
   gate: "G1 (Context & Impact Ready)"
   inputs: "FDT, OpenAPI, QTD, TC list aprobados, Collection existente (brownfield/evolution)"
   outputs: "automation-context.yaml, test-impact-matrix.yaml, propuesta G1"
+  outputs:
+    - type: TC-ANALYSIS
+      description: "Test Context Analysis"
+      path: "testing/<microservice>/"
 ---
 
 # postman-context-impact-analyzer (T01)
