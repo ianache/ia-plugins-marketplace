@@ -1,7 +1,1 @@
-{
-  "info": {
-    "name": "customer-service",
-    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
-  },
-  "item": []
-}
+{"info": {"name": "customer-service"}, "item": [{"name": "Test", "request": {"url": "https://api.qa.comsatel.com.pe"}}]}
