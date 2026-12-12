@@ -2,9 +2,10 @@ import os
 from datetime import datetime
 
 
-def execute_collection_design(run_id, microservice, environment):
-    os.makedirs(f"testing/{microservice}/collection", exist_ok=True)
-    path = f"testing/{microservice}/collection/COLLECTION-DESIGN-{run_id}.md"
+def execute_collection_design(run_id, microservice, environment, workspace='.'):
+    output_dir = os.path.join(workspace, f"testing/{microservice}/collection")
+    os.makedirs(output_dir, exist_ok=True)
+    path = os.path.join(output_dir, f"COLLECTION-DESIGN-{run_id}.md")
     fm = f"""---
 type: COLLECTION-DESIGN
 title: "COLLECTION-DESIGN - {microservice}"

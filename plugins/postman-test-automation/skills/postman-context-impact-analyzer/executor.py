@@ -2,9 +2,10 @@ import os
 from datetime import datetime
 
 
-def execute_tc_analysis(run_id, microservice, environment):
-    os.makedirs(f"testing/{microservice}/context", exist_ok=True)
-    path = f"testing/{microservice}/context/TC-ANALYSIS-{run_id}.md"
+def execute_tc_analysis(run_id, microservice, environment, workspace='.'):
+    output_dir = os.path.join(workspace, f"testing/{microservice}/context")
+    os.makedirs(output_dir, exist_ok=True)
+    path = os.path.join(output_dir, f"TC-ANALYSIS-{run_id}.md")
     fm = f"""---
 type: TC-ANALYSIS
 title: "TC-ANALYSIS - {microservice}"

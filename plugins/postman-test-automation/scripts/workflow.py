@@ -37,20 +37,27 @@ def _omitted(a):
 
 def init_args(p):
     p.add_argument('--scenario', required=True, choices=sorted(SCENARIOS))
+    p.add_argument('--microservice', required=False, default='default-service', help='Microservice name for document routing')
 
 
 def build_plan(a):
     omitted = _omitted(a)
     chosen = [t for t in TASKS if t[2] not in omitted]
     inc = [g for g in GATES if g not in omitted]
+    microservice = getattr(a, 'microservice', 'default-service')
     tasks = []
     prev = None
     for tid, skill, gate, outs in chosen:
         deps = [prev] if prev else []
+        outputs = []
+        for o in outs:
+            path_template = OUT_DIR.get(o, f'testing/{o}/')
+            path = path_template.replace('<microservice>', microservice)
+            outputs.append({'type': o, 'path': path})
         tasks.append({
             'id': tid, 'skill': skill, 'gate': gate, 'depends_on': deps,
             'requires_gates': [inc[inc.index(gate) - 1]] if inc.index(gate) > 0 else [],
-            'outputs': [{'type': o, 'path': OUT_DIR.get(o, 'testing/' + o)} for o in outs]
+            'outputs': outputs
         })
         prev = tid
     gates = []

@@ -1,16 +1,39 @@
 {
-  "version": "1.0.0",
+  "pathmap_version": "1.0.0",
   "plugin": "postman-test-automation",
-  "artifact_routing": {
-    "collection": "codebase/<service>/test/functional/postman.json",
-    "test_data": "codebase/<service>/test/functional/data/",
-    "suite_manifest": "codebase/<service>/test/functional/suites/manifest.yaml",
-    "report": "<pack>/automated-tests/postman/<service>/postman-automation-report.yaml",
-    "run_control": ".iap_kbm/postman-test-automation/runs/<run-id>/"
+  "workspace_relative": true,
+  "document_types": {
+    "TC-ANALYSIS": "testing/<microservice>/context/",
+    "COLLECTION-DESIGN": "testing/<microservice>/collection/",
+    "TEST-DATA-PLAN": "testing/<microservice>/data/",
+    "TC-MAPPING": "testing/<microservice>/mapping/",
+    "AUTOMATION-REVIEW": "testing/<microservice>/review/",
+    "NEWMAN-RESULTS": "testing/<microservice>/results/"
   },
-  "run_artifacts": {
-    "execution_plan": "execution-plan.yaml",
-    "task_ledger": "task-ledger.yaml",
-    "gate_register": "gate-register.yaml"
+  "skill_outputs": {
+    "postman-context-impact-analyzer": ["TC-ANALYSIS"],
+    "postman-collection-designer": ["COLLECTION-DESIGN"],
+    "postman-test-data-manager": ["TEST-DATA-PLAN"],
+    "postman-test-case-automator": ["TC-MAPPING"],
+    "postman-automation-reviewer": ["AUTOMATION-REVIEW"],
+    "postman-newman-executor": ["NEWMAN-RESULTS"]
+  },
+  "orchestrator_root": ".iap_kbm/postman-test-automation/runs/",
+  "operational_artifacts": {
+    "orchestrator_root": ".iap_kbm/postman-test-automation/runs/",
+    "run_contents": [
+      "run.yaml",
+      "plan.yaml",
+      "ledger.yaml",
+      "gates.yaml",
+      "events.jsonl",
+      "tasks/",
+      "gates/"
+    ],
+    "okf": true
+  },
+  "postman_json": {
+    "collection": "codebase/<microservice>/tests/functional/Postman.json",
+    "description": "Environment-parameterized Postman collection (created by T04 and T06)"
   }
 }
