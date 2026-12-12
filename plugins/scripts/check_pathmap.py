@@ -20,8 +20,10 @@ def produced(plugin):
 
 def mapped(pm):
     keys = set()
-    for k in ('document_types', 'artifacts', 'okf_types'):
+    for k in ('document_types', 'artifacts'):
         if isinstance(pm.get(k), dict): keys |= {x.upper() for x in pm[k]}
+    # okf_types asigna a cada slug su código OKF (p. ej. topology -> ITP): el tipo que cuenta como mapeado es el código
+    if isinstance(pm.get('okf_types'), dict): keys |= {str(x).upper() for x in pm['okf_types'].values()}
     for v in (pm.get('files') or {}).values(): keys.add(str(v.get('type', '')).upper())
     for v in (pm.get('catalog_role_routes') or {}).values(): keys.add(str(v.get('type', '')).upper())
     return keys

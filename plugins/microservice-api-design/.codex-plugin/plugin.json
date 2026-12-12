@@ -1,6 +1,6 @@
 {
   "name": "microservice-api-design",
-  "version": "0.9.0",
+  "version": "0.9.1",
   "description": "COMSATEL Microservice & API Design: Greenfield, Brownfield, Evolution, FDT and Codebase Handoff (6+1)",
   "skills": "./skills/",
   "author": {
