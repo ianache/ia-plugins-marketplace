@@ -4,6 +4,12 @@ Versioned with SemVer 2.0.0. Current version is in `.claude-plugin/plugin.json`.
 
 ## [Unreleased]
 
+## [0.12.1] - 2026-12-12
+
+### Cambiado
+
+- Núcleo STD-RUN-001 movido al paquete `iap-kbm-core` (tag `core-v0.2.0`). El workflow importa el paquete y lo instala la primera vez si falta; se elimina la copia local de `run_core.py`. Sin cambios de comportamiento del CLI. Skill `biz-knowledge-orchestrator` 0.9.1.
+
 ## [0.12.0] - 2026-12-08
 
 ### Añadido
