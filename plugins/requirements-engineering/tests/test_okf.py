@@ -1,7 +1,7 @@
 import sys,unittest,tempfile
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT/'scripts'))
-from validate_okf import validate
+from iap_kbm_core.validators import validate
 class TestOKF(unittest.TestCase):
  def make(self,text):
   f=tempfile.NamedTemporaryFile(mode='w',suffix='.md',delete=False);f.write(text);f.close();self.addCleanup(lambda:Path(f.name).unlink(missing_ok=True));return f.name

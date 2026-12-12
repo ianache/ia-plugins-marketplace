@@ -9,7 +9,7 @@ import yaml as _rc_yaml
 _sys_path_base = str(_okf_pl.Path(__file__).parent) if '_okf_pl' in dir() else ''
 if _sys_path_base: sys.path.insert(0, _sys_path_base)
 try:
-    from validate_okf import validate_okf_file
+    from iap_kbm_core.validators import validate_okf_file
     _has_validate = True
 except ImportError:
     _has_validate = False
