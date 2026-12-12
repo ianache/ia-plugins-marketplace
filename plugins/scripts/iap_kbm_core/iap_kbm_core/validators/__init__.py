@@ -1,4 +1,7 @@
 """Validadores centralizados OKF-001"""
-from .okf import validate_okf_file
+from .okf import validate, main
 
-__all__ = ['validate_okf_file']
+# Export with clearer names for consistency
+validate_okf_file = validate
+
+__all__ = ['validate_okf_file', 'validate', 'main']

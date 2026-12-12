@@ -1,0 +1,38 @@
+"""Centralized OKF-001 promotion and governance functions."""
+from .module import (
+    okf_meta,
+    okf_set_status,
+    okf_sha,
+    okf_digest,
+    okf_add_verified,
+    okf_since,
+    okf_collect,
+    okf_null_condition,
+    okf_demote,
+    okf_demote_overlap,
+    okf_drift,
+    okf_check_promotable,
+    okf_promote,
+    _okf_rel,
+    _okf_volatile,
+    _okf_abs,
+)
+
+__all__ = [
+    'okf_meta',
+    'okf_set_status',
+    'okf_sha',
+    'okf_digest',
+    'okf_add_verified',
+    'okf_since',
+    'okf_collect',
+    'okf_null_condition',
+    'okf_demote',
+    'okf_demote_overlap',
+    'okf_drift',
+    'okf_check_promotable',
+    'okf_promote',
+    '_okf_rel',
+    '_okf_volatile',
+    '_okf_abs',
+]
