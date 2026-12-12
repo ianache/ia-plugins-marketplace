@@ -15,7 +15,7 @@ import os
 sys.path.insert(0, os.path.dirname(__file__))
 
 from okf_promote_block import okf_check_promotable, okf_set_status, okf_meta, okf_promote, okf_drift
-from validate_okf import validate_okf_file
+from iap_kbm_core.validate_okf import validate_okf_file
 
 
 class TestCA031CompleteValidatesOutputs(unittest.TestCase):

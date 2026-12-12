@@ -13,8 +13,8 @@ from urllib.parse import parse_qs, unquote, urlsplit
 
 import yaml
 
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))  # plugins/scripts/run_core.py (fuente común)
-import run_core  # noqa: E402
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / 'iap_kbm_core'))  # paquete iap-kbm-core (fuente común)
+from iap_kbm_core import run_core  # noqa: E402
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import kb  # noqa: E402
 import terminal  # noqa: E402

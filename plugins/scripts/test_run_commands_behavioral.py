@@ -13,7 +13,7 @@ from io import StringIO
 
 sys.path.insert(0, os.path.dirname(__file__))
 
-from run_core import Run, cmd_complete, cmd_approve, cmd_check
+from iap_kbm_core.run_core import Run, cmd_complete, cmd_approve, cmd_check
 from okf_promote_block import okf_promote
 
 
