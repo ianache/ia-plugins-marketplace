@@ -13,7 +13,7 @@ import os
 # Agregar el directorio actual al path para importar módulos
 sys.path.insert(0, str(Path(__file__).parent))
 
-from okf_promote_block import okf_check_promotable, okf_set_status, okf_meta, okf_promote, okf_drift
+from iap_kbm_core.okf_promote import okf_check_promotable, okf_set_status, okf_meta, okf_promote, okf_drift
 
 
 class TestOkfCheckPromotable:
@@ -250,7 +250,7 @@ Original.
             doc.write_text(original_content)
 
             # Simular registro de aprobación
-            from okf_promote_block import okf_sha, _okf_rel
+            from iap_kbm_core.okf_promote import okf_sha, _okf_rel
             original_sha = okf_sha(doc)
             recs = [{'path': _okf_rel(str(tmp_path), doc), 'sha256': original_sha}]
 
@@ -280,7 +280,7 @@ Modificado.
             doc = tmp_path / "stable_doc.md"
             doc.write_text("---\ntype: US\nstatus: stable\n---\n\nContent")
 
-            from okf_promote_block import okf_sha, _okf_rel
+            from iap_kbm_core.okf_promote import okf_sha, _okf_rel
             sha = okf_sha(doc)
             recs = [{'path': _okf_rel(str(tmp_path), doc), 'sha256': sha}]
 

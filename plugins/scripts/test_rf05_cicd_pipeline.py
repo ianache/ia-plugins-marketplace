@@ -14,7 +14,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 
-from okf_promote_block import okf_promote, okf_drift, okf_meta, _okf_rel
+from iap_kbm_core.okf_promote import okf_promote, okf_drift, okf_meta, _okf_rel
 from iap_kbm_core.validate_okf import validate_okf_file
 
 
