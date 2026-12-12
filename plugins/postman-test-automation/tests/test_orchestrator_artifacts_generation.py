@@ -1,24 +1,20 @@
 #!/usr/bin/env python3
 """Test que verifica que el orchestrator genera correctamente los artefactos operativos según STD-RUN-001."""
-import json
 import tempfile
 import subprocess
 import sys
 from pathlib import Path
 
-import pytest
+try:
+    import pytest
+    HAS_PYTEST = True
+except ImportError:
+    HAS_PYTEST = False
 
-# Add parent scripts dir to path
-REPO_ROOT = Path(__file__).resolve().parents[2]
-SCRIPTS_ROOT = REPO_ROOT / 'scripts'
-sys.path.insert(0, str(SCRIPTS_ROOT))
 
-
-@pytest.fixture
-def temp_workspace():
+def get_temp_workspace():
     """Create temporary workspace for testing."""
-    with tempfile.TemporaryDirectory() as tmpdir:
-        yield Path(tmpdir)
+    return tempfile.TemporaryDirectory()
 
 
 def test_orchestrator_generates_run_yaml(temp_workspace):
