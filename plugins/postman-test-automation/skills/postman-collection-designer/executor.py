@@ -17,8 +17,21 @@ metadata:
   skill: postman-collection-designer
   version: 0.1.0
 ---
-# COLLECTION-DESIGN
-Document content.
+# Postman Collection Design
+
+## Overview
+Collection structure for testing {microservice} API endpoints.
+
+## Collection Structure
+- **Name**: {microservice} API Tests
+- **Environment**: {environment.get('base_url')}
+- **Auth Type**: Bearer Token
+
+## Endpoint Groups
+- Authentication endpoints (login, refresh, logout)
+- CRUD operations (GET, POST, PUT, DELETE)
+- Bulk operations (batch imports, exports)
+- Error scenarios (400, 401, 403, 404, 500)
 """
     with open(path, "w") as f:
         f.write(fm)
