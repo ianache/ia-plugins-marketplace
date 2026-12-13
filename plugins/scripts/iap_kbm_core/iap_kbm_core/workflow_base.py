@@ -41,18 +41,25 @@ class WorkflowDefinition:
             raise ValueError("Empty or duplicate scenario tasks")
         tasks = []
         gates = [self.data["entry_gate"]]
+        ids = {key: "T%02d" % (i+1) for i, key in enumerate(names)}
         for i, key in enumerate(names):
             spec = self.tasks[key]
             gate = spec["gate"]
-            if gate in gates:
-                raise ValueError("Duplicate gate in sequential scenario")
+            if gate == gates[0]:
+                raise ValueError("Task cannot produce entry gate")
+            if gate not in gates:
+                gates.append(gate)
+            elif gate != gates[-1]:
+                raise ValueError("Tasks for a gate must be contiguous")
+            deps = spec.get("depends_on", [names[i-1]] if i else [])
+            if any(dep not in names[:i] for dep in deps):
+                raise ValueError("Dependencies must precede task: " + key)
             skill = spec["skill"]
             tasks.append({"id": "T%02d" % (i+1), "skill": skill,
-                          "depends_on": ["T%02d" % i] if i else [],
-                          "requires_gates": [gates[-1]], "gate": gate,
+                          "depends_on": [ids[dep] for dep in deps],
+                          "requires_gates": [gates[-2]], "gate": gate,
                           "optional": spec.get("optional", False),
                           "outputs": self.outputs(skill)})
-            gates.append(gate)
         plan = {"scenario": name, "tasks": tasks,
                 "gates": [{"id": g, "title": g,
                            "after": [t["id"] for t in tasks if t["gate"] == g],
