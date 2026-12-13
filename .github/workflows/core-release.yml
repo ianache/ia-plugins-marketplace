@@ -120,3 +120,5 @@ jobs:
           cp -R plugins/architecture-design "$RUNNER_TEMP/standalone/"
           HOME="$RUNNER_TEMP/clean-home" python "$RUNNER_TEMP/standalone/architecture-design/scripts/workflow.py" init --workspace "$RUNNER_TEMP/workspace" --run-id RELEASE-E2E --scenario greenfield
           test -f "$RUNNER_TEMP/workspace/.iap_kbm/architecture-design/runs/RELEASE-E2E/run.yaml"
+
+# Release candidate 0.3.2 certification trigger.
