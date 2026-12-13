@@ -4,43 +4,23 @@ Planifica por escenario, persiste estado de tareas y gates y hace cumplir el ord
 import json, pathlib, sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # funciona también con python -I
-# Núcleo común STD-RUN-001 (paquete iap-kbm-core, plugins/scripts/iap_kbm_core del repositorio). Si falta, se instala una
-# vez en ~/.iap_kbm/core-<versión> y luego se importa. Ver plugins/DISENO-estandar-orquestadores.md §3.
-import os as _boot_os, shutil as _boot_sh, subprocess as _boot_sp, sys as _boot_sys
-_CORE_VERSION = '0.3.1'
-_CORE_DIR = _boot_os.path.join(_boot_os.path.expanduser('~'), '.iap_kbm', 'core-' + _CORE_VERSION)
-_CORE_SPEC = ('iap-kbm-core @ git+https://github.com/ianache/ia-plugins-marketplace.git@core-v' + _CORE_VERSION
-              + '#subdirectory=plugins/scripts/iap_kbm_core')
-def _load_core():
-    # Prefer the matching source checkout when developing the marketplace.
-    local = pathlib.Path(__file__).resolve().parents[2] / 'scripts' / 'iap_kbm_core'
-    if (local / 'iap_kbm_core' / 'workflow_base.py').is_file():
-        _boot_sys.path.insert(0, str(local))
-        from iap_kbm_core import run_core
-        return run_core
-    # Inspect installed metadata without importing an incompatible package.
-    import importlib.metadata as metadata
+# Core distribution: reusable bootstrap.
+import importlib.metadata as metadata
+from core_bootstrap import ensure_core
+_CORE_VERSION = '0.3.2'
+local = pathlib.Path(__file__).resolve().parents[2] / 'scripts' / 'iap_kbm_core'
+if (local / 'iap_kbm_core' / 'workflow_base.py').is_file():
+    sys.path.insert(0, str(local))
+else:
     try:
-        if metadata.version('iap-kbm-core') == _CORE_VERSION:
-            from iap_kbm_core import run_core
-            return run_core
+        installed = metadata.version('iap-kbm-core') == _CORE_VERSION
     except metadata.PackageNotFoundError:
-        pass
-    def cached_version():
-        return next((d.version for d in metadata.distributions(path=[_CORE_DIR])
-                     if d.metadata['Name'].lower().replace('_', '-') == 'iap-kbm-core'), None)
-    if cached_version() != _CORE_VERSION:
-        _boot_sh.rmtree(_CORE_DIR, ignore_errors=True)
-        r = _boot_sp.run([_boot_sys.executable, '-m', 'pip', 'install', '--quiet', '--target', _CORE_DIR, _CORE_SPEC],
-                         capture_output=True, text=True)
-        if r.returncode != 0:
-            _boot_sys.exit('No se pudo instalar iap-kbm-core ' + _CORE_VERSION + ': ' + r.stderr[-800:])
-    _boot_sys.path.insert(0, _CORE_DIR)
-    from iap_kbm_core import run_core, __version__
-    if __version__ != _CORE_VERSION:
-        _boot_sys.exit('Versión incompatible del core: ' + __version__)
-    return run_core
-run_core = _load_core()
+        installed = False
+    if not installed:
+        sys.path.insert(0, str(ensure_core(_CORE_VERSION)))
+from iap_kbm_core import run_core, __version__
+if __version__ != _CORE_VERSION:
+    raise RuntimeError('Core version mismatch: ' + __version__)
 
 PLUGIN = pathlib.Path(__file__).resolve().parents[1]
 PATHMAP = json.loads((PLUGIN / 'assets' / 'pathmap.json').read_text(encoding='utf-8-sig'))
@@ -232,7 +212,7 @@ def _legacy_reader(d, ws, spec=None):
 
 SPEC = {'plugin': 'architecture-design', 'plugin_version': PLUGIN_VERSION, 'pathmap_version': PATHMAP['pathmap_version'], 'orchestrator_root': PATHMAP['orchestrator_root'],
         'build_plan': build_plan, 'init_args': init_args, 'init_meta': init_meta, 'build_scope': build_scope, 'gate_files': gate_files, 'produced': produced,
-        'approve_checks': approve_checks, 'task_checks': task_checks, 'check_extra': check_extra, 'require_review': True,
+        'approve_checks': approve_checks, 'task_checks': task_checks, 'check_extra': check_extra, 'require_review': True, 'strict_gate_evidence': True,
         'extra_commands': {'justify-omission': (_justify_parser, _justify), 'set-scope': (_scope_parser, _set_scope)},
         'legacy': 'architecture-state-json', 'legacy_formats': {'architecture-state-json': (_legacy_reader, _LEGACY_FILES)}}
 
