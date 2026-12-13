@@ -97,6 +97,27 @@ export function pickRun(runs, wanted) {
   return runs.find(run => run.key === wanted || run.runId === wanted) ?? null;
 }
 
+// Optimistic read: reject active journals and changing records; never recover or write from the MOD.
+const STATE_FILES = ['run.yaml', 'plan.yaml', 'ledger.yaml', 'gates.yaml'];
+async function snapshot(fs, dir) {
+  const pending = async () => (await fs.list(dir)).some(e =>
+    ['.state-journal.json', '.approval-intent.json'].includes(e.name));
+  for (let attempt = 0; attempt < 3; attempt++) {
+    if (await pending()) continue;
+    const first = await Promise.all(STATE_FILES.map(async name => {
+      try { return { text: await fs.read(`${dir}/${name}`) }; }
+      catch (error) { return { error: String(error?.message ?? error) }; }
+    }));
+    const second = await Promise.all(STATE_FILES.map(async name => {
+      try { return { text: await fs.read(`${dir}/${name}`) }; }
+      catch (error) { return { error: String(error?.message ?? error) }; }
+    }));
+    if (await pending() || JSON.stringify(first) !== JSON.stringify(second)) continue;
+    return Object.fromEntries(STATE_FILES.map((name, i) => [name, first[i]]));
+  }
+  throw new Error('Actualización transaccional en curso; se reintentará en el próximo sondeo');
+}
+
 // Recorre `.iap_kbm/` con un adaptador de ficheros `{ list(path), read(path), stat(path) }` (el de `$.fs`).
 export async function scanRuns(fs) {
   const diagnostics = [];
@@ -122,9 +143,11 @@ export async function scanRuns(fs) {
       const dir = `${RUNS_ROOT}/${key.replace('/', '/runs/')}`;
       let file = 'run.yaml';
       try {
+        const records = await snapshot(fs, dir);
         const read = async name => {
           file = name;
-          const value = parseYaml(await fs.read(`${dir}/${name}`));
+          if (records[name].error !== undefined) throw new Error(records[name].error);
+          const value = parseYaml(records[name].text);
           if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Se esperaba un mapa YAML');
           return value;
         };
