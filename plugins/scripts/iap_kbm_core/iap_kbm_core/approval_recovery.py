@@ -11,7 +11,7 @@ def prepare(run, gate, actor, evidence, files):
     paths = []
     for file in files:
         path = Path(file).resolve()
-        relative = path.relative_to(run.ws).as_posix()
+        relative = path.relative_to(Path(run.ws).resolve()).as_posix()
         # Predict the authorized metadata transition without touching the original.
         with tempfile.TemporaryDirectory() as tmp:
             candidate = Path(tmp) / path.name
@@ -41,13 +41,13 @@ def finish(run):
     files = []
     for item in intent["artifacts"]:
         path = (run.ws / item["path"]).resolve(strict=True)
-        if not path.is_relative_to(run.ws) or core.okf_digest(path) not in (item["sha256"], item.get("promoted_sha256")):
+        if not path.is_relative_to(Path(run.ws).resolve()) or core.okf_digest(path) not in (item["sha256"], item.get("promoted_sha256")):
             raise ValueError("Approval recovery artifact changed: " + str(path))
         files.append(path)
     # The durable intent records the decision before promotion; replay is idempotent.
     decision = intent["decision"]
     core._save(run.dir / "gates" / gate / "decision.yaml", decision)
-    recs = core.okf_promote(run.ws, files)
+    recs = core.okf_promote(Path(run.ws).resolve(), files)
     if len(recs) != len(files):
         raise RuntimeError("Incomplete OKF promotion")
     run.gates[gate].update(status="APPROVED", decision=decision, artifacts=recs, at_risk=None)
