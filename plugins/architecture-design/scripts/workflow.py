@@ -12,8 +12,14 @@ _CORE_DIR = _boot_os.path.join(_boot_os.path.expanduser('~'), '.iap_kbm', 'core-
 _CORE_SPEC = ('iap-kbm-core @ git+https://github.com/ianache/ia-plugins-marketplace.git@core-v' + _CORE_VERSION
               + '#subdirectory=plugins/scripts/iap_kbm_core')
 def _load_core():
-    try:
+    # Prefer the matching source checkout when developing the marketplace.
+    local = pathlib.Path(__file__).resolve().parents[2] / 'scripts' / 'iap_kbm_core'
+    if (local / 'iap_kbm_core' / 'workflow_base.py').is_file():
+        _boot_sys.path.insert(0, str(local))
         from iap_kbm_core import run_core
+        return run_core
+    try:
+        from iap_kbm_core import run_core, workflow_base
         return run_core
     except ImportError:
         pass
