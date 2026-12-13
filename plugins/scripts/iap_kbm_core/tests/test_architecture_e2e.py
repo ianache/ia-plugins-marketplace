@@ -46,7 +46,13 @@ class ArchitectureE2ETests(unittest.TestCase):
                 out = task["outputs"][0]
                 path = root / out["path"] / (tid + ".md")
                 path.parent.mkdir(parents=True, exist_ok=True)
-                path.write_text("---\ntype: " + out["type"] + "\nstatus: draft\nx-condition: clean\nsources:\n  - resource: source.md\n---\n# Demo architecture\nAccess requires authentication.\n")
+                meta = {"type": out["type"], "id": "DEMO-" + tid, "title": "Demo architecture",
+                        "description": "Demo output", "version": "0.1.0", "status": "draft",
+                        "owner": "demo", "classification": "internal", "tags": ["demo"],
+                        "generated": {"by": task["skill"], "at": "2026-01-01T00:00:00Z"},
+                        "sources": [{"resource": "source.md"}], "x-condition": "clean"}
+                path.write_text("---\n" + yaml.safe_dump(meta, sort_keys=False)
+                                + "---\n# Demo architecture\nAccess requires authentication.\n")
                 manifest = root / (tid + ".json")
                 manifest.write_text(json.dumps({"producer": task["skill"], "inputs": [],
                     "outputs": [str(path.relative_to(root))], "sources": ["source.md"],
