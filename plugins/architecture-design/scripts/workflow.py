@@ -4,41 +4,56 @@ Planifica por escenario, persiste estado de tareas y gates y hace cumplir el ord
 import json, pathlib, sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # funciona también con python -I
-# Núcleo común STD-RUN-001 (paquete iap-kbm-core, plugins/scripts/iap_kbm_core del repositorio). Si falta, se instala una
-# vez en ~/.iap_kbm/core-<versión> y luego se importa. Ver plugins/DISENO-estandar-orquestadores.md §3.
-import os as _boot_os, shutil as _boot_sh, subprocess as _boot_sp, sys as _boot_sys
+# Core distribution: certified wheel, isolated cache, no Git checkout.
+import os, shutil, subprocess, tempfile, hashlib, urllib.request, time, sysconfig
+import importlib.metadata as metadata
 _CORE_VERSION = '0.3.1'
-_CORE_DIR = _boot_os.path.join(_boot_os.path.expanduser('~'), '.iap_kbm', 'core-' + _CORE_VERSION)
-_CORE_SPEC = ('iap-kbm-core @ git+https://github.com/ianache/ia-plugins-marketplace.git@core-v' + _CORE_VERSION
-              + '#subdirectory=plugins/scripts/iap_kbm_core')
+_CORE_URL = 'https://github.com/ianache/ia-plugins-marketplace/releases/download/core-v' + _CORE_VERSION
+_WHEEL = 'iap_kbm_core-' + _CORE_VERSION + '-py3-none-any.whl'
+_CORE_DIR = pathlib.Path.home() / '.iap_kbm' / 'core' / _CORE_VERSION / (sysconfig.get_platform() + '-' + sys.implementation.cache_tag)
+
 def _load_core():
-    # Prefer the matching source checkout when developing the marketplace.
     local = pathlib.Path(__file__).resolve().parents[2] / 'scripts' / 'iap_kbm_core'
     if (local / 'iap_kbm_core' / 'workflow_base.py').is_file():
-        _boot_sys.path.insert(0, str(local))
-        from iap_kbm_core import run_core
-        return run_core
-    # Inspect installed metadata without importing an incompatible package.
-    import importlib.metadata as metadata
-    try:
-        if metadata.version('iap-kbm-core') == _CORE_VERSION:
-            from iap_kbm_core import run_core
-            return run_core
-    except metadata.PackageNotFoundError:
-        pass
-    def cached_version():
-        return next((d.version for d in metadata.distributions(path=[_CORE_DIR])
-                     if d.metadata['Name'].lower().replace('_', '-') == 'iap-kbm-core'), None)
-    if cached_version() != _CORE_VERSION:
-        _boot_sh.rmtree(_CORE_DIR, ignore_errors=True)
-        r = _boot_sp.run([_boot_sys.executable, '-m', 'pip', 'install', '--quiet', '--target', _CORE_DIR, _CORE_SPEC],
-                         capture_output=True, text=True)
-        if r.returncode != 0:
-            _boot_sys.exit('No se pudo instalar iap-kbm-core ' + _CORE_VERSION + ': ' + r.stderr[-800:])
-    _boot_sys.path.insert(0, _CORE_DIR)
+        sys.path.insert(0, str(local))
+    else:
+        def valid():
+            return (_CORE_DIR / '.complete').is_file() and (_CORE_DIR / 'iap_kbm_core' / 'run_core.py').is_file()
+        if not valid():
+            _CORE_DIR.parent.mkdir(parents=True, exist_ok=True)
+            lock = _CORE_DIR.with_name(_CORE_DIR.name + '.lock')
+            deadline = time.monotonic() + 300
+            while True:
+                try:
+                    lock.mkdir()
+                    break
+                except FileExistsError:
+                    if time.monotonic() >= deadline:
+                        raise RuntimeError('Core installation lock timeout: ' + str(lock))
+                    time.sleep(0.5)
+            try:
+                if not valid():
+                    with tempfile.TemporaryDirectory(dir=_CORE_DIR.parent) as tmp:
+                        tmp = pathlib.Path(tmp)
+                        for name in (_WHEEL, 'SHA256SUMS'):
+                            with urllib.request.urlopen(_CORE_URL + '/' + name, timeout=60) as response:
+                                (tmp / name).write_bytes(response.read())
+                        hashes = {line.split()[1].lstrip('*'): line.split()[0] for line in (tmp / 'SHA256SUMS').read_text().splitlines() if len(line.split()) == 2}
+                        if hashlib.sha256((tmp / _WHEEL).read_bytes()).hexdigest() != hashes.get(_WHEEL):
+                            raise RuntimeError('Core wheel checksum mismatch')
+                        target = tmp / 'installed'
+                        subprocess.run([sys.executable, '-m', 'pip', 'install', '--disable-pip-version-check', '--no-input', '--target', str(target), str(tmp / _WHEEL)], check=True, capture_output=True, text=True, timeout=240)
+                        subprocess.run([sys.executable, '-c', 'import sys; sys.path.insert(0, sys.argv[1]); import iap_kbm_core as c; from iap_kbm_core import run_core; assert c.__version__ == sys.argv[2]', str(target), _CORE_VERSION], check=True, timeout=60)
+                        (target / '.complete').write_text(_CORE_VERSION)
+                        if _CORE_DIR.exists():
+                            shutil.rmtree(_CORE_DIR)
+                        target.rename(_CORE_DIR)
+            finally:
+                lock.rmdir()
+        sys.path.insert(0, str(_CORE_DIR))
     from iap_kbm_core import run_core, __version__
     if __version__ != _CORE_VERSION:
-        _boot_sys.exit('Versión incompatible del core: ' + __version__)
+        raise RuntimeError('Core version mismatch: ' + __version__)
     return run_core
 run_core = _load_core()
 
