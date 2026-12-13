@@ -1,5 +1,7 @@
 name: Core Availability Gate
 on:
+  push:
+    branches: [fix/workflow-observability-0.3.1]
   pull_request:
     branches: [main]
   workflow_dispatch:
