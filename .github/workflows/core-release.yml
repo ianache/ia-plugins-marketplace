@@ -1,4 +1,5 @@
 name: Core Release Automation
+# Candidate publication is triggered by a push to this workflow or core sources.
 on:
   push:
     branches: [core-release-candidate]
