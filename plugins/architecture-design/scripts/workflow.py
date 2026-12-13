@@ -90,7 +90,13 @@ def task_checks(r, t, to):
     m = ms[-1]; errs = ['el manifiesto no declara: ' + k for k in MANIFEST_KEYS if k not in m]
     if m.get('producer') != t['skill']: errs.append('producer del manifiesto no coincide con la skill de la tarea')
     if m.get('gate') != t['gate']: errs.append('gate del manifiesto no coincide con el gate de la tarea')
-    return errs + validate_manifest(m, t, r.ws)
+    errs += validate_manifest(m, t, r.ws)
+    if not errs:
+        for output in m['outputs']:
+            value = output.get('path') if isinstance(output, dict) else output
+            path = workspace_file(r.ws, value)
+            errs.extend(f'{value}: {error}' for error in validate_okf(path))
+    return errs
 
 
 def _outs(r, t):
@@ -113,6 +119,7 @@ def produced(r, gid):
     return run_core.okf_collect([(f, None) for t in r.plan['tasks'] if t['gate'] == gid for f in _outs(r, t)], None, None)
 
 
+from validate_okf import validate as validate_okf
 from iap_kbm_core.extensions import ValidatorRegistry, ValidationContext, ValidationIssue
 
 VALIDATORS = ValidatorRegistry()
@@ -132,7 +139,12 @@ def approve_checks(r, gate):
         s = run_core._load(r.f('scope.yaml'))
         issues = VALIDATORS.validate(['architecture.scope-complete'], ValidationContext(gate, r.plan, s))
         if issues: run_core.fail('; '.join(i.message for i in issues))
-    elif gate == 'G6' and any(not o.get('justification') for o in r.run['meta'].get('omissions', [])):
+    else:
+        for task in r.plan['tasks']:
+            if task['gate'] == gate and r.tstat(task['id']) != 'SKIPPED':
+                errors = task_checks(r, task, 'DONE')
+                if errors: run_core.fail('; '.join(errors))
+    if gate == 'G6' and any(not o.get('justification') for o in r.run['meta'].get('omissions', [])):
         run_core.fail('omitted conditional gates need a justification (justify-omission)')
 
 
