@@ -338,12 +338,16 @@ class Run:
     def f(self, name): return self.dir / name
 
     def open(self):
+        from .recovery import recover
+        recover(self.dir)
         if not self.f('run.yaml').is_file(): fail('no existe el run ' + self.id)
         self.run, self.plan, self.ledger, self.gates = (_load(self.f(n)) for n in ('run.yaml', 'plan.yaml', 'ledger.yaml', 'gates.yaml'))
         self.sweep(); return self
 
     def save(self, *names):
-        for n in names or ('ledger', 'gates'): _save(self.f(n + '.yaml'), getattr(self, n))
+        from .recovery import commit
+        commit(self.dir, {n + '.yaml': _rc_yaml.safe_dump(getattr(self, n), sort_keys=False, allow_unicode=True)
+                          for n in names or ('ledger', 'gates')})
         if not names or {'ledger', 'gates'} & set(names): self.sync_run_status()
 
     def sync_run_status(self):
