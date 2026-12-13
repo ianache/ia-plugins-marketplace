@@ -1,4 +1,5 @@
 import json
+from types import SimpleNamespace
 import tempfile
 import unittest
 from pathlib import Path
@@ -10,12 +11,15 @@ class OKFIntegrationTests(unittest.TestCase):
     def test_real_promotion_and_replay(self):
         with tempfile.TemporaryDirectory() as tmp:
             ws = Path(tmp)
-            run = run_core.Run(ws, "integration", {"orchestrator_root": "runs"})
-            run.dir.mkdir(parents=True)
-            run.run = {"status": "IN_PROGRESS"}
-            run.plan = {"tasks": [], "gates": [{"id": "G1"}]}
-            run.ledger = {"tasks": {"T01": {"status": "DONE"}}}
-            run.gates = {"G1": {"status": "PENDING"}}
+            spec = {"orchestrator_root": "runs", "plugin": "integration-test",
+                    "plugin_version": "1.0.0", "pathmap_version": "1.0.0",
+                    "build_plan": lambda _: {
+                        "tasks": [{"id": "T01", "gate": "G1", "outputs": []}],
+                        "gates": [{"id": "G1", "after": ["T01"]}]}}
+            run_core.cmd_init(spec, SimpleNamespace(workspace=ws, run_id="integration"))
+            run = run_core.Run(ws, "integration", spec).open()
+            run.ledger["tasks"]["T01"]["status"] = "DONE"
+            run.save()
             source = ws / "source.md"
             source.write_text("---\ntype: BR\nstatus: stable\n---\nAccess requires authentication.\n")
             artifact = ws / "decision.md"
