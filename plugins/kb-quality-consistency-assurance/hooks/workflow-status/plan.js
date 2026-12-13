@@ -81,7 +81,7 @@ export function durationSeconds(task, nowMs) {
   const start = Date.parse(task.firstStartedAt);
   let end = null;
   if (task.finishedAt) end = Date.parse(task.finishedAt);
-  else if (task.status === 'IN_PROGRESS') end = nowMs;
+  else if (['IN_PROGRESS', 'IN_REVIEW'].includes(task.status)) end = nowMs;
   if (Number.isNaN(start) || end === null || Number.isNaN(end)) return null;
   return Math.max(0, Math.round((end - start) / 1000));
 }
@@ -99,44 +99,71 @@ export function pickRun(runs, wanted) {
 
 // Recorre `.iap_kbm/` con un adaptador de ficheros `{ list(path), read(path), stat(path) }` (el de `$.fs`).
 export async function scanRuns(fs) {
+  const diagnostics = [];
+  const report = (key, file, error) => diagnostics.push({ key, file, message: String(error?.message ?? error) });
   let plugins;
   try {
-    plugins = (await fs.list(RUNS_ROOT)).filter(entry => entry.kind === 'dir').map(entry => entry.name);
-  } catch {
-    return { runs: [], root: false };
+    plugins = (await fs.list(RUNS_ROOT)).filter(e => e.kind === 'dir').map(e => e.name);
+  } catch (error) {
+    report('', RUNS_ROOT, error);
+    return { runs: [], root: false, diagnostics };
   }
   const runs = [];
   for (const plugin of plugins) {
     let ids;
     try {
-      ids = (await fs.list(`${RUNS_ROOT}/${plugin}/runs`)).filter(entry => entry.kind === 'dir').map(entry => entry.name);
-    } catch {
+      ids = (await fs.list(`${RUNS_ROOT}/${plugin}/runs`)).filter(e => e.kind === 'dir').map(e => e.name);
+    } catch (error) {
+      report(plugin, 'runs/', error);
       continue;
     }
     for (const runId of ids) {
-      const dir = `${RUNS_ROOT}/${plugin}/runs/${runId}`;
+      const key = `${plugin}/${runId}`;
+      const dir = `${RUNS_ROOT}/${key.replace('/', '/runs/')}`;
+      let file = 'run.yaml';
       try {
-        const run = parseYaml(await fs.read(`${dir}/run.yaml`));
-        if (!run || typeof run !== 'object') continue;
-        const plan = parseYaml(await fs.read(`${dir}/plan.yaml`));
-        const ledger = await optionalYaml(fs, `${dir}/ledger.yaml`);
-        const gates = await optionalYaml(fs, `${dir}/gates.yaml`);
+        const read = async name => {
+          file = name;
+          const value = parseYaml(await fs.read(`${dir}/${name}`));
+          if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Se esperaba un mapa YAML');
+          return value;
+        };
+        const run = await read('run.yaml');
+        for (const field of ['schema_version','run_id','plugin','plugin_version','pathmap_version','workspace_root','created_at','status','meta']) {
+          if (!Object.hasOwn(run, field)) throw new Error(`Campo obligatorio ausente: ${field}`);
+        }
+        if (run.run_id !== runId || run.plugin !== plugin) throw new Error('Identidad incompatible con el directorio');
+        if (!['IN_PROGRESS','DONE'].includes(run.status)) throw new Error('Estado de RUN inválido');
+        const plan = await read('plan.yaml');
+        if (plan.run_id !== runId || plan.schema_version !== run.schema_version) throw new Error('Identidad o versión del plan incompatible');
+        for (const field of ['tasks','gates']) {
+          if (!Array.isArray(plan[field])) throw new Error(`${field} debe ser una lista`);
+          if (plan[field].some(x => !x || typeof x.id !== 'string' || !x.id)) throw new Error(`ID inválido en ${field}`);
+          if (new Set(plan[field].map(x => x.id)).size !== plan[field].length) throw new Error(`IDs duplicados en ${field}`);
+        }
+        const ledger = await read('ledger.yaml');
+        if (ledger.schema_version !== run.schema_version || !ledger.tasks || Array.isArray(ledger.tasks) || typeof ledger.tasks !== 'object') throw new Error('Ledger incompatible');
+        const gates = await read('gates.yaml');
+        for (const [name, items, records, allowed] of [
+          ['ledger.yaml', plan.tasks, ledger.tasks, ['PENDING','IN_PROGRESS','IN_REVIEW','DONE','BLOCKED','FAILED','SKIPPED']],
+          ['gates.yaml', plan.gates, gates, ['PENDING','PROPOSED','APPROVED','OMITTED','REOPENED']]
+        ]) {
+          file = name;
+          if (Object.keys(records).length !== items.length || items.some(x => !allowed.includes(records[x.id]?.status))) throw new Error('Registros o estados incompatibles con el plan');
+        }
         const usage = {};
-        for (const t of plan.tasks ?? []) usage[t.id] = await optionalYaml(fs, `${dir}/tasks/${t.id}/usage.yaml`);
+        for (const t of plan.tasks) {
+          try { usage[t.id] = parseYaml(await fs.read(`${dir}/tasks/${t.id}/usage.yaml`)) ?? {}; }
+          catch { /* métricas opcionales: no equivalen a cero */ }
+        }
+        file = 'ledger.yaml';
         const { mtimeMs } = await fs.stat(`${dir}/ledger.yaml`).catch(() => fs.stat(`${dir}/run.yaml`));
-        runs.push(buildRun({ plugin, runId: run.run_id ?? runId, run, plan, ledger, gates, usage, updatedAt: mtimeMs }));
-      } catch {
-        // Un run a medio escribir o con otro formato se omite hasta el siguiente sondeo.
+        file = 'plan.yaml';
+        runs.push(buildRun({ plugin, runId, run, plan, ledger, gates, usage, updatedAt: mtimeMs }));
+      } catch (error) {
+        report(key, file, error);
       }
     }
   }
-  return { runs: sortRuns(runs), root: true };
-}
-
-async function optionalYaml(fs, path) {
-  try {
-    return parseYaml(await fs.read(path)) ?? {};
-  } catch {
-    return {};
-  }
+  return { runs: sortRuns(runs), root: true, diagnostics };
 }
