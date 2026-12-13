@@ -546,7 +546,7 @@ def cmd_check(r, a):
             for d in drift:
                 print('  - %s (gate %s): %s' % (d['artifact'], d['gate'], d['reason']))
             sys.exit(1)
-        print('✓ No hay derivación SHA256 detectada en artefactos stable')
+        print('OK: No hay derivación SHA256 detectada en artefactos stable')
         return
     p = r.problems(); print(_rc_yaml.safe_dump({'problems': p, 'gates_at_risk': [k for k, v in r.gates.items() if v.get('at_risk')], 'tasks_at_risk': [k for k, v in r.ledger['tasks'].items() if v.get('at_risk')]}, allow_unicode=True))
     if p: sys.exit(1)
@@ -650,12 +650,34 @@ def cmd_submit_result(r, a):
     r.move(tid, res['status'], actor=a.actor, reason=res.get('blocked_reason') or '; '.join(map(str, res.get('errors') or [])) or None); r.save(); print(tid, '->', res['status'])
 
 
+def gate_evidence_dir(r, gid):
+    r.gate(gid)
+    expected = r.dir.resolve() / 'gates' / gid / 'evidence'
+    if expected.resolve() != expected or not expected.is_relative_to(r.dir.resolve()):
+        fail('ruta de evidencia de gate insegura: ' + gid)
+    return expected
+
+
+def cmd_gate_evidence_path(r, a):
+    print(str(gate_evidence_dir(r, a.gate)))
+
+
+def validate_gate_evidence(r, gid, refs):
+    root = gate_evidence_dir(r, gid)
+    for ref in refs:
+        p = _okf_pl.Path(ref)
+        p = p if p.is_absolute() else r.ws / p
+        if not p.is_file() or not p.resolve().is_relative_to(root):
+            fail('evidencia de gate fuera de ruta autorizada o inexistente: ' + str(ref) + '; use ' + str(root))
+
+
 def cmd_propose(r, a):
     g = r.gate(a.gate)
     if r.gstat(a.gate) in ('APPROVED', 'OMITTED'): fail('el gate está %s' % r.gstat(a.gate))
     if a.result not in PROPOSAL_RESULTS: fail('resultado inválido: ' + '/'.join(PROPOSAL_RESULTS))
     refs = [e.strip() for e in a.evidence if e.strip()]
     if a.result == 'READY' and (not refs or not a.check): fail('READY exige al menos un check y una evidencia')
+    if r.spec.get('strict_gate_evidence'): validate_gate_evidence(r, a.gate, refs)
     prop = {'result': a.result, 'checks': a.check, 'evidence_refs': refs, 'recorded_at': now()}
     _save(r.dir / 'gates' / a.gate / 'proposal.yaml', prop); r.gates[a.gate].update(status='PROPOSED', proposal=prop, decision=None); r.save()
     r.event(gate=a.gate, proposed=a.result); print('Propuesta %s registrada para %s; requiere decisión humana.' % (a.result, a.gate))
@@ -672,6 +694,8 @@ def cmd_approve(r, a):
     if pend: fail('tareas sin DONE: ' + ', '.join(pend))
     if g.get('proposal') == 'required' and not (x.get('proposal') and x['proposal']['result'] == 'READY'): fail('el gate exige una propuesta READY')
     if x.get('proposal') and x['proposal']['result'] != 'READY': fail('la propuesta vigente no es READY')
+    if r.spec.get('strict_gate_evidence') and x.get('proposal'):
+        validate_gate_evidence(r, a.gate, x['proposal'].get('evidence_refs', []))
     if r.spec.get('approve_checks'): r.spec['approve_checks'](r, a.gate)
     ev = a.evidence; p = _okf_pl.Path(a.evidence); p = p if p.is_absolute() else r.ws / p
     if p.is_file() and p.resolve().is_relative_to(r.ws): ev = _stash_gate(r, a.gate, p)
@@ -943,7 +967,7 @@ def cmd_usage(r, a):
         if rec['usage'] is None: print('  ' + rec['reason'])
 
 
-COMMANDS = {'usage': cmd_usage, 'status': cmd_status, 'check': cmd_check, 'start': cmd_start, 'review': cmd_review, 'complete': cmd_complete, 'update': cmd_update, 'submit-result': cmd_submit_result,
+COMMANDS = {'gate-evidence-path': cmd_gate_evidence_path,'usage': cmd_usage, 'status': cmd_status, 'check': cmd_check, 'start': cmd_start, 'review': cmd_review, 'complete': cmd_complete, 'update': cmd_update, 'submit-result': cmd_submit_result,
             'attach-session': cmd_attach, 'propose-gate': cmd_propose, 'approve-gate': cmd_approve, 'reopen-gate': cmd_reopen_gate, 'reopen-task': cmd_reopen_task, 'accept-risk': cmd_accept_risk}
 
 
@@ -965,6 +989,7 @@ def main(spec, argv=None):
     cmd('update', ('--task', dict(required=True)), ('--to', dict(required=True)), ('--reason', dict(required=True)), act)
     cmd('submit-result', ('--result', dict(required=True)), act)
     cmd('attach-session', ('--task', dict(required=True)))
+    cmd('gate-evidence-path', ('--gate', dict(required=True)))
     cmd('propose-gate', ('--gate', dict(required=True)), ('--result', dict(required=True)), ('--check', dict(action='append', default=[])), ('--evidence', dict(action='append', default=[])))
     cmd('approve-gate', ('--gate', dict(required=True)), ('--actor', dict(required=True)), ('--evidence', dict(required=True)))
     cmd('reopen-gate', ('--gate', dict(required=True)), ('--actor', dict(required=True)), ('--reason', dict(required=True)))
