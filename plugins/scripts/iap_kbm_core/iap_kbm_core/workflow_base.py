@@ -1,11 +1,15 @@
 """Declarative workflow planning on top of STD-RUN-001."""
 from pathlib import Path
 import yaml
+import json
+from jsonschema import Draft202012Validator
 from . import run_core
 
 
 class WorkflowDefinition:
     def __init__(self, data, pathmap):
+        schema = json.loads(Path(__file__).with_name("workflow_schema.json").read_text(encoding="utf-8"))
+        Draft202012Validator(schema).validate(data)
         self.data = data
         self.pathmap = pathmap
         if data.get("schema_version") != 1:
