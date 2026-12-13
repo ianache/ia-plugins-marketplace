@@ -662,6 +662,11 @@ def cmd_approve(r, a):
     if pend: fail('tareas sin DONE: ' + ', '.join(pend))
     if g.get('proposal') == 'required' and not (x.get('proposal') and x['proposal']['result'] == 'READY'): fail('el gate exige una propuesta READY')
     if x.get('proposal') and x['proposal']['result'] != 'READY': fail('la propuesta vigente no es READY')
+    from .approval_auth import authenticate_approval
+    try:
+        identity = authenticate_approval(r, a.actor, a.gate, a.evidence)
+    except ValueError as exc:
+        fail(str(exc))
     if r.spec.get('approve_checks'): r.spec['approve_checks'](r, a.gate)
     ev = a.evidence; p = _okf_pl.Path(a.evidence); p = p if p.is_absolute() else r.ws / p
     if p.is_file() and p.resolve().is_relative_to(r.ws): ev = _stash_gate(r, a.gate, p)
@@ -678,9 +683,9 @@ def cmd_approve(r, a):
             fail('Gate artifact no promotable (%s): %s' % (f, check_errs[0] if check_errs else 'unknown error'))
     # Persist a recoverable approval intent before modifying knowledge artifacts.
     from .approval_recovery import prepare, finish
-    prepare(r, a.gate, a.actor, ev, files)
+    prepare(r, a.gate, a.actor, ev, files, identity=identity)
     finish(r)
-    print('%s APPROVED (declaración registrada; la identidad no se autentica)' % a.gate)
+    print('%s APPROVED (identidad verificada por proveedor de confianza)' % a.gate)
     return
 
 
