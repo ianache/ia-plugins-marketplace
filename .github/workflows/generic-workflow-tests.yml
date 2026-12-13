@@ -1,7 +1,7 @@
 name: Generic workflow regression
 on:
   push:
-    branches: [feature/generic-workflow-engine, fix/workflow-observability-0.3.1]
+    branches: [feature/generic-workflow-engine, fix/workflow-observability-0.3.1, fix/gate-evidence-contract-0.3.2]
   pull_request:
     paths:
       - 'plugins/scripts/iap_kbm_core/**'
@@ -51,7 +51,7 @@ jobs:
           python-version: '3.12'
       - run: |
           python -m pip install ./plugins/scripts/iap_kbm_core
-          python -c "import importlib.metadata as m, iap_kbm_core as c; assert m.version('iap-kbm-core') == c.__version__ == '0.3.1'"
+          python -c "import importlib.metadata as m, iap_kbm_core as c; assert m.version('iap-kbm-core') == c.__version__ == '0.3.2'"
           mkdir -p "$RUNNER_TEMP/standalone" "$RUNNER_TEMP/install-workspace"
           cp -R plugins/architecture-design "$RUNNER_TEMP/standalone/"
           python "$RUNNER_TEMP/standalone/architecture-design/scripts/workflow.py" init --workspace "$RUNNER_TEMP/install-workspace" --run-id INSTALL-E2E --scenario greenfield

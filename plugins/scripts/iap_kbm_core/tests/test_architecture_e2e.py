@@ -33,6 +33,10 @@ class ArchitectureE2ETests(unittest.TestCase):
             scope = load("scope.yaml")
             scope.update(sources=["source.md"], missing_sources=[])
             (run / "scope.yaml").write_text(yaml.safe_dump(scope))
+            evidence = run / "gates/G0/evidence/scope.md"
+            evidence.write_text("Scope review")
+            call("propose-gate", "--gate", "G0", "--result", "READY", "--check", "scope", "--evidence", str(source), ok=False)
+            call("propose-gate", "--gate", "G0", "--result", "READY", "--check", "scope", "--evidence", str(evidence))
             approve("G0")
             for omission in load("run.yaml")["meta"]["omissions"]:
                 call("justify-omission", "--gate", omission["gate"], "--text", "Greenfield demo")
@@ -49,8 +53,10 @@ class ArchitectureE2ETests(unittest.TestCase):
                     "open_questions": [], "gate": gate, "status": "READY"}))
                 call("review", "--task", tid, "--evidence", str(manifest))
                 call("complete", "--task", tid, "--evidence", str(manifest))
+                evidence = run / "gates" / gate / "evidence" / "proposal.md"
+                evidence.write_text("Review evidence")
                 call("propose-gate", "--gate", gate, "--result", "READY",
-                     "--check", "demo", "--evidence", "DEMO-1")
+                     "--check", "demo", "--evidence", str(evidence))
                 approve(gate)
             self.assertEqual(load("run.yaml")["status"], "DONE")
             self.assertTrue(all(g["status"] in ("APPROVED", "OMITTED")

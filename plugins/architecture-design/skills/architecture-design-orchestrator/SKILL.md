@@ -66,3 +66,7 @@ En G0 leer `assets/pathmap.md`, verificar la versión y el enrutamiento generado
 - Un artefacto aprobado que se edita después de la aprobación vuelve a `draft` y reabre su gate; el script lo detecta por hash en el siguiente comando.
 - `approve-gate` no autentica identidad: registra la declaración `human:` recibida. Ver `STD-OKF-001-v0.4.0-stable.md` y `scripts/workflow.py <comando> --help`.
 - Gates aprobados antes de esta regla no tienen `artifacts` en su registro y sus documentos siguen en `draft`: para promoverlos, un humano ejecuta `reopen-gate` y luego `approve-gate` con su propio actor `human:<id>` (los gates posteriores quedan `at_risk` y se resuelven con `accept-risk`). Ningún agente promueve sin esa decisión.
+
+
+### Evidencias de gates
+Antes de generar cualquier evidencia de gate, ejecutar `workflow.py gate-evidence-path --workspace <workspace> --run-id <run-id> --gate <gate>` y escribir exclusivamente dentro del directorio devuelto. Entregar a `propose-gate --evidence` la ruta real del archivo. No generar informes de gate en la raíz del run. Requerir propuesta READY con evidencia antes de solicitar aprobación humana.

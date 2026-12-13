@@ -1,0 +1,124 @@
+name: Core Release Automation
+on:
+  push:
+    branches: [core-release-candidate-0.3.2]
+    paths:
+      - 'plugins/scripts/iap_kbm_core/**'
+      - '.github/workflows/core-release.yml'
+      - 'plugins/architecture-design/**'
+  pull_request:
+    paths:
+      - 'plugins/scripts/iap_kbm_core/**'
+      - '.github/workflows/core-release.yml'
+      - 'plugins/architecture-design/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: core-release-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - id: version
+        run: |
+          python - <<'PY'
+          import tomllib, re, os
+          from pathlib import Path
+          root = Path('plugins/scripts/iap_kbm_core')
+          version = tomllib.loads((root / 'pyproject.toml').read_text())['project']['version']
+          assert re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+', version)
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
+              print(f'version={version}', file=f)
+          PY
+      - run: |
+          python -m pip install build
+          python -m build --wheel --outdir dist plugins/scripts/iap_kbm_core
+          sha256sum dist/*.whl | sed 's|dist/||' > dist/SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: core-wheel
+          path: dist/
+  certify:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, ubuntu-22.04, macos-latest]
+        python: ['3.9', '3.10', '3.12']
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: core-wheel
+          path: dist
+      - name: Install and verify wheel
+        shell: bash
+        env:
+          CORE_VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          python -c "import glob, subprocess, sys; subprocess.check_call([sys.executable, '-m', 'pip', 'install', glob.glob('dist/*.whl')[0]])"
+          python -c "import os, importlib.metadata as m, iap_kbm_core as c; assert m.version('iap-kbm-core') == c.__version__ == os.environ['CORE_VERSION']"
+          python -m unittest discover -s plugins/scripts/iap_kbm_core/tests -v
+  publish:
+    if: github.ref == 'refs/heads/core-release-candidate-0.3.2' && github.event_name != 'pull_request'
+    needs: [build, certify]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: core-wheel
+          path: dist
+      - name: Publish immutable version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          set -euo pipefail
+          tag="core-v$VERSION"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            mkdir existing
+            gh release download "$tag" --pattern SHA256SUMS --dir existing
+            cmp dist/SHA256SUMS existing/SHA256SUMS
+            echo "Version already published with matching checksum"
+          else
+            gh release create "$tag" dist/*.whl dist/SHA256SUMS --target "$GITHUB_SHA" --title "iap-kbm-core $VERSION" --notes "Certified Python wheel for iap-kbm-core $VERSION."
+          fi
+          mkdir -p verified
+          gh release download "$tag" --pattern '*.whl' --pattern SHA256SUMS --dir verified
+          (cd verified && sha256sum -c SHA256SUMS)
+  plugin-readiness:
+    if: github.ref == 'refs/heads/core-release-candidate-0.3.2' && github.event_name != 'pull_request'
+    needs: [build, publish]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify public distribution through standalone plugin
+        env:
+          CORE_VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          set -euo pipefail
+          python -c "import ast, pathlib, os; tree=ast.parse(pathlib.Path('plugins/architecture-design/scripts/workflow.py').read_text()); assert any(isinstance(n,ast.Assign) and any(isinstance(t,ast.Name) and t.id=='_CORE_VERSION' for t in n.targets) and isinstance(n.value,ast.Constant) and n.value.value==os.environ['CORE_VERSION'] for n in tree.body)"
+          mkdir -p "$RUNNER_TEMP/standalone" "$RUNNER_TEMP/workspace" "$RUNNER_TEMP/clean-home"
+          cp -R plugins/architecture-design "$RUNNER_TEMP/standalone/"
+          HOME="$RUNNER_TEMP/clean-home" python "$RUNNER_TEMP/standalone/architecture-design/scripts/workflow.py" init --workspace "$RUNNER_TEMP/workspace" --run-id RELEASE-E2E --scenario greenfield
+          test -f "$RUNNER_TEMP/workspace/.iap_kbm/architecture-design/runs/RELEASE-E2E/run.yaml"
+
+# Release candidate 0.3.2 certification trigger.
