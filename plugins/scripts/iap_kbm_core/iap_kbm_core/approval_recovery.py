@@ -6,7 +6,7 @@ from pathlib import Path
 from .recovery import atomic_bytes
 
 
-def prepare(run, gate, actor, evidence, files):
+def prepare(run, gate, actor, evidence, files, identity=None):
     from . import run_core as core
     paths = []
     for file in files:
@@ -22,7 +22,7 @@ def prepare(run, gate, actor, evidence, files):
         paths.append({"path": relative, "sha256": core.okf_digest(path),
                       "promoted_sha256": promoted_digest})
     intent = {"transaction_id": uuid.uuid4().hex, "gate": gate, "decision": {"actor": actor, "evidence": evidence,
-              "at": core.now(), "actor_authenticated_by_script": False},
+              "at": core.now(), "actor_authenticated_by_script": identity is not None, "identity": identity},
               "artifacts": paths}
     journal = run.dir / ".approval-intent.json"
     if journal.exists():
