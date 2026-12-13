@@ -1,0 +1,22 @@
+name: Generic workflow regression
+on:
+  push:
+    branches: [feature/generic-workflow-engine]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.10', '3.12']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install ./plugins/scripts/iap_kbm_core
+      - run: python -m unittest discover -s plugins/scripts/iap_kbm_core/tests -v
+      - run: python -m compileall -q plugins/architecture-design/scripts
