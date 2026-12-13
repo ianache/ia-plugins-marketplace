@@ -41,3 +41,26 @@ test('missing required gates file is not silently ignored', async () => {
 test('review duration remains observable', () => {
   assert.equal(durationSeconds({firstStartedAt: '2026-12-13T00:00:00Z', status: 'IN_REVIEW'}, Date.parse('2026-12-13T00:01:00Z')), 60);
 });
+
+test('active state or approval journal prevents displaying mixed state', async () => {
+  for (const name of ['.state-journal.json', '.approval-intent.json']) {
+    const fs = fixture();
+    const list = fs.list;
+    fs.list = async p => p === dir ? [{name, kind:'file'}] : list(p);
+    const result = await scanRuns(fs);
+    assert.equal(result.runs.length, 0);
+    assert.match(result.diagnostics[0].message, /transaccional/);
+  }
+});
+test('changing operational records are rejected after bounded retries', async () => {
+  const fs = fixture();
+  const read = fs.read;
+  let revision = 0;
+  fs.read = async p => {
+    const value = await read(p);
+    return p.endsWith('/plan.yaml') ? value + '\\nrevision: ' + (++revision) : value;
+  };
+  const result = await scanRuns(fs);
+  assert.equal(result.runs.length, 0);
+  assert.match(result.diagnostics[0].message, /transaccional/);
+});
