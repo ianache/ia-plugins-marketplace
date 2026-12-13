@@ -958,8 +958,10 @@ def main(spec, argv=None):
     extra = spec.get('extra_commands') or {}
     for name, (pfn, _h) in extra.items(): pfn(cmd(name))
     a = ap.parse_args(argv)
-    if a.cmd == 'init': return cmd_init(spec, a)
-    if a.cmd == 'migrate-run': return cmd_migrate(spec, a)
-    r = Run(a.workspace, a.run_id, spec).open()
-    if a.cmd != 'attach-session' and getattr(a, 'task', None): _auto_attach(r, a.task)
-    (extra[a.cmd][1] if a.cmd in extra else COMMANDS[a.cmd])(r, a)
+    from .locking import workspace_lock
+    with workspace_lock(a.workspace):
+        if a.cmd == 'init': return cmd_init(spec, a)
+        if a.cmd == 'migrate-run': return cmd_migrate(spec, a)
+        r = Run(a.workspace, a.run_id, spec).open()
+        if a.cmd != 'attach-session' and getattr(a, 'task', None): _auto_attach(r, a.task)
+        (extra[a.cmd][1] if a.cmd in extra else COMMANDS[a.cmd])(r, a)
