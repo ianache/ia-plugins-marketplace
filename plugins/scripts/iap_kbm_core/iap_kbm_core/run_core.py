@@ -546,7 +546,7 @@ def cmd_check(r, a):
             for d in drift:
                 print('  - %s (gate %s): %s' % (d['artifact'], d['gate'], d['reason']))
             sys.exit(1)
-        print('✓ No hay derivación SHA256 detectada en artefactos stable')
+        print('OK: No hay derivación SHA256 detectada en artefactos stable')
         return
     p = r.problems(); print(_rc_yaml.safe_dump({'problems': p, 'gates_at_risk': [k for k, v in r.gates.items() if v.get('at_risk')], 'tasks_at_risk': [k for k, v in r.ledger['tasks'].items() if v.get('at_risk')]}, allow_unicode=True))
     if p: sys.exit(1)
