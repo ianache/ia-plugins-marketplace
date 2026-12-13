@@ -19,7 +19,7 @@ Norma el **registro operativo** de un run (plan, ledger, gates, evidencias) bajo
 ## 1. Cambios v0.1.0 → v0.2.0
 
 **Nueva:** Sección 3.1 — Reglas Operativas de `x-condition`
-**Nueva:** Sección 3.2 — Trazabilidad y Citas `[^id]`
+**Nueva:** Sección 3.2 — Trazabilidad y Citas `corchete de apertura, circunflejo, ID y corchete de cierre`
 **Actualizada:** Sección 5 — Validaciones en transiciones (`complete`, `propose-gate`, `approve-gate`, `check --ci`)
 
 ## 2. Principios (sin cambios)
@@ -44,12 +44,12 @@ En estado `stable` o `deprecated`, `x-condition` DEBE ser `null` o ausente (nunc
 
 **Bloqueo en `approve-gate`:** Un documento con `x-condition` bloqueante **NO se promueve a `stable`** salvo `force=True` con justificación humana registrada en `gates.yaml`.
 
-### 3.2. Citas y Trazabilidad `[^id]`
+### 3.2. Citas y Trazabilidad `corchete de apertura, circunflejo, ID y corchete de cierre`
 
-Cada documento OKF que declara `sources[]` DEBE **citar** al menos una fuente en su cuerpo usando `[^id]`.
+Cada documento OKF que declara `sources[]` DEBE **citar** al menos una fuente en su cuerpo usando `corchete de apertura, circunflejo, ID y corchete de cierre`.
 
 Reglas:
-- `[^id]` en cuerpo → `id` DEBE existir en `sources[].id`
+- `corchete de apertura, circunflejo, ID y corchete de cierre` en cuerpo → `id` DEBE existir en `sources[].id`
 - En modo `--strict-kb`: cada `sources[].id` declarado DEBE ser citado en cuerpo (no "basura")
 - En modo `--publication` (antes de merge a main): `verified[]` NO vacío (quién lo revisó)
 
@@ -114,8 +114,8 @@ Las métricas temporales se derivan de first_started_at, finished_at y execution
 **Antes de:** Llamar `okf_promote()`
 **Validar:**
 1. `okf_check_promotable(ws, artifact, force=False)` para cada artifact
-2. Todas las referencias en `sources[]` apuntan a `status: stable`
-3. `[^id]` citas verificadas
+2. Todas las referencias en `sources[]` apuntan a `estado stable`
+3. `corchete de apertura, circunflejo, ID y corchete de cierre` citas verificadas
 
 **Si bloqueo:** Deja gate en `PROPOSED`, documenta razón en `gates.yaml`
 
@@ -146,5 +146,5 @@ Las métricas temporales se derivan de first_started_at, finished_at y execution
 
 | Versión | Estado | Registro |
 |---|---|---|
-| 0.2.0 | draft | Aclaraciones de contrato operativo y observabilidad para core 0.3.1; Gobernanza epistémica: bloqueos `x-condition`, validación de citas `[^id]`, detección de drift SHA256, compuertas de calidad en transiciones |
+| 0.2.0 | draft | Aclaraciones de contrato operativo y observabilidad para core 0.3.1; Gobernanza epistémica: bloqueos `x-condition`, validación de citas `corchete de apertura, circunflejo, ID y corchete de cierre`, detección de drift SHA256, compuertas de calidad en transiciones |
 | 0.1.0 | draft | Primera propuesta de estándar de run |
