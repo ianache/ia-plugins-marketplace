@@ -2,7 +2,7 @@
 name: architecture-asr-and-solution-designer
 description: Use when asr, escenarios de calidad, alternativas y solución is required
   in a governed architecture workflow; consumes evidence and produces traceable architecture
-  artifacts under STD-OKF-001 v0.4.0-stable.
+  artifacts under STD-OKF-001 v1.3.0-stable.
 metadata:
   version: "0.4.0"
 ---
@@ -27,6 +27,7 @@ ASR, escenarios de calidad, alternativas y solución. No asumir aprobación, no 
 7. Solicitar revisión humana de G2; el skill no se autoaprueba.
 
 ## Contrato de salida
+- El frontmatter de SKILL.md es exclusivamente operacional: nunca copiar su estructura `name`/`metadata` a un documento conceptual. Usar claves raíz `type`, `id`, `title`, `description`, `version`, `status`, `owner`, `classification`, `tags`, `generated`, `sources`, `pack`, `skill`. Resolver `generated.by` como nombre del skill y versión real de su SKILL.md; no copiar versiones de ejemplo. Resolver fuentes reales y fecha con zona. No entregar placeholders ni declarar conformidad sin ejecutar el validador.
 - `output-manifest.json` con `producer`, `inputs`, `outputs`, `sources`, `open_questions`, `gate`, `status`.
 - Salidas OKF declaradas (`assets/pathmap.json`, `skill_outputs`): ASR → `architecture/asrs/` (plantilla `templates/okf-artifact.md`); DASP → `architecture/solutions/`, C4 → `architecture/views/c4/`, SEQ → `architecture/views/sequences/` (plantillas `../../assets/templates/`: `dasp.md`, `c4.md`, `seq.md`).
 - Si el tipo no está aprobado, conservar `draft` y bloquear publicación estable.
