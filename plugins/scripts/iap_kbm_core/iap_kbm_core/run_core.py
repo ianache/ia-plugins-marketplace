@@ -342,7 +342,9 @@ class Run:
         recover(self.dir)
         if not self.f('run.yaml').is_file(): fail('no existe el run ' + self.id)
         self.run, self.plan, self.ledger, self.gates = (_load(self.f(n)) for n in ('run.yaml', 'plan.yaml', 'ledger.yaml', 'gates.yaml'))
-        self.sweep(); return self
+        from .approval_recovery import finish
+        finish(self)
+        self.sync_run_status(); self.sweep(); return self
 
     def save(self, *names):
         from .recovery import commit
@@ -674,10 +676,12 @@ def cmd_approve(r, a):
         is_promotable, check_errs = okf_check_promotable(r.ws, f, force=False)
         if not is_promotable:
             fail('Gate artifact no promotable (%s): %s' % (f, check_errs[0] if check_errs else 'unknown error'))
-    recs = okf_promote(r.ws, files)
-    x.update(status='APPROVED', decision={'actor': a.actor, 'evidence': ev, 'at': now(), 'actor_authenticated_by_script': False}, artifacts=recs, at_risk=None)
-    _save(r.dir / 'gates' / a.gate / 'decision.yaml', x['decision']); r.save(); r.event(gate=a.gate, approved_by=a.actor)
-    print('%s APPROVED (declaración registrada; la identidad no se autentica); documentos stable: %d' % (a.gate, len(recs)))
+    # Persist a recoverable approval intent before modifying knowledge artifacts.
+    from .approval_recovery import prepare, finish
+    prepare(r, a.gate, a.actor, ev, files)
+    finish(r)
+    print('%s APPROVED (declaración registrada; la identidad no se autentica)' % a.gate)
+    return
 
 
 def _stash_gate(r, gid, src):
