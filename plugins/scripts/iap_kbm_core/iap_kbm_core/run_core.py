@@ -338,12 +338,18 @@ class Run:
     def f(self, name): return self.dir / name
 
     def open(self):
+        from .recovery import recover
+        recover(self.dir)
         if not self.f('run.yaml').is_file(): fail('no existe el run ' + self.id)
         self.run, self.plan, self.ledger, self.gates = (_load(self.f(n)) for n in ('run.yaml', 'plan.yaml', 'ledger.yaml', 'gates.yaml'))
-        self.sweep(); return self
+        from .approval_recovery import finish
+        finish(self)
+        self.sync_run_status(); self.sweep(); return self
 
     def save(self, *names):
-        for n in names or ('ledger', 'gates'): _save(self.f(n + '.yaml'), getattr(self, n))
+        from .recovery import commit
+        commit(self.dir, {n + '.yaml': _rc_yaml.safe_dump(getattr(self, n), sort_keys=False, allow_unicode=True)
+                          for n in names or ('ledger', 'gates')})
         if not names or {'ledger', 'gates'} & set(names): self.sync_run_status()
 
     def sync_run_status(self):
@@ -670,10 +676,12 @@ def cmd_approve(r, a):
         is_promotable, check_errs = okf_check_promotable(r.ws, f, force=False)
         if not is_promotable:
             fail('Gate artifact no promotable (%s): %s' % (f, check_errs[0] if check_errs else 'unknown error'))
-    recs = okf_promote(r.ws, files)
-    x.update(status='APPROVED', decision={'actor': a.actor, 'evidence': ev, 'at': now(), 'actor_authenticated_by_script': False}, artifacts=recs, at_risk=None)
-    _save(r.dir / 'gates' / a.gate / 'decision.yaml', x['decision']); r.save(); r.event(gate=a.gate, approved_by=a.actor)
-    print('%s APPROVED (declaración registrada; la identidad no se autentica); documentos stable: %d' % (a.gate, len(recs)))
+    # Persist a recoverable approval intent before modifying knowledge artifacts.
+    from .approval_recovery import prepare, finish
+    prepare(r, a.gate, a.actor, ev, files)
+    finish(r)
+    print('%s APPROVED (declaración registrada; la identidad no se autentica)' % a.gate)
+    return
 
 
 def _stash_gate(r, gid, src):
@@ -958,8 +966,10 @@ def main(spec, argv=None):
     extra = spec.get('extra_commands') or {}
     for name, (pfn, _h) in extra.items(): pfn(cmd(name))
     a = ap.parse_args(argv)
-    if a.cmd == 'init': return cmd_init(spec, a)
-    if a.cmd == 'migrate-run': return cmd_migrate(spec, a)
-    r = Run(a.workspace, a.run_id, spec).open()
-    if a.cmd != 'attach-session' and getattr(a, 'task', None): _auto_attach(r, a.task)
-    (extra[a.cmd][1] if a.cmd in extra else COMMANDS[a.cmd])(r, a)
+    from .locking import workspace_lock
+    with workspace_lock(a.workspace):
+        if a.cmd == 'init': return cmd_init(spec, a)
+        if a.cmd == 'migrate-run': return cmd_migrate(spec, a)
+        r = Run(a.workspace, a.run_id, spec).open()
+        if a.cmd != 'attach-session' and getattr(a, 'task', None): _auto_attach(r, a.task)
+        (extra[a.cmd][1] if a.cmd in extra else COMMANDS[a.cmd])(r, a)

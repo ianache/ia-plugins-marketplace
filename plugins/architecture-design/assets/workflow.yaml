@@ -1,0 +1,29 @@
+schema_version: 1
+entry_gate: G0
+aliases:
+  continuous-governance: evolution
+scenarios:
+  greenfield: [context, solution, decision, handoff]
+  brownfield: [context, solution, decision, conformance, handoff]
+  evolution: [context, solution, decision, conformance, evolution, handoff]
+tasks:
+  context:
+    skill: architecture-context-and-evidence-designer
+    gate: G1
+  solution:
+    skill: architecture-asr-and-solution-designer
+    gate: G2
+  decision:
+    skill: architecture-decision-governor
+    gate: G3
+  conformance:
+    skill: architecture-conformance-assessor
+    gate: G4
+    optional: true
+  evolution:
+    skill: architecture-evolution-governor
+    gate: G5
+    optional: true
+  handoff:
+    skill: architecture-development-handoff
+    gate: G6

@@ -7,13 +7,19 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # funciona tam
 # Núcleo común STD-RUN-001 (paquete iap-kbm-core, plugins/scripts/iap_kbm_core del repositorio). Si falta, se instala una
 # vez en ~/.iap_kbm/core-<versión> y luego se importa. Ver plugins/DISENO-estandar-orquestadores.md §3.
 import os as _boot_os, shutil as _boot_sh, subprocess as _boot_sp, sys as _boot_sys
-_CORE_VERSION = '0.2.0'
+_CORE_VERSION = '0.3.0'
 _CORE_DIR = _boot_os.path.join(_boot_os.path.expanduser('~'), '.iap_kbm', 'core-' + _CORE_VERSION)
 _CORE_SPEC = ('iap-kbm-core @ git+https://github.com/ianache/ia-plugins-marketplace.git@core-v' + _CORE_VERSION
               + '#subdirectory=plugins/scripts/iap_kbm_core')
 def _load_core():
-    try:
+    # Prefer the matching source checkout when developing the marketplace.
+    local = pathlib.Path(__file__).resolve().parents[2] / 'scripts' / 'iap_kbm_core'
+    if (local / 'iap_kbm_core' / 'workflow_base.py').is_file():
+        _boot_sys.path.insert(0, str(local))
         from iap_kbm_core import run_core
+        return run_core
+    try:
+        from iap_kbm_core import run_core, workflow_base
         return run_core
     except ImportError:
         pass
@@ -36,17 +42,15 @@ run_core = _load_core()
 PLUGIN = pathlib.Path(__file__).resolve().parents[1]
 PATHMAP = json.loads((PLUGIN / 'assets' / 'pathmap.json').read_text(encoding='utf-8-sig'))
 PLUGIN_VERSION = json.loads((PLUGIN / '.claude-plugin' / 'plugin.json').read_text(encoding='utf-8'))['version']
+from iap_kbm_core.workflow_base import WorkflowDefinition, validate_manifest, workspace_file, promotion_owner
+DEFINITION = WorkflowDefinition.load(PLUGIN / 'assets' / 'workflow.yaml', PATHMAP)
 PREFIX = 'architecture-'
-GATE_OF = {'context-and-evidence-designer': 'G1', 'asr-and-solution-designer': 'G2', 'decision-governor': 'G3',
-           'conformance-assessor': 'G4', 'evolution-governor': 'G5', 'development-handoff': 'G6'}
-OPTIONAL = {'conformance-assessor', 'evolution-governor'}
-SCENARIOS = {
-    'greenfield': ['context-and-evidence-designer', 'asr-and-solution-designer', 'decision-governor', 'development-handoff'],
-    'brownfield': ['context-and-evidence-designer', 'asr-and-solution-designer', 'decision-governor', 'conformance-assessor', 'development-handoff'],
-    'evolution': ['context-and-evidence-designer', 'asr-and-solution-designer', 'decision-governor', 'conformance-assessor', 'evolution-governor', 'development-handoff'],
-}
-ALIASES = {'continuous-governance': 'evolution'}  # la gobernanza continua reutiliza la cadena de evolución
-GATES = ['G0', 'G1', 'G2', 'G3', 'G4', 'G5', 'G6']
+GATE_OF = {t['skill'][len(PREFIX):]: t['gate'] for t in DEFINITION.tasks.values()}
+OPTIONAL = {t['skill'][len(PREFIX):] for t in DEFINITION.tasks.values() if t.get('optional')}
+SCENARIOS = {name: [DEFINITION.tasks[k]['skill'][len(PREFIX):] for k in keys]
+             for name, keys in DEFINITION.scenarios.items()}
+ALIASES = DEFINITION.aliases
+GATES = [DEFINITION.data['entry_gate']] + list(GATE_OF.values())
 MANIFEST_KEYS = ('producer', 'inputs', 'outputs', 'sources', 'open_questions', 'gate', 'status')
 ROUTES = {k: './' + v for k, v in PATHMAP['document_types'].items()}  # fuente única: assets/pathmap.json
 
@@ -64,13 +68,7 @@ def init_args(p):
 
 
 def build_plan(a):
-    sc = _scenario(a.scenario); names = SCENARIOS[sc]; gates = ['G0'] + [GATE_OF[n] for n in names]; tasks = []
-    for i, n in enumerate(names):
-        skill = PREFIX + n
-        tasks.append({'id': 'T%02d' % (i + 1), 'skill': skill, 'depends_on': ['T%02d' % i] if i else [], 'requires_gates': [gates[i]], 'gate': GATE_OF[n],
-                      'optional': n in OPTIONAL, 'outputs': declared_outputs(skill)})  # salidas declaradas en assets/pathmap.json (skill_outputs)
-    pg = [{'id': g, 'title': g, 'after': [t['id'] for t in tasks if t['gate'] == g], 'requires': [gates[i - 1]] if i else [], 'proposal': 'optional'} for i, g in enumerate(gates)]
-    return {'scenario': sc, 'tasks': tasks, 'gates': pg}
+    return DEFINITION.build_plan(a.scenario)
 
 
 def init_meta(a):
@@ -109,7 +107,7 @@ def task_checks(r, t, to):
     m = ms[-1]; errs = ['el manifiesto no declara: ' + k for k in MANIFEST_KEYS if k not in m]
     if m.get('producer') != t['skill']: errs.append('producer del manifiesto no coincide con la skill de la tarea')
     if m.get('gate') != t['gate']: errs.append('gate del manifiesto no coincide con el gate de la tarea')
-    return errs
+    return errs + validate_manifest(m, t, r.ws)
 
 
 def _outs(r, t):
@@ -118,27 +116,39 @@ def _outs(r, t):
     for o in ms[-1].get('outputs') or []:
         o = o.get('path') if isinstance(o, dict) else o
         if not isinstance(o, str): continue
-        for c in (pathlib.Path(o), r.ws / o):
-            if c.is_file(): yield c.resolve(); break
+        yield workspace_file(r.ws, o)
 
 
 def gate_files(r, gid):
     """Archivos OKF que declaran, en el último manifiesto de cada tarea del gate, sus `outputs`; lo que un gate posterior vuelve a producir se promueve allí."""
-    ix = GATES.index; mine, later = [], set()
-    for t in r.plan['tasks']:
-        if t['gate'] == gid: mine += list(_outs(r, t))
-        elif ix(t['gate']) > ix(gid): later.update(_outs(r, t))
-    return run_core.okf_collect([(f, None) for f in mine if f not in later])
+    files = [f for t in r.plan['tasks'] if t['gate'] == gid for f in _outs(r, t)
+             if promotion_owner(r.plan, run_core.okf_meta(f)[0]) == gid]
+    return run_core.okf_collect([(f, None) for f in files])
 
 
 def produced(r, gid):
     return run_core.okf_collect([(f, None) for t in r.plan['tasks'] if t['gate'] == gid for f in _outs(r, t)], None, None)
 
 
+from iap_kbm_core.extensions import ValidatorRegistry, ValidationContext, ValidationIssue
+
+VALIDATORS = ValidatorRegistry()
+
+
+def scope_complete(context):
+    if not context.scope.get('sources') or context.scope.get('missing_sources'):
+        return (ValidationIssue('scope-incomplete', 'scope sources incomplete'),)
+    return ()
+
+
+VALIDATORS.register('architecture.scope-complete', scope_complete)
+
+
 def approve_checks(r, gate):
     if gate == 'G0':
         s = run_core._load(r.f('scope.yaml'))
-        if not s.get('sources') or s.get('missing_sources'): run_core.fail('scope sources incomplete')
+        issues = VALIDATORS.validate(['architecture.scope-complete'], ValidationContext(gate, r.plan, s))
+        if issues: run_core.fail('; '.join(i.message for i in issues))
     elif gate == 'G6' and any(not o.get('justification') for o in r.run['meta'].get('omissions', [])):
         run_core.fail('omitted conditional gates need a justification (justify-omission)')
 
