@@ -1,5 +1,4 @@
 name: Core Release Automation
-# Candidate publication is triggered by a push to this workflow or core sources.
 on:
   push:
     branches: [core-release-candidate]
@@ -52,7 +51,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, ubuntu-latest, macos-latest]
+        os: [windows-2022, ubuntu-22.04, macos-14]
         python: ['3.9', '3.10', '3.12']
     runs-on: ${{ matrix.os }}
     steps:
