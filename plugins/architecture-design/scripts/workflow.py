@@ -167,6 +167,26 @@ def check_extra(r):
     return out
 
 
+def _scope_parser(p):
+    p.add_argument('--source', action='append', required=True)
+    p.add_argument('--adr-ref', action='append', default=[])
+
+
+def _set_scope(r, a):
+    if r.gstat('G0') not in ('PENDING', 'PROPOSED', 'REOPENED'):
+        run_core.fail('reopen G0 before changing scope')
+    sources = []
+    for value in a.source:
+        p = workspace_file(r.ws, value)
+        if not p.is_file():
+            run_core.fail('scope source missing: ' + value)
+        sources.append(p.relative_to(r.ws).as_posix())
+    scope = run_core._load(r.f('scope.yaml'))
+    scope.update(sources=sources, adr_refs=a.adr_ref, missing_sources=[])
+    run_core._save(r.f('scope.yaml'), scope)
+    r.event(scope_updated=True)
+
+
 def _justify_parser(p):
     p.add_argument('--gate', required=True); p.add_argument('--text', required=True)
 
@@ -210,7 +230,7 @@ def _legacy_reader(d, ws, spec=None):
 SPEC = {'plugin': 'architecture-design', 'plugin_version': PLUGIN_VERSION, 'pathmap_version': PATHMAP['pathmap_version'], 'orchestrator_root': PATHMAP['orchestrator_root'],
         'build_plan': build_plan, 'init_args': init_args, 'init_meta': init_meta, 'build_scope': build_scope, 'gate_files': gate_files, 'produced': produced,
         'approve_checks': approve_checks, 'task_checks': task_checks, 'check_extra': check_extra, 'require_review': True,
-        'extra_commands': {'justify-omission': (_justify_parser, _justify)},
+        'extra_commands': {'justify-omission': (_justify_parser, _justify), 'set-scope': (_scope_parser, _set_scope)},
         'legacy': 'architecture-state-json', 'legacy_formats': {'architecture-state-json': (_legacy_reader, _LEGACY_FILES)}}
 
 if __name__ == '__main__':
