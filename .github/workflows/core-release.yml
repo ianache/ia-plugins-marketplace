@@ -1,7 +1,7 @@
 name: Core Release Automation
 on:
   push:
-    branches: [core-release-candidate-0.3.2]
+    branches: [core-release-candidate-0.3.3]
     paths:
       - 'plugins/scripts/iap_kbm_core/**'
       - '.github/workflows/core-release.yml'
@@ -72,7 +72,7 @@ jobs:
           python -c "import os, importlib.metadata as m, iap_kbm_core as c; assert m.version('iap-kbm-core') == c.__version__ == os.environ['CORE_VERSION']"
           python -m unittest discover -s plugins/scripts/iap_kbm_core/tests -v
   publish:
-    if: github.ref == 'refs/heads/core-release-candidate-0.3.2' && github.event_name != 'pull_request'
+    if: github.ref == 'refs/heads/core-release-candidate-0.3.3' && github.event_name != 'pull_request'
     needs: [build, certify]
     runs-on: ubuntu-latest
     permissions:
@@ -102,7 +102,7 @@ jobs:
           gh release download "$tag" --pattern '*.whl' --pattern SHA256SUMS --dir verified
           (cd verified && sha256sum -c SHA256SUMS)
   plugin-readiness:
-    if: github.ref == 'refs/heads/core-release-candidate-0.3.2' && github.event_name != 'pull_request'
+    if: github.ref == 'refs/heads/core-release-candidate-0.3.3' && github.event_name != 'pull_request'
     needs: [build, publish]
     runs-on: ubuntu-latest
     steps:
@@ -121,4 +121,4 @@ jobs:
           HOME="$RUNNER_TEMP/clean-home" python "$RUNNER_TEMP/standalone/architecture-design/scripts/workflow.py" init --workspace "$RUNNER_TEMP/workspace" --run-id RELEASE-E2E --scenario greenfield
           test -f "$RUNNER_TEMP/workspace/.iap_kbm/architecture-design/runs/RELEASE-E2E/run.yaml"
 
-# Release candidate 0.3.2 certification trigger.
+# Release candidate 0.3.3 certification trigger.

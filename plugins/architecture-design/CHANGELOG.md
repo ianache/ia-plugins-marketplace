@@ -2,6 +2,13 @@
 
 Versioned with SemVer 2.0.0. Current version is in `.claude-plugin/plugin.json`.
 
+## [0.12.4] - 2026-12-13
+
+### Corregido
+
+- `--workspace` dentro de `.iap_kbm/` se rechaza antes de escribir nada, y el error de workspace inexistente indica usar la raíz del proyecto (`iap-kbm-core` 0.3.3). Evita runs anidados en `.iap_kbm/<nombre>/.iap_kbm/`.
+- `architecture-design-orchestrator` 0.5.1: define qué es `<workspace>` y prohíbe crear carpetas para que un comando pase.
+
 ## [0.12.1] - 2026-12-12
 
 ### Cambiado

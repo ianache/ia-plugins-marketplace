@@ -4,7 +4,7 @@ description: Use when planificar, encadenar y controlar gates g0–g6 is require
   a governed architecture workflow; consumes evidence and produces traceable architecture
   artifacts under STD-OKF-001 v0.4.0-stable.
 metadata:
-  version: "0.5.0"
+  version: "0.5.1"
 ---
 
 # architecture-design-orchestrator
@@ -23,7 +23,7 @@ Planificar, encadenar y controlar gates G0–G6. No asumir aprobación, no inven
 1. Leer `references/contract.md`, `references/technical-guidance.md` y `references/gate-checklist.md`.
 2. Inspeccionar las capacidades originales listadas abajo y ejecutar sus procedimientos especializados según el escenario, sin omitir criterios de aceptación.
 3. Separar FACT / INFERENCE / ASSUMPTION / UNKNOWN, con procedencia trazable.
-4. No genera documentos OKF. Inicializar obligatoriamente con `python scripts/workflow.py init --workspace <workspace> --run-id <run-id> --scenario <scenario>` antes de crear cualquier registro operativo. Si falla, detenerse y comunicar el error; nunca simular la inicialización.
+4. No genera documentos OKF. Inicializar obligatoriamente con `python scripts/workflow.py init --workspace <workspace> --run-id <run-id> --scenario <scenario>` antes de crear cualquier registro operativo. Si falla, detenerse y comunicar el error; nunca simular la inicialización. `<workspace>` es la ruta absoluta de la raíz del proyecto del usuario (la carpeta que contiene o contendrá `.iap_kbm/`): no es un nombre de proyecto o servicio ni una carpeta dentro de `.iap_kbm/`. No crear carpetas para que `init` u otro comando pasen; si la raíz no está clara, preguntar al usuario. Usar la misma ruta en todos los comandos del run.
 5. Usar exclusivamente los comandos del CLI para registrar tareas, propuestas y decisiones. Ejecutar `status` y `check` tras inicializar y antes de solicitar aprobación. Consultar `--help` para cada comando.
 6. Ejecutar `scripts/validate.py` sobre los Markdown; detener publicación ante incumplimientos.
 7. Solicitar revisión humana de G0–G6; el skill no se autoaprueba.
