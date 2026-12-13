@@ -1,7 +1,6 @@
 // Módulo de workflow-status (/workflow-status): panel «Estado del workflow» con las tareas del run en curso de cualquier plugin
 // (STD-RUN-001, en `.iap_kbm/`). Sin efectos al iniciar sesión: el registro del comando vive en el session.start
 // de register.js y el sondeo del panel arranca la primera vez que se usa /workflow-status. Estado en $.state.
-import { h } from 'preact';
 import { durationSeconds, pickRun, scanRuns, RUNS_ROOT } from './plan.js';
 
 const PANE = 'workflow-status';

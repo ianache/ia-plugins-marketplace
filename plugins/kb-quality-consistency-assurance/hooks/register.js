@@ -1,4 +1,3 @@
-import { h } from 'preact';
 import { registerRunPlan } from './workflow-status/panel.js';
 // KB-QCA v1.1.0: observe-only; does not approve, rewrite or block tool calls.
 // No file reads, network requests, process execution or external state writes.
