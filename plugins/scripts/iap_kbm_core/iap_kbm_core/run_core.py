@@ -279,7 +279,7 @@ def okf_promote(ws, files, force=False):
                 raise
             is_promotable = False
 
-        if okf_set_status(f, 'stable'):
+        if is_promotable and okf_set_status(f, 'stable'):
             okf_null_condition(f)
             recs.append({'path': _okf_rel(ws, f), 'sha256': okf_digest(f)})
 
