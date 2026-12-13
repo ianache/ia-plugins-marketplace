@@ -1,7 +1,12 @@
 name: Generic workflow regression
 on:
   push:
-    branches: [feature/generic-workflow-engine]
+    branches: [feature/generic-workflow-engine, fix/workflow-observability-0.3.1]
+  pull_request:
+    paths:
+      - 'plugins/scripts/iap_kbm_core/**'
+      - 'plugins/architecture-design/**'
+      - '.github/workflows/generic-workflow-tests.yml'
   workflow_dispatch:
 permissions:
   contents: read
