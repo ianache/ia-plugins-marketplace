@@ -23,6 +23,7 @@ const ESTADO = {
 // Estado del run (run.yaml `status`) en español.
 const ESTADO_RUN = {
   IN_PROGRESS: 'en curso',
+  DONE: 'cerrado',
   CLOSED: 'cerrado',
 };
 
@@ -54,7 +55,7 @@ function humanDur(sec) {
 // Línea de tiempos de una tarea: inicio, fin, duración y número de ejecuciones.
 function timingText(task, nowMs) {
   const sec = durationSeconds(task, nowMs);
-  const dur = sec === null ? '—' : humanDur(sec) + (task.status === 'IN_PROGRESS' ? ' (en curso)' : '');
+  const dur = sec === null ? '—' : humanDur(sec) + (['IN_PROGRESS', 'IN_REVIEW'].includes(task.status) ? ' (en curso)' : '');
   const count = task.executionCount ?? '—';
   return `inicio ${fmtWhen(task.firstStartedAt)} · fin ${fmtWhen(task.finishedAt)} · ${dur} · ${count} ejec.`;
 }
@@ -83,12 +84,12 @@ async function scan($, selected) {
     read: path => $.fs.read(path),
     stat: path => $.fs.stat(path),
   };
-  const { runs, root } = await scanRuns(fs);
-  if (!root) return { selected, run: null, message: `No se encuentra ${RUNS_ROOT}/ desde el directorio de trabajo.` };
-  if (runs.length === 0) return { selected, run: null, message: 'No hay runs STD-RUN-001 en el workspace.' };
+  const { runs, root, diagnostics } = await scanRuns(fs);
+  if (!root) return { selected, run: null, diagnostics, message: `No se encuentra ${RUNS_ROOT}/ desde el directorio de trabajo.` };
+  if (runs.length === 0) return { selected, run: null, diagnostics, message: diagnostics.length ? 'No hay runs válidos; revisar diagnósticos.' : 'No hay runs STD-RUN-001 en el workspace.' };
   const run = pickRun(runs, selected);
-  if (!run) return { selected, run: null, message: `No hay un run «${selected}».` };
-  return { selected, run, message: '' };
+  if (!run) return { selected, run: null, diagnostics, message: `No hay un run «${selected}».` };
+  return { selected, run, diagnostics, message: '' };
 }
 
 async function refresh($) {
@@ -126,12 +127,14 @@ export function registerRunPlan(on) {
   on('ui.render', { component: 'Pane', requestId: PANE }, async ($, e) => {
     const { Box, Progress, Text } = $.ui.resolve(e);
     const { value } = await $.state.get(VIEW);
-    const { run, message, observedAt } = value ?? INITIAL;
+    const { run, message, observedAt, diagnostics = [] } = value ?? INITIAL;
     const nowMs = observedAt ?? Date.now();
 
+    const warnings = diagnostics.map((d, i) => h(Text, { key: String(i), color: 'warning' },
+      `${d.key || 'workspace'} · ${d.file}: ${d.message}`));
     if (!run) {
       return h(Box, { flexDirection: 'column', paddingX: 1 },
-        h(Text, { dimColor: true }, message));
+        h(Text, { dimColor: true }, message), ...warnings);
     }
 
     const finished = run.tasks.filter(task => task.status === 'DONE' || task.status === 'SKIPPED').length;
@@ -139,6 +142,7 @@ export function registerRunPlan(on) {
       h(Box, { flexDirection: 'column' },
         h(Text, { bold: true }, `${run.plugin} · ${run.runId}`),
         h(Text, { dimColor: true }, `${ESTADO_RUN[run.status] ?? run.status}${run.planId !== run.runId ? ` · plan ${run.planId}` : ''}`)),
+      ...warnings,
       h(Progress, {
         label: 'Completadas',
         value: finished,
