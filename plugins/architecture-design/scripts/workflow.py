@@ -42,7 +42,7 @@ run_core = _load_core()
 PLUGIN = pathlib.Path(__file__).resolve().parents[1]
 PATHMAP = json.loads((PLUGIN / 'assets' / 'pathmap.json').read_text(encoding='utf-8-sig'))
 PLUGIN_VERSION = json.loads((PLUGIN / '.claude-plugin' / 'plugin.json').read_text(encoding='utf-8'))['version']
-from iap_kbm_core.workflow_base import WorkflowDefinition
+from iap_kbm_core.workflow_base import WorkflowDefinition, validate_manifest, workspace_file, promotion_owner
 DEFINITION = WorkflowDefinition.load(PLUGIN / 'assets' / 'workflow.yaml', PATHMAP)
 PREFIX = 'architecture-'
 GATE_OF = {t['skill'][len(PREFIX):]: t['gate'] for t in DEFINITION.tasks.values()}
@@ -107,7 +107,7 @@ def task_checks(r, t, to):
     m = ms[-1]; errs = ['el manifiesto no declara: ' + k for k in MANIFEST_KEYS if k not in m]
     if m.get('producer') != t['skill']: errs.append('producer del manifiesto no coincide con la skill de la tarea')
     if m.get('gate') != t['gate']: errs.append('gate del manifiesto no coincide con el gate de la tarea')
-    return errs
+    return errs + validate_manifest(m, t, r.ws)
 
 
 def _outs(r, t):
@@ -116,17 +116,14 @@ def _outs(r, t):
     for o in ms[-1].get('outputs') or []:
         o = o.get('path') if isinstance(o, dict) else o
         if not isinstance(o, str): continue
-        for c in (pathlib.Path(o), r.ws / o):
-            if c.is_file(): yield c.resolve(); break
+        yield workspace_file(r.ws, o)
 
 
 def gate_files(r, gid):
     """Archivos OKF que declaran, en el último manifiesto de cada tarea del gate, sus `outputs`; lo que un gate posterior vuelve a producir se promueve allí."""
-    ix = GATES.index; mine, later = [], set()
-    for t in r.plan['tasks']:
-        if t['gate'] == gid: mine += list(_outs(r, t))
-        elif ix(t['gate']) > ix(gid): later.update(_outs(r, t))
-    return run_core.okf_collect([(f, None) for f in mine if f not in later])
+    files = [f for t in r.plan['tasks'] if t['gate'] == gid for f in _outs(r, t)
+             if promotion_owner(r.plan, run_core.okf_meta(f)[0]) == gid]
+    return run_core.okf_collect([(f, None) for f in files])
 
 
 def produced(r, gid):
