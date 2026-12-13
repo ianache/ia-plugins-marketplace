@@ -12,10 +12,18 @@ _CORE_URL = 'https://github.com/ianache/ia-plugins-marketplace/releases/download
 _WHEEL = 'iap_kbm_core-' + _CORE_VERSION + '-py3-none-any.whl'
 _CORE_DIR = pathlib.Path.home() / '.iap_kbm' / 'core' / _CORE_VERSION / (sysconfig.get_platform() + '-' + sys.implementation.cache_tag)
 
+def _installed_matches():
+    try:
+        return metadata.version('iap-kbm-core') == _CORE_VERSION
+    except metadata.PackageNotFoundError:
+        return False
+
 def _load_core():
     local = pathlib.Path(__file__).resolve().parents[2] / 'scripts' / 'iap_kbm_core'
     if (local / 'iap_kbm_core' / 'workflow_base.py').is_file():
         sys.path.insert(0, str(local))
+    elif _installed_matches():
+        pass
     else:
         def valid():
             return (_CORE_DIR / '.complete').is_file() and (_CORE_DIR / 'iap_kbm_core' / 'run_core.py').is_file()
