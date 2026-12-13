@@ -1,5 +1,6 @@
 """Recoverable gate approval under the workspace lock."""
 import json
+import uuid
 from pathlib import Path
 from .recovery import atomic_bytes
 
@@ -11,7 +12,7 @@ def prepare(run, gate, actor, evidence, files):
         path = Path(file).resolve()
         paths.append({"path": path.relative_to(run.ws).as_posix(),
                       "sha256": core.okf_digest(path)})
-    intent = {"gate": gate, "decision": {"actor": actor, "evidence": evidence,
+    intent = {"transaction_id": uuid.uuid4().hex, "gate": gate, "decision": {"actor": actor, "evidence": evidence,
               "at": core.now(), "actor_authenticated_by_script": False},
               "artifacts": paths}
     journal = run.dir / ".approval-intent.json"
@@ -42,5 +43,15 @@ def finish(run):
         raise RuntimeError("Incomplete OKF promotion")
     run.gates[gate].update(status="APPROVED", decision=decision, artifacts=recs, at_risk=None)
     run.save()
-    run.event(gate=gate, approved_by=decision["actor"], approval_at=decision["at"])
+    # Replace the audit log atomically so a crash cannot leave a partial event.
+    event_path = run.dir / "events.jsonl"
+    existing = event_path.read_bytes() if event_path.exists() else b""
+    transaction_id = intent.get("transaction_id") or ("legacy:" + gate + ":" + decision["at"])
+    events = [json.loads(line) for line in existing.splitlines() if line.strip()]
+    if not any(event.get("transaction_id") == transaction_id for event in events):
+        event = {"gate": gate, "approved_by": decision["actor"],
+                 "approval_at": decision["at"], "at": core.now(),
+                 "transaction_id": transaction_id}
+        atomic_bytes(event_path, existing.rstrip(b"\n") + (b"\n" if existing else b"")
+                     + json.dumps(event, ensure_ascii=False).encode("utf-8") + b"\n")
     journal.unlink()
