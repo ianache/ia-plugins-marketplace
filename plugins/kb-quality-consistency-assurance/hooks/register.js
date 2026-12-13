@@ -168,6 +168,6 @@ export function register(on) {
     const suffix = ` · KB-QCA: ${alerts.length} risk signal(s)${top ? ` · ${top.hits.length}× ${top.rule.label}` : ''}`;
     return next({ ...e, props: { ...e.props, suffix } });
   });
-  // Plan del run (/run-plan) de cualquier plugin en .iap_kbm/: módulo propio, independiente de las señales de arriba.
+  // Plan del run (/workflow-status) de cualquier plugin en .iap_kbm/: módulo propio, independiente de las señales de arriba.
   registerRunPlan(on);
 }

@@ -10,7 +10,7 @@ metadata:
 Consolidar métricas, evidencia y plan de remediación.
 
 ## Entradas contractuales
-`all findings, gate reports, run-plan.yaml`. Las entradas deben estar ancladas a repositorio, rama y commit SHA; registrar ausencias como BLOCKED, sin inventar evidencia.
+`all findings, gate reports, workflow-status.yaml`. Las entradas deben estar ancladas a repositorio, rama y commit SHA; registrar ausencias como BLOCKED, sin inventar evidencia.
 
 ## Procedimiento
 Consolidar findings sin perder provenance, priorizar remediaciones y preparar informe de aprobación humana.

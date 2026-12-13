@@ -2,6 +2,13 @@
 
 Versioned with SemVer 2.0.0. Current version is in `.claude-plugin/plugin.json`.
 
+## [0.10.0] - 2026-12-12
+
+### Cambiado
+
+- **Mod renaming**: unificado el nombre del Mod de `/workflow-status` → consolidado bajo identidad única `workflow-status`. Eliminado handler duplicado de `/run-plan`; archivos `run-plan.d.ts`, `run-plan.test.mjs` y `run-plan.yaml` renombrados a sus equivalentes `workflow-status.*`. Actualizado plugin.json, SKILL.md y referencias en scripts.
+- **Comando `/run-plan`**: eliminado en favor de `/workflow-status`, que ahora es el único punto de entrada.
+
 ## [0.9.1] - 2026-12-12
 
 ### Corregido

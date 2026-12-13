@@ -1,12 +1,12 @@
-// Pruebas del módulo /run-plan: lector YAML, escaneo de runs STD-RUN-001 de cualquier plugin y estado derivado.
+// Pruebas del módulo /workflow-status: lector YAML, escaneo de runs STD-RUN-001 de cualquier plugin y estado derivado.
 // Ejecutar desde la raíz del plugin: node --test tests/
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, statSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { parseYaml } from '../hooks/run-plan/yaml.js';
-import { buildRun, durationSeconds, pickRun, scanRuns, sortRuns } from '../hooks/run-plan/plan.js';
+import { parseYaml } from '../hooks/workflow-status/yaml.js';
+import { buildRun, durationSeconds, pickRun, scanRuns, sortRuns } from '../hooks/workflow-status/plan.js';
 
 // Adaptador con la forma de `$.fs` (list, read, stat), sobre una carpeta real.
 function fsAt(root) {

@@ -1,4 +1,4 @@
-// Contrato del módulo run-plan (kb-quality-consistency-assurance): valor que se guarda en $.state.
+// Contrato del módulo workflow-status (kb-quality-consistency-assurance): valor que se guarda en $.state.
 // Los runs son STD-RUN-001 de cualquier plugin, en `.iap_kbm/<plugin>/runs/<run-id>/`.
 
 export type RunPlanTaskStatus =
@@ -50,7 +50,7 @@ export type RunPlanRun = {
 }
 
 export type RunPlanView = {
-  /** Run elegido con /run-plan <plugin>/<run-id> o /run-plan <run-id>; null = el run en curso más reciente. */
+  /** Run elegido con /workflow-status <plugin>/<run-id> o /workflow-status <run-id>; null = el run en curso más reciente. */
   selected: string | null
   run: RunPlanRun | null
   message: string

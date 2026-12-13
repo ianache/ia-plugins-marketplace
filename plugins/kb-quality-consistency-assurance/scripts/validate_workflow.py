@@ -41,7 +41,7 @@ def validate(plan):
 
 def main():
     if len(sys.argv)!=2:
-        print('Usage: validate_workflow.py plan.json (JSON equivalent of run-plan.yaml)',file=sys.stderr);return 2
+        print('Usage: validate_workflow.py plan.json (JSON equivalent of workflow-status.yaml)',file=sys.stderr);return 2
     errors=validate(json.loads(Path(sys.argv[1]).read_text()))
     print(json.dumps({'valid':not errors,'errors':errors},ensure_ascii=False,indent=2))
     return 1 if errors else 0

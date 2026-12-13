@@ -46,7 +46,7 @@ blocking_findings: []
 reviewed_by: null
 ```
 
-## `run-plan.yaml`
+## `workflow-status.yaml`
 ```yaml
 run_id: KBQ-2026-001
 mode: audit
