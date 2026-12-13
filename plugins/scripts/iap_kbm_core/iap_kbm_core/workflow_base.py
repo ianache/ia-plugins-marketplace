@@ -62,3 +62,53 @@ class WorkflowDefinition:
         if errors:
             raise ValueError("; ".join(errors))
         return plan
+
+
+def workspace_file(workspace, value):
+    """Resolve an existing file without permitting workspace escape."""
+    root = Path(workspace).resolve()
+    path = (root / value).resolve(strict=True)
+    if not path.is_relative_to(root) or not path.is_file():
+        raise ValueError("Artifact outside workspace or not a file: " + str(value))
+    return path
+
+
+def validate_manifest(manifest, task, workspace):
+    errors = []
+    for key in ("producer", "inputs", "outputs", "sources", "open_questions", "gate", "status"):
+        if key not in manifest:
+            errors.append("Missing manifest field: " + key)
+    for key in ("inputs", "outputs", "sources", "open_questions"):
+        if not isinstance(manifest.get(key), list):
+            errors.append("Expected list: " + key)
+    if manifest.get("producer") != task["skill"]:
+        errors.append("Producer mismatch")
+    if manifest.get("gate") != task["gate"]:
+        errors.append("Gate mismatch")
+    outputs = manifest.get("outputs")
+    if not isinstance(outputs, list) or not outputs:
+        return errors + ["Nonempty outputs required"]
+    declared = {o["type"]: o["path"] for o in task["outputs"]}
+    for output in outputs:
+        value = output.get("path") if isinstance(output, dict) else output
+        try:
+            if not isinstance(value, str):
+                raise ValueError("Invalid output path")
+            path = workspace_file(workspace, value)
+            typ, _ = run_core.okf_meta(path)
+            if typ not in declared:
+                raise ValueError("Undeclared document type: " + str(typ))
+            directory = (Path(workspace).resolve() / declared[typ]).resolve()
+            if not path.is_relative_to(directory):
+                raise ValueError("Output outside declared document directory")
+        except (OSError, ValueError) as exc:
+            errors.append(str(exc))
+    return errors
+
+
+def promotion_owner(plan, document_type):
+    """Determine ownership from the complete plan, not future manifests."""
+    owners = [t["gate"] for t in plan["tasks"]
+              if any(o["type"] == document_type for o in t["outputs"])]
+    order = [g["id"] for g in plan["gates"]]
+    return max(owners, key=order.index) if owners else None
