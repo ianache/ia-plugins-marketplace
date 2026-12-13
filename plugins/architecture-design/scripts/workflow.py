@@ -7,7 +7,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # funciona tam
 # Núcleo común STD-RUN-001 (paquete iap-kbm-core, plugins/scripts/iap_kbm_core del repositorio). Si falta, se instala una
 # vez en ~/.iap_kbm/core-<versión> y luego se importa. Ver plugins/DISENO-estandar-orquestadores.md §3.
 import os as _boot_os, shutil as _boot_sh, subprocess as _boot_sp, sys as _boot_sys
-_CORE_VERSION = '0.2.0'
+_CORE_VERSION = '0.3.0'
 _CORE_DIR = _boot_os.path.join(_boot_os.path.expanduser('~'), '.iap_kbm', 'core-' + _CORE_VERSION)
 _CORE_SPEC = ('iap-kbm-core @ git+https://github.com/ianache/ia-plugins-marketplace.git@core-v' + _CORE_VERSION
               + '#subdirectory=plugins/scripts/iap_kbm_core')
@@ -36,17 +36,15 @@ run_core = _load_core()
 PLUGIN = pathlib.Path(__file__).resolve().parents[1]
 PATHMAP = json.loads((PLUGIN / 'assets' / 'pathmap.json').read_text(encoding='utf-8-sig'))
 PLUGIN_VERSION = json.loads((PLUGIN / '.claude-plugin' / 'plugin.json').read_text(encoding='utf-8'))['version']
+from iap_kbm_core.workflow_base import WorkflowDefinition
+DEFINITION = WorkflowDefinition.load(PLUGIN / 'assets' / 'workflow.yaml', PATHMAP)
 PREFIX = 'architecture-'
-GATE_OF = {'context-and-evidence-designer': 'G1', 'asr-and-solution-designer': 'G2', 'decision-governor': 'G3',
-           'conformance-assessor': 'G4', 'evolution-governor': 'G5', 'development-handoff': 'G6'}
-OPTIONAL = {'conformance-assessor', 'evolution-governor'}
-SCENARIOS = {
-    'greenfield': ['context-and-evidence-designer', 'asr-and-solution-designer', 'decision-governor', 'development-handoff'],
-    'brownfield': ['context-and-evidence-designer', 'asr-and-solution-designer', 'decision-governor', 'conformance-assessor', 'development-handoff'],
-    'evolution': ['context-and-evidence-designer', 'asr-and-solution-designer', 'decision-governor', 'conformance-assessor', 'evolution-governor', 'development-handoff'],
-}
-ALIASES = {'continuous-governance': 'evolution'}  # la gobernanza continua reutiliza la cadena de evolución
-GATES = ['G0', 'G1', 'G2', 'G3', 'G4', 'G5', 'G6']
+GATE_OF = {t['skill'][len(PREFIX):]: t['gate'] for t in DEFINITION.tasks.values()}
+OPTIONAL = {t['skill'][len(PREFIX):] for t in DEFINITION.tasks.values() if t.get('optional')}
+SCENARIOS = {name: [DEFINITION.tasks[k]['skill'][len(PREFIX):] for k in keys]
+             for name, keys in DEFINITION.scenarios.items()}
+ALIASES = DEFINITION.aliases
+GATES = [DEFINITION.data['entry_gate']] + list(GATE_OF.values())
 MANIFEST_KEYS = ('producer', 'inputs', 'outputs', 'sources', 'open_questions', 'gate', 'status')
 ROUTES = {k: './' + v for k, v in PATHMAP['document_types'].items()}  # fuente única: assets/pathmap.json
 
@@ -64,13 +62,7 @@ def init_args(p):
 
 
 def build_plan(a):
-    sc = _scenario(a.scenario); names = SCENARIOS[sc]; gates = ['G0'] + [GATE_OF[n] for n in names]; tasks = []
-    for i, n in enumerate(names):
-        skill = PREFIX + n
-        tasks.append({'id': 'T%02d' % (i + 1), 'skill': skill, 'depends_on': ['T%02d' % i] if i else [], 'requires_gates': [gates[i]], 'gate': GATE_OF[n],
-                      'optional': n in OPTIONAL, 'outputs': declared_outputs(skill)})  # salidas declaradas en assets/pathmap.json (skill_outputs)
-    pg = [{'id': g, 'title': g, 'after': [t['id'] for t in tasks if t['gate'] == g], 'requires': [gates[i - 1]] if i else [], 'proposal': 'optional'} for i, g in enumerate(gates)]
-    return {'scenario': sc, 'tasks': tasks, 'gates': pg}
+    return DEFINITION.build_plan(a.scenario)
 
 
 def init_meta(a):
