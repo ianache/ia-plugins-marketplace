@@ -1,5 +1,11 @@
 name: Core Bootstrap Certification
 on:
+  push:
+    branches: [fix/workflow-observability-0.3.1, core-release-candidate]
+    paths:
+      - 'plugins/architecture-design/**'
+      - 'plugins/kb-quality-consistency-assurance/hooks/workflow-status/**'
+      - '.github/workflows/core-bootstrap-certification.yml'
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -19,3 +25,14 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - run: python -m unittest discover -s plugins/architecture-design/tests/bootstrap -v
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Standalone plugin and MOD interoperability
+        shell: bash
+        run: |
+          python -c "import pathlib,shutil,os; p=pathlib.Path(os.environ['RUNNER_TEMP']); shutil.copytree('plugins/architecture-design',p/'bootstrap-plugin'); (p/'bootstrap-workspace').mkdir(); (p/'bootstrap-home').mkdir()"
+          export HOME="$RUNNER_TEMP/bootstrap-home"
+          export USERPROFILE="$RUNNER_TEMP/bootstrap-home"
+          python "$RUNNER_TEMP/bootstrap-plugin/scripts/workflow.py" init --workspace "$RUNNER_TEMP/bootstrap-workspace" --run-id MOD-E2E --scenario greenfield
+          MOD_WORKSPACE="$RUNNER_TEMP/bootstrap-workspace" node --experimental-default-type=module --test plugins/kb-quality-consistency-assurance/hooks/workflow-status/plan.interop.test.mjs
