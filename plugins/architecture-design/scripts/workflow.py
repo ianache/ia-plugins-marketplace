@@ -130,10 +130,25 @@ def produced(r, gid):
     return run_core.okf_collect([(f, None) for t in r.plan['tasks'] if t['gate'] == gid for f in _outs(r, t)], None, None)
 
 
+from iap_kbm_core.extensions import ValidatorRegistry, ValidationContext, ValidationIssue
+
+VALIDATORS = ValidatorRegistry()
+
+
+def scope_complete(context):
+    if not context.scope.get('sources') or context.scope.get('missing_sources'):
+        return (ValidationIssue('scope-incomplete', 'scope sources incomplete'),)
+    return ()
+
+
+VALIDATORS.register('architecture.scope-complete', scope_complete)
+
+
 def approve_checks(r, gate):
     if gate == 'G0':
         s = run_core._load(r.f('scope.yaml'))
-        if not s.get('sources') or s.get('missing_sources'): run_core.fail('scope sources incomplete')
+        issues = VALIDATORS.validate(['architecture.scope-complete'], ValidationContext(gate, r.plan, s))
+        if issues: run_core.fail('; '.join(i.message for i in issues))
     elif gate == 'G6' and any(not o.get('justification') for o in r.run['meta'].get('omissions', [])):
         run_core.fail('omitted conditional gates need a justification (justify-omission)')
 
