@@ -342,11 +342,21 @@ class Run:
         recover(self.dir)
         if not self.f('run.yaml').is_file(): fail('no existe el run ' + self.id)
         self.run, self.plan, self.ledger, self.gates = (_load(self.f(n)) for n in ('run.yaml', 'plan.yaml', 'ledger.yaml', 'gates.yaml'))
+        self.validate_contract()
         from .approval_recovery import finish
         finish(self)
         self.sync_run_status(); self.sweep(); return self
 
+    def validate_contract(self):
+        from .run_contract import validate, ContractError
+        try:
+            validate(self.run, self.plan, self.ledger, self.gates, self.id, self.spec['plugin'], SCHEMA)
+            _check_plan(self.plan)
+        except ContractError as exc:
+            fail('STD-RUN-001: ' + str(exc))
+
     def save(self, *names):
+        self.validate_contract()
         from .recovery import commit
         commit(self.dir, {n + '.yaml': _rc_yaml.safe_dump(getattr(self, n), sort_keys=False, allow_unicode=True)
                           for n in names or ('ledger', 'gates')})

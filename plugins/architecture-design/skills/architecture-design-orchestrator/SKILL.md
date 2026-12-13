@@ -23,8 +23,8 @@ Planificar, encadenar y controlar gates G0–G6. No asumir aprobación, no inven
 1. Leer `references/contract.md`, `references/technical-guidance.md` y `references/gate-checklist.md`.
 2. Inspeccionar las capacidades originales listadas abajo y ejecutar sus procedimientos especializados según el escenario, sin omitir criterios de aceptación.
 3. Separar FACT / INFERENCE / ASSUMPTION / UNKNOWN, con procedencia trazable.
-4. No genera documentos OKF. Sus salidas son planes, estado y registros de gate operativos bajo `.iap_kbm/architecture-design/runs/<run-id>/`.
-5. Registrar decisiones operativas, tareas y evidencias de gate en `.iap_kbm/architecture-design/runs/<run-id>/`.
+4. No genera documentos OKF. Inicializar obligatoriamente con `python scripts/workflow.py init --workspace <workspace> --run-id <run-id> --scenario <scenario>` antes de crear cualquier registro operativo. Si falla, detenerse y comunicar el error; nunca simular la inicialización.
+5. Usar exclusivamente los comandos del CLI para registrar tareas, propuestas y decisiones. Ejecutar `status` y `check` tras inicializar y antes de solicitar aprobación. Consultar `--help` para cada comando.
 6. Ejecutar `scripts/validate.py` sobre los Markdown; detener publicación ante incumplimientos.
 7. Solicitar revisión humana de G0–G6; el skill no se autoaprueba.
 
@@ -46,7 +46,7 @@ G0–G6: comprobar trazabilidad, suficiencia de evidencia, decisiones pendientes
 - G6: development-handoff (solo con artefactos aprobados).
 - Las tareas G4/G5 son condicionales, pero omisiones se justifican en el plan.
 - Escenarios (`python scripts/workflow.py init --scenario <s>`): `greenfield` = G1, G2, G3, G6; `brownfield` = G1, G2, G3, G4, G6 (omite G5); `evolution` = G1 a G6; `continuous-governance` es alias de `evolution`. Los gates omitidos quedan en `omissions` del plan y G6 exige su justificación (`justify-omission`).
-- Cada tarea entra por el gate anterior al que cierra. Mover una tarea a `NEEDS_REVIEW`/`DONE` exige el `output-manifest.json` del skill (`producer` y `gate` coherentes). Los gates los aprueba solo un actor `human:<nombre>`.
+- Cada tarea entra por el gate anterior al que cierra. Mover una tarea a `IN_REVIEW`/`DONE` exige el `output-manifest.json` del skill (`producer` y `gate` coherentes). Los gates los aprueba solo un actor `human:<nombre>`.
 - Revisión humana independiente en cada gate; no registrar `approved` por ejecución de script.
 
 ## Política obligatoria de rutas y contrato de ejecución
@@ -55,7 +55,7 @@ Leer `assets/pathmap.md` y `OUTPUT-PATH-POLICY.md` en la raíz del plugin. **No 
 
 ### Obligaciones específicas del orchestrator
 
-En G0 leer `assets/pathmap.md`, registrar versión y registrar el enrutamiento en `run.yaml` (`meta.document_type_paths`) bajo `.iap_kbm/architecture-design/runs/<run-id>/`, con `document_type` y `output_dir` para cada tarea/artefacto. Antes de invocar cada skill, entregar su contrato de rutas y bloquear tipos no mapeados. En G1–G6 comprobar manifest, rutas reales, OKF y aprobación humana; registrar excepciones solicitadas explícitamente por el usuario. Solo el orchestrator escribe planes, estados y registros de gates en `.iap_kbm/architecture-design/runs/<run-id>/`. No modificar el pathmap unilateralmente.
+En G0 leer `assets/pathmap.md`, verificar la versión y el enrutamiento generado por el CLI en `run.yaml` (`meta.document_type_paths`) bajo `.iap_kbm/architecture-design/runs/<run-id>/`, con `document_type` y `output_dir` para cada tarea/artefacto. Antes de invocar cada skill, entregar su contrato de rutas y bloquear tipos no mapeados. En G1–G6 comprobar manifest, rutas reales, OKF y aprobación humana; registrar excepciones solicitadas explícitamente por el usuario. Solo el core Python escribe `run.yaml`, `plan.yaml`, `ledger.yaml`, `gates.yaml` y `events.jsonl`. El orquestador y las skills no pueden crearlos, editarlos ni repararlos directamente, ni mediante shell ni herramientas de edición. Para alcance usar el comando `set-scope` del CLI. Los manifiestos de evidencia se entregan al CLI. Ante registros incompatibles, preservar evidencia y detener la corrida. No modificar el pathmap unilateralmente.
 
 ## Promoción a `stable` y reapertura
 

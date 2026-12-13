@@ -1,7 +1,13 @@
 name: Generic workflow regression
 on:
   push:
-    branches: [feature/generic-workflow-engine]
+    branches: [feature/generic-workflow-engine, fix/workflow-observability-0.3.1]
+  pull_request:
+    paths:
+      - 'plugins/scripts/iap_kbm_core/**'
+      - 'plugins/architecture-design/**'
+      - 'plugins/kb-quality-consistency-assurance/hooks/workflow-status/**'
+      - '.github/workflows/generic-workflow-tests.yml'
   workflow_dispatch:
 permissions:
   contents: read
@@ -20,3 +26,33 @@ jobs:
       - run: python -m pip install ./plugins/scripts/iap_kbm_core
       - run: python -m unittest discover -s plugins/scripts/iap_kbm_core/tests -v
       - run: python -m compileall -q plugins/architecture-design/scripts
+  mod-regression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --experimental-default-type=module --test plugins/kb-quality-consistency-assurance/hooks/workflow-status/plan.contract.test.mjs
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install ./plugins/scripts/iap_kbm_core
+      - run: |
+          mkdir -p "$RUNNER_TEMP/mod-workspace"
+          python plugins/architecture-design/scripts/workflow.py init --workspace "$RUNNER_TEMP/mod-workspace" --run-id MOD-E2E --scenario greenfield
+          MOD_WORKSPACE="$RUNNER_TEMP/mod-workspace" node --experimental-default-type=module --test plugins/kb-quality-consistency-assurance/hooks/workflow-status/plan.interop.test.mjs
+  installation-regression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m pip install ./plugins/scripts/iap_kbm_core
+          python -c "import importlib.metadata as m, iap_kbm_core as c; assert m.version('iap-kbm-core') == c.__version__ == '0.3.1'"
+          mkdir -p "$RUNNER_TEMP/standalone" "$RUNNER_TEMP/install-workspace"
+          cp -R plugins/architecture-design "$RUNNER_TEMP/standalone/"
+          python "$RUNNER_TEMP/standalone/architecture-design/scripts/workflow.py" init --workspace "$RUNNER_TEMP/install-workspace" --run-id INSTALL-E2E --scenario greenfield
+          test -f "$RUNNER_TEMP/install-workspace/.iap_kbm/architecture-design/runs/INSTALL-E2E/run.yaml"
