@@ -6,7 +6,7 @@ from pathlib import Path
 from .recovery import atomic_bytes
 
 
-def prepare(run, gate, actor, evidence, files):
+def prepare(run, gate, actor, evidence, files, waiver=None):
     from . import run_core as core
     paths = []
     for file in files:
@@ -24,6 +24,8 @@ def prepare(run, gate, actor, evidence, files):
     intent = {"transaction_id": uuid.uuid4().hex, "gate": gate, "decision": {"actor": actor, "evidence": evidence,
               "at": core.now(), "actor_authenticated_by_script": False},
               "artifacts": paths}
+    if waiver:
+        intent["waiver"] = waiver
     journal = run.dir / ".approval-intent.json"
     if journal.exists():
         raise RuntimeError("Pending approval recovery")
@@ -44,6 +46,9 @@ def finish(run):
         if not path.is_relative_to(Path(run.ws).resolve()) or core.okf_digest(path) not in (item["sha256"], item.get("promoted_sha256")):
             raise ValueError("Approval recovery artifact changed: " + str(path))
         files.append(path)
+    waiver = intent.get("waiver")
+    if waiver and core.okf_drift(Path(run.ws).resolve(), waiver["artifacts"]):
+        raise ValueError("Approval recovery waived artifact changed")
     # The durable intent records the decision before promotion; replay is idempotent.
     decision = intent["decision"]
     core._save(run.dir / "gates" / gate / "decision.yaml", decision)
@@ -51,6 +56,11 @@ def finish(run):
     if len(recs) != len(files):
         raise RuntimeError("Incomplete OKF promotion")
     run.gates[gate].update(status="APPROVED", decision=decision, artifacts=recs, at_risk=None)
+    if waiver:
+        run.gates[gate]["waiver"] = waiver
+        waivers = run.ledger.setdefault("waivers", [])
+        if not any(w.get("transaction_id") == intent["transaction_id"] for w in waivers):
+            waivers.append(dict(waiver, gate=gate, transaction_id=intent["transaction_id"]))
     run.save()
     # Replace the audit log atomically so a crash cannot leave a partial event.
     event_path = run.dir / "events.jsonl"
@@ -61,6 +71,8 @@ def finish(run):
         event = {"gate": gate, "approved_by": decision["actor"],
                  "approval_at": decision["at"], "at": core.now(),
                  "transaction_id": transaction_id}
+        if waiver:
+            event["waived_upstream"] = waiver["justification"]
         atomic_bytes(event_path, existing.rstrip(b"\n") + (b"\n" if existing else b"")
                      + json.dumps(event, ensure_ascii=False).encode("utf-8") + b"\n")
     journal.unlink()

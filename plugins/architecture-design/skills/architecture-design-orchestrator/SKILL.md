@@ -4,7 +4,7 @@ description: Use when planificar, encadenar y controlar gates g0–g6 is require
   a governed architecture workflow; consumes evidence and produces traceable architecture
   artifacts under STD-OKF-001 v0.4.0-stable.
 metadata:
-  version: "0.5.1"
+  version: "0.5.2"
 ---
 
 # architecture-design-orchestrator
@@ -64,6 +64,7 @@ En G0 leer `assets/pathmap.md`, verificar la versión y el enrutamiento generado
 - `reopen-gate` (solo `human:`, con motivo) anula la aprobación: los artefactos del gate vuelven a `draft` y los gates posteriores ya aprobados quedan `at_risk` como señal. `accept-risk` (solo `human:`) registra que se acepta ese riesgo sin reabrirlos.
 - `reopen-task` reabre una tarea terminada; si su gate estaba aprobado, también se reabre.
 - Un artefacto aprobado que se edita después de la aprobación vuelve a `draft` y reabre su gate; el script lo detecta por hash en el siguiente comando.
+- Si el gate contiene documentos `x-condition: waived-upstream` (CA-04.3), un `human:` puede aprobarlo con `approve-gate ... --waive-upstream "<justificación>"`: el gate queda `APPROVED`, esos documentos siguen en `draft` y la excepción se registra en `gates.yaml` y `ledger.yaml`. No cubre otras condiciones y G6 no la admite. Los documentos de gates posteriores heredan la marca. Para cerrar la brecha, cuando la línea base sea `stable`, quitar la marca (el gate se reabre) y volver a proponer y aprobar. El agente nunca usa esta opción sin una instrucción explícita del humano.
 - `approve-gate` no autentica identidad: registra la declaración `human:` recibida. Ver `STD-OKF-001-v0.4.0-stable.md` y `scripts/workflow.py <comando> --help`.
 - Gates aprobados antes de esta regla no tienen `artifacts` en su registro y sus documentos siguen en `draft`: para promoverlos, un humano ejecuta `reopen-gate` y luego `approve-gate` con su propio actor `human:<id>` (los gates posteriores quedan `at_risk` y se resuelven con `accept-risk`). Ningún agente promueve sin esa decisión.
 

@@ -450,8 +450,9 @@ class Run:
     def sweep(self):
         chg = False
         for gid, x in list(self.gates.items()):
-            if x.get('status') == 'APPROVED' and x.get('artifacts'):
-                d = okf_drift(self.ws, x['artifacts'])
+            recorded = (x.get('artifacts') or []) + ((x.get('waiver') or {}).get('artifacts') or [])
+            if x.get('status') == 'APPROVED' and recorded:
+                d = okf_drift(self.ws, recorded)
                 if d:
                     self.reopen_gate(gid, 'process:okf-drift', 'edición posterior a la aprobación: ' + ', '.join(d)); chg = True
                     print('AVISO: %s reabierto por edición posterior a la aprobación: %s' % (gid, ', '.join(d)), file=sys.stderr)
@@ -537,7 +538,7 @@ def cmd_check(r, a):
         drift = []
         for gid, g in r.gates.items():
             if g['status'] == 'APPROVED':
-                for art in g.get('artifacts', []):
+                for art in g.get('artifacts', []) + (g.get('waiver') or {}).get('artifacts', []):
                     drift_items = okf_drift(r.ws, [art])
                     if drift_items:
                         drift.append({'artifact': art['path'], 'gate': gid, 'reason': 'SHA256 changed or missing'})
@@ -683,10 +684,51 @@ def cmd_propose(r, a):
     r.event(gate=a.gate, proposed=a.result); print('Propuesta %s registrada para %s; requiere decisión humana.' % (a.result, a.gate))
 
 
+# ---- excepción upstream (CA-04.3): el gate se aprueba, los documentos marcados siguen en draft ----
+_WAIVED_RE = _okf_re.compile(rb'^x-condition:[ \t]*["\']?waived-upstream\b', _okf_re.M)
+
+
+def _upstream_marked(path):
+    m = _OKF_FM.match(_okf_pl.Path(path).read_bytes())
+    return bool(m and _WAIVED_RE.search(m.group(1)))
+
+
+def _waived_upstream_of(r, gid):
+    """Gates previos (transitivos por `requires`) aprobados bajo excepción."""
+    seen, todo = set(), list(r.gate(gid).get('requires', []))
+    while todo:
+        k = todo.pop()
+        if k not in seen: seen.add(k); todo += r.gate(k).get('requires', [])
+    return sorted(k for k in seen if r.gates[k].get('waiver'))
+
+
+def _check_gate_files(r, gid, waive):
+    """Separa los documentos del gate en (a promover, exceptuados) y falla ante cualquier otro impedimento."""
+    inherited = _waived_upstream_of(r, gid); promote, waived = [], []
+    for f in r.gate_files(gid):
+        errors = okf_check_promotable(r.ws, f, force=True)[1]; marked = _upstream_marked(f); name = _okf_rel(r.ws, f)
+        if marked and waive:
+            other = [e for e in errors if not e.startswith(("x-condition 'waived-upstream'", "Source '"))]
+            if other: fail('Gate artifact no promotable (%s): %s' % (name, other[0]))
+            waived.append(f); continue
+        if inherited and not marked:
+            fail('%s hereda la excepción upstream de %s: marque x-condition: waived-upstream y apruebe con --waive-upstream' % (name, ', '.join(inherited)))
+        if errors:
+            hint = ' (si la línea base aún no es stable, apruebe con --waive-upstream "<justificación>")' if marked else ''
+            fail('Gate artifact no promotable (%s): %s%s' % (name, errors[0], hint))
+        promote.append(f)
+    if waive and not waived: fail('no hay documentos waived-upstream que exceptuar en ' + gid)
+    return promote, waived
+
+
 def cmd_approve(r, a):
     g = r.gate(a.gate); x = r.gates[a.gate]
     if x['status'] in ('APPROVED', 'OMITTED'): fail('el gate ya está %s' % x['status'])
     _human(a.actor)
+    waive = getattr(a, 'waive_upstream', None)
+    if waive is not None:
+        if a.gate not in r.spec.get('waivable_gates', ()): fail('el gate %s no admite --waive-upstream' % a.gate)
+        if not waive.strip(): fail('--waive-upstream exige una justificación')
     if not str(a.evidence or '').strip(): fail('la referencia de decisión no puede estar vacía')
     pend = [q for q in g.get('requires', []) if not r.gate_ok(q)]
     if pend: fail('gates previos sin aprobar: ' + ', '.join(pend))
@@ -705,16 +747,17 @@ def cmd_approve(r, a):
         if mode == 'file-or-ref' and not _okf_re.match(r.spec.get('evidence_ref_re', r'^(https?://\S+|[A-Za-z][A-Za-z0-9]*-\d+)$'), str(a.evidence)):
             fail('la evidencia debe ser un archivo existente o una referencia (URL o ID como MR-12): ' + str(a.evidence))
     # CA-03.2: Validar artifacts antes de promoción
-    files = r.gate_files(a.gate)
-    for f in files:
-        is_promotable, check_errs = okf_check_promotable(r.ws, f, force=False)
-        if not is_promotable:
-            fail('Gate artifact no promotable (%s): %s' % (f, check_errs[0] if check_errs else 'unknown error'))
+    files, waived = _check_gate_files(r, a.gate, waive is not None)
+    waiver = None
+    if waive is not None:
+        waiver = {'type': 'upstream', 'justification': waive.strip(), 'by': a.actor, 'at': now(),
+                  'artifacts': [{'path': _okf_rel(r.ws, f), 'sha256': okf_digest(f)} for f in waived]}
     # Persist a recoverable approval intent before modifying knowledge artifacts.
     from .approval_recovery import prepare, finish
-    prepare(r, a.gate, a.actor, ev, files)
+    prepare(r, a.gate, a.actor, ev, files, waiver)
     finish(r)
     print('%s APPROVED (declaración registrada; la identidad no se autentica)' % a.gate)
+    if waiver: print('Excepción upstream registrada: %d documento(s) siguen en draft' % len(waived))
     return
 
 
@@ -991,7 +1034,8 @@ def main(spec, argv=None):
     cmd('attach-session', ('--task', dict(required=True)))
     cmd('gate-evidence-path', ('--gate', dict(required=True)))
     cmd('propose-gate', ('--gate', dict(required=True)), ('--result', dict(required=True)), ('--check', dict(action='append', default=[])), ('--evidence', dict(action='append', default=[])))
-    cmd('approve-gate', ('--gate', dict(required=True)), ('--actor', dict(required=True)), ('--evidence', dict(required=True)))
+    cmd('approve-gate', ('--gate', dict(required=True)), ('--actor', dict(required=True)), ('--evidence', dict(required=True)),
+        ('--waive-upstream', dict(default=None, metavar='JUSTIFICACION', help='aprobar sin promover los documentos waived-upstream (CA-04.3)')))
     cmd('reopen-gate', ('--gate', dict(required=True)), ('--actor', dict(required=True)), ('--reason', dict(required=True)))
     cmd('reopen-task', ('--task', dict(required=True)), ('--actor', dict(required=True)), ('--reason', dict(required=True)))
     ar = cmd('accept-risk', ('--actor', dict(required=True)), ('--reason', dict(required=True))); g = ar.add_mutually_exclusive_group(required=True)
