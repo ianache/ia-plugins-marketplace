@@ -3,34 +3,25 @@
 import json, pathlib, sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-# Núcleo común STD-RUN-001 (paquete iap-kbm-core, plugins/scripts/iap_kbm_core del repositorio). Si falta, se instala una
-# vez en ~/.iap_kbm/core-<versión> y luego se importa. Ver plugins/DISENO-estandar-orquestadores.md §3.
-import os as _boot_os, shutil as _boot_sh, subprocess as _boot_sp, sys as _boot_sys
-_CORE_VERSION = '0.2.0'
-_CORE_DIR = _boot_os.path.join(_boot_os.path.expanduser('~'), '.iap_kbm', 'core-' + _CORE_VERSION)
-_CORE_SPEC = ('iap-kbm-core @ git+https://github.com/ianache/ia-plugins-marketplace.git@core-v' + _CORE_VERSION
-              + '#subdirectory=plugins/scripts/iap_kbm_core')
-def _load_core():
+# Núcleo común STD-RUN-001: iap-kbm-core 0.3.4. En el repositorio se usa plugins/scripts/iap_kbm_core; fuera de él se
+# descarga la versión publicada (release core-v<versión>) y se verifica por SHA256 con core_bootstrap.ensure_core.
+from core_bootstrap import ensure_core
+_CORE_VERSION = '0.3.4'
+_LOCAL_CORE = next((d / 'scripts' / 'iap_kbm_core' for d in pathlib.Path(__file__).resolve().parents
+                    if (d / 'scripts' / 'iap_kbm_core' / 'iap_kbm_core' / 'workflow_base.py').is_file()), None)
+if _LOCAL_CORE is not None:
+    sys.path.insert(0, str(_LOCAL_CORE))
+else:
+    import importlib.metadata as _metadata
     try:
-        from iap_kbm_core import run_core
-        return run_core
-    except ImportError:
-        pass
-    _boot_sys.path.insert(0, _CORE_DIR)
-    try:
-        from iap_kbm_core import run_core
-        return run_core
-    except ImportError:
-        pass
-    _boot_sh.rmtree(_CORE_DIR, ignore_errors=True)
-    r = _boot_sp.run([_boot_sys.executable, '-m', 'pip', 'install', '--quiet', '--target', _CORE_DIR, _CORE_SPEC],
-                     capture_output=True, text=True)
-    if r.returncode != 0:
-        _boot_sys.exit('No se pudo instalar iap-kbm-core ' + _CORE_VERSION + ' (requiere Python con pip y acceso a GitHub).\n'
-                       'Instale manualmente:\n  ' + _boot_sys.executable + ' -m pip install "' + _CORE_SPEC + '"\n' + r.stderr[-800:])
-    from iap_kbm_core import run_core
-    return run_core
-run_core = _load_core()
+        _installed = _metadata.version('iap-kbm-core') == _CORE_VERSION
+    except _metadata.PackageNotFoundError:
+        _installed = False
+    if not _installed:
+        sys.path.insert(0, str(ensure_core(_CORE_VERSION)))
+from iap_kbm_core import run_core, __version__
+if __version__ != _CORE_VERSION:
+    raise RuntimeError('Core version mismatch: ' + __version__)
 
 PATHMAP_VERSION = '1.5.0'
 GATES = ['G0', 'G1', 'G2', 'G3', 'G4', 'G5', 'G6']
