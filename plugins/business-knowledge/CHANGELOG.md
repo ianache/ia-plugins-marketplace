@@ -4,6 +4,17 @@ Versioned with SemVer 2.0.0. Current version is in `.claude-plugin/plugin.json`.
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-13
+
+### Añadido
+
+- `scripts/core_bootstrap.py` y `tests/bootstrap/test_bootstrap.py`, idénticos a los de `architecture-design`: instalación verificada (SHA256) del núcleo desde el release `core-v<versión>`.
+
+### Cambiado
+
+- Núcleo STD-RUN-001 actualizado a `iap-kbm-core` 0.3.4 (antes 0.2.0 desde git). `scripts/workflow.py` usa `core_bootstrap.ensure_core` y comprueba la versión; en el repositorio usa `plugins/scripts/iap_kbm_core`. Sin cambios de comportamiento del CLI: plan, escenarios (`incremental` omite G1 y G2; `--omit G5`) y ids de tarea se mantienen.
+- Skill `biz-knowledge-orchestrator` 0.10.0: copia de `workflow.py` y `core_bootstrap.py` sincronizadas con el plugin.
+
 ## [0.12.1] - 2026-12-12
 
 ### Cambiado
