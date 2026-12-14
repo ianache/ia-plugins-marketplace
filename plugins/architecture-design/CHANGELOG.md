@@ -2,6 +2,13 @@
 
 Versioned with SemVer 2.0.0. Current version is in `.claude-plugin/plugin.json`.
 
+## [0.12.5] - 2026-12-13
+
+### Corregido
+
+- Un gate con documentos `x-condition: waived-upstream` no podía aprobarse, lo que detenía el run pese a la excepción prevista en CA-04.3. `approve-gate --waive-upstream "<justificación>"` aprueba el gate sin promover esos documentos y registra la excepción (`iap-kbm-core` 0.3.4). G6 no la admite.
+- `architecture-design-orchestrator` 0.5.2 documenta la excepción.
+
 ## [0.12.4] - 2026-12-13
 
 ### Corregido

@@ -7,7 +7,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # funciona tam
 # Core distribution: reusable bootstrap.
 import importlib.metadata as metadata
 from core_bootstrap import ensure_core
-_CORE_VERSION = '0.3.3'
+_CORE_VERSION = '0.3.4'
 local = pathlib.Path(__file__).resolve().parents[2] / 'scripts' / 'iap_kbm_core'
 if (local / 'iap_kbm_core' / 'workflow_base.py').is_file():
     sys.path.insert(0, str(local))
@@ -225,6 +225,7 @@ def _legacy_reader(d, ws, spec=None):
 SPEC = {'plugin': 'architecture-design', 'plugin_version': PLUGIN_VERSION, 'pathmap_version': PATHMAP['pathmap_version'], 'orchestrator_root': PATHMAP['orchestrator_root'],
         'build_plan': build_plan, 'init_args': init_args, 'init_meta': init_meta, 'build_scope': build_scope, 'gate_files': gate_files, 'produced': produced,
         'approve_checks': approve_checks, 'task_checks': task_checks, 'check_extra': check_extra, 'require_review': True, 'strict_gate_evidence': True,
+        'waivable_gates': tuple(g for g in GATES if g not in ('G0', 'G6')),  # el handoff (G6) exige artefactos aprobados
         'extra_commands': {'justify-omission': (_justify_parser, _justify), 'set-scope': (_scope_parser, _set_scope)},
         'legacy': 'architecture-state-json', 'legacy_formats': {'architecture-state-json': (_legacy_reader, _LEGACY_FILES)}}
 
