@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [0.3.0] - 2026-12-12
 
+### Corregido
+
+- Manifiesto de Codex igualado a la versión del plugin (0.3.0).
+
 ### Añadido
 
 - **Mejora de artefactos del orchestrator:** Nuevos documentos de referencia para garantizar alineación a STD-RUN-001 y STD-OKF-001:

@@ -4,6 +4,10 @@ Versioned with SemVer 2.0.0. Current version is in `.claude-plugin/plugin.json`.
 
 ## [2.0.0] - 2026-12-12
 
+### Corregido
+
+- Manifiesto de Codex igualado a la versión del plugin (2.0.0).
+
 ### Cambiado
 
 - **Incompatible:** se elimina el skill `postman-automation`. El subordinado `SUB-<ms>-FUN` lo implementa ahora el plugin `postman-test-automation` (skill `postman-automation-orchestrator`).
