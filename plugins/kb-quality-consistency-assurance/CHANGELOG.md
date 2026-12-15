@@ -2,6 +2,12 @@
 
 Versioned with SemVer 2.0.0. Current version is in `.claude-plugin/plugin.json`.
 
+## [0.10.1] - 2026-12-13
+
+### Corregido
+
+- Manifiesto de Codex igualado a la versión del plugin (0.10.1).
+
 ## [0.10.0] - 2026-12-12
 
 ### Cambiado
