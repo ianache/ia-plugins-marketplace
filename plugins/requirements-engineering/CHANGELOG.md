@@ -4,6 +4,12 @@ Versioned with SemVer 2.0.0. Current version is in `.claude-plugin/plugin.json`.
 
 ## [Unreleased]
 
+## [0.11.1] - 2026-12-14
+
+### Corregido
+
+- `scripts/validate_us_body.py` existe en la raíz del plugin, como documentan los skills y el CHANGELOG de 0.10.0. Antes solo estaba `scripts/us_body.py`, y `python scripts/validate_us_body.py --workspace <raíz>` fallaba desde la raíz del plugin. Alias sin cambios de comportamiento.
+
 ## [0.11.0] - 2026-12-13
 
 ### Añadido
