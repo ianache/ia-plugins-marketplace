@@ -2,14 +2,14 @@
 name: postman-automation
 description: Usar cuando los casos de prueba aprobados de un microservicio API deban consolidarse en una colección Postman organizada por funcionalidad (endpoint) y por caso de prueba, con los criterios de aceptación en la documentación de cada request.
 metadata:
-  version: "0.4.0"
+  version: "0.5.0"
   author: "COMSATEL"
   type: "qa"
 ---
 # Postman Automation
 
 ## Propósito
-Consolidar, para **un microservicio API**, los TC aprobados que prueban sus funcionalidades y convertirlos en una colección Postman (`test/functional/postman.json`) con esta estructura:
+Consolidar, para **un microservicio API**, los TC aprobados que prueban sus funcionalidades y convertirlos en una colección Postman (`codebase/<microservicio>/test/functional/Postman.json`) con esta estructura:
 
 - Carpeta de primer nivel por funcionalidad: `RF##-<nombre de la funcionalidad del endpoint>`.
 - Dentro, una carpeta por caso de prueba: `<ID del TC> - <Nombre del TC>`.
@@ -18,6 +18,22 @@ Consolidar, para **un microservicio API**, los TC aprobados que prueban sus func
 La trazabilidad (AC, historia, TSN) va en la **descripción de la carpeta**, nunca en su título. Cada request documenta en `request.description` su objetivo y **todos** los criterios de aceptación de su caso, copiados literalmente de la fuente.
 
 No genera el harness de CI ni ejecuta pruebas por sí mismo: eso corresponde a `qa-agentic-test-engineer` y al pipeline del microservicio.
+
+## Ubicación de la colección
+- Ruta fija: `codebase/<microservicio>/test/functional/Postman.json`, relativa a la raíz de la knowledge base (la carpeta que contiene `codebase/`, por ejemplo `gitlab-qa-collector`). El nombre es `Postman.json` (P mayúscula).
+- `codebase/` de la KB contiene las fuentes de los componentes (microservicios). `<microservicio>` es la carpeta de ese componente, el mismo identificador que `microservicio` del reporte.
+- Si `codebase/<microservicio>/` no existe en la KB, resolver la fuente con este orden antes de generar nada:
+  1. **Buscar el catálogo de componentes en toda la KB** (no solo en `codebase/`): archivos cuyo nombre contenga `componente`, `component` o `catalog`, o que declaren un `microservicio` con `repo_url` (o equivalente) y `branch`. Usar la entrada que coincida con `<microservicio>`.
+  2. **Si la entrada existe**, clonar sin credenciales en el comando: `git clone --branch <rama> <repo_url> codebase/<microservicio>`. Solo lectura: no hacer commit, push ni crear ramas. Dejar constancia de la URL y la rama en el reporte.
+  3. **Si no hay catálogo o la entrada no aparece**, no clonar. Pedir al humano (HIL) la URL del repositorio Git y la rama a clonar. El caso queda `BLOCKED_CLARIFICATION` hasta recibir ambas.
+- Un clon nuevo queda como repositorio anidado dentro de la KB. No añadirlo al control de versiones de la KB sin decisión humana.
+- Si `Postman.json` no existe, crearlo (modo Greenfield).
+- Si `Postman.json` existe, actualizar los casos de prueba; no reemplazar el archivo completo:
+  - una carpeta de TC con el mismo ID se actualiza (requests, descripción y aserciones) y se marca `UPDATE`, o `NO_CHANGE` si no cambia nada;
+  - un TC `READY` sin carpeta se crea y se marca `CREATE`;
+  - una carpeta o request sin TC se conserva, se marca `HUERFANO` y se reporta para decisión humana; no se borra;
+  - variables, autenticación, eventos y carpetas de otras funcionalidades se preservan tal cual.
+- El skill no hace commit ni push de `codebase/<microservicio>/`.
 
 ## Activación y alcance
 Usar cuando:
@@ -61,10 +77,10 @@ Ausencias y conflictos:
 6. **Registrar huecos.** Por cada AC sin request, anotar el motivo (bloqueado por decisión, requiere otro token, requiere datos sembrados, etc.).
 7. **Validar estructura.** Ejecutar `python scripts/validar_coleccion.py <ruta>` y corregir los hallazgos antes de entregar.
 8. **Ejecutar si es posible.** Si hay URL del ambiente y tokens, ejecutar `newman run` y registrar el resultado. Si no, registrar `NOT_EXECUTED` con la razón.
-9. **Entregar.** Escribir `test/functional/postman.json` y el reporte de consolidación (ver Salida).
+9. **Entregar.** Escribir `codebase/<microservicio>/test/functional/Postman.json` (creándolo o actualizándolo según la sección Ubicación) y el reporte de consolidación (ver Salida).
 
 ## Salida
-- `test/functional/postman.json`: colección Postman v2.1.
+- `codebase/<microservicio>/test/functional/Postman.json`: colección Postman v2.1.
 - `postman-automation-report.yaml`: payload operativo para el orquestador (no es un documento OKF; no lleva metadatos OKF). Contiene:
   - `microservicio`, `contrato`, `modo`, `rama`, `commit`;
   - `funcionalidades`: lista de `RF##`;
@@ -82,7 +98,7 @@ Lo invoca `qa-agentic-test-engineer` dentro de la tarea `T05-API` del plan de `q
 - la ruta del pack de ingeniería de destino.
 
 Salidas:
-- `test/functional/postman.json` en el repositorio del microservicio.
+- `codebase/<microservicio>/test/functional/Postman.json` (creado o actualizado).
 - `<pack>/automated-tests/postman/<microservicio>/postman-automation-report.yaml`, con `casos[].id` igual al `testcase_ref` de cada AT, `casos[].estado` (`AUTOMATED`, `PARTIAL` o `NOT_AUTOMATED`) y `newman.estado`.
 
 No escribe AT-*, EXEC ni el gate: eso corresponde al engineer. La ejecución newman (E6) se convierte en evidencia del check `api-automation-subordinate-traceable` del engineer; el skill no emite PASS por sí mismo.
@@ -101,10 +117,11 @@ Resultados: `PASS`, `UNCERTAIN` o `FAIL`. E6 `NOT_EXECUTED` impide un `PASS` tot
 
 ## Restricciones
 - No hacer `push` ni crear ramas en el repositorio del microservicio sin aprobación explícita de la persona que encarga la tarea.
+- Clonar solo a `codebase/<microservicio>/`, y solo con una URL y rama del catálogo de la KB o dadas por el humano. No inventar URLs ni ramas, ni guardar credenciales en el comando o en el reporte.
 - No escribir tokens, contraseñas ni URLs con credenciales. Usar variables.
 - No inventar IDs de TC, criterios de aceptación ni datos sembrados.
 - No afirmar cobertura ni validación que no se ejecutó.
-- No modificar archivos fuera de `test/functional/` y del reporte.
+- No modificar archivos fuera de `codebase/<microservicio>/test/functional/Postman.json` y del reporte.
 - Cambios de alcance (agregar o quitar funcionalidades) y excepciones a la estructura requieren decisión humana.
 
 ## Conformidad

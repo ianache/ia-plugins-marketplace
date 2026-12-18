@@ -44,7 +44,7 @@ El AT declara `testcase_ref: TC-...`. Flujos: AUTOMATED_STANDALONE, TC → AT �
 ## Automatización API subordinada (postman-automation)
 Para los TC aprobados de superficie API, T05-API delega la implementación en `postman-automation` (modo subordinado; excepto los TC de `test_type: rendimiento`, ver la sección de carga). Reglas:
 1. El engineer no escribe por su cuenta los AT-* de superficie API: cada AT API corresponde a un caso de la colección del microservicio (carpeta `<TC-ID> - <Nombre>`).
-2. El skill escribe la colección en el repositorio del microservicio (`test/functional/postman.json`) y el reporte en el pack de ingeniería: `automated-tests/postman/<microservicio>/postman-automation-report.yaml` (un subordinado por microservicio).
+2. El skill escribe la colección en el repositorio del microservicio (`codebase/<microservicio>/test/functional/Postman.json`, creado o actualizado) y el reporte en el pack de ingeniería: `automated-tests/postman/<microservicio>/postman-automation-report.yaml` (un subordinado por microservicio).
 3. Cada AT API declara `surface: API` y `testcase_ref: TC-...`. El reporte debe listar ese TC con `estado` `AUTOMATED` o `PARTIAL`.
 4. La ejecución newman se registra como EXEC (`execution_mode: AUTOMATED_STANDALONE`, runtime `newman`) con su `at_ref`.
 5. El alcance es el SSP del plan (`scope_ssp`) cuando existe; sin SSP, el DSP completo.
