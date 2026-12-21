@@ -20,6 +20,42 @@ except ImportError:
 # Regla STD-OKF-001: un artefacto pasa a `status: stable` solo al aprobar el gate que lo cubre; vuelve a `draft` si el
 # gate se reabre o si el archivo se edita después de la aprobación. Solo biblioteca estándar.
 import hashlib as _okf_hl, re as _okf_re, pathlib as _okf_pl, datetime as _okf_dt, json as _okf_js
+
+
+# --- Procedencia Git (repo, rama, commit) ---------------------------------------------------------
+# Cada run y cada aprobación de gate registran contra qué revisión del repositorio se trabajó. Nunca
+# falla: sin git o fuera de un repositorio devuelve {'available': False, 'reason': ...}.
+import re as _gp_re, subprocess as _gp_sp
+
+
+def _git(ws, *args):
+    out = _gp_sp.run(['git', '-C', str(ws), *args], capture_output=True, text=True, timeout=15)
+    if out.returncode != 0: raise RuntimeError(out.stderr.strip() or 'git %s falló' % args[0])
+    return out.stdout.strip()
+
+
+def _safe_remote(url):
+    """Quita credenciales de una URL remota (https://user:token@host/... -> https://host/...)."""
+    return _gp_re.sub(r'^(\w+://)[^/@]+@', r'\1', url or '') or None
+
+
+def git_provenance(ws):
+    try:
+        top = _git(ws, 'rev-parse', '--show-toplevel')
+        sha = _git(ws, 'rev-parse', 'HEAD')
+    except (OSError, RuntimeError, _gp_sp.SubprocessError) as e:
+        return {'available': False, 'reason': str(e)[:200] or type(e).__name__}
+    def opt(*args):
+        try: return _git(ws, *args) or None
+        except (OSError, RuntimeError, _gp_sp.SubprocessError): return None
+    branch = opt('symbolic-ref', '--short', '-q', 'HEAD')  # None en HEAD desacoplado
+    # Cambios sin commit fuera de .iap_kbm/ y del candado del workflow (los escribe el propio run).
+    dirty = opt('status', '--porcelain', '--', '.', ':(exclude).iap_kbm', ':(exclude).iap-kbm-workflow.lock')
+    try: rel = _okf_pl.Path(ws).resolve().relative_to(_okf_pl.Path(top).resolve()).as_posix()
+    except ValueError: rel = None
+    return {'available': True, 'repository': _safe_remote(opt('config', '--get', 'remote.origin.url')),
+            'branch': branch, 'commit_sha': sha, 'dirty': bool(dirty), 'path_in_repo': rel}
+
 _OKF_FM = _okf_re.compile(rb'\A---\r?\n(.*?)\r?\n---[ \t]*(?:\r?\n|\Z)', _okf_re.S)
 _OKF_STATUS_LINE = _okf_re.compile(r'^(status:[ \t]*)(["\']?)[A-Za-z_-]*\2([ \t]*(?:#.*?)?)(\r?)$')
 
@@ -504,6 +540,7 @@ def cmd_init(spec, a):
     _save(r.f('ledger.yaml'), {'schema_version': SCHEMA, 'tasks': {t['id']: {'status': 'PENDING', 'execution_id': None, 'evidence': [], 'at_risk': None, 'updated_at': now(), 'first_started_at': None, 'finished_at': None, 'execution_count': 0} for t in plan['tasks']}, 'history': []})
     _save(r.f('gates.yaml'), {g['id']: ({'status': 'OMITTED', 'omitted': g['omitted'], 'artifacts': []} if g.get('omitted') else {'status': 'PENDING', 'proposal': None, 'decision': None, 'artifacts': [], 'at_risk': None}) for g in plan['gates']})
     meta = spec['init_meta'](a) if spec.get('init_meta') else {}
+    meta = dict(meta, git=git_provenance(r.ws)) if 'git' not in meta else meta
     _save(r.f('run.yaml'), {'schema_version': SCHEMA, 'run_id': a.run_id, 'plugin': spec['plugin'], 'plugin_version': spec.get('plugin_version'), 'pathmap_version': spec.get('pathmap_version'),
                             'workspace_root': str(r.ws), 'created_at': now(), 'status': 'IN_PROGRESS', 'meta': meta})
     if spec.get('build_scope'): _save(r.f('scope.yaml'), spec['build_scope'](a))
@@ -673,7 +710,7 @@ def cmd_approve(r, a):
         if not is_promotable:
             fail('Gate artifact no promotable (%s): %s' % (f, check_errs[0] if check_errs else 'unknown error'))
     recs = okf_promote(r.ws, files)
-    x.update(status='APPROVED', decision={'actor': a.actor, 'evidence': ev, 'at': now(), 'actor_authenticated_by_script': False}, artifacts=recs, at_risk=None)
+    x.update(status='APPROVED', decision={'actor': a.actor, 'evidence': ev, 'at': now(), 'actor_authenticated_by_script': False, 'git': git_provenance(r.ws)}, artifacts=recs, at_risk=None)
     _save(r.dir / 'gates' / a.gate / 'decision.yaml', x['decision']); r.save(); r.event(gate=a.gate, approved_by=a.actor)
     print('%s APPROVED (declaración registrada; la identidad no se autentica); documentos stable: %d' % (a.gate, len(recs)))
 

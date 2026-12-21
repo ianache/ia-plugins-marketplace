@@ -47,7 +47,7 @@ class Core(unittest.TestCase):
         self.cli('init', '--mode', 'brownfield')
         for n in ('run.yaml', 'plan.yaml', 'ledger.yaml', 'gates.yaml', 'events.jsonl'): self.assertTrue((self.run / n).is_file(), n)
         for p in ('tasks/T01/evidence', 'tasks/T02/evidence', 'gates/G1/evidence', 'gates/G2/evidence'): self.assertTrue((self.run / p).is_dir(), p)
-        self.assertEqual(self.y('run.yaml')['meta'], {'mode': 'brownfield'}); self.assertEqual(self.y('gates.yaml')['G1']['status'], 'PENDING')
+        meta = self.y('run.yaml')['meta']; self.assertIn('available', meta.pop('git')); self.assertEqual(meta, {'mode': 'brownfield'}); self.assertEqual(self.y('gates.yaml')['G1']['status'], 'PENDING')
         self.cli('init', ok=False)  # ya existe
         self.assertFalse(list(self.run.rglob('*.json')))  # solo YAML (events.jsonl es el único JSON-lines)
 
