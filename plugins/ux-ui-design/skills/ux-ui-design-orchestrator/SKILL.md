@@ -2,7 +2,7 @@
 name: ux-ui-design-orchestrator
 description: Usar cuando se necesite coordinar el workflow ux/ui y sus gates g0–g6 en el proceso UX/UI gobernado de COMSATEL; coordinar con el orchestrator y aprobación humana G0–G6.
 metadata:
-  version: "0.3.0"
+  version: "0.3.1"
 ---
 # ux-ui-design-orchestrator
 

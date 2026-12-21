@@ -2,7 +2,7 @@
 name: mobile-api-offline-integration-designer
 description: Usar cuando se requiera diseñar integración api/bff, cache, almacenamiento local, sincronización y resiliencia offline en DTC-105 Mobile Flutter, bajo control del orchestrator y gates humanos.
 metadata:
-  version: "0.3.0"
+  version: "0.3.1"
 ---
 # mobile-api-offline-integration-designer
 

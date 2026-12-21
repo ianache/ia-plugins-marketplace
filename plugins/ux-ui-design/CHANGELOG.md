@@ -4,6 +4,18 @@ Versioned with SemVer 2.0.0. Current version is in `.claude-plugin/plugin.json`.
 
 ## [Unreleased]
 
+## [0.3.2] - 2026-12-21
+
+### Cambiado
+
+- El `owner` de las plantillas y recursos OKF usa el id canónico de `plugins/owners-registry.yaml`. Skills: `ui-atomic-design-system-designer` 0.3.0 → 0.3.1, `ui-design-quality-validator` 0.3.0 → 0.3.1, `ui-prototype-generator` 0.3.0 → 0.3.1, `ui-screen-specification-designer` 0.3.0 → 0.3.1, `ux-requirements-flow-designer` 0.3.0 → 0.3.1, `ux-ui-design-orchestrator` 0.3.0 → 0.3.1, `ux-ui-development-handoff` 0.3.0 → 0.3.1.
+
+## [0.3.1] - 2026-12-21
+
+### Corregido
+
+- Copia de STD-OKF-001 v0.4.0-stable resincronizada con el maestro: el frontmatter declaraba `version: "0.1.0"` y ahora declara `"0.4.0"`. Sin cambios de contenido.
+
 ## [0.3.0] - 2026-11-28
 
 ### Cambiado

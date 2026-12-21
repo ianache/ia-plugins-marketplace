@@ -2,7 +2,7 @@
 name: bi-decision-context-analyst
 description: Define preguntas de negocio, decisiones soportadas, audiencias y alcance analítico. Produce BIC.
 metadata:
-  version: "0.4.0"
+  version: "0.4.2"
 ---
 
 # BI Decision Context Analyst

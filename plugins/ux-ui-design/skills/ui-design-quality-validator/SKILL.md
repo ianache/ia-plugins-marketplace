@@ -2,7 +2,7 @@
 name: ui-design-quality-validator
 description: Usar cuando se necesite revisar coherencia, usabilidad, accesibilidad y trazabilidad en el proceso UX/UI gobernado de COMSATEL; coordinar con el orchestrator y aprobación humana G5.
 metadata:
-  version: "0.3.0"
+  version: "0.3.1"
 ---
 # ui-design-quality-validator
 

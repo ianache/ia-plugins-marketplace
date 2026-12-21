@@ -5,7 +5,7 @@ title: "Registrar distribuidor — ficha técnica"
 description: "Especificación técnica de la funcionalidad registrar distribuidor."
 version: "0.1.0"
 status: draft
-owner: team:application-architecture
+owner: team:architecture
 classification: internal
 product: CL2
 bounded_context_id: BC-DISTRIBUTORS
