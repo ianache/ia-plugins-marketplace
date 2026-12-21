@@ -209,7 +209,7 @@ Desde un registro KQ cerrado se debe poder responder, sin buscar en el chat: qui
 
 ## 10. Almacenamiento y adaptadores
 
-El contrato es neutral. El registro YAML es la fuente de verdad lógica; el adaptador decide dónde vive:
+El contrato es neutral. El registro YAML es la fuente de verdad lógica; el adaptador decide dónde vive. **Decisión (2026-12-20, responsable del estándar):** el adaptador por defecto es `issue` en el proyecto de la KB; `file` queda solo para KB sin tracker o sin acceso a su API.
 
 | Adaptador | Dónde | Uso |
 |---|---|---|
@@ -235,13 +235,12 @@ Etiquetas del adaptador `issue`: `kq`, `kq-state::<state>`, `kq-disp::<kind>`, `
 
 ## 12. Decisiones abiertas
 
-1. Adaptador por defecto: `issue` en el proyecto de la KB (propuesto) o `file`.
-2. Plazos por prioridad (SLA) y escalamiento al `steward` cuando vencen.
-3. Si `technical_decision` debe poder delegarse a equipos distintos de arquitectura en el registro de responsables.
-4. Umbral de aclaraciones repetidas que dispara una mejora de redacción.
+1. Plazos por prioridad (SLA) y escalamiento al `steward` cuando vencen.
+2. Si `technical_decision` debe poder delegarse a equipos distintos de arquitectura en el registro de responsables.
+3. Umbral de aclaraciones repetidas que dispara una mejora de redacción.
 
 ## 13. Historial de versiones
 
 | Versión | Estado | Cambio |
 |---|---|---|
-| 0.1.0 | draft | Primera versión: registro KQ v1, enrutamiento por owner, cinco disposiciones, tres anclas Git y adaptadores |
+| 0.1.0 | draft | Primera versión: registro KQ v1, enrutamiento por owner, cinco disposiciones, tres anclas Git y adaptadores; `issue` en la KB como adaptador por defecto |
