@@ -2,7 +2,7 @@
 name: release-readiness
 description: Evaluar evidencia de QA, defectos abiertos y riesgos residuales de un SSP para aportar readiness al informe STR del periodo sin decidir el despliegue.
 metadata:
-  version: "0.2.0"
+  version: "0.2.1"
   author: "COMSATEL"
   type: "specialist"
 ---
@@ -27,7 +27,7 @@ SSP/periodo, resultados de prueba, ejecuciones, defectos abiertos/cerrados, `qa-
 
 ## Salida y gate
 
-Payload operativo para consolidar en el `STR` existente del periodo. No hay tipo `RRD` en STD-OKF-001 v1.9.0. La aprobación de calidad y la decisión de despliegue corresponden a personas autorizadas.
+Payload operativo para consolidar en el `STR` existente del periodo. No hay tipo `RRD` en STD-OKF-001 v0.4.0-stable. La aprobación de calidad y la decisión de despliegue corresponden a personas autorizadas.
 
 ## Protocolo Epistémico (CA-04.3 de RF-04)
 Este skill coordina cierre de sprints. Si algún orquestador procede bajo `x-condition: waived-upstream`, registrar en ledger que el cierre refleja ese riesgo heredado.

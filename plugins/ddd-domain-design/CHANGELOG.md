@@ -4,6 +4,13 @@ Versioned with SemVer 2.0.0. Current version is in `.claude-plugin/plugin.json`.
 
 ## [Unreleased]
 
+## [0.10.2] - 2026-12-21
+
+### Corregido
+
+- `ddd-bounded-context-designer` 0.5.0 → 0.5.1: la referencia al estándar pasa a STD-OKF-001 v0.4.0-stable (citaba una versión inexistente).
+- `ddd-context-map-designer` 0.5.0 → 0.5.1: la referencia al estándar pasa a STD-OKF-001 v0.4.0-stable (citaba una versión inexistente).
+
 ## [0.10.1] - 2026-12-12
 
 ### Cambiado

@@ -2,7 +2,7 @@
 name: ddd-context-map-designer
 description: Diseñar Context Map a partir de DSP/SSP, contexto gobernado y outputs DDD previos, con trazabilidad y revisión humana.
 metadata:
-  version: "0.5.0"
+  version: "0.5.1"
 ---
 # ddd-context-map-designer
 
@@ -63,7 +63,7 @@ Generar especificaciones AGG/VO/EVT independientes cuando corresponda, con `boun
 
 ## Plantilla de salida (v2.2.0)
 - Las plantillas de este skill están en su propia carpeta: `skills/ddd-context-map-designer/templates/` (en las rutas de abajo, `templates/` es esa carpeta).
-- Usar `templates/context-map-okf.md` para el mapa como documento OKF `type: CTX`. La plantilla cumple el perfil corporativo STD-OKF-001 v1.9.0.
+- Usar `templates/context-map-okf.md` para el mapa como documento OKF `type: CTX`. La plantilla cumple el perfil corporativo STD-OKF-001 v0.4.0-stable.
 - Cada relación declara par, dirección, patrón propuesto, alternativas y estado; la decisión la toma un humano.
 
 

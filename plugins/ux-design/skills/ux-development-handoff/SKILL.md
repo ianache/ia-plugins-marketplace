@@ -2,7 +2,7 @@
 name: ux-development-handoff
 description: Usar cuando un diseño UX/UI aprobado deba entregarse a Desarrollo (Developer + agente IA + Superpowers), cuando se pida evaluar DESIGN_READY_FOR_DEV, o cuando Superpowers pida el contexto de diseño para implementar un SCR-*.
 metadata:
-  version: "0.2.0"
+  version: "0.2.1"
 ---
 
 # ux-development-handoff
@@ -16,7 +16,7 @@ Convertir el diseño aprobado en un **contrato Design-to-Code** verificable: qu�
 - MUST receive a governed Context Pack or canonical source artifacts.
 
 ## Output contract
-- Documento `HOF` según STD-OKF-001 v1.9.0 (plantilla en `templates/`): secciones A–N (Requirement Context, User Flow, Screens, Governed Design Reference, Components, Design Tokens, Screen States, Responsive, Interaction Rules, Accessibility, Acceptance Criteria, Design Decisions, Open Questions/Assumptions, Provenance). Referencia IDs; no copia el contenido de SCR/CMP/DTM. Detalle en `references/design-to-code-contract.md`.
+- Documento `HOF` según STD-OKF-001 v0.4.0-stable (plantilla en `templates/`): secciones A–N (Requirement Context, User Flow, Screens, Governed Design Reference, Components, Design Tokens, Screen States, Responsive, Interaction Rules, Accessibility, Acceptance Criteria, Design Decisions, Open Questions/Assumptions, Provenance). Referencia IDs; no copia el contenido de SCR/CMP/DTM. Detalle en `references/design-to-code-contract.md`.
 - Registro del gate en el frontmatter: `gate.result` = `PASSED | FAILED | BLOCKED`, evidencia (hallazgos) y `human_review`.
 - Si el gate pasa: insumo para `development-handoff-builder` (Development Context Pack).
 - A solicitud: contexto de implementación por SCR (`dev-context`).

@@ -4,6 +4,13 @@ Versioned with SemVer 2.0.0. Current version is in `.claude-plugin/plugin.json`.
 
 ## [Unreleased]
 
+## [0.9.2] - 2026-12-21
+
+### Corregido
+
+- `release-readiness` 0.2.0 → 0.2.1: la referencia al estándar pasa a STD-OKF-001 v0.4.0-stable (citaba una versión inexistente).
+- `retro-agenda` 0.1.0 → 0.1.1: la referencia al estándar pasa a STD-OKF-001 v0.4.0-stable (citaba una versión inexistente).
+
 ## [0.9.1] - 2026-12-12
 
 ### Cambiado

@@ -2,7 +2,7 @@
 name: ux-ui-orchestrator
 description: Orquesta los skills UX/UI (ux-requirements-analyzer, user-flow-designer, ui-spec-writer, stitch-ui-generator, claude-design-orchestrator, figma-design-validator, accessibility-reviewer, ux-development-handoff) para llevar User Stories validadas hasta un diseño gobernado y un handoff DESIGN_READY_FOR_DEV, con trazabilidad US→UXR→FLW→SCR→DTM y compuertas humanas. Úsalo siempre que el usuario pida gestionar, completar, auditar o retomar el diseño UX/UI de punta a punta, preparar pantallas para Stitch/Figma/Desarrollo, evaluar si un SCR está listo, resolver una divergencia Stitch↔Figma, o decida qué skill UX/UI ejecutar y en qué orden, aunque no nombre ningún skill.
 metadata:
-  version: "0.3.0"
+  version: "0.3.1"
 ---
 
 # ux-ui-orchestrator
@@ -161,7 +161,7 @@ Todos los skills UX/UI dejan `status: draft`. Este orquestador mantiene esa lín
 - **Accesibilidad es evidencia, no una frase.** Que Stitch diga "WCAG AA" no es evidencia; `pass` solo si se evaluó.
 - **Preservar contradicciones** entre fuentes; no elijas por tu cuenta.
 - **Verificar en vivo** las referencias Stitch y Figma antes de usarlas; si no se puede, es pregunta abierta, no un dato.
-- **Fechas y autoría** en frontmatter OKF según STD-OKF-001 v1.9.0: `generated.by` identifica al productor real y `generated.at` es ISO 8601 con zona horaria.
+- **Fechas y autoría** en frontmatter OKF según STD-OKF-001 v0.4.0-stable: `generated.by` identifica al productor real y `generated.at` es ISO 8601 con zona horaria.
 - **Solo diseño.** Si el pedido se desliza a negocio/requerimientos, arquitectura o código, detente y señala el skill de la etapa correspondiente.
 
 ## Informe final al usuario
