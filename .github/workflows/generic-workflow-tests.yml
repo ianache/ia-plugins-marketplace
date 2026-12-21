@@ -51,7 +51,7 @@ jobs:
           python-version: '3.12'
       - run: |
           python -m pip install ./plugins/scripts/iap_kbm_core
-          python -c "import importlib.metadata as m, iap_kbm_core as c; assert m.version('iap-kbm-core') == c.__version__ == '0.4.0'"
+          python -c "import importlib.metadata as m, iap_kbm_core as c; assert m.version('iap-kbm-core') == c.__version__ == '0.5.0'"
           mkdir -p "$RUNNER_TEMP/standalone" "$RUNNER_TEMP/install-workspace"
           cp -R plugins/architecture-design "$RUNNER_TEMP/standalone/"
           python "$RUNNER_TEMP/standalone/architecture-design/scripts/workflow.py" init --workspace "$RUNNER_TEMP/install-workspace" --run-id INSTALL-E2E --scenario greenfield

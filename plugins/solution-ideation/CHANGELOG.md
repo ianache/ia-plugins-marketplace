@@ -4,6 +4,12 @@ Versioned with SemVer 2.0.0. Current version is in `.claude-plugin/plugin.json`.
 
 ## [Unreleased]
 
+## [0.8.1] - 2026-12-21
+
+### Cambiado
+
+- El workflow fija `iap-kbm-core` 0.5.0, que añade el registro de consultas KQ (`python -m iap_kbm_core.kq`, STD-KQ-001). Sin cambios en el ciclo del run. Skills: `solution-ideation-orchestrator` 0.8.0 → 0.8.1.
+
 ## [0.8.0] - 2026-12-21
 
 ### Cambiado

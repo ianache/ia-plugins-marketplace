@@ -2,7 +2,7 @@
 name: qa-test-design
 description: Usar cuando un QA Feature Analysis Pack aprobado deba convertirse en estrategia, condiciones, técnicas, Test Cases, datos y oracles trazables por API, WEB, MOBILE o CROSS_SURFACE.
 metadata:
-  version: "0.4.2"
+  version: "0.5.0"
   author: "COMSATEL"
   type: "qa"
 ---
@@ -22,7 +22,7 @@ Todos los archivos generados se almacenan en la carpeta `testing\<DSP-ID>\[<SSP-
 - `TSN`: situación de alto nivel. `TC`: verificación concreta con precondiciones, datos, pasos y oracle. Un TSN tiene 1..N TC. Un TC puede ser manual; no crear `AT-*`.
 - Secciones obligatorias de un TC: `## Precondiciones`, `## Datos de prueba`, `## Pasos`, `## Resultado esperado (oracle)`.
 - Readiness de cada TC (`READY`, `BLOCKED_CLARIFICATION`, `DEFERRED`) se registra en `coverage-matrix.yaml`, no en el frontmatter (`status` es `draft`).
-- Un TC que depende de una pregunta abierta es `BLOCKED_CLARIFICATION`. No cuenta como cubierto y el gate falla mientras siga en alcance; solo se admite fuera con `deferred_items[].decision_ref`.
+- Un TC que depende de una pregunta abierta es `BLOCKED_CLARIFICATION` y enlaza su consulta con `kq_ref` en `coverage-matrix.yaml`. No cuenta como cubierto y el gate falla mientras siga en alcance; solo se admite fuera con `deferred_items[].decision_ref`. `check_test_design.py` avisa (`warnings`, sin cambiar el resultado del gate) si falta `kq_ref`.
 - Datos y precondiciones de olas posteriores se declaran como datos sembrados en el plan, nunca se asumen.
 - Oracles que dependan de un término sin definir (p. ej. «datos sensibles») citan la definición propuesta y su pregunta abierta.
 ## Verificación determinista
@@ -45,6 +45,7 @@ Cada TC `READY` DEBE ser ejecutable por un tercero sin suposiciones. Aplicar `re
 - **Oracle**: aserciones exactas (status, payload/campo, mensaje, persistencia, evento, estado UI, latencia con umbral cuando corresponda), fuente normativa AC/BR/API, tolerancia explícita y método de observación.
 - **Postcondiciones**: estado final, reversión/cleanup e idempotencia cuando aplique.
 - **Bloqueos**: valores, reglas o resultados no definidos se registran como AMB-* y TC `BLOCKED_CLARIFICATION`; no inventar oracles.
+- **Consulta KQ (STD-KQ-001)**: cada AMB-* abre un registro KQ sobre el documento que lo origina, para que responda su `owner` y no un rol fijo. Comando: `python -m iap_kbm_core.kq new --kb <checkout de la KB> --subject <ruta del documento> --section <CA o sección> --question "<pregunta autocontenida>" --kind ambiguity --actor process:qa-design/qa-test-design@<versión> --on-behalf-of human:<id> --role qa --team team:quality-engineering --plugin qa-design --skill qa-test-design --run-id <run-id> --task <TC-ID> --task-type TC --blocked <TC-ID> --blocked <AMB-ID> --run-dir .iap_kbm/qa-design/runs/<run-id>` (requiere `iap-kbm-core` 0.5.0). El `id` devuelto se anota como `kq_ref` del TC en `coverage-matrix.yaml`. El skill no crea el issue ni responde la consulta: entrega el KQ al orquestador, que lo publica con `python -m iap_kbm_core.kq issue`. Sin `on_behalf_of` humano no se emite el KQ bloqueante; se declara como pregunta bloqueante al orquestador.
 - **Revisión**: `qa-test-design-reviewer` comprueba precisión, reproducibilidad, consistencia TD→STEP→oracle y estrategia de datos; el orquestador conserva la decisión del gate.
 
 ## Surface Target obligatorio

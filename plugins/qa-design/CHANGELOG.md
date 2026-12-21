@@ -2,6 +2,13 @@
 
 Versioned with SemVer 2.0.0. Current version is in `.claude-plugin/plugin.json`.
 
+## [2.1.0] - 2026-12-21
+
+### Añadido
+
+- `qa-test-design` emite un registro KQ (STD-KQ-001) por cada AMB-* con `python -m iap_kbm_core.kq new` (requiere `iap-kbm-core` 0.5.0); el TC `BLOCKED_CLARIFICATION` enlaza su consulta con `kq_ref` en `coverage-matrix.yaml`.
+- `check_test_design.py` (copias de `qa-test-design` y `qa-test-design-reviewer`) devuelve `warnings` con los TC bloqueados sin `kq_ref` válido. Es un aviso: no cambia los checks ni el resultado del gate. Skills: `qa-test-design` 0.4.2 → 0.5.0, `qa-test-design-reviewer` 0.4.2 → 0.5.0.
+
 ## [2.0.2] - 2026-12-21
 
 ### Cambiado

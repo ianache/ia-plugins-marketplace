@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "iap-kbm-core"
-version = "0.4.0"
+version = "0.5.0"
 description = "Núcleo común STD-RUN-001 de los orquestadores del marketplace"
 requires-python = ">=3.9"
 dependencies = ["PyYAML>=6", "jsonschema>=4,<5"]
@@ -13,4 +13,4 @@ dependencies = ["PyYAML>=6", "jsonschema>=4,<5"]
 include = ["iap_kbm_core*"]
 
 [tool.setuptools.package-data]
-iap_kbm_core = ["workflow_schema.json"]
+iap_kbm_core = ["workflow_schema.json", "kq_schema.json"]

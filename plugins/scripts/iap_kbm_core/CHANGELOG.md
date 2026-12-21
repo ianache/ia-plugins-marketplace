@@ -4,6 +4,17 @@ Versioned with SemVer 2.0.0. La versión vigente está en `pyproject.toml` y `ia
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-21
+
+### Añadido
+
+- Módulo `iap_kbm_core.kq` (STD-KQ-001 v0.1.0): `new` crea un registro KQ leyendo el frontmatter de cada documento en su commit, enruta por `owner` con `plugins/owners-registry.yaml` (alias y `steward` de `catalog/kq-routing.yaml`), calcula la vigencia y guarda `origin_task.git` con `git_provenance()`; `check` aplica el esquema y las reglas KQ-V01…V09; `close-check` verifica el cierre (merge alcanzable desde `main` y documentos `stable` en la versión declarada); `to-question` proyecta a `question.yaml` y `source_manifest.yaml` de `kb-question-resolver`; `issue` imprime título, etiquetas y cuerpo del adaptador `issue`. No llama a APIs de GitLab ni GitHub.
+- `kq_schema.json` empaquetado; es copia exacta de `plugins/kq/kq-v1.schema.json` (lo verifica `tests/test_kq.py`).
+
+### Cambiado
+
+- Los workflows de los plugins fijan `_CORE_VERSION = '0.5.0'`. `core-release.yml` publica desde la rama `core-release-candidate-0.5.0`.
+
 ## [0.4.0] - 2026-12-21
 
 ### Añadido

@@ -2,7 +2,7 @@
 name: qa-test-design-reviewer
 description: Usar como quality gate independiente para revisar un QA Test Design Pack, cobertura, trazabilidad, oracles, redundancia y cobertura por test surface antes de automatización o ejecución.
 metadata:
-  version: "0.4.2"
+  version: "0.5.0"
   author: "COMSATEL"
   type: "qa"
 ---
@@ -29,6 +29,7 @@ Cada TC `READY` DEBE ser ejecutable por un tercero sin suposiciones. Aplicar `re
 - **Oracle**: aserciones exactas (status, payload/campo, mensaje, persistencia, evento, estado UI, latencia con umbral cuando corresponda), fuente normativa AC/BR/API, tolerancia explícita y método de observación.
 - **Postcondiciones**: estado final, reversión/cleanup e idempotencia cuando aplique.
 - **Bloqueos**: valores, reglas o resultados no definidos se registran como AMB-* y TC `BLOCKED_CLARIFICATION`; no inventar oracles.
+- **Consulta KQ**: un TC `BLOCKED_CLARIFICATION` sin `kq_ref` válido aparece en `warnings` de `check_test_design.py`; el revisor lo reporta como hallazgo de trazabilidad (STD-KQ-001), sin cambiar el resultado del gate.
 - **Revisión**: `qa-test-design-reviewer` comprueba precisión, reproducibilidad, consistencia TD→STEP→oracle y estrategia de datos; el orquestador conserva la decisión del gate.
 
 ## Surface Target obligatorio
