@@ -5,6 +5,27 @@ from pathlib import Path
 import yaml
 from iap_kbm_core.validate_okf import validate_okf_file
 
+# Plugin source is not a KB deliverable: templates and examples keep
+# placeholders on purpose, standards and handoff resources are reference
+# copies of a master, and SKILL.md is agent instructions. Validating them in
+# publication mode fails on content that is correct for what they are, so the
+# gate only certifies documents outside these locations.
+PLUGIN_SOURCE_DIRS = {"templates", "resources", "examples", "standards", "references", "assets", "tests", "testing"}
+
+
+def plugin_source_reason(path):
+    parts = path.parts
+    if not parts or parts[0] != "plugins":
+        return None
+    if path.name == "SKILL.md":
+        return "skill instructions"
+    if path.name.startswith("STD-"):
+        return "standard copy"
+    hit = PLUGIN_SOURCE_DIRS.intersection(parts[2:-1])
+    if hit:
+        return f"plugin {sorted(hit)[0]}"
+    return None
+
 
 def main():
     paths = subprocess.check_output(["git", "diff", "--name-only", "--diff-filter=ACMR", "-z", sys.argv[1]]).decode().split("\0")
@@ -13,6 +34,10 @@ def main():
     for name in paths:
         path = Path(name)
         if path.suffix.lower() != ".md":
+            continue
+        reason = plugin_source_reason(path)
+        if reason:
+            print(f"SKIP plugin source ({reason}): {name}")
             continue
         try:
             lines = path.read_text(encoding="utf-8-sig").splitlines()
