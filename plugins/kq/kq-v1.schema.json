@@ -1,0 +1,215 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/ianache/ia-plugins-marketplace/plugins/kq/kq-v1.schema.json",
+  "title": "Registro KQ v1 (STD-KQ-001 v0.1.0)",
+  "description": "Consulta de conocimiento sobre documentos OKF. Registro operativo YAML, sin type OKF. Las reglas que el esquema no expresa (KQ-V02 primario único, KQ-V06, KQ-V07, KQ-V08, KQ-V09) las verifica un validador.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["kq_version", "id", "title", "state", "priority", "blocking", "created_at", "updated_at",
+               "asked_by", "subjects", "origin_task", "question", "routing", "visibility", "history"],
+  "$defs": {
+    "datetime": {"type": "string", "format": "date-time"},
+    "sha": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+    "human": {"type": "string", "pattern": "^human:[A-Za-z0-9._-]+$"},
+    "actor": {"type": "string", "pattern": "^(human:[A-Za-z0-9._-]+|process:[A-Za-z0-9._/-]+(@[0-9A-Za-z.+-]+)?)$"},
+    "team": {"type": "string", "pattern": "^team:[a-z0-9-]+$"},
+    "classification": {"enum": ["public", "internal", "confidential", "restricted"]},
+    "evidence": {
+      "type": "object", "additionalProperties": false, "required": ["path", "commit_sha"],
+      "properties": {
+        "path": {"type": "string"}, "commit_sha": {"$ref": "#/$defs/sha"},
+        "location": {"type": "string"}, "excerpt": {"type": "string"},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+      }
+    },
+    "git": {
+      "type": "object",
+      "required": ["available"],
+      "properties": {
+        "available": {"type": "boolean"}, "repository": {"type": ["string", "null"]},
+        "branch": {"type": ["string", "null"]}, "commit_sha": {"$ref": "#/$defs/sha"},
+        "dirty": {"type": "boolean"}, "path_in_repo": {"type": ["string", "null"]}, "reason": {"type": "string"}
+      }
+    }
+  },
+  "properties": {
+    "kq_version": {"const": "1.0"},
+    "id": {"type": "string", "pattern": "^KQ-[0-9]{8}-[0-9a-f]{6}$"},
+    "title": {"type": "string", "minLength": 3, "maxLength": 160},
+    "state": {"enum": ["open", "in_response", "disposed", "closed", "withdrawn"]},
+    "priority": {"enum": ["low", "normal", "high", "critical"]},
+    "blocking": {"type": "boolean"},
+    "due": {"anyOf": [{"$ref": "#/$defs/datetime"}, {"type": "null"}]},
+    "created_at": {"$ref": "#/$defs/datetime"},
+    "updated_at": {"$ref": "#/$defs/datetime"},
+    "asked_by": {
+      "type": "object", "additionalProperties": false, "required": ["actor", "role", "team"],
+      "properties": {
+        "actor": {"$ref": "#/$defs/actor"},
+        "on_behalf_of": {"anyOf": [{"$ref": "#/$defs/human"}, {"type": "null"}]},
+        "role": {"type": "string", "minLength": 2},
+        "team": {"$ref": "#/$defs/team"},
+        "plugin": {"type": "string"}, "skill": {"type": "string"}, "run_id": {"type": "string"}
+      }
+    },
+    "subjects": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["primary", "repository", "branch", "commit_sha", "path", "artifact_id", "type", "version",
+                     "status", "x_condition", "owner", "classification", "retrieved_via", "vigente"],
+        "properties": {
+          "primary": {"type": "boolean"},
+          "repository": {"type": "string", "not": {"pattern": "://[^/]*@"}},
+          "source_id": {"type": "string"},
+          "branch": {"type": "string"},
+          "commit_sha": {"$ref": "#/$defs/sha"},
+          "path": {"type": "string"},
+          "artifact_id": {"type": "string"},
+          "type": {"type": "string"},
+          "version": {"type": "string"},
+          "status": {"enum": ["draft", "stable", "deprecated"]},
+          "x_condition": {"type": ["string", "null"]},
+          "owner": {"type": "string"},
+          "classification": {"$ref": "#/$defs/classification"},
+          "section": {"type": "string"},
+          "excerpt_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+          "retrieved_via": {"enum": ["kb-mcp", "checkout"]},
+          "vigente": {"type": "boolean"}
+        }
+      }
+    },
+    "origin_task": {
+      "type": "object", "additionalProperties": false, "required": ["artifact_ref", "artifact_type"],
+      "properties": {
+        "artifact_ref": {"type": "string"}, "artifact_type": {"type": "string"},
+        "git": {"$ref": "#/$defs/git"},
+        "blocked_items": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "question": {
+      "type": "object", "additionalProperties": false, "required": ["text", "suspected_kind"],
+      "properties": {
+        "text": {"type": "string", "minLength": 10},
+        "suspected_kind": {"enum": ["ambiguity", "missing", "inconsistency", "decision", "other"]},
+        "evidence": {"type": "array", "items": {"$ref": "#/$defs/evidence"}},
+        "candidates_ref": {"type": "string"}
+      }
+    },
+    "routing": {
+      "type": "object", "additionalProperties": false, "required": ["owner", "owner_resolution", "notify"],
+      "properties": {
+        "owner": {"anyOf": [{"$ref": "#/$defs/team"}, {"type": "null"}]},
+        "owner_resolution": {"enum": ["canonical", "alias", "steward", "unresolved"]},
+        "assignee": {"anyOf": [{"$ref": "#/$defs/human"}, {"type": "null"}]},
+        "consulted": {"type": "array", "items": {"$ref": "#/$defs/team"}},
+        "notify": {"type": "array", "items": {"$ref": "#/$defs/team"}},
+        "reassignments": {
+          "type": "array",
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["from", "to", "by", "at", "reason"],
+            "properties": {"from": {"$ref": "#/$defs/team"}, "to": {"$ref": "#/$defs/team"},
+                           "by": {"$ref": "#/$defs/human"}, "at": {"$ref": "#/$defs/datetime"},
+                           "reason": {"type": "string"}}
+          }
+        }
+      },
+      "if": {"properties": {"owner": {"type": "null"}}},
+      "then": {"properties": {"owner_resolution": {"const": "unresolved"}}},
+      "else": {"properties": {"owner_resolution": {"not": {"const": "unresolved"}}}}
+    },
+    "answer": {
+      "type": "object", "additionalProperties": false, "required": ["text", "answered_by", "answered_at"],
+      "properties": {
+        "text": {"type": "string"}, "answered_by": {"$ref": "#/$defs/human"},
+        "answered_at": {"$ref": "#/$defs/datetime"},
+        "evidence": {"type": "array", "items": {"$ref": "#/$defs/evidence"}}
+      }
+    },
+    "disposition": {
+      "type": "object", "additionalProperties": false, "required": ["kind", "rationale", "decided_by", "decided_at"],
+      "properties": {
+        "kind": {"enum": ["clarification", "gap", "contradiction", "technical_decision", "out_of_scope"]},
+        "rationale": {"type": "string"}, "decided_by": {"$ref": "#/$defs/human"},
+        "decided_at": {"$ref": "#/$defs/datetime"},
+        "provisional_answer": {"type": ["string", "null"]}
+      }
+    },
+    "impact": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "documents": {
+          "type": "array",
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["path", "classification"],
+            "properties": {"path": {"type": "string"}, "artifact_id": {"type": "string"},
+                           "classification": {"enum": ["SIN_IMPACTO", "ACTUALIZAR", "REVISAR_HUMANO", "CONFLICTO"]}}
+          }
+        },
+        "artifacts": {"type": "array", "items": {"type": "string"}},
+        "report_ref": {"type": "string"}, "gate_ref": {"type": "string"}
+      }
+    },
+    "closure": {
+      "type": "object", "additionalProperties": false, "required": ["resolution", "closed_by", "closed_at"],
+      "properties": {
+        "resolution": {
+          "type": "object", "additionalProperties": false, "required": ["kind"],
+          "properties": {
+            "kind": {"enum": ["none", "okf_change", "adr", "external"]},
+            "branch": {"type": "string", "pattern": "^knowledge/KQ-[0-9]{8}-[0-9a-f]{6}(-[a-z0-9-]+)?$"},
+            "change_request": {"type": "string"},
+            "merge_commit_sha": {"$ref": "#/$defs/sha"},
+            "documents": {
+              "type": "array",
+              "items": {"type": "object", "additionalProperties": false, "required": ["artifact_id", "version", "status"],
+                        "properties": {"artifact_id": {"type": "string"}, "version": {"type": "string"},
+                                       "status": {"enum": ["draft", "stable", "deprecated"]}}}
+            },
+            "external": {"type": "string"}
+          },
+          "allOf": [
+            {"if": {"properties": {"kind": {"enum": ["okf_change", "adr"]}}},
+             "then": {"required": ["branch", "change_request", "merge_commit_sha", "documents"]}}
+          ]
+        },
+        "closed_by": {"$ref": "#/$defs/actor"},
+        "closed_at": {"$ref": "#/$defs/datetime"}
+      }
+    },
+    "visibility": {
+      "type": "object", "additionalProperties": false, "required": ["classification"],
+      "properties": {"classification": {"$ref": "#/$defs/classification"}}
+    },
+    "external_ref": {
+      "type": "object", "additionalProperties": false, "required": ["provider", "url"],
+      "properties": {"provider": {"enum": ["gitlab", "github"]}, "url": {"type": "string"},
+                     "iid": {"type": ["integer", "string"]}}
+    },
+    "history": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["at", "by", "event"],
+        "properties": {
+          "at": {"$ref": "#/$defs/datetime"}, "by": {"$ref": "#/$defs/actor"},
+          "event": {"enum": ["created", "state_changed", "reassigned", "consulted_position", "answered",
+                             "disposed", "disposition_changed", "impact_evaluated", "closed", "reopened", "withdrawn"]},
+          "from": {"type": ["string", "null"]}, "to": {"type": ["string", "null"]}, "note": {"type": "string"}
+        }
+      }
+    }
+  },
+  "allOf": [
+    {"if": {"properties": {"state": {"enum": ["disposed", "closed"]}}},
+     "then": {"required": ["answer", "disposition"]}},
+    {"if": {"properties": {"state": {"const": "closed"}}},
+     "then": {"required": ["closure"]}},
+    {"if": {"properties": {"state": {"enum": ["in_response", "disposed", "closed"]}}},
+     "then": {"properties": {"routing": {"properties": {"owner": {"$ref": "#/$defs/team"}}}}}},
+    {"if": {"required": ["disposition"], "properties": {"disposition": {"properties": {"kind": {"const": "contradiction"}}}}},
+     "then": {"required": ["impact"], "properties": {"impact": {"required": ["gate_ref", "report_ref"]}}}},
+    {"if": {"required": ["blocking", "asked_by"],
+            "properties": {"blocking": {"const": true}, "asked_by": {"properties": {"actor": {"pattern": "^process:"}}}}},
+     "then": {"properties": {"asked_by": {"required": ["on_behalf_of"], "properties": {"on_behalf_of": {"$ref": "#/$defs/human"}}}}}}
+  ]
+}
