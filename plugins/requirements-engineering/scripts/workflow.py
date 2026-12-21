@@ -3,10 +3,10 @@
 import json, pathlib, sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-# Núcleo común STD-RUN-001: iap-kbm-core 0.3.4. En el repositorio se usa plugins/scripts/iap_kbm_core; fuera de él se
+# Núcleo común STD-RUN-001: iap-kbm-core 0.4.0. En el repositorio se usa plugins/scripts/iap_kbm_core; fuera de él se
 # descarga la versión publicada (release core-v<versión>) y se verifica por SHA256 con core_bootstrap.ensure_core.
 from core_bootstrap import ensure_core
-_CORE_VERSION = '0.3.4'
+_CORE_VERSION = '0.4.0'
 _LOCAL_CORE = next((d / 'scripts' / 'iap_kbm_core' for d in pathlib.Path(__file__).resolve().parents
                     if (d / 'scripts' / 'iap_kbm_core' / 'iap_kbm_core' / 'workflow_base.py').is_file()), None)
 if _LOCAL_CORE is not None:

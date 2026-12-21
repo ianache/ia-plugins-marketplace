@@ -4,6 +4,12 @@ Versioned with SemVer 2.0.0. Current version is in `.claude-plugin/plugin.json`.
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-21
+
+### Cambiado
+
+- El workflow usa `iap-kbm-core` 0.4.0: los runs registran la procedencia Git (`meta.git` y `decision.git`) y guardan `workspace_root: "."` con evidencias relativas al workspace. Skills: `mgt-delivery-orchestrator` 0.9.1 → 0.10.0.
+
 ## [0.10.2] - 2026-12-21
 
 ### Corregido
