@@ -4,6 +4,18 @@ Versioned with SemVer 2.0.0. Current version is in `.claude-plugin/plugin.json`.
 
 ## [Unreleased]
 
+## [0.10.2] - 2026-12-21
+
+### Corregido
+
+- `accessibility-reviewer` 0.2.0 → 0.2.1: la referencia al estándar pasa a STD-OKF-001 v0.4.0-stable (citaba una versión inexistente).
+- `figma-design-validator` 0.2.0 → 0.2.1: la referencia al estándar pasa a STD-OKF-001 v0.4.0-stable (citaba una versión inexistente).
+- `ui-spec-writer` 0.2.0 → 0.2.1: la referencia al estándar pasa a STD-OKF-001 v0.4.0-stable (citaba una versión inexistente).
+- `user-flow-designer` 0.2.0 → 0.2.1: la referencia al estándar pasa a STD-OKF-001 v0.4.0-stable (citaba una versión inexistente).
+- `ux-development-handoff` 0.2.0 → 0.2.1: la referencia al estándar pasa a STD-OKF-001 v0.4.0-stable (citaba una versión inexistente).
+- `ux-requirements-analyzer` 0.2.0 → 0.2.1: la referencia al estándar pasa a STD-OKF-001 v0.4.0-stable (citaba una versión inexistente).
+- `ux-ui-orchestrator` 0.3.0 → 0.3.1: la referencia al estándar pasa a STD-OKF-001 v0.4.0-stable (citaba una versión inexistente).
+
 ## [0.10.1] - 2026-12-12
 
 ### Cambiado

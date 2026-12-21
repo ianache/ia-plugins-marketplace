@@ -22,7 +22,8 @@ def prepare(run, gate, actor, evidence, files, waiver=None):
         paths.append({"path": relative, "sha256": core.okf_digest(path),
                       "promoted_sha256": promoted_digest})
     intent = {"transaction_id": uuid.uuid4().hex, "gate": gate, "decision": {"actor": actor, "evidence": evidence,
-              "at": core.now(), "actor_authenticated_by_script": False},
+              "at": core.now(), "actor_authenticated_by_script": False,
+              "git": core.git_provenance(run.ws)},
               "artifacts": paths}
     if waiver:
         intent["waiver"] = waiver

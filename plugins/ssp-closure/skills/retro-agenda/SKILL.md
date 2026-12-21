@@ -2,7 +2,7 @@
 name: retro-agenda
 description: Enmarcar problemas y acciones de la Sprint Retrospective, separar hechos de hipótesis y preparar el CLS de cierre del SSP con resultados confirmados.
 metadata:
-  version: "0.1.0"
+  version: "0.1.1"
   author: "COMSATEL"
   type: "specialist"
 ---
@@ -29,7 +29,7 @@ Invocar para preparar la retrospectiva de un SSP y, una vez celebrada, documenta
 
 ## Salida y gate
 
-Agenda es payload operativo. El cierre es documento OKF `CLS`, con metadatos STD-OKF-001 v1.9.0, destino definido en el pathmap. No hay tipo propio para agenda/acta de retro. Sin acta real o resultado confirmado, dejar el CLS en draft y bloquear el gate de cierre.
+Agenda es payload operativo. El cierre es documento OKF `CLS`, con metadatos STD-OKF-001 v0.4.0-stable, destino definido en el pathmap. No hay tipo propio para agenda/acta de retro. Sin acta real o resultado confirmado, dejar el CLS en draft y bloquear el gate de cierre.
 
 ## Protocolo Epistémico (CA-04.3 de RF-04)
 Este skill coordina cierre de sprints. Si algún orquestador procede bajo `x-condition: waived-upstream`, registrar en ledger que el cierre refleja ese riesgo heredado.

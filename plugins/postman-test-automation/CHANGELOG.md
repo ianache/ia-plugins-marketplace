@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-21
+
+### Añadido
+
+- `run_core.py`: `init` registra en `run.yaml` (`meta.git`) el repositorio (sin credenciales), la rama, el commit y si hay cambios sin commit; `approve-gate` guarda lo mismo en la decisión del gate (`decision.git`). Fuera de un repositorio Git se registra `available: false` con el motivo, sin fallar.
+
 ## [0.3.0] - 2026-12-12
 
 ### Corregido

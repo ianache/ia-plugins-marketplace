@@ -2,6 +2,13 @@
 
 Versioned with SemVer 2.0.0. Current version is in `.claude-plugin/plugin.json`.
 
+## [0.12.6] - 2026-12-21
+
+### Corregido
+
+- `architecture-asr-and-solution-designer` 0.4.0 → 0.4.1: la referencia al estándar pasa a STD-OKF-001 v0.4.0-stable (citaba una versión inexistente).
+- `architecture-context-and-evidence-designer` 0.4.0 → 0.4.1: la referencia al estándar pasa a STD-OKF-001 v0.4.0-stable (citaba una versión inexistente).
+
 ## [0.12.5] - 2026-12-13
 
 ### Corregido

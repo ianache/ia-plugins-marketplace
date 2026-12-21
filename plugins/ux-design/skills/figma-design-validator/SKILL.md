@@ -2,7 +2,7 @@
 name: figma-design-validator
 description: Usar cuando un diseño en Figma deba validarse contra el bundle OKF y registrarse como diseño gobernado de un SCR-*, o cuando Stitch y Figma difieran para una misma pantalla.
 metadata:
-  version: "0.2.0"
+  version: "0.2.1"
 ---
 
 # figma-design-validator
@@ -19,7 +19,7 @@ UX-105
 - MUST receive a governed Context Pack or canonical source artifacts.
 
 ## Output contract
-- Informe `CFR` de conformidad según STD-OKF-001 v1.9.0, `ciclo de vida: draft`, autoría real en `generated.by`, nunca `verified`.
+- Informe `CFR` de conformidad según STD-OKF-001 v0.4.0-stable, `ciclo de vida: draft`, autoría real en `generated.by`, nunca `verified`.
 - Entrada `governed_design` y `stitch_figma` en el Design Traceability Map (DTM), escrita con `validators/cli.py register-governed` (ver `references/governed-design.md`).
 - Divergencias Stitch↔Figma listadas con su SCR; sin DD humano quedan `open`.
 
