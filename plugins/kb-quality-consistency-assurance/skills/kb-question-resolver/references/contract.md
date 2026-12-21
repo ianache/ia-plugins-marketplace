@@ -15,6 +15,23 @@ Fases ejecutadas en orden. Cada fase requiere las salidas de la anterior; la fas
 
 G5 se reutiliza sin crear un gate nuevo. Su condición de paso es: impactos, obsolescencia y cambios de publicación evaluados. Un fallo de G5 bloquea la aplicación.
 
+## Entrada desde un registro KQ
+
+Cuando la pregunta llega como registro KQ v1 (`plugins/kq/kq-v1.schema.json`, STD-KQ-001), el orquestador la valida con `python -m iap_kbm_core.kq check kq.yaml` y deriva las entradas con `python -m iap_kbm_core.kq to-question kq.yaml --out-dir <carpeta>`:
+
+| `question.yaml` / `source_manifest.yaml` | KQ |
+|---|---|
+| `question_id` | `id` |
+| `asked_by` | `asked_by.actor` |
+| `question` | `question.text` |
+| `context.task_ref` | `origin_task.artifact_ref` |
+| `context.related_paths` | `subjects[].path` |
+| `context.deadline` | `due` |
+| `kq_ref` | `id` |
+| `source_manifest.yaml` (`repository`, `branch`, `commit_sha`) | sujeto con `primary: true` |
+
+Tras HIL 1 el orquestador copia la respuesta y la disposición elegidas a `answer` y `disposition` del KQ (`decided_by` humano), y tras la fase 3 enlaza `impact.report_ref` e `impact.gate_ref`.
+
 ## `question.yaml`
 ```yaml
 schema_version: '1.0'
@@ -25,6 +42,7 @@ context:
   task_ref: 'referencia de la tarea de origen'
   related_paths: []              # rutas sugeridas por el agente; no son evidencia
   deadline: null
+kq_ref: null                     # id del KQ cuando la pregunta llega por STD-KQ-001
 ```
 
 ## `question-research.yaml`

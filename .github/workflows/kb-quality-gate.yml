@@ -21,6 +21,8 @@ jobs:
         continue-on-error: false
       - name: Owners use canonical ids (plugins/owners-registry.yaml)
         run: python plugins/scripts/check_owners.py
+      - name: KQ records follow STD-KQ-001 (plugins/kq)
+        run: python -m iap_kbm_core.kq check plugins/kq/examples/*.yaml --registry plugins/owners-registry.yaml
       - name: Report validation results
         if: always()
         run: |

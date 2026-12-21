@@ -2,6 +2,13 @@
 
 Versioned with SemVer 2.0.0. Current version is in `.claude-plugin/plugin.json`.
 
+## [0.11.0] - 2026-12-21
+
+### Añadido
+
+- `kb-question-resolver` acepta un registro KQ (STD-KQ-001) como entrada: `question.yaml` y `source_manifest.yaml` se derivan con `python -m iap_kbm_core.kq to-question` (requiere `iap-kbm-core` 0.5.0) y `question.yaml` admite `kq_ref`.
+- El modo `question-response` del orquestador valida el KQ, registra la respuesta y la disposición humana, lo publica como issue de la KB y verifica su cierre. Skills: `kb-question-resolver` 0.4.0 → 0.5.0, `kb-quality-orchestrator` 0.5.0 → 0.6.0.
+
 ## [0.10.2] - 2026-12-21
 
 ### Corregido

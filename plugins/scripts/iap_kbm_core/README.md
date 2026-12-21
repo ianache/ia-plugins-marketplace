@@ -4,4 +4,4 @@ Núcleo común STD-RUN-001 (`run_core`) de los orquestadores. Fuente única: no 
 
 Instalación manual (los workflows la hacen solos si falta):
 
-    python -m pip install "iap-kbm-core @ git+https://github.com/ianache/ia-plugins-marketplace.git@core-v0.4.0#subdirectory=plugins/scripts/iap_kbm_core"
+    python -m pip install "iap-kbm-core @ git+https://github.com/ianache/ia-plugins-marketplace.git@core-v0.5.0#subdirectory=plugins/scripts/iap_kbm_core"

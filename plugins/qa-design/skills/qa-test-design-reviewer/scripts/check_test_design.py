@@ -152,6 +152,20 @@ PROFILE = {
 }
 
 
+KQ_ID = re.compile(r"^KQ-[0-9]{8}-[0-9a-f]{6}$")
+
+
+def warnings(pack):
+    """Avisos que no cambian el resultado del gate: un TC bloqueado por una pregunta debe enlazar su KQ (STD-KQ-001)."""
+    cm = yaml.safe_load((Path(pack) / "coverage-matrix.yaml").read_text(encoding="utf8")) or {}
+    out = []
+    for t in cm.get("test_cases", []):
+        if t.get("readiness") == "BLOCKED_CLARIFICATION" and not KQ_ID.match(str(t.get("kq_ref") or "")):
+            out.append({"id": "blocked-tc-has-kq-ref", "item": t.get("id"),
+                        "detail": "TC BLOCKED_CLARIFICATION sin kq_ref válido (KQ-AAAAMMDD-xxxxxx)"})
+    return out
+
+
 def checks(pack, critical, profile):
     res = analyze(pack, critical)
     names = PROFILE["design"] if profile == "design" else list(PROFILE["review"])
@@ -174,7 +188,7 @@ def main(argv=None):
     except (OSError, ValueError, KeyError, yaml.YAMLError) as e:
         print(json.dumps({"checks": [], "error": str(e)}, ensure_ascii=False))
         return 2
-    print(json.dumps({"checks": c}, ensure_ascii=False, indent=2))
+    print(json.dumps({"checks": c, "warnings": warnings(a.pack)}, ensure_ascii=False, indent=2))
     return 0 if all(x["result"] == "PASS" for x in c) else 1
 
 
