@@ -7,7 +7,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # funciona tam
 # Core distribution: reusable bootstrap.
 import importlib.metadata as metadata
 from core_bootstrap import ensure_core
-_CORE_VERSION = '0.3.4'
+_CORE_VERSION = '0.4.0'
 local = pathlib.Path(__file__).resolve().parents[2] / 'scripts' / 'iap_kbm_core'
 if (local / 'iap_kbm_core' / 'workflow_base.py').is_file():
     sys.path.insert(0, str(local))
