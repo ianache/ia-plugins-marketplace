@@ -2,7 +2,7 @@
 name: ui-screen-specification-designer
 description: Usar cuando se necesite especificar pantallas y navegación ux/ui en el proceso UX/UI gobernado de COMSATEL; coordinar con el orchestrator y aprobación humana G2.
 metadata:
-  version: "0.3.0"
+  version: "0.3.1"
 ---
 # ui-screen-specification-designer
 

@@ -2,7 +2,7 @@
 name: qa-sdlc-orchestrator
 description: Planifica, coordina y controla el workflow QA completo sobre un DSP, resolviendo contratos, gates fail-closed, dependencias, paralelismo, intervención humana y publicación de Test Cases sin ejecutar lógica QA de dominio.
 metadata:
-  version: "0.6.0"
+  version: "0.6.1"
   author: "COMSATEL"
   type: "qa"
 ---

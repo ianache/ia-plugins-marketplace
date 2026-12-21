@@ -2,7 +2,7 @@
 name: mobile-application-reconstruction-analyzer
 description: Usar cuando se requiera reconstruir arquitectura as-is flutter, dependencias, navegación, integración, almacenamiento y deuda técnica en DTC-105 Mobile Flutter, bajo control del orchestrator y gates humanos.
 metadata:
-  version: "0.3.0"
+  version: "0.3.1"
 ---
 # mobile-application-reconstruction-analyzer
 

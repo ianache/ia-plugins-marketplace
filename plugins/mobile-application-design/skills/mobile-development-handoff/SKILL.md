@@ -2,7 +2,7 @@
 name: mobile-development-handoff
 description: Usar cuando se requiera consolidar mobile development context pack listo para implementación con agentes y qa en DTC-105 Mobile Flutter, bajo control del orchestrator y gates humanos.
 metadata:
-  version: "0.3.0"
+  version: "0.3.1"
 ---
 # mobile-development-handoff
 

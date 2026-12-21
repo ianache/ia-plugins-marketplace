@@ -2,6 +2,12 @@
 
 Versioned with SemVer 2.0.0. Current version is in `.claude-plugin/plugin.json`.
 
+## [2.0.1] - 2026-12-21
+
+### Cambiado
+
+- El `owner` de las plantillas y recursos OKF usa el id canónico de `plugins/owners-registry.yaml`. Skills: `qa-agentic-test-engineer` 0.4.1 → 0.4.2, `qa-agentic-test-reviewer` 0.4.0 → 0.4.1, `qa-feature-analyzer` 0.4.0 → 0.4.1, `qa-quality-intelligence` 0.4.0 → 0.4.1, `qa-sdlc-orchestrator` 0.6.0 → 0.6.1, `qa-test-design` 0.4.0 → 0.4.1, `qa-test-design-reviewer` 0.4.0 → 0.4.1.
+
 ## [2.0.0] - 2026-12-12
 
 ### Corregido

@@ -2,7 +2,7 @@
 name: mobile-evolution-release-planner
 description: Usar cuando se requiera diseñar evolución brownfield, compatibilidad, migraciones y publicación android/ios en DTC-105 Mobile Flutter, bajo control del orchestrator y gates humanos.
 metadata:
-  version: "0.3.0"
+  version: "0.3.1"
 ---
 # mobile-evolution-release-planner
 

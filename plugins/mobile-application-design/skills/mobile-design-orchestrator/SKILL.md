@@ -2,7 +2,7 @@
 name: mobile-design-orchestrator
 description: Usar cuando se requiera planificar, delegar, supervisar gates y encadenar skills de dtc-105 sin aprobarse a sí mismo en DTC-105 Mobile Flutter, bajo control del orchestrator y gates humanos.
 metadata:
-  version: "0.3.0"
+  version: "0.3.1"
 ---
 # mobile-design-orchestrator
 
