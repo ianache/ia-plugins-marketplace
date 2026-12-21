@@ -81,6 +81,11 @@ class RunRecordsProvenance(unittest.TestCase):
             ev.write_text("Review evidence")
             self.call(root, "propose-gate", "--gate", "G0", "--result", "READY", "--check", "demo", "--evidence", str(ev))
             self.call(root, "approve-gate", "--gate", "G0", "--actor", "human:demo", "--evidence", "DEMO-1")
+            run = yaml.safe_load((run_dir / "run.yaml").read_text())
+            self.assertEqual(run["workspace_root"], ".")
+            proposal = yaml.safe_load((run_dir / "gates" / "G0" / "proposal.yaml").read_text())
+            self.assertEqual(proposal["evidence_refs"],
+                             [".iap_kbm/architecture-design/runs/demo/gates/G0/evidence/proposal.md"])
             decision = yaml.safe_load((run_dir / "gates.yaml").read_text())["G0"]["decision"]
             self.assertEqual(decision["git"]["commit_sha"], sha)
             self.assertIs(decision["git"]["dirty"], False)
