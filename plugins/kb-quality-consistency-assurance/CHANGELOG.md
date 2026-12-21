@@ -2,6 +2,12 @@
 
 Versioned with SemVer 2.0.0. Current version is in `.claude-plugin/plugin.json`.
 
+## [0.10.2] - 2026-12-21
+
+### Corregido
+
+- Copia de STD-OKF-001 v0.4.0-stable resincronizada con el maestro: el frontmatter declaraba `version: "0.1.0"` y ahora declara `"0.4.0"`. Sin cambios de contenido.
+
 ## [0.10.1] - 2026-12-13
 
 ### Corregido

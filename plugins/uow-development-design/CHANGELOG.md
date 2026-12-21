@@ -4,11 +4,17 @@ Versioned with SemVer 2.0.0. Current version is in `.claude-plugin/plugin.json`.
 
 ## [Unreleased]
 
-## [0.5.1] - 2026-12-21
+## [0.5.2] - 2026-12-21
 
 ### Cambiado
 
-- El `owner` de las plantillas y recursos OKF usa el id canónico de `plugins/owners-registry.yaml`. Skills: `uow-agent-execution-planner` 0.5.0 → 0.5.1, `uow-codebase-mapper` 0.5.0 → 0.5.1, `uow-context-assembler` 0.5.0 → 0.5.1, `uow-contract-binder` 0.5.0 → 0.5.1, `uow-orchestrator` 0.5.0 → 0.5.1, `uow-readiness-reviewer` 0.5.0 → 0.5.1, `uow-slice-designer` 0.5.0 → 0.5.1.
+- El `owner` de las plantillas y recursos OKF usa el id canónico de `plugins/owners-registry.yaml`. Skills: `uow-agent-execution-planner` 0.5.1 → 0.5.2, `uow-codebase-mapper` 0.5.1 → 0.5.2, `uow-context-assembler` 0.5.1 → 0.5.2, `uow-contract-binder` 0.5.1 → 0.5.2, `uow-orchestrator` 0.5.1 → 0.5.2, `uow-readiness-reviewer` 0.5.1 → 0.5.2, `uow-slice-designer` 0.5.1 → 0.5.2.
+
+## [0.5.1] - 2026-12-21
+
+### Corregido
+
+- Copia de STD-OKF-001 v0.4.0-stable resincronizada con el maestro: el frontmatter declaraba `version: "0.1.0"` y ahora declara `"0.4.0"`. Sin cambios de contenido. Skills: `uow-agent-execution-planner` 0.5.0 → 0.5.1, `uow-codebase-mapper` 0.5.0 → 0.5.1, `uow-context-assembler` 0.5.0 → 0.5.1, `uow-contract-binder` 0.5.0 → 0.5.1, `uow-orchestrator` 0.5.0 → 0.5.1, `uow-readiness-reviewer` 0.5.0 → 0.5.1, `uow-slice-designer` 0.5.0 → 0.5.1.
 
 ## [0.5.0] - 2026-12-08
 
