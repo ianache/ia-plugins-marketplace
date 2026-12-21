@@ -4,6 +4,12 @@ Versioned with SemVer 2.0.0. Current version is in `.claude-plugin/plugin.json`.
 
 ## [Unreleased]
 
+## [0.13.2] - 2026-12-21
+
+### Cambiado
+
+- El `owner` de las plantillas y recursos OKF usa el id canónico de `plugins/owners-registry.yaml`. Skills: `biz-scenario-modeler` 0.4.0 → 0.4.1.
+
 ## [0.13.1] - 2026-12-21
 
 ### Corregido

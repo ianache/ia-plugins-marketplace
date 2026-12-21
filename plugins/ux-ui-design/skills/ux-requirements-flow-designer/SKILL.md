@@ -2,7 +2,7 @@
 name: ux-requirements-flow-designer
 description: Usar cuando se necesite analizar requerimientos y modelar user flows en el proceso UX/UI gobernado de COMSATEL; coordinar con el orchestrator y aprobación humana G1.
 metadata:
-  version: "0.3.0"
+  version: "0.3.1"
 ---
 # ux-requirements-flow-designer
 

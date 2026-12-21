@@ -1,6 +1,6 @@
 {
   "name": "data-modeling-database-design",
-  "version": "0.9.2",
+  "version": "0.9.3",
   "description": "Diseño de datos DTC-102 con DDD, reconstrucción, evolución y gates",
   "skills": "./skills/",
   "author": {

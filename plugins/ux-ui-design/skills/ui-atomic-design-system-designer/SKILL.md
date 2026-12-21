@@ -2,7 +2,7 @@
 name: ui-atomic-design-system-designer
 description: Usar cuando se necesite diseñar atomic design y design tokens reutilizables en el proceso UX/UI gobernado de COMSATEL; coordinar con el orchestrator y aprobación humana G3.
 metadata:
-  version: "0.3.0"
+  version: "0.3.1"
 ---
 # ui-atomic-design-system-designer
 

@@ -2,7 +2,7 @@
 name: biz-scenario-modeler
 description: Modelar escenarios de negocio (BSN) como secuencias de reglas BR con precondiciones, pasos, excepciones y resultado, trazados a BR, TRM, BCAP y BO. Usar para BSN; escenario de negocio; business scenario.
 metadata:
-  version: "0.4.0"
+  version: "0.4.1"
 ---
 
 # Business Scenario Modeler

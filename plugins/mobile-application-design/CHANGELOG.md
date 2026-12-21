@@ -4,6 +4,12 @@ Versioned with SemVer 2.0.0. Current version is in `.claude-plugin/plugin.json`.
 
 ## [Unreleased]
 
+## [0.3.2] - 2026-12-21
+
+### Cambiado
+
+- El `owner` de las plantillas y recursos OKF usa el id canónico de `plugins/owners-registry.yaml`. Skills: `mobile-api-offline-integration-designer` 0.3.0 → 0.3.1, `mobile-application-reconstruction-analyzer` 0.3.0 → 0.3.1, `mobile-architecture-designer` 0.3.0 → 0.3.1, `mobile-design-orchestrator` 0.3.0 → 0.3.1, `mobile-development-handoff` 0.3.0 → 0.3.1, `mobile-evolution-release-planner` 0.3.0 → 0.3.1, `mobile-navigation-state-designer` 0.3.0 → 0.3.1.
+
 ## [0.3.1] - 2026-12-21
 
 ### Corregido

@@ -4,6 +4,12 @@ Versioned with SemVer 2.0.0. Current version is in `.claude-plugin/plugin.json`.
 
 ## [Unreleased]
 
+## [0.4.3] - 2026-12-21
+
+### Cambiado
+
+- El `owner` de las plantillas y recursos OKF usa el id canónico de `plugins/owners-registry.yaml`. Skills: `bi-analytics-orchestrator` 0.3.1 → 0.3.2, `bi-dashboard-report-designer` 0.4.1 → 0.4.2, `bi-data-source-mapper` 0.4.1 → 0.4.2, `bi-decision-context-analyst` 0.4.1 → 0.4.2, `bi-dimensional-model-designer` 0.4.1 → 0.4.2, `bi-kpi-definition-designer` 0.4.1 → 0.4.2, `bi-quality-governance-validator` 0.4.1 → 0.4.2.
+
 ## [0.4.2] - 2026-12-21
 
 ### Corregido

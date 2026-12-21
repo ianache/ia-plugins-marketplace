@@ -4,6 +4,12 @@ Versioned with SemVer 2.0.0. Current version is in `.claude-plugin/plugin.json`.
 
 ## [Unreleased]
 
+## [0.5.2] - 2026-12-21
+
+### Cambiado
+
+- El `owner` de las plantillas y recursos OKF usa el id canónico de `plugins/owners-registry.yaml`. Skills: `uow-agent-execution-planner` 0.5.1 → 0.5.2, `uow-codebase-mapper` 0.5.1 → 0.5.2, `uow-context-assembler` 0.5.1 → 0.5.2, `uow-contract-binder` 0.5.1 → 0.5.2, `uow-orchestrator` 0.5.1 → 0.5.2, `uow-readiness-reviewer` 0.5.1 → 0.5.2, `uow-slice-designer` 0.5.1 → 0.5.2.
+
 ## [0.5.1] - 2026-12-21
 
 ### Corregido

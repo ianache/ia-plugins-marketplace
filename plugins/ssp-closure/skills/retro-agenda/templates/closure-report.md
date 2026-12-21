@@ -5,7 +5,7 @@ title: "Cierre del Sprint <identificador>"
 description: "Resultado del SSP frente a su objetivo, aceptación, desviaciones, preparación de entrega y lecciones aprendidas"
 version: "1.0.0"
 status: draft
-owner: "role:scrum-master"
+owner: "team:project-management"
 classification: internal
 tags: [ssp, closure, retrospective]
 product: "<producto>"
