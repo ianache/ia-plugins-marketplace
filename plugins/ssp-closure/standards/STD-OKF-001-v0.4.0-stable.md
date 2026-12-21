@@ -3,7 +3,7 @@ type: STD
 title: Estándar corporativo de metadatos Markdown
 description: Perfil uniforme de frontmatter OKF v0.2 para los Skills Packs y Knowledge Bases de COMSATEL.
 id: STD-OKF-001
-version: "0.1.0"
+version: "0.4.0"
 status: stable
 owner: team:architecture
 classification: internal

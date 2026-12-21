@@ -2,6 +2,12 @@
 
 Versioned with SemVer 2.0.0. Current version is in `.claude-plugin/plugin.json`.
 
+## [2.0.1] - 2026-12-21
+
+### Corregido
+
+- Copia de STD-OKF-001 v0.4.0-stable resincronizada con el maestro: el frontmatter declaraba `version: "0.1.0"` y ahora declara `"0.4.0"`. Sin cambios de contenido. Skills: `qa-agentic-test-engineer` 0.4.1 → 0.4.2, `qa-agentic-test-reviewer` 0.4.0 → 0.4.1, `qa-feature-analyzer` 0.4.0 → 0.4.1, `qa-quality-intelligence` 0.4.0 → 0.4.1, `qa-sdlc-orchestrator` 0.6.0 → 0.6.1, `qa-test-design` 0.4.0 → 0.4.1, `qa-test-design-reviewer` 0.4.0 → 0.4.1.
+
 ## [2.0.0] - 2026-12-12
 
 ### Corregido
