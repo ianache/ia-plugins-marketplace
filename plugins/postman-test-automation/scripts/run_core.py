@@ -359,6 +359,22 @@ def _rel(base, p):
     return p.relative_to(_okf_pl.Path(base).resolve()).as_posix() if p.is_relative_to(_okf_pl.Path(base).resolve()) else p.as_posix()
 
 
+# run.yaml no guarda la ruta absoluta de la máquina que creó el run: el workspace es siempre la carpeta que
+# contiene .iap_kbm/, así que el run se puede mover, clonar o revisar en otra máquina sin rutas rotas.
+WORKSPACE_ROOT = '.'
+
+
+def _ws_ref(r, ref):
+    """Una referencia a un archivo dentro del workspace se guarda relativa a él; URLs, IDs y rutas externas no cambian."""
+    q = _okf_pl.Path(ref)
+    try:
+        if q.is_absolute() and q.resolve().is_relative_to(_okf_pl.Path(r.ws).resolve()):
+            return q.resolve().relative_to(_okf_pl.Path(r.ws).resolve()).as_posix()
+    except (OSError, ValueError):
+        pass
+    return ref
+
+
 def _human(actor):
     if not str(actor or '').startswith('human:') or len(str(actor)) <= len('human:'): fail('el actor debe ser human:<id>')
 
@@ -542,7 +558,7 @@ def cmd_init(spec, a):
     meta = spec['init_meta'](a) if spec.get('init_meta') else {}
     meta = dict(meta, git=git_provenance(r.ws)) if 'git' not in meta else meta
     _save(r.f('run.yaml'), {'schema_version': SCHEMA, 'run_id': a.run_id, 'plugin': spec['plugin'], 'plugin_version': spec.get('plugin_version'), 'pathmap_version': spec.get('pathmap_version'),
-                            'workspace_root': str(r.ws), 'created_at': now(), 'status': 'IN_PROGRESS', 'meta': meta})
+                            'workspace_root': WORKSPACE_ROOT, 'created_at': now(), 'status': 'IN_PROGRESS', 'meta': meta})
     if spec.get('build_scope'): _save(r.f('scope.yaml'), spec['build_scope'](a))
     for t in plan['tasks']: (r.dir / 'tasks' / t['id'] / 'evidence').mkdir(parents=True)
     for g in plan['gates']: (r.dir / 'gates' / g['id'] / 'evidence').mkdir(parents=True)
@@ -677,7 +693,7 @@ def cmd_propose(r, a):
     g = r.gate(a.gate)
     if r.gstat(a.gate) in ('APPROVED', 'OMITTED'): fail('el gate está %s' % r.gstat(a.gate))
     if a.result not in PROPOSAL_RESULTS: fail('resultado inválido: ' + '/'.join(PROPOSAL_RESULTS))
-    refs = [e.strip() for e in a.evidence if e.strip()]
+    refs = [_ws_ref(r, e.strip()) for e in a.evidence if e.strip()]
     if a.result == 'READY' and (not refs or not a.check): fail('READY exige al menos un check y una evidencia')
     prop = {'result': a.result, 'checks': a.check, 'evidence_refs': refs, 'recorded_at': now()}
     _save(r.dir / 'gates' / a.gate / 'proposal.yaml', prop); r.gates[a.gate].update(status='PROPOSED', proposal=prop, decision=None); r.save()
@@ -874,7 +890,7 @@ def cmd_migrate(spec, a):
         if e.get('migrated') and e['status'] == 'DONE' and not e['evidence']: e['evidence'] = [{'path': 'migration.yaml', 'sha256': _sha(r.f('migration.yaml')), 'source': 'migration'}]
     _save(r.f('ledger.yaml'), led)
     _save(r.f('run.yaml'), {'schema_version': SCHEMA, 'run_id': a.run_id, 'plugin': spec['plugin'], 'plugin_version': spec.get('plugin_version'), 'pathmap_version': pm,
-                            'workspace_root': str(r.ws), 'created_at': now(), 'status': 'IN_PROGRESS', 'migrated_from': kind, 'meta': meta})
+                            'workspace_root': WORKSPACE_ROOT, 'created_at': now(), 'status': 'IN_PROGRESS', 'migrated_from': kind, 'meta': meta})
     r.event(run=a.run_id, migrated=kind); print('Run %s migrado a STD-RUN-001 (originales en legacy/)' % a.run_id)
 
 

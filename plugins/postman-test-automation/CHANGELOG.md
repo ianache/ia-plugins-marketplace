@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-21
+
+### Cambiado
+
+- `run_core.py`: `run.yaml` guarda `workspace_root: "."` (la carpeta que contiene `.iap_kbm/`) en lugar de la ruta absoluta de la máquina, y las evidencias de `propose-gate` que están dentro del workspace se guardan relativas a él. Los runs existentes no cambian. Incompatible para quien leyera la ruta absoluta de `run.yaml`.
+
 ## [0.4.2] - 2026-12-21
 
 ### Cambiado

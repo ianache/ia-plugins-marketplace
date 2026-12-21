@@ -76,7 +76,7 @@ Reglas:
 
 La versión del esquema operativo permanece en `1.0.0`, independiente de la versión del paquete y de este estándar.
 
-- `run.yaml`: mapa con `schema_version`, `run_id`, `plugin`, `plugin_version`, `pathmap_version`, `workspace_root`, `created_at`, `status` y `meta` (mapa). Solo se admite adicionalmente `migrated_from`. Estados: IN_PROGRESS, DONE.
+- `run.yaml`: mapa con `schema_version`, `run_id`, `plugin`, `plugin_version`, `pathmap_version`, `workspace_root`, `created_at`, `status` y `meta` (mapa). `workspace_root` vale `"."`: el workspace es la carpeta que contiene `.iap_kbm/` y no se guarda la ruta absoluta de la máquina; los runs anteriores pueden conservar una ruta absoluta. `meta.git` registra repositorio, rama y commit del workspace al crear el run. Las referencias a archivos del workspace (evidencias) se guardan relativas a él. Solo se admite adicionalmente `migrated_from`. Estados: IN_PROGRESS, DONE.
 - `plan.yaml`: mapa con schema_version, run_id, revision (entero no negativo), tasks y gates (listas de mapas con IDs únicos). Las dependencias son listas; cada tarea declara gate y sus outputs, si existen, contienen type y path.
 - `ledger.yaml`: mapa con schema_version, tasks (mapa indexado por ID) e history (lista). Estados: PENDING, IN_PROGRESS, IN_REVIEW, DONE, BLOCKED, FAILED, SKIPPED. Cada registro contiene evidence (lista).
 - `gates.yaml`: mapa indexado por ID, con artifacts (lista) por gate. Estados: PENDING, PROPOSED, APPROVED, OMITTED, REOPENED.
