@@ -2,7 +2,7 @@
 name: mobile-architecture-designer
 description: Usar cuando se requiera diseñar arquitectura modular flutter, límites por features, capas, plataformas y capacidades de dispositivo en DTC-105 Mobile Flutter, bajo control del orchestrator y gates humanos.
 metadata:
-  version: "0.3.0"
+  version: "0.3.1"
 ---
 # mobile-architecture-designer
 

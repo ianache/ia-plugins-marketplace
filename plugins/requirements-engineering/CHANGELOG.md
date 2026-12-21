@@ -10,6 +10,12 @@ Versioned with SemVer 2.0.0. Current version is in `.claude-plugin/plugin.json`.
 
 - El workflow usa `iap-kbm-core` 0.4.0: los runs registran la procedencia Git (`meta.git` y `decision.git`) y guardan `workspace_root: "."` con evidencias relativas al workspace. Skills: `af-requirements-orchestrator` 0.11.0 → 0.12.0.
 
+## [0.11.2] - 2026-12-21
+
+### Corregido
+
+- Copia de STD-OKF-001 v0.4.0-stable resincronizada con el maestro: el frontmatter declaraba `version: "0.1.0"` y ahora declara `"0.4.0"`. Sin cambios de contenido.
+
 ## [0.11.1] - 2026-12-14
 
 ### Corregido

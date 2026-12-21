@@ -2,7 +2,7 @@
 
 Lleva una User Story, el diseño de API y el diseño de BD hasta una **Unidad de Trabajo (UOW)** aprobada y lista para asignar a un developer que trabaja con un agente IA.
 
-- **Versión:** 0.5.0 · **Autor:** COMSATEL
+- **Versión:** 0.5.1 · **Autor:** COMSATEL
 - **Entrada:** US (id, versión, ruta), modo y, en Brownfield y Evolution, la línea base (`ref` y `commit`).
 - **Cadena:** `US → UOW → UCB, UCM, UAP → UWR → UOW_READY_GATE`
 - **Estado operativo:** `.iap_kbm/uow-development-design/runs/` (solo lo escribe el orquestador). Los documentos van a `./management/uows/`.

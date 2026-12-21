@@ -2,7 +2,7 @@
 name: bi-quality-governance-validator
 description: Valida trazabilidad KPI-modelo-dashboard, calidad de datos, acceso por rol y completitud del handoff. Produce BIQ.
 metadata:
-  version: "0.4.0"
+  version: "0.4.2"
 ---
 
 # BI Quality and Governance Validator

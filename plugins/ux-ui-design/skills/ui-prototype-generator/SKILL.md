@@ -2,7 +2,7 @@
 name: ui-prototype-generator
 description: Usar cuando se necesite coordinar prototipado con claude design, google stitch y figma en el proceso UX/UI gobernado de COMSATEL; coordinar con el orchestrator y aprobación humana G4.
 metadata:
-  version: "0.3.0"
+  version: "0.3.1"
 ---
 # ui-prototype-generator
 

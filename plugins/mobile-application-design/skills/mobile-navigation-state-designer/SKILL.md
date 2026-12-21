@@ -2,7 +2,7 @@
 name: mobile-navigation-state-designer
 description: Usar cuando se requiera traducir flujos ux/ui aprobados a navegación, estados, componentes técnicos y ciclo de vida flutter en DTC-105 Mobile Flutter, bajo control del orchestrator y gates humanos.
 metadata:
-  version: "0.3.0"
+  version: "0.3.1"
 ---
 # mobile-navigation-state-designer
 

@@ -5,7 +5,7 @@ title: "Informe de estado SSP <identificador> — <periodo>"
 description: "Estado trazable de historias, pruebas, riesgos y readiness del SSP en el periodo indicado"
 version: "1.0.0"
 status: draft
-owner: "role:delivery-manager"
+owner: "team:project-management"
 classification: internal
 tags: [ssp, reporting, release]
 product: "<producto>"

@@ -19,6 +19,8 @@ jobs:
           python -m pip install ./plugins/scripts/iap_kbm_core
           python .github/scripts/ci-validate-okf.py origin/main...HEAD
         continue-on-error: false
+      - name: Owners use canonical ids (plugins/owners-registry.yaml)
+        run: python plugins/scripts/check_owners.py
       - name: Report validation results
         if: always()
         run: |
