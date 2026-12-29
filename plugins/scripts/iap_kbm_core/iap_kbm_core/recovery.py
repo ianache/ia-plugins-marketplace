@@ -3,6 +3,18 @@ from pathlib import Path
 import json
 import os
 import tempfile
+import time
+
+
+def replace_with_retry(src, dst, attempts=20, delay=0.05):
+    """os.replace que reintenta en Windows: un antivirus o indexador puede tener el temporal abierto un instante."""
+    for attempt in range(attempts):
+        try:
+            return os.replace(src, dst)
+        except PermissionError:
+            if os.name != "nt" or attempt == attempts - 1:
+                raise
+            time.sleep(delay)
 
 
 def atomic_bytes(path, data):
@@ -13,7 +25,7 @@ def atomic_bytes(path, data):
             stream.write(data)
             stream.flush()
             os.fsync(stream.fileno())
-        os.replace(name, path)
+        replace_with_retry(name, path)
     finally:
         if os.path.exists(name):
             os.unlink(name)

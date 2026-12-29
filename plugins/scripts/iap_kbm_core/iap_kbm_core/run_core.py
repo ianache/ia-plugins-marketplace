@@ -347,7 +347,8 @@ def _save(p, obj):
     fd, tmp = _rc_tmp.mkstemp(dir=p.parent, prefix='.rc-')
     try:
         with _rc_os.fdopen(fd, 'w', encoding='utf-8') as f: _rc_yaml.safe_dump(obj, f, sort_keys=False, allow_unicode=True)
-        _rc_os.replace(tmp, p)
+        from iap_kbm_core.recovery import replace_with_retry as _rc_replace
+        _rc_replace(tmp, p)
     finally:
         if _rc_os.path.exists(tmp): _rc_os.unlink(tmp)
 
