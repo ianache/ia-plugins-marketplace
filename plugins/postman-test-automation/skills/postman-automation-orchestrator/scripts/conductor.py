@@ -3,8 +3,14 @@
 import sys, pathlib, json, argparse, importlib.util
 from pathlib import Path
 
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent.parent.parent / 'scripts'))
-import run_core
+_CORE_VERSION = '0.5.0'
+_LOCAL_CORE = next((d / 'scripts' / 'iap_kbm_core' for d in pathlib.Path(__file__).resolve().parents
+                    if (d / 'scripts' / 'iap_kbm_core' / 'iap_kbm_core' / 'run_core.py').is_file()), None)
+if _LOCAL_CORE is not None:
+    sys.path.insert(0, str(_LOCAL_CORE))
+from iap_kbm_core import run_core, __version__
+if __version__ != _CORE_VERSION:
+    raise RuntimeError('Core version mismatch: ' + __version__)
 
 
 SKILLS_ROOT = Path(__file__).resolve().parent.parent.parent  # postman-test-automation/skills/
