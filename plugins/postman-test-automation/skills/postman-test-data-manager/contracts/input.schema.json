@@ -1,0 +1,36 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Test Data Manager Input",
+  "type": "object",
+  "required": ["tc_list", "environment_restrictions"],
+  "properties": {
+    "tc_list": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "fdt_ref"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^TC-[0-9]+$"},
+          "title": {"type": "string"},
+          "fdt_ref": {"type": "string"},
+          "preconditions": {"type": "array", "items": {"type": "string"}},
+          "test_run_id_scheme": {"type": "string"}
+        }
+      }
+    },
+    "tdr": {
+      "type": "object",
+      "description": "Test Data Requirements (from QTD if available)"
+    },
+    "environment_restrictions": {
+      "type": "object",
+      "required": ["pii_allowed", "external_cleanup"],
+      "properties": {
+        "pii_allowed": {"type": "boolean"},
+        "shared_db_restore": {"type": "boolean"},
+        "external_cleanup": {"type": "boolean"},
+        "max_data_size_mb": {"type": "number"}
+      }
+    }
+  }
+}

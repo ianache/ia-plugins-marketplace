@@ -2,7 +2,7 @@
 name: mobile-architecture-designer
 description: Usar cuando se requiera diseñar arquitectura modular flutter, límites por features, capas, plataformas y capacidades de dispositivo en DTC-105 Mobile Flutter, bajo control del orchestrator y gates humanos.
 metadata:
-  version: "0.3.0"
+  version: "0.3.1"
 ---
 # mobile-architecture-designer
 
@@ -43,5 +43,20 @@ Todos los entregables de ingeniería van en design/mobile/<run-id>/ respetando l
 - No inventar aprobación humana, resultados de tests, acceso a repositorios, publicación ni cumplimiento de stores.
 - No almacenar tokens, credenciales o PII en los artefactos.
 
+## Protocolo Epistémico (CA-04.3 de RF-04)
+Este skill diseña experiencias móviles que dependen de línea base de architecture-design y UX. Si continúa sin esa línea base `stable`, heredar `x-condition: waived-upstream` en sus entregables.
+
 ## Gate
 G2: decidir modular monolith vs módulos/packages; separar domain/data/presentation; no imponer 1:1 con API/BC/MicroUI. Solo el responsable humano designado puede autorizarlo; el orchestrator registra la decisión.
+
+
+## CA-04.2
+
+**Protocolo de Emisión (CA-04.2):**
+
+No emitir secciones vacías, TBD, TODO o `por definir`. Si falta información para completar una sección obligatoria de la plantilla:
+1. DETENER la emisión del archivo
+2. Devolver al usuario una lista PUNTUAL de preguntas bloqueantes
+3. NO redactar con placeholders
+
+Ejemplo correcto: En lugar de emitir "## Criterios de Aceptación" vacío, responder: "¿Cuáles son los 3 criterios de aceptación clave para esta US?"

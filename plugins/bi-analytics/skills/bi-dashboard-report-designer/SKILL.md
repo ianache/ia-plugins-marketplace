@@ -2,7 +2,7 @@
 name: bi-dashboard-report-designer
 description: Especifica dashboards e informes con audiencia, visualizaciones, filtros, drill-down y KPI mostrados. Produce DSH.
 metadata:
-  version: "0.4.0"
+  version: "0.4.2"
 ---
 
 # BI Dashboard and Report Designer
@@ -34,6 +34,9 @@ Plantilla obligatoria: `assets/artifact.md` (estructura, definición y contenido
 `BI-DSH-NNN-<slug>.md` en `./bi/dashboards/`, con frontmatter OKF (`type: DSH`, `ciclo de vida: draft`, `id: BI-DSH-NNN`, `related` con los KPI).
 
 Secciones mínimas: propósito, audiencia, catálogo de pantallas, KPI por pantalla, filtros, drill-down, reglas de presentación, control de acceso, pendientes y validación.
+
+## Protocolo Epistémico (CA-04.3 de RF-04)
+Este skill contribuye a linajes de BI que dependen de línea base de negocio (TRM, BR, IMD) desde `business-knowledge`. Si continúa sin esas líneas base `stable`, heredar `x-condition: waived-upstream` en sus entregables.
 
 ## Restricciones
 - Toda visualización referencia un KPI o métrica del catálogo; no se crean métricas sin definición.

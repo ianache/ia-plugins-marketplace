@@ -1,0 +1,344 @@
+api: SesionUsuario
+version: 1.18.8
+base_url: https://api.qa.comsatel.com.pe
+total_endpoints: 44
+domains:
+  ConfiguracionUsuario:
+    endpoint_count: 3
+    endpoints:
+    - method: GET
+      path: /sesionusuario/api/v1/configuracionusuario
+      operation_id: obtenerConfiguracionesUsuario
+      summary: Obtener configuraciones de usuario
+    - method: POST
+      path: /sesionusuario/api/v1/configuracionusuario
+      operation_id: crearConfiguracionUsuario
+      summary: Crear configuraciones de usuario
+    - method: PUT
+      path: /sesionusuario/api/v1/configuracionusuario
+      operation_id: actualizarConfiguracionUsuario
+      summary: Actualizar configuraciones de usuario
+  InternalBaseRoles:
+    endpoint_count: 4
+    endpoints:
+    - method: GET
+      path: /sesionusuario/api/v1/internal/v1/tenants/{tenantCode}/base-roles/{roleId}/composition
+      operation_id: consultarContenidoRolBaseInterno
+      summary: Contenido vigente de un Rol Base (P1, solo M2M)
+    - method: GET
+      path: /sesionusuario/api/v1/internal/v1/tenants/{tenantCode}/base-roles/{roleId}/selected
+      operation_id: consultarRolBaseElegidoInterno
+      summary: "Si el Rol Base est\xC3\xA1 elegido (A-7, solo M2M)"
+    - method: PUT
+      path: /sesionusuario/api/v1/internal/v1/tenants/{tenantCode}/base-roles/{correlationId}
+      operation_id: crearRolBaseInterno
+      summary: Crear un Rol Base del Distribuidor, idempotente por correlationId (solo
+        M2M)
+    - method: PUT
+      path: /sesionusuario/api/v1/internal/v1/tenants/{tenantCode}/base-roles/{roleId}/composition
+      operation_id: actualizarComposicionRolBaseInterno
+      summary: "Reemplazar la composici\xC3\xB3n de un Rol Base existente, idempotente\
+        \ por correlationId (R3-1, solo M2M)"
+  InternalTenantFeatures:
+    endpoint_count: 1
+    endpoints:
+    - method: GET
+      path: /sesionusuario/api/v1/internal/v1/tenants/{tenantCode}/features
+      operation_id: listarFuncionalidadesHabilitadasInterno
+      summary: Funcionalidades habilitadas de un Distribuidor con su nivel (solo M2M)
+  Mfa:
+    endpoint_count: 2
+    endpoints:
+    - method: GET
+      path: /sesionusuario/api/v1/internal/users/{userId}/mfa/status
+      operation_id: obtenerEstadoMfaInterno
+      summary: Obtener estado MFA interno
+    - method: PUT
+      path: /sesionusuario/api/v1/internal/users/{userId}/mfa/preferences
+      operation_id: actualizarPreferenciasMfaInterno
+      summary: Actualizar preferencias MFA internas
+  ObtenerCaracteristicasFuncionalidad:
+    endpoint_count: 1
+    endpoints:
+    - method: GET
+      path: /sesionusuario/api/v1/ObtenerCaracteristicasFuncionalidad
+      operation_id: listarFuncionalidades
+      summary: Listado de funcionalidades
+  Pais:
+    endpoint_count: 1
+    endpoints:
+    - method: GET
+      path: /sesionusuario/api/v1/paises/api/v1/paises
+      operation_id: paisesApiV1PaisesGet
+      summary: ''
+  TenantBaseRoles:
+    endpoint_count: 2
+    endpoints:
+    - method: GET
+      path: /sesionusuario/api/v1/tenants/{tenantCode}/base-roles
+      operation_id: listarRolesBaseDelTenant
+      summary: "Roles Base del Distribuidor y cu\xC3\xA1les heredan sus Clientes"
+    - method: PUT
+      path: /sesionusuario/api/v1/tenants/{tenantCode}/base-roles/{roleId}/selection
+      operation_id: cambiarEleccionRolBase
+      summary: "Activar o quitar un Rol Base de la elecci\xC3\xB3n que heredan los\
+        \ Clientes"
+  TenantFeatures:
+    endpoint_count: 3
+    endpoints:
+    - method: DELETE
+      path: /sesionusuario/api/v1/tenants/{tenantCode}/features/{featureCode}
+      operation_id: retirarFuncionalidadDelTenant
+      summary: Retirar una Funcionalidad a un Distribuidor
+    - method: GET
+      path: /sesionusuario/api/v1/tenants/{tenantCode}/features
+      operation_id: listarFuncionalidadesDelTenant
+      summary: "Cat\xC3\xA1logo habilitable con su estado para un Distribuidor"
+    - method: PUT
+      path: /sesionusuario/api/v1/tenants/{tenantCode}/features/{featureCode}
+      operation_id: habilitarFuncionalidadDelTenant
+      summary: Habilitar una Funcionalidad a un Distribuidor
+  Usuario:
+    endpoint_count: 3
+    endpoints:
+    - method: GET
+      path: /sesionusuario/api/v1/usuario/funcionalidades
+      operation_id: obtenerFuncionalidades
+      summary: Obtener funcionalidades por usuario
+    - method: GET
+      path: /sesionusuario/api/v1/usuario/{userId}/capacidades
+      operation_id: obtenerCapacidades
+      summary: Obtener capacidades efectivas por usuario
+    - method: GET
+      path: /sesionusuario/api/v1/usuario/{userId}/funcionalidades/{funcionalidadLlave}
+      operation_id: obtenerDetalleFuncionalidad
+      summary: Obtener detalle de una funcionalidad asignada al usuario
+  asociacon_roles:
+    endpoint_count: 3
+    endpoints:
+    - method: GET
+      path: /sesionusuario/api/v1/asociacon_roles
+      operation_id: listarAsociaciones
+      summary: Listado de Asociaciones
+    - method: POST
+      path: /sesionusuario/api/v1/asociacon_roles
+      operation_id: registrarAsociacion
+      summary: Registrar Asociaciones
+    - method: POST
+      path: /sesionusuario/api/v1/asociacon_roles/id_roles
+      operation_id: listarAsociacionPorIdRoles
+      summary: Listado de Asociaciones por el id de los roles
+  configuracionusuario:
+    endpoint_count: 3
+    endpoints:
+    - method: GET
+      path: /sesionusuario/api/v1/configuracionusuario
+      operation_id: obtenerConfiguracionesUsuario
+      summary: Obtener configuraciones de usuario
+    - method: POST
+      path: /sesionusuario/api/v1/configuracionusuario
+      operation_id: crearConfiguracionUsuario
+      summary: Crear configuraciones de usuario
+    - method: PUT
+      path: /sesionusuario/api/v1/configuracionusuario
+      operation_id: actualizarConfiguracionUsuario
+      summary: Actualizar configuraciones de usuario
+  favoritos:
+    endpoint_count: 2
+    endpoints:
+    - method: DELETE
+      path: /sesionusuario/api/v1/favoritos
+      operation_id: deleteFavoritos
+      summary: Delete Favoritos
+    - method: POST
+      path: /sesionusuario/api/v1/favoritos
+      operation_id: registrarFavoritos
+      summary: Registrar Favoritos
+  idioma:
+    endpoint_count: 1
+    endpoints:
+    - method: GET
+      path: /sesionusuario/api/v1/idioma
+      operation_id: listarIdiomas
+      summary: Listado de Idioma
+  internal:
+    endpoint_count: 7
+    endpoints:
+    - method: GET
+      path: /sesionusuario/api/v1/internal/users/{userId}/mfa/status
+      operation_id: obtenerEstadoMfaInterno
+      summary: Obtener estado MFA interno
+    - method: GET
+      path: /sesionusuario/api/v1/internal/v1/tenants/{tenantCode}/base-roles/{roleId}/composition
+      operation_id: consultarContenidoRolBaseInterno
+      summary: Contenido vigente de un Rol Base (P1, solo M2M)
+    - method: GET
+      path: /sesionusuario/api/v1/internal/v1/tenants/{tenantCode}/base-roles/{roleId}/selected
+      operation_id: consultarRolBaseElegidoInterno
+      summary: "Si el Rol Base est\xC3\xA1 elegido (A-7, solo M2M)"
+    - method: GET
+      path: /sesionusuario/api/v1/internal/v1/tenants/{tenantCode}/features
+      operation_id: listarFuncionalidadesHabilitadasInterno
+      summary: Funcionalidades habilitadas de un Distribuidor con su nivel (solo M2M)
+    - method: PUT
+      path: /sesionusuario/api/v1/internal/users/{userId}/mfa/preferences
+      operation_id: actualizarPreferenciasMfaInterno
+      summary: Actualizar preferencias MFA internas
+    - method: PUT
+      path: /sesionusuario/api/v1/internal/v1/tenants/{tenantCode}/base-roles/{correlationId}
+      operation_id: crearRolBaseInterno
+      summary: Crear un Rol Base del Distribuidor, idempotente por correlationId (solo
+        M2M)
+    - method: PUT
+      path: /sesionusuario/api/v1/internal/v1/tenants/{tenantCode}/base-roles/{roleId}/composition
+      operation_id: actualizarComposicionRolBaseInterno
+      summary: "Reemplazar la composici\xC3\xB3n de un Rol Base existente, idempotente\
+        \ por correlationId (R3-1, solo M2M)"
+  internal-base-roles-controller:
+    endpoint_count: 1
+    endpoints:
+    - method: GET
+      path: /sesionusuario/api/v1/internal/v1/tenants/{tenantCode}/base-roles/selected
+      operation_id: elegidos
+      summary: ''
+  internal-tenant-defaults-controller:
+    endpoint_count: 1
+    endpoints:
+    - method: POST
+      path: /sesionusuario/api/v1/internal/v1/tenants/{tenantCode}/features/defaults
+      operation_id: habilitarPorDefecto
+      summary: ''
+  label:
+    endpoint_count: 1
+    endpoints:
+    - method: GET
+      path: /sesionusuario/api/v1/label
+      operation_id: listadoLabels
+      summary: Listado de Labels
+  modulo:
+    endpoint_count: 4
+    endpoints:
+    - method: DELETE
+      path: /sesionusuario/api/v1/modulo/{id}
+      operation_id: inactivarMdulo
+      summary: "Inactivar m\xC3\xB3dulo"
+    - method: GET
+      path: /sesionusuario/api/v1/modulo
+      operation_id: listarModulos
+      summary: "Listado de M\xC3\xB3dulos"
+    - method: POST
+      path: /sesionusuario/api/v1/modulo
+      operation_id: registrarFabricante
+      summary: "Registro de m\xC3\xB3dulo"
+    - method: PUT
+      path: /sesionusuario/api/v1/modulo/{id}
+      operation_id: modificarFabricante
+      summary: "Modificar de M\xC3\xB3dulo"
+  modulos:
+    endpoint_count: 2
+    endpoints:
+    - method: GET
+      path: /sesionusuario/api/v1/modulos/{id_modulo}/etiquetas
+      operation_id: listadoEtiquetasPorModulo
+      summary: Listado de Etiquetas para un Modulo
+    - method: GET
+      path: /sesionusuario/api/v1/modulos/{id_modulo}/pantalla/{id_pantalla}/etiquetas
+      operation_id: listadoEtiquetasPorModuloYPantalla
+      summary: "Listado de Etiquetas para una Pantalla y M\xC3\xB3dulo"
+  paises:
+    endpoint_count: 1
+    endpoints:
+    - method: GET
+      path: /sesionusuario/api/v1/paises/api/v1/paises
+      operation_id: paisesApiV1PaisesGet
+      summary: ''
+  pantalla:
+    endpoint_count: 2
+    endpoints:
+    - method: GET
+      path: /sesionusuario/api/v1/pantalla
+      operation_id: listarPantallas
+      summary: Listado de pantallas
+    - method: PUT
+      path: /sesionusuario/api/v1/pantalla/{id}
+      operation_id: modificarPantalla
+      summary: Modificar una pantalla segund id
+  rol:
+    endpoint_count: 4
+    endpoints:
+    - method: DELETE
+      path: /sesionusuario/api/v1/rol/{id}
+      operation_id: inactivarRol
+      summary: Inactivar rol
+    - method: GET
+      path: /sesionusuario/api/v1/rol
+      operation_id: listarRoles
+      summary: Listado de Roles
+    - method: POST
+      path: /sesionusuario/api/v1/rol
+      operation_id: registrarRoles
+      summary: Registro de roles
+    - method: PUT
+      path: /sesionusuario/api/v1/rol/{id}
+      operation_id: modificarRoles
+      summary: Modificar de roles
+  rol-permisos-controller:
+    endpoint_count: 1
+    endpoints:
+    - method: GET
+      path: /sesionusuario/api/v1/internal/v1/roles/{rol}/permisos
+      operation_id: permisos_1
+      summary: ''
+  tenant-rol-permisos-controller:
+    endpoint_count: 1
+    endpoints:
+    - method: GET
+      path: /sesionusuario/api/v1/internal/v1/tenants/{tenantCode}/roles/{rol}/permisos
+      operation_id: permisos
+      summary: ''
+  tenants:
+    endpoint_count: 5
+    endpoints:
+    - method: DELETE
+      path: /sesionusuario/api/v1/tenants/{tenantCode}/features/{featureCode}
+      operation_id: retirarFuncionalidadDelTenant
+      summary: Retirar una Funcionalidad a un Distribuidor
+    - method: GET
+      path: /sesionusuario/api/v1/tenants/{tenantCode}/base-roles
+      operation_id: listarRolesBaseDelTenant
+      summary: "Roles Base del Distribuidor y cu\xC3\xA1les heredan sus Clientes"
+    - method: GET
+      path: /sesionusuario/api/v1/tenants/{tenantCode}/features
+      operation_id: listarFuncionalidadesDelTenant
+      summary: "Cat\xC3\xA1logo habilitable con su estado para un Distribuidor"
+    - method: PUT
+      path: /sesionusuario/api/v1/tenants/{tenantCode}/base-roles/{roleId}/selection
+      operation_id: cambiarEleccionRolBase
+      summary: "Activar o quitar un Rol Base de la elecci\xC3\xB3n que heredan los\
+        \ Clientes"
+    - method: PUT
+      path: /sesionusuario/api/v1/tenants/{tenantCode}/features/{featureCode}
+      operation_id: habilitarFuncionalidadDelTenant
+      summary: Habilitar una Funcionalidad a un Distribuidor
+  traduccion:
+    endpoint_count: 1
+    endpoints:
+    - method: GET
+      path: /sesionusuario/api/v1/traduccion
+      operation_id: listadoTraduccion
+      summary: "Listado de la Traducci\xC3\xB3n"
+  usuario:
+    endpoint_count: 3
+    endpoints:
+    - method: GET
+      path: /sesionusuario/api/v1/usuario/funcionalidades
+      operation_id: obtenerFuncionalidades
+      summary: Obtener funcionalidades por usuario
+    - method: GET
+      path: /sesionusuario/api/v1/usuario/{userId}/capacidades
+      operation_id: obtenerCapacidades
+      summary: Obtener capacidades efectivas por usuario
+    - method: GET
+      path: /sesionusuario/api/v1/usuario/{userId}/funcionalidades/{funcionalidadLlave}
+      operation_id: obtenerDetalleFuncionalidad
+      summary: Obtener detalle de una funcionalidad asignada al usuario

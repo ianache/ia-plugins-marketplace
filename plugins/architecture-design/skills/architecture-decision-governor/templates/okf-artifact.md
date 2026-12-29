@@ -46,13 +46,15 @@ sources: []
 
 ## Representación visual
 
-(Un diagrama por decisión como mínimo; de preferencia, todo ADR. Si no aplica, escribir una sola línea: `Visual: no aplica — <motivo>`.)
+(Diagrama de arquitectura obligatorio en todo ADR: muestra los elementos, contenedores o componentes que la decisión afecta y las relaciones entre ellos. Cada elemento `E01`… del diagrama tiene fila en el catálogo, y cada punto de variación `VP-01`… tiene fila en su tabla. La única excepción es una línea `Visual: no aplica — <motivo>`.)
 
 ```mermaid
 flowchart LR
-    E01["E01 Elemento<br/>Descripción breve"]
-    E02["E02 Elemento<br/>Descripción breve"]
-    E01 --> E02
+    subgraph ALCANCE["Alcance de la decisión"]
+        E01["E01 Elemento<br/>Descripción breve"]
+        E02["E02 Elemento<br/>Descripción breve"]
+    end
+    E01 -->|"relación"| E02
 ```
 
 ### Catálogo de elementos

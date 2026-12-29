@@ -2,7 +2,7 @@
 name: ssp-closure-orchestrator
 description: Coordina el cierre de un SSP: agenda Review, estado del periodo, Retrospective, seguimiento de experimentos y readiness, manteniendo plan, resultados, gates y evidencia bajo .iap_kbm/ssp-closure/runs/<run-id>.
 metadata:
-  version: "0.4.0"
+  version: "0.4.1"
   author: "COMSATEL"
   type: "orchestrator"
 ---
@@ -45,6 +45,9 @@ El alcance se selecciona por actividad (`sprint-review`, `sprint-retrospective`,
 ## Restricciones y limitaciones
 
 No aceptar historias, no decidir calidad ni despliegue, no crear issues sin autorización y acceso GitLab, no afirmar que `project_id` fue consultado si no hubo integración, no tratar registro local como autenticación. El script solo comprueba estructura y declaraciones.
+
+## Protocolo Epistémico (CA-04.3 de RF-04)
+Este pack coordina el cierre de un SSP consolidando artefactos de orquestadores upstream (requirements, development, testing, etc.). Si alguno de ellos procede sin línea base `stable` previa (decisión registrada como `x-condition: waived-upstream` en su ledger), registrar en `ledger.yaml` que el cierre del SSP refleja esos riesgos heredados. Bloquear la promoción a `stable` del `CLS` si contiene referencias a documentos bajo waived-upstream sin aprobación explícita del usuario.
 
 ## Promoción a `stable` y reapertura
 

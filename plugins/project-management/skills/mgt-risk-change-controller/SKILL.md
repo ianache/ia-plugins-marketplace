@@ -28,6 +28,9 @@ RSK; CHG. `management/risks/RSK-NNN-<slug>.md` (un registro por iniciativa) y `m
 ## Escalas
 Usar las escalas de probabilidad e impacto que defina la organización; si no hay, registrar `Por definir` y abrir una pregunta. No inventar puntuaciones.
 
+## Protocolo Epistémico (CA-04.3 de RF-04)
+Este skill coordina entregas de múltiples orquestadores. Si alguno procede bajo `x-condition: waived-upstream`, registrar en ledger que la entrega refleja ese riesgo heredado.
+
 ## Gate G4
 READY, CONDITIONAL y NOT_READY **no equivalen a aprobación**. Una persona autorizada aprueba el gate; sin aprobación no se habilitan tareas dependientes. Consultar `references/gate-checklist.md`.
 

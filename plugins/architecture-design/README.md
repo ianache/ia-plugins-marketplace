@@ -43,5 +43,5 @@ Cada tarea entra por el gate anterior al que cierra, y pasar a `NEEDS_REVIEW` o 
 El validador no valida semántica, fuentes reales, Markdown links ni aprobación humana. Ningún script publica ni aprueba gates.
 
 
-## Routing policy v1.2.0
+## Routing policy v1.3.0
 See `assets/pathmap.md`. The orchestrator supplies a routing contract for each specialized output, records the routing in `run.yaml` (`meta.document_type_paths`) under `.iap_kbm/architecture-design/runs/<run-id>/`, and rejects unmapped types. ADR/ASR folders are user-confirmed; C4/SEQ/API/DASP folders are proposed plugin conventions pending corporate pathmap review.

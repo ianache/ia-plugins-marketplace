@@ -1,0 +1,25 @@
+name: Core Availability Gate
+on:
+  push:
+    branches: [fix/workflow-observability-0.3.1]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  core-availability:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify required published core with clean plugin execution
+        run: |
+          set -euo pipefail
+          python -m venv "$RUNNER_TEMP/core-gate-venv"
+          mkdir -p "$RUNNER_TEMP/standalone" "$RUNNER_TEMP/workspace" "$RUNNER_TEMP/clean-home"
+          cp -R plugins/architecture-design "$RUNNER_TEMP/standalone/"
+          HOME="$RUNNER_TEMP/clean-home" "$RUNNER_TEMP/core-gate-venv/bin/python" "$RUNNER_TEMP/standalone/architecture-design/scripts/workflow.py" init --workspace "$RUNNER_TEMP/workspace" --run-id GATE-E2E --scenario greenfield
+          test -f "$RUNNER_TEMP/workspace/.iap_kbm/architecture-design/runs/GATE-E2E/run.yaml"

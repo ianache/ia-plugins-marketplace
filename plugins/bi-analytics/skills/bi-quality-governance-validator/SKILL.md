@@ -2,7 +2,7 @@
 name: bi-quality-governance-validator
 description: Valida trazabilidad KPI-modelo-dashboard, calidad de datos, acceso por rol y completitud del handoff. Produce BIQ.
 metadata:
-  version: "0.4.0"
+  version: "0.4.2"
 ---
 
 # BI Quality and Governance Validator
@@ -34,6 +34,9 @@ Plantilla obligatoria: `assets/artifact.md` (estructura, definición y contenido
 `BI-BIQ-NNN-<slug>.md` en `./bi/governance/`, con frontmatter OKF (`type: BIQ`, `ciclo de vida: draft`, `id: BI-BIQ-NNN`).
 
 Secciones mínimas: alcance validado, matriz de trazabilidad, huérfanos, calidad de datos, gobierno y acceso, veredictos por criterio, riesgos, decisiones humanas pendientes y handoff.
+
+## Protocolo Epistémico (CA-04.3 de RF-04)
+Este skill contribuye a linajes de BI que dependen de línea base de negocio (TRM, BR, IMD) desde `business-knowledge`. Si continúa sin esas líneas base `stable`, heredar `x-condition: waived-upstream` en sus entregables.
 
 ## Restricciones
 - No declarar PASS por la existencia de archivos; cada criterio requiere evidencia verificable.

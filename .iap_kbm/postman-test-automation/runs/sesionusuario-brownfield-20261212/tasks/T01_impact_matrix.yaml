@@ -1,0 +1,120 @@
+api: SesionUsuario
+mode: Brownfield
+analysis_date: '2026-12-12T01:00:45.230285'
+summary:
+  total_endpoints: 44
+  domains_identified: 27
+  endpoints_by_method:
+    PUT: 9
+    DELETE: 4
+    GET: 24
+    POST: 7
+coverage_plan:
+  ConfiguracionUsuario:
+    endpoints: 3
+    test_cases_needed: 3
+    priority: MEDIUM
+  InternalBaseRoles:
+    endpoints: 4
+    test_cases_needed: 4
+    priority: MEDIUM
+  InternalTenantFeatures:
+    endpoints: 1
+    test_cases_needed: 1
+    priority: MEDIUM
+  Mfa:
+    endpoints: 2
+    test_cases_needed: 2
+    priority: MEDIUM
+  ObtenerCaracteristicasFuncionalidad:
+    endpoints: 1
+    test_cases_needed: 1
+    priority: MEDIUM
+  Pais:
+    endpoints: 1
+    test_cases_needed: 1
+    priority: MEDIUM
+  TenantBaseRoles:
+    endpoints: 2
+    test_cases_needed: 2
+    priority: MEDIUM
+  TenantFeatures:
+    endpoints: 3
+    test_cases_needed: 3
+    priority: MEDIUM
+  Usuario:
+    endpoints: 3
+    test_cases_needed: 3
+    priority: MEDIUM
+  asociacon_roles:
+    endpoints: 3
+    test_cases_needed: 3
+    priority: MEDIUM
+  configuracionusuario:
+    endpoints: 3
+    test_cases_needed: 3
+    priority: MEDIUM
+  favoritos:
+    endpoints: 2
+    test_cases_needed: 2
+    priority: MEDIUM
+  idioma:
+    endpoints: 1
+    test_cases_needed: 1
+    priority: MEDIUM
+  internal:
+    endpoints: 7
+    test_cases_needed: 7
+    priority: HIGH
+  internal-base-roles-controller:
+    endpoints: 1
+    test_cases_needed: 1
+    priority: MEDIUM
+  internal-tenant-defaults-controller:
+    endpoints: 1
+    test_cases_needed: 1
+    priority: MEDIUM
+  label:
+    endpoints: 1
+    test_cases_needed: 1
+    priority: MEDIUM
+  modulo:
+    endpoints: 4
+    test_cases_needed: 4
+    priority: MEDIUM
+  modulos:
+    endpoints: 2
+    test_cases_needed: 2
+    priority: MEDIUM
+  paises:
+    endpoints: 1
+    test_cases_needed: 1
+    priority: MEDIUM
+  pantalla:
+    endpoints: 2
+    test_cases_needed: 2
+    priority: MEDIUM
+  rol:
+    endpoints: 4
+    test_cases_needed: 4
+    priority: MEDIUM
+  rol-permisos-controller:
+    endpoints: 1
+    test_cases_needed: 1
+    priority: MEDIUM
+  tenant-rol-permisos-controller:
+    endpoints: 1
+    test_cases_needed: 1
+    priority: MEDIUM
+  tenants:
+    endpoints: 5
+    test_cases_needed: 5
+    priority: MEDIUM
+  traduccion:
+    endpoints: 1
+    test_cases_needed: 1
+    priority: MEDIUM
+  usuario:
+    endpoints: 3
+    test_cases_needed: 3
+    priority: MEDIUM

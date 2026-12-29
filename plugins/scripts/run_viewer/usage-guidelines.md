@@ -100,6 +100,18 @@ El visor puede iniciar, enviar a revisión, completar, cancelar tareas, aprobar 
 
 - `approve-gate` registra como actor `human:<usuario del sistema operativo>`. Es una declaración local, no una autenticación.
 
+### Ejecutar en terminal
+
+En una tarea pendiente (o en curso), el botón **Ejecutar en terminal** abre dentro del visor una sesión de Claude Code en el workspace, con el prompt de la tarea:
+
+- Pide confirmación antes de empezar. Si la tarea está pendiente, se inicia primero con la misma acción que «Iniciar».
+- La sesión queda vinculada automáticamente al primer comando del workflow que ejecute con `--task`.
+- Necesita `claude` en el PATH. Hay como máximo tres terminales abiertas a la vez.
+- Cerrar la terminal termina la sesión.
+- Solo funciona desde el propio equipo. El token de la página cambia en cada arranque del visor.
+
+«Chat» (antes «Pregunta sobre el run») responde una pregunta sobre el run en modo solo lectura; no ejecuta la tarea.
+
 Si solo quieres consultar runs, no necesitas nada de esto: el visor funciona sin Python ni repositorio.
 
 ## 6. Problemas frecuentes

@@ -2,7 +2,7 @@
 name: ux-ui-orchestrator
 description: Orquesta los skills UX/UI (ux-requirements-analyzer, user-flow-designer, ui-spec-writer, stitch-ui-generator, claude-design-orchestrator, figma-design-validator, accessibility-reviewer, ux-development-handoff) para llevar User Stories validadas hasta un diseño gobernado y un handoff DESIGN_READY_FOR_DEV, con trazabilidad US→UXR→FLW→SCR→DTM y compuertas humanas. Úsalo siempre que el usuario pida gestionar, completar, auditar o retomar el diseño UX/UI de punta a punta, preparar pantallas para Stitch/Figma/Desarrollo, evaluar si un SCR está listo, resolver una divergencia Stitch↔Figma, o decida qué skill UX/UI ejecutar y en qué orden, aunque no nombre ningún skill.
 metadata:
-  version: "0.3.0"
+  version: "0.3.1"
 ---
 
 # ux-ui-orchestrator
@@ -161,7 +161,7 @@ Todos los skills UX/UI dejan `status: draft`. Este orquestador mantiene esa lín
 - **Accesibilidad es evidencia, no una frase.** Que Stitch diga "WCAG AA" no es evidencia; `pass` solo si se evaluó.
 - **Preservar contradicciones** entre fuentes; no elijas por tu cuenta.
 - **Verificar en vivo** las referencias Stitch y Figma antes de usarlas; si no se puede, es pregunta abierta, no un dato.
-- **Fechas y autoría** en frontmatter OKF según STD-OKF-001 v1.9.0: `generated.by` identifica al productor real y `generated.at` es ISO 8601 con zona horaria.
+- **Fechas y autoría** en frontmatter OKF según STD-OKF-001 v0.4.0-stable: `generated.by` identifica al productor real y `generated.at` es ISO 8601 con zona horaria.
 - **Solo diseño.** Si el pedido se desliza a negocio/requerimientos, arquitectura o código, detente y señala el skill de la etapa correspondiente.
 
 ## Informe final al usuario
@@ -177,6 +177,9 @@ Cierra con un resumen breve, en este orden: escenario y ruta ejecutada; artefact
 - `templates/run-summary-template.md` — plantilla operativa del resumen del run, no un documento OKF.
 - `scripts/audit_ux.py` — auditoría determinista (`--json` para salida estructurada).
 
+## Protocolo Epistémico (CA-04.3 de RF-04)
+Si requiere línea base upstream (p.ej., requirements-engineering, architecture-design o web-platform-design) sin `status: stable`, propagar `x-condition: waived-upstream` a todos los documentos OKF generados (specs de UI, flujos de usuario) y bloquear su promoción a `stable` hasta que se cierren las brechas. Registrar en `ledger.yaml` la decisión y justificación.
+
 ## Promoción a `stable` y reapertura
 
 - Al ejecutar `approve-gate` con un actor `human:<id>`, el script pone `status: stable` en el frontmatter de los artefactos que cubre el gate, deja `x-condition` en `null` (si la clave existía) y registra los archivos y su hash en el registro del gate (`artifacts`). Solo cambia esas líneas del frontmatter; no toca el cuerpo ni escribe `verified`.
@@ -186,3 +189,15 @@ Cierra con un resumen breve, en este orden: escenario y ruta ejecutada; artefact
 - Un artefacto aprobado que se edita después de la aprobación vuelve a `draft` y reabre su gate; el script lo detecta por hash en el siguiente comando.
 - `approve-gate` no autentica identidad: registra la declaración `human:` recibida. Ver `STD-OKF-001-v0.4.0-stable.md` y `scripts/workflow.py <comando> --help`.
 - Gates aprobados antes de esta regla no tienen `artifacts` en su registro y sus documentos siguen en `draft`: para promoverlos, un humano ejecuta `reopen-gate` y luego `approve-gate` con su propio actor `human:<id>` (los gates posteriores quedan `at_risk` y se resuelven con `accept-risk`). Ningún agente promueve sin esa decisión.
+
+
+## CA-04.2
+
+**Protocolo de Emisión (CA-04.2):**
+
+No emitir secciones vacías, TBD, TODO o `por definir`. Si falta información para completar una sección obligatoria de la plantilla:
+1. DETENER la emisión del archivo
+2. Devolver al usuario una lista PUNTUAL de preguntas bloqueantes
+3. NO redactar con placeholders
+
+Ejemplo correcto: En lugar de emitir "## Criterios de Aceptación" vacío, responder: "¿Cuáles son los 3 criterios de aceptación clave para esta US?"

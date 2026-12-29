@@ -1,0 +1,33 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Test Case Automator Input",
+  "type": "object",
+  "required": ["tc_list", "collection_design", "test_data_manifest"],
+  "properties": {
+    "tc_list": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "title", "acceptance_criteria"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^TC-[0-9]+$"},
+          "title": {"type": "string"},
+          "acceptance_criteria": {"type": "array", "items": {"type": "string"}},
+          "fdt_ref": {"type": "string"}
+        }
+      }
+    },
+    "collection_design": {
+      "type": "object",
+      "properties": {
+        "structure": {"type": "array"}
+      }
+    },
+    "test_data_manifest": {
+      "type": "object",
+      "properties": {
+        "fixtures": {"type": "array"}
+      }
+    }
+  }
+}

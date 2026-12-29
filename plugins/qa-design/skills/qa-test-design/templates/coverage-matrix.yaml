@@ -5,5 +5,6 @@ risks:
 test_cases:
   # readiness: READY | BLOCKED_CLARIFICATION | DEFERRED  (operativo; no va en el frontmatter del TC)
   - {id: TC-XXX, tsn: TSN-XXX, surface: API, readiness: READY}
+  # - {id: TC-YYY, tsn: TSN-XXX, surface: API, readiness: BLOCKED_CLARIFICATION, amb_ref: AMB-00N, kq_ref: KQ-AAAAMMDD-xxxxxx}  # KQ de STD-KQ-001
 deferred_items: []
   # - {id: TC-YYY, reason: "<pregunta abierta>", decision_ref: HI-00N}   # sin decision_ref el gate falla

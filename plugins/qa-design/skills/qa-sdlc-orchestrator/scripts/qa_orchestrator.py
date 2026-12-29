@@ -61,7 +61,7 @@ def load_policies():
 
 SUBORDINADO_TIPOS = {
     # tipo: (skill, reporte por microservicio, sufijo de id, clave del scope con los TC)
-    "funcional": ("postman-automation", "automated-tests/postman/{ms}/postman-automation-report.yaml", "FUN", "tc_funcional"),
+    "funcional": ("postman-test-automation:postman-automation-orchestrator", "automated-tests/postman/{ms}/postman-automation-report.yaml", "FUN", "tc_funcional"),
     "carga": ("loadtest-automation", "automated-tests/k6/{ms}/loadtest-automation-report.yaml", "CARGA", "tc_carga"),
 }
 
@@ -84,7 +84,7 @@ def declared_microservices(scope):
 def build_subordinates(microservices, tcs, ssp_id=None):
     """Subordinados por api_id y tipo de prueba, a partir de los TC API asignados tras T03.
 
-    rendimiento -> loadtest-automation (CARGA); resto -> postman-automation (FUN).
+    rendimiento -> loadtest-automation (CARGA); resto -> postman-test-automation:postman-automation-orchestrator (FUN).
     Un TC API sin api_id, o con api_id no declarado en G0, bloquea.
     """
     declared = set(microservices or [])
@@ -137,7 +137,7 @@ def build_tasks(surfaces, ssp_id=None, subordinates=None):
           executor=ORCH, human_approval_before_dispatch=True),
     ]
     # Alcance SSP: cada T05 se limita a los TC del SSP. En API, el engineer delega en un subordinado
-    # por microservicio y tipo de prueba (postman-automation o loadtest-automation).
+    # por microservicio y tipo de prueba (postman-test-automation o loadtest-automation).
     tasks += [t(f"T05-{s}", "qa-agentic-test-engineer", ["T03"], "TEST_ENGINEERING_GATE", ["QTE", "AT", "TDA", "EXEC", "EVD"],
                 surface=s, scope_ssp=ssp_id,
                 subordinates=[x["id"] for x in (subordinates or [])] if s == "API" else [])

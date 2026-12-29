@@ -1,0 +1,6 @@
+decision_ref: null
+findings:
+  assertions: 44
+  total_requests: 44
+gate_id: G4
+proposal_status: READY

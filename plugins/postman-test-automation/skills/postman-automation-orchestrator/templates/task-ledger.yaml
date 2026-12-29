@@ -1,0 +1,82 @@
+run_id: RUN-20261211-001
+created_at: "2026-12-11T10:00:00Z"
+created_by: orchestrator
+
+tasks:
+  - id: T01
+    task_name: postman-context-impact-analyzer
+    status: not_started
+    owner: "qa-agentic-test-engineer"
+    version: 0.1.0
+    assigned_at: "2026-12-11T10:00:00Z"
+    started_at: null
+    completed_at: null
+    result: null
+    evidence_ref: null
+    errors: []
+    notes: null
+
+  - id: T02
+    task_name: postman-collection-designer
+    status: not_started
+    owner: "qa-agentic-test-engineer"
+    version: 0.1.0
+    assigned_at: "2026-12-11T10:00:00Z"
+    started_at: null
+    completed_at: null
+    result: null
+    evidence_ref: null
+    errors: []
+    notes: null
+
+  - id: T03
+    task_name: postman-test-data-manager
+    status: not_started
+    owner: "qa-agentic-test-engineer"
+    version: 0.1.0
+    assigned_at: "2026-12-11T10:00:00Z"
+    started_at: null
+    completed_at: null
+    result: null
+    evidence_ref: null
+    errors: []
+    notes: null
+
+  - id: T04
+    task_name: postman-test-case-automator
+    status: not_started
+    owner: "qa-agentic-test-engineer"
+    version: 0.1.0
+    assigned_at: "2026-12-11T10:00:00Z"
+    started_at: null
+    completed_at: null
+    result: null
+    evidence_ref: null
+    errors: []
+    notes: null
+
+  - id: T05
+    task_name: postman-automation-reviewer
+    status: not_started
+    owner: "qa-agentic-test-engineer"
+    version: 0.1.0
+    assigned_at: "2026-12-11T10:00:00Z"
+    started_at: null
+    completed_at: null
+    result: null
+    evidence_ref: null
+    errors: []
+    notes: null
+
+  - id: T06
+    task_name: postman-newman-executor
+    status: not_started
+    owner: "qa-agentic-test-engineer"
+    version: 0.1.0
+    assigned_at: "2026-12-11T10:00:00Z"
+    started_at: null
+    completed_at: null
+    result: null
+    evidence_ref: null
+    errors: []
+    notes: null

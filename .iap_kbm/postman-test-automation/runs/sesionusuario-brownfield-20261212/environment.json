@@ -1,0 +1,11 @@
+{
+  "id": "sesionusuario-env",
+  "name": "SesionUsuario QA",
+  "values": [
+    {"key": "bearer_token", "value": "PROVIDE_ACTUAL_TOKEN", "enabled": true},
+    {"key": "m2m_token", "value": "PROVIDE_M2M_TOKEN", "enabled": true},
+    {"key": "userId", "value": "550e8400-e29b-41d4-a716-446655440000", "enabled": true},
+    {"key": "roleId", "value": "1", "enabled": true},
+    {"key": "featureCode", "value": "feature-test", "enabled": true}
+  ]
+}

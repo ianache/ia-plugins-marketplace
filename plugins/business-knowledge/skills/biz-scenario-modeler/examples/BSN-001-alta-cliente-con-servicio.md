@@ -5,7 +5,7 @@ title: "Escenario de negocio — alta de cliente con servicio activo"
 description: "Recorrido de un operador que registra un cliente, le asigna un servicio vigente y deja su primera unidad lista para operar. Ejemplo ilustrativo con datos ficticios."
 version: "0.1.0"
 status: draft
-owner: "team:ejemplo"
+owner: "team:business"
 classification: internal
 tags: [business, bsn, ejemplo]
 product: "EJEMPLO"

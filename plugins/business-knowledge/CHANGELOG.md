@@ -4,6 +4,72 @@ Versioned with SemVer 2.0.0. Current version is in `.claude-plugin/plugin.json`.
 
 ## [Unreleased]
 
+## [0.14.1] - 2026-12-21
+
+### Cambiado
+
+- El workflow fija `iap-kbm-core` 0.5.0, que añade el registro de consultas KQ (`python -m iap_kbm_core.kq`, STD-KQ-001). Sin cambios en el ciclo del run. Skills: `biz-knowledge-orchestrator` 0.11.0 → 0.11.1.
+
+## [0.14.0] - 2026-12-21
+
+### Cambiado
+
+- El workflow usa `iap-kbm-core` 0.4.0: los runs registran la procedencia Git (`meta.git` y `decision.git`) y guardan `workspace_root: "."` con evidencias relativas al workspace. Skills: `biz-knowledge-orchestrator` 0.10.0 → 0.11.0.
+
+## [0.13.2] - 2026-12-21
+
+### Cambiado
+
+- El `owner` de las plantillas y recursos OKF usa el id canónico de `plugins/owners-registry.yaml`. Skills: `biz-scenario-modeler` 0.4.0 → 0.4.1.
+
+## [0.13.1] - 2026-12-21
+
+### Corregido
+
+- Copia de STD-OKF-001 v0.4.0-stable resincronizada con el maestro: el frontmatter declaraba `version: "0.1.0"` y ahora declara `"0.4.0"`. Sin cambios de contenido.
+
+## [0.13.0] - 2026-12-13
+
+### Añadido
+
+- `scripts/core_bootstrap.py` y `tests/bootstrap/test_bootstrap.py`, idénticos a los de `architecture-design`: instalación verificada (SHA256) del núcleo desde el release `core-v<versión>`.
+
+### Cambiado
+
+- Núcleo STD-RUN-001 actualizado a `iap-kbm-core` 0.3.4 (antes 0.2.0 desde git). `scripts/workflow.py` usa `core_bootstrap.ensure_core` y comprueba la versión; en el repositorio usa `plugins/scripts/iap_kbm_core`. Sin cambios de comportamiento del CLI: plan, escenarios (`incremental` omite G1 y G2; `--omit G5`) y ids de tarea se mantienen.
+- Skill `biz-knowledge-orchestrator` 0.10.0: copia de `workflow.py` y `core_bootstrap.py` sincronizadas con el plugin.
+
+## [0.12.1] - 2026-12-12
+
+### Cambiado
+
+- Núcleo STD-RUN-001 movido al paquete `iap-kbm-core` (tag `core-v0.2.0`). El workflow importa el paquete y lo instala la primera vez si falta; se elimina la copia local de `run_core.py`. Sin cambios de comportamiento del CLI. Skill `biz-knowledge-orchestrator` 0.9.1.
+
+## [0.12.0] - 2026-12-08
+
+### Añadido
+
+- `biz-rules-modeler` 0.5.0: `rule_type` en el frontmatter de cada BR (enum `restriccion`, `validacion`, `derivacion`, `autorizacion`, `alcance`), propiedad condicional de `type: BR`. Propuesta pendiente de aprobar y propagar al STD-OKF-001; hasta entonces la exige este plugin.
+- Cada BR declara `origin` (fuente de negocio) y `evidence_level` (fact, inference, assumption, hypothesis, decision o gap, como en `assets/evidence-schema.md`) en «Trazabilidad», y una sección `## Ejemplos` con al menos un caso válido y uno inválido.
+- `rules.py` añade la columna «Tipo» al catálogo `CTLG-BR.md`.
+
+### Cambiado
+
+- Incompatible: `rules.py from-json` exige `rule_type`, `origin` y `evidence_level`. Las condiciones, los estados y los ejemplos sin datos de fuente exigen una pregunta abierta; el texto «No registradas en las fuentes» desaparece y se sustituye por «Pendiente; ver preguntas abiertas.».
+- Incompatible: «Trazabilidad» no repite `related` ni `sources`. `rules.py check` lo marca como error en los BR existentes.
+- La plantilla de BR y el `generated.by` pasan a `biz-rules-modeler/0.5.0`.
+- `plugin.json` de Claude 0.11.0 → 0.12.0; `.codex-plugin/plugin.json` alineado a 0.12.0.
+
+### Pendiente
+
+- Los 11 BR de `ea-bundles-skeleton/business/rules/` no cumplen las nuevas reglas (falta `rule_type`, `evidence_level`, `## Ejemplos`, y su Trazabilidad repite datos del frontmatter). Hay que migrarlos antes de que `rules.py check` pase.
+- Propuesta de propiedad `rule_type` en STD-OKF-001: sin aprobar ni propagar.
+## [0.11.0] - 2026-12-09
+
+### Añadido
+
+- `run_core.py` (STD-RUN-001): comando `usage` con tokens y duración por tarea, medidos también al cerrar la tarea (`DONE`), con desglose por modelo y esfuerzo (`by_model`). Lee el transcript de la sesión de Claude Code enlazada a la tarea, suma el uso de sus mensajes entre `first_started_at` y `finished_at` (o ahora, si sigue abierta), sin contar dos veces los mensajes repetidos, y escribe `tasks/<id>/usage.yaml`. Sin sesión o sin transcript, registra el motivo en lugar de cifras.
+
 ## [0.9.0] - 2026-12-05
 
 ### Añadido

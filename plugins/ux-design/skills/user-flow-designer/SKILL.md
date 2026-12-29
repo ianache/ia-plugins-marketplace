@@ -2,7 +2,7 @@
 name: user-flow-designer
 description: Usar cuando los UX Requirements (UXR-*) deban convertirse en flujos de usuario con happy path, excepciones, permisos y estados, y haya que declarar qué pantallas (SCR-*) pertenecen a cada flujo.
 metadata:
-  version: "0.2.0"
+  version: "0.2.1"
 ---
 
 # user-flow-designer
@@ -20,7 +20,7 @@ UX-101
 - MUST NOT silently resolve missing business information.
 
 ## Output contract
-- Documento `FLW` según STD-OKF-001 v1.9.0, `ciclo de vida: draft`, autoría real en `generated.by`, nunca `verified`.
+- Documento `FLW` según STD-OKF-001 v0.4.0-stable, `ciclo de vida: draft`, autoría real en `generated.by`, nunca `verified`.
 - Frontmatter: `id`, `requirements: [HU-*, UXR-*]`, `screens: [SCR-*]` (lista de pantallas del flujo; `screens: []` + pregunta abierta si aún no existen).
 - El flujo identifica pasos y estados; **no** define el layout (eso es `ui-spec-writer`).
 
@@ -52,5 +52,20 @@ Lineage `US → UXR → FLW` resoluble; `screens` presente; ninguna pregunta cr�
 - PRESERVE IDS AND PROVENANCE. HUMAN DECISIONS MUST REMAIN EXPLICIT.
 - No definir diseño visual ni referenciar herramientas externas.
 
+## Protocolo Epistémico (CA-04.3 de RF-04)
+Este skill genera especificaciones UX que dependen de línea base de requirements-engineering. Si continúa sin esa línea base `stable`, heredar `x-condition: waived-upstream` en sus entregables.
+
 ## Definition of Done
 FLW con requisitos y `screens`, listo para revisión humana y para que `ui-spec-writer` especifique cada SCR.
+
+
+## CA-04.2
+
+**Protocolo de Emisión (CA-04.2):**
+
+No emitir secciones vacías, TBD, TODO o `por definir`. Si falta información para completar una sección obligatoria de la plantilla:
+1. DETENER la emisión del archivo
+2. Devolver al usuario una lista PUNTUAL de preguntas bloqueantes
+3. NO redactar con placeholders
+
+Ejemplo correcto: En lugar de emitir "## Criterios de Aceptación" vacío, responder: "¿Cuáles son los 3 criterios de aceptación clave para esta US?"

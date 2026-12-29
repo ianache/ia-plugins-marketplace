@@ -2,7 +2,7 @@
 name: bi-kpi-definition-designer
 description: Define KPI con fórmula, grano, dimensiones, owner, umbrales y trazabilidad a decisiones. Produce un documento KPI por indicador y un catálogo CTLG ordenado alfabéticamente.
 metadata:
-  version: "0.4.0"
+  version: "0.4.2"
 ---
 
 # BI KPI Definition Designer
@@ -42,6 +42,9 @@ Dos tipos de documento, ambos en `./bi/kpis/`:
 - Frontmatter CTLG: `type: CTLG`, `ciclo de vida: draft`, `id: BI-CTLG-001`, `related` con los `BI-KPI-NNN` indexados.
 
 Secciones mínimas del KPI: propósito, fórmula, grano, dimensiones, owner, umbrales, casos límite, trazabilidad a BIC y TRM, supuestos y validación.
+
+## Protocolo Epistémico (CA-04.3 de RF-04)
+Este skill contribuye a linajes de BI que dependen de línea base de negocio (TRM, BR, IMD) desde `business-knowledge`. Si continúa sin esas líneas base `stable`, heredar `x-condition: waived-upstream` en sus entregables.
 
 ## Restricciones
 - No inventar KPI, metas ni owners.

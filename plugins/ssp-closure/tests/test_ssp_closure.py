@@ -22,7 +22,7 @@ title: Documento de prueba
 description: Descripción verificable
 version: "1.0.0"
 status: draft
-owner: "role:delivery-manager"
+owner: "team:project-management"
 classification: internal
 tags: [ssp, test]
 product: CL2

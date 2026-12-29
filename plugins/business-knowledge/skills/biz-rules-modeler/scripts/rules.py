@@ -7,9 +7,16 @@ Uso (<dir> es la carpeta de reglas, normalmente <workspace>/business/rules):
     python rules.py build <dir>    # regenera CTLG-BR.md desde el frontmatter de los BR; elimina index.md obsoleto
     python rules.py check <dir>    # valida cada regla y la correspondencia 1:1 con el catálogo; código 1 si hay errores
 
-Formato de <reglas.json>: lista de objetos con: title, description, statement, owner (obligatorios);
-opcionales: id (BR-NNN; si se omite se asigna el siguiente), conditions, states, terms (TRM-NNN[]), capabilities (BCAP-NNN[]),
-objectives (BO-NNN[]), sources ([{id, resource, title}]), open_questions (str[]).
+Formato de <reglas.json>: lista de objetos con:
+  obligatorios: title, description, statement, owner,
+                rule_type (restriccion|validacion|derivacion|autorizacion|alcance),
+                origin (fuente de negocio que establece la regla),
+                evidence_level (fact|inference|assumption|hypothesis|decision|gap);
+  opcionales:   id (BR-NNN; si se omite se asigna el siguiente), conditions, states,
+                examples ([{kind: valido|invalido, case: str}]), implementation_evidence (código o prueba; no fundamenta la regla),
+                terms (TRM-NNN[]), capabilities (BCAP-NNN[]), objectives (BO-NNN[]),
+                sources ([{id, resource, title}]), open_questions (str[]).
+Si faltan condiciones y excepciones, estados o ejemplos válidos e inválidos, la regla exige al menos una pregunta abierta.
 Una regla sin sources exige al menos una pregunta abierta. Requiere PyYAML. No aprueba reglas: solo comprueba estructura.
 """
 import argparse
@@ -26,7 +33,7 @@ import yaml
 TEMPLATE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "templates", "deliverable.md")
 CATALOG_ID = "CTLG-BR"
 CATALOG_FILE = CATALOG_ID + ".md"
-BY = "biz-rules-modeler/2.0.0"
+BY = "biz-rules-modeler/0.5.0"
 FILE_RE = re.compile(r"^BR-(\d{3,})\.md$")
 FRONT = re.compile(r"\A---\s*\n(.*?)\n---\s*\n", re.S)
 LINK = re.compile(r"\]\(([^)#]+\.md)(?:#[^)]*)?\)")
@@ -37,6 +44,15 @@ ID_BO = re.compile(r"^BO-\d{3,}$")
 SEMVER = re.compile(r"^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-[0-9A-Za-z.-]+)?$")
 STATUS = {"draft", "stable", "deprecated"}
 CLASSIFICATIONS = ["public", "internal", "confidential", "restricted"]
+# Tipo de regla: va en el frontmatter (propiedad condicional de BR; ver references/okf-v1.3-profile.md).
+RULE_TYPES = ("restriccion", "validacion", "derivacion", "autorizacion", "alcance")
+# Nivel de evidencia de la regla; mismo vocabulario en inglés que assets/evidence-schema.md.
+EVIDENCE_LEVELS = ("fact", "inference", "assumption", "hypothesis", "decision", "gap")
+EXAMPLE_KINDS = ("valido", "invalido")
+GAP = "Pendiente; ver preguntas abiertas."
+# Datos que el frontmatter ya lleva (related, sources): no se repiten en el cuerpo.
+DUPLICATED_TRACE = re.compile(r"^- \*\*(Términos|Capacidades|Objetivos|Evidencia):\*\*", re.M)
+EVIDENCE_LINE = re.compile(r"^- \*\*Nivel de evidencia:\*\*\s*(\S+)", re.M)
 
 
 def sort_key(text):
@@ -85,15 +101,37 @@ def _evidence_line(src):
     return f"{src['id']} {src.get('title', '')} ({src['resource']})".replace("  ", " ").strip()
 
 
+def _text(value):
+    return str(value or "").strip()
+
+
 def render_rule(item, rid, folder, now):
     """Texto de un BR-NNN.md a partir de un objeto del lote. Lanza ValueError si el objeto no es válido."""
-    for key in ("title", "description", "statement", "owner"):
-        if not str(item.get(key, "")).strip():
+    for key in ("title", "description", "statement", "owner", "rule_type", "origin", "evidence_level"):
+        if not _text(item.get(key)):
             raise ValueError(f"{rid}: falta '{key}'")
+    if item["rule_type"] not in RULE_TYPES:
+        raise ValueError(f"{rid}: rule_type '{item['rule_type']}' no válido; usa {', '.join(RULE_TYPES)}")
+    if item["evidence_level"] not in EVIDENCE_LEVELS:
+        raise ValueError(f"{rid}: evidence_level '{item['evidence_level']}' no válido; usa {', '.join(EVIDENCE_LEVELS)}")
     sources = item.get("sources") or []
     questions = item.get("open_questions") or []
     if not sources and not questions:
         raise ValueError(f"{rid}: sin fuentes; registra al menos una pregunta abierta (open_questions)")
+    examples = item.get("examples") or []
+    for ex in examples:
+        if not isinstance(ex, dict) or ex.get("kind") not in EXAMPLE_KINDS or not _text(ex.get("case")):
+            raise ValueError(f"{rid}: ejemplo inválido; usa {{\"kind\": \"valido\"|\"invalido\", \"case\": \"...\"}}")
+    kinds = {ex["kind"] for ex in examples}
+    gaps = []
+    if not _text(item.get("conditions")):
+        gaps.append("condiciones y excepciones")
+    if not _text(item.get("states")):
+        gaps.append("estados, permisos e invariantes")
+    if not {"valido", "invalido"} <= kinds:
+        gaps.append("ejemplos válidos e inválidos")
+    if gaps and not questions:
+        raise ValueError(f"{rid}: sin {', '.join(gaps)}; añade una pregunta abierta (open_questions) con responsable")
     terms = item.get("terms") or []
     links = []
     for t in terms:
@@ -123,6 +161,7 @@ def render_rule(item, rid, folder, now):
         "product": item["product"],
         "pack": "business-knowledge",
         "skill": "biz-rules-modeler",
+        "rule_type": item["rule_type"],
         "generated": {"by": BY, "at": now.isoformat(timespec="seconds")},
         "sources": [
             {"id": s.get("id", f"src-{i + 1}"), "resource": s["resource"], "title": s.get("title", "")}
@@ -131,18 +170,20 @@ def render_rule(item, rid, folder, now):
         "related": related,
     }
     head = yaml.safe_dump(meta, allow_unicode=True, sort_keys=False, width=10 ** 6).rstrip()
-    evidence = [_evidence_line(s) for s in meta["sources"]]
     trace = [
-        f"- **Términos:** {', '.join(links) if links else '—'}",
-        f"- **Capacidades:** {', '.join(item.get('capabilities') or []) or '—'}",
-        f"- **Objetivos:** {', '.join(item.get('objectives') or []) or '—'}",
-        f"- **Evidencia:** {'; '.join(evidence) or '—'}",
+        f"- **Origen de la regla:** {_text(item['origin'])}",
+        f"- **Evidencia de implementación:** {_text(item.get('implementation_evidence')) or '—'}",
+        f"- **Nivel de evidencia:** {item['evidence_level']}",
     ]
+    example_lines = [f"- **{'Válido' if ex['kind'] == 'valido' else 'Inválido'}:** {_text(ex['case'])}" for ex in examples]
+    if not example_lines:
+        example_lines = [f"- {GAP}"]
     body = "\n".join([
         f"# {meta['title']}", "",
         "## Definición de regla", str(item["statement"]).strip(), "",
-        "## Condiciones y excepciones", str(item.get("conditions") or "No registradas en las fuentes.").strip(), "",
-        "## Estados, permisos e invariantes", str(item.get("states") or "No registrados en las fuentes.").strip(), "",
+        "## Condiciones y excepciones", _text(item.get("conditions")) or GAP, "",
+        "## Estados, permisos e invariantes", _text(item.get("states")) or GAP, "",
+        "## Ejemplos", *example_lines, "",
         "## Trazabilidad", *trace, "",
         "## Preguntas abiertas", _bullets(questions), "",
     ])
@@ -198,10 +239,10 @@ def render_catalog_body(rules):
     out = ["# Catálogo de reglas de negocio", "",
            "> **Definición:** índice de las reglas de negocio (BR) del producto, ordenado por ID. Una regla se define únicamente en su documento `BR-NNN`.",
            "> **Regla:** este documento no repite el enunciado de ninguna regla. Generado con `rules.py build`; no editar a mano.", "",
-           "| ID | Regla | Estado | Versión |", "|---|---|---|---|"]
+           "| ID | Regla | Tipo | Estado | Versión |", "|---|---|---|---|---|"]
     for m, _ in sorted(rules, key=lambda r: r[0].get("id", "")):
         title = str(m.get("title", "")).replace("|", "/")
-        out.append(f"| {m.get('id')} | [{title}]({os.path.basename(m['_file'])}) | {m.get('status', '')} | {m.get('version', '')} |")
+        out.append(f"| {m.get('id')} | [{title}]({os.path.basename(m['_file'])}) | {m.get('rule_type', '')} | {m.get('status', '')} | {m.get('version', '')} |")
     return "\n".join(out).strip() + "\n"
 
 
@@ -261,10 +302,12 @@ def check_rule(path, meta, body):
         errors.append("el frontmatter debe tener type: BR")
     if meta.get("id") != name[:-3]:
         errors.append(f"el id '{meta.get('id')}' no coincide con el archivo")
-    for key in ("title", "description", "owner", "product", "pack", "skill", "version", "status"):
+    for key in ("title", "description", "owner", "product", "pack", "skill", "version", "status", "rule_type"):
         v = meta.get(key)
         if not v or str(v).startswith("<"):
             errors.append(f"frontmatter sin '{key}'")
+    if meta.get("rule_type") and meta.get("rule_type") not in RULE_TYPES:
+        errors.append(f"rule_type '{meta.get('rule_type')}' no válido; usa {', '.join(RULE_TYPES)}")
     if meta.get("status") not in STATUS:
         errors.append(f"status '{meta.get('status')}' no válido")
     if not SEMVER.match(str(meta.get("version", ""))):
@@ -274,11 +317,22 @@ def check_rule(path, meta, body):
     found = PLACEHOLDER.search(body)
     if found:
         errors.append(f"texto de plantilla sin completar: {found.group(0)}")
+    if not re.search(r"^## Ejemplos\s*$", body, flags=re.M):
+        errors.append("falta la sección '## Ejemplos' (al menos un caso válido y uno inválido, o pregunta abierta)")
+    if DUPLICATED_TRACE.search(body):
+        errors.append("Trazabilidad repite datos del frontmatter (Términos, Capacidades, Objetivos o Evidencia): quítalos; related y sources ya los contienen")
+    ev = EVIDENCE_LINE.search(body)
+    if not ev:
+        errors.append("falta '- **Nivel de evidencia:**' en Trazabilidad")
+    elif ev.group(1) not in EVIDENCE_LEVELS:
+        errors.append(f"nivel de evidencia '{ev.group(1)}' no válido; usa {', '.join(EVIDENCE_LEVELS)}")
     sources = meta.get("sources") or []
     open_q = re.search(r"## Preguntas abiertas\n(.*?)(?=\n## |\Z)", body, re.S)
     has_questions = bool(open_q and re.search(r"^- (?!Ninguna\.)\S", open_q.group(1), re.M))
     if not sources and not has_questions:
         errors.append("sin fuentes: registra la afirmación como pregunta abierta con responsable")
+    if GAP in body and not has_questions:
+        errors.append("hay secciones pendientes sin pregunta abierta: regístralas con responsable")
     for r in meta.get("related") or []:
         if not re.match(r"^[A-Z][A-Z0-9]*-\d{3,}$", str(r)):
             errors.append(f"related con ID no reconocido: {r}")

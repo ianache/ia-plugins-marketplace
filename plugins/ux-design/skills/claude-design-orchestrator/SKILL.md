@@ -49,5 +49,20 @@ Todo artefacto con FLW/SCR; decisiones humanas explícitas; sin pregunta crític
 - PRESERVE IDS AND PROVENANCE. HUMAN DECISIONS MUST REMAIN EXPLICIT.
 - No decidir en nombre del humano ni fabricar aprobaciones.
 
+## Protocolo Epistémico (CA-04.3 de RF-04)
+Si requiere línea base upstream (p.ej., requirements-engineering, architecture-design o web-platform-design) sin `status: stable`, propagar `x-condition: waived-upstream` a todos los documentos OKF generados (specs de UI, flujos de usuario) y bloquear su promoción a `stable` hasta que se cierren las brechas. Registrar en `ledger.yaml` la decisión y justificación.
+
 ## Definition of Done
 Intent Brief, alternativas y DD con lineage `FLW → SCR`, decisión humana explícita y revisión humana pendiente.
+
+
+## CA-04.2
+
+**Protocolo de Emisión (CA-04.2):**
+
+No emitir secciones vacías, TBD, TODO o `por definir`. Si falta información para completar una sección obligatoria de la plantilla:
+1. DETENER la emisión del archivo
+2. Devolver al usuario una lista PUNTUAL de preguntas bloqueantes
+3. NO redactar con placeholders
+
+Ejemplo correcto: En lugar de emitir "## Criterios de Aceptación" vacío, responder: "¿Cuáles son los 3 criterios de aceptación clave para esta US?"

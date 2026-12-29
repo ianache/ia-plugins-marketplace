@@ -1,0 +1,33 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Test Case Automator Output",
+  "type": "object",
+  "required": ["run_id", "postman_collection", "tc_request_mapping"],
+  "properties": {
+    "run_id": {
+      "type": "string",
+      "pattern": "^RUN-[0-9]{8}-[0-9]{3}$"
+    },
+    "postman_collection": {
+      "type": "object",
+      "properties": {
+        "info": {
+          "type": "object",
+          "properties": {
+            "name": {"type": "string"},
+            "version": {"type": "string"}
+          }
+        },
+        "item": {"type": "array"},
+        "variable": {"type": "array"}
+      }
+    },
+    "tc_request_mapping": {
+      "type": "object",
+      "properties": {
+        "run_id": {"type": "string"},
+        "traceability": {"type": "array"}
+      }
+    }
+  }
+}

@@ -3,7 +3,7 @@
 - SSP: se fija en init, G0 lo valida y limita los T05.
 - Microservicios: G0 exige, si hay superficie API, al menos un api_id declarado en scope.microservices.
 - Los TC NO se declaran en init: tras T03 cada TC API lleva su api_id (frontmatter) y se crean los subordinados
-  SUB-<api_id>-FUN (postman-automation) y SUB-<api_id>-CARGA (loadtest-automation, test_type rendimiento).
+  SUB-<api_id>-FUN (postman-test-automation) y SUB-<api_id>-CARGA (loadtest-automation, test_type rendimiento).
 - Un TC API sin api_id, o con api_id no declarado en G0, bloquea la asignación.
 """
 import sys
@@ -128,7 +128,7 @@ class SspScope(unittest.TestCase):
         self.rt._assign_subordinates(tcs)
         sub = {s["id"]: s for s in self.rt.plan["subordinates"]}
         self.assertEqual(sorted(sub), ["SUB-position-enricher-CARGA", "SUB-position-enricher-FUN", "SUB-tenancy-FUN"])
-        self.assertEqual(sub["SUB-position-enricher-FUN"]["skill"], "postman-automation")
+        self.assertEqual(sub["SUB-position-enricher-FUN"]["skill"], "postman-test-automation:postman-automation-orchestrator")
         self.assertEqual(sub["SUB-position-enricher-FUN"]["tc_refs"], ["TC-PE-01", "TC-PE-02"])
         self.assertEqual(sub["SUB-position-enricher-CARGA"]["skill"], "loadtest-automation")
         self.assertEqual(sub["SUB-position-enricher-CARGA"]["tc_refs"], ["TC-PE-09"])

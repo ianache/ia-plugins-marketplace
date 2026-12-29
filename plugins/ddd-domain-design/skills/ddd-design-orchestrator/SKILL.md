@@ -56,6 +56,9 @@ Estos scripts locales validan estructura y transiciones, pero no constituyen mot
 Generar especificaciones AGG/VO/EVT independientes cuando corresponda, con `bounded_context_id`, `pack`, `skill`, fuentes y relaciones BC/CTX. Validar cada artefacto con `scripts/okf_validate.py` antes de marcar la tarea como completada.
 
 
+## Protocolo Epistémico (CA-04.3 de RF-04)
+Si el descubrimiento de dominios continúa sin aprobación de `solution-ideation` (SSP/DSP `stable`), propagar `x-condition: waived-upstream` a todos los documentos OKF generados (Bounded Contexts, Domain Events, Aggregates) y bloquear su promoción a `stable` hasta que las dependencias aguas arriba se cierren. Registrar en `ledger.yaml` la decisión y justificación.
+
 ## Contrato obligatorio de rutas (pathmap v1.0.0)
 - Leer `assets/pathmap.md` y utilizar `assets/pathmap.json` como mapa ejecutable. La raíz de las rutas es el **workspace**.
 - Los seis skills especializados deben escribir cada documento en la subcarpeta `./architecture/` correspondiente a su `type` OKF. No usar `design/ddd/` ni carpetas por run para documentos de KB.
@@ -74,3 +77,15 @@ Generar especificaciones AGG/VO/EVT independientes cuando corresponda, con `boun
 - Un artefacto aprobado que se edita después de la aprobación vuelve a `draft` y reabre su gate; el script lo detecta por hash en el siguiente comando.
 - `approve-gate` no autentica identidad: registra la declaración `human:` recibida. Ver `STD-OKF-001-v0.4.0-stable.md` y `scripts/workflow.py <comando> --help`.
 - Gates aprobados antes de esta regla no tienen `artifacts` en su registro y sus documentos siguen en `draft`: para promoverlos, un humano ejecuta `reopen-gate` y luego `approve-gate` con su propio actor `human:<id>` (los gates posteriores quedan `at_risk` y se resuelven con `accept-risk`). Ningún agente promueve sin esa decisión.
+
+
+## CA-04.2
+
+**Protocolo de Emisión (CA-04.2):**
+
+No emitir secciones vacías, TBD, TODO o `por definir`. Si falta información para completar una sección obligatoria de la plantilla:
+1. DETENER la emisión del archivo
+2. Devolver al usuario una lista PUNTUAL de preguntas bloqueantes
+3. NO redactar con placeholders
+
+Ejemplo correcto: En lugar de emitir "## Criterios de Aceptación" vacío, responder: "¿Cuáles son los 3 criterios de aceptación clave para esta US?"

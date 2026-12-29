@@ -5,7 +5,7 @@ title: "<Título>"
 description: "<Descripción breve>"
 version: "0.1.0"
 status: draft
-owner: "team:ux-ui"
+owner: "team:ux-design"
 classification: internal
 tags: [ux-ui, design]
 pack: ux-ui-design

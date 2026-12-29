@@ -332,6 +332,12 @@ class RulesTests(unittest.TestCase):
         "statement": "El descuento total de un pedido no puede superar el 15 % del precio de lista.",
         "owner": "team:comercial",
         "conditions": "Aplica a pedidos B2B; no a muestras gratuitas.",
+        "states": "Un pedido aprobado no admite cambios de descuento.",
+        "rule_type": "restriccion",
+        "origin": "Política de descuentos del comercio (src-001)",
+        "evidence_level": "fact",
+        "examples": [{"kind": "valido", "case": "Pedido B2B con 10 % de descuento."},
+                     {"kind": "invalido", "case": "Pedido B2B con 20 % de descuento sin aprobación."}],
         "terms": ["TRM-001"],
         "sources": [{"id": "src-001", "resource": "docs/politica-descuentos.md", "title": "Política de descuentos"}],
     }
@@ -412,6 +418,66 @@ class RulesTests(unittest.TestCase):
             rules_mod.cmd_new(folder, "Plantilla", "CL2")
             rules_mod.cmd_build(folder)
             self.assertEqual(1, rules_mod.cmd_check(folder))
+
+    def test_rule_type_and_evidence_level_are_enumerations(self):
+        rules_mod = load("rules", "skills/biz-rules-modeler/scripts/rules.py")
+        with tempfile.TemporaryDirectory() as d:
+            folder = str(self.setup_ws(d))
+            with self.assertRaises(SystemExit):
+                rules_mod.cmd_from_json(folder, self.write_json(d, [dict(self.RULE, rule_type="regla")]), "CL2")
+            with self.assertRaises(SystemExit):
+                rules_mod.cmd_from_json(folder, self.write_json(d, [dict(self.RULE, evidence_level="rumor")]), "CL2")
+            self.assertEqual([], list(pathlib.Path(folder).glob("BR-*.md")))
+
+    def test_rule_type_is_in_frontmatter_and_in_catalog(self):
+        rules_mod = load("rules", "skills/biz-rules-modeler/scripts/rules.py")
+        with tempfile.TemporaryDirectory() as d:
+            folder = str(self.setup_ws(d))
+            rules_mod.cmd_from_json(folder, self.write_json(d, [self.RULE]), "CL2")
+            rules_mod.cmd_build(folder)
+            text = (pathlib.Path(folder) / "BR-001.md").read_text(encoding="utf-8")
+            self.assertIn("rule_type: restriccion", text.split("---")[1])  # en el frontmatter, no en el cuerpo
+            self.assertIn("| restriccion |", (pathlib.Path(folder) / "CTLG-BR.md").read_text(encoding="utf-8"))
+            self.assertEqual(0, rules_mod.cmd_check(folder))
+
+    def test_gaps_require_an_open_question(self):
+        rules_mod = load("rules", "skills/biz-rules-modeler/scripts/rules.py")
+        with tempfile.TemporaryDirectory() as d:
+            folder = str(self.setup_ws(d))
+            sin_estados = {k: v for k, v in self.RULE.items() if k != "states"}
+            with self.assertRaises(SystemExit):  # hueco sin pregunta abierta
+                rules_mod.cmd_from_json(folder, self.write_json(d, [sin_estados]), "CL2")
+            con_pregunta = dict(sin_estados, open_questions=["¿Qué estados admiten descuento? — owner: team:comercial"])
+            rules_mod.cmd_from_json(folder, self.write_json(d, [con_pregunta]), "CL2")
+            text = (pathlib.Path(folder) / "BR-001.md").read_text(encoding="utf-8")
+            self.assertIn("Pendiente; ver preguntas abiertas.", text)
+            rules_mod.cmd_build(folder)
+            self.assertEqual(0, rules_mod.cmd_check(folder))
+
+    def test_examples_need_valid_and_invalid_or_a_question(self):
+        rules_mod = load("rules", "skills/biz-rules-modeler/scripts/rules.py")
+        with tempfile.TemporaryDirectory() as d:
+            folder = str(self.setup_ws(d))
+            solo_valido = dict(self.RULE, examples=[{"kind": "valido", "case": "Caso bueno."}])
+            with self.assertRaises(SystemExit):
+                rules_mod.cmd_from_json(folder, self.write_json(d, [solo_valido]), "CL2")
+            with self.assertRaises(SystemExit):  # tipo de ejemplo desconocido
+                rules_mod.cmd_from_json(folder, self.write_json(d, [dict(self.RULE, examples=[{"kind": "raro", "case": "x"}])]), "CL2")
+            ok = dict(solo_valido, open_questions=["¿Qué caso incumple la regla? — owner: team:comercial"])
+            rules_mod.cmd_from_json(folder, self.write_json(d, [ok]), "CL2")
+            self.assertEqual(1, len(list(pathlib.Path(folder).glob("BR-*.md"))))
+
+    def test_trazabilidad_must_not_repeat_frontmatter(self):
+        rules_mod = load("rules", "skills/biz-rules-modeler/scripts/rules.py")
+        meta = {"type": "BR", "id": "BR-001", "title": "T", "description": "D", "owner": "o", "product": "CL2",
+                "pack": "business-knowledge", "skill": "biz-rules-modeler", "version": "0.1.0", "status": "draft",
+                "rule_type": "restriccion", "sources": [{"id": "s", "resource": "x.md"}], "related": []}
+        body = ("# T\n\n## Definición de regla\nX.\n\n## Condiciones y excepciones\nY.\n\n## Estados, permisos e invariantes\nZ.\n\n"
+                "## Ejemplos\n- **Válido:** a\n- **Inválido:** b\n\n## Trazabilidad\n- **Términos:** [TRM-001](../terms/TRM-001-x.md)\n"
+                "- **Origen de la regla:** s\n- **Nivel de evidencia:** fact\n\n## Preguntas abiertas\n- Ninguna.\n")
+        errors = rules_mod.check_rule("BR-001.md", meta, body)
+        self.assertTrue(any("repite datos del frontmatter" in e for e in errors), errors)
+        self.assertEqual([], rules_mod.check_rule("BR-001.md", meta, body.replace("- **Términos:** [TRM-001](../terms/TRM-001-x.md)\n", "")))
 
     def check_output(self, rules_mod, folder):
         import io

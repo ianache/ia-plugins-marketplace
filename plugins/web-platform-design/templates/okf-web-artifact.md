@@ -5,7 +5,7 @@ title: Diseño de plataforma Web
 description: Especificación técnica de arquitectura Web.
 version: "0.1.0"
 status: draft
-owner: team:web-architecture
+owner: team:architecture
 classification: internal
 tags: [web, architecture]
 generated:

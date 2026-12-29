@@ -1,0 +1,67 @@
+name: KB Quality Gate (STD-RUN-001 v0.2.0)
+on: [pull_request, push]
+
+jobs:
+  validate-okf:
+    runs-on: ubuntu-latest
+    name: CA-05.1 Document Validation
+    steps:
+      - uses: actions/checkout@v3
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: pip install pyyaml
+      - name: Validate OKF documents (--publication --strict-kb)
+        run: |
+          python -m pip install ./plugins/scripts/iap_kbm_core
+          python .github/scripts/ci-validate-okf.py origin/main...HEAD
+        continue-on-error: false
+      - name: Owners use canonical ids (plugins/owners-registry.yaml)
+        run: python plugins/scripts/check_owners.py
+      - name: KQ records follow STD-KQ-001 (plugins/kq)
+        run: python -m iap_kbm_core.kq check plugins/kq/examples/*.yaml --registry plugins/owners-registry.yaml
+      - name: Report validation results
+        if: always()
+        run: |
+          echo "## CA-05.1 Validation Results" >> $GITHUB_STEP_SUMMARY
+          echo "Job result: ${{ job.status }}" >> $GITHUB_STEP_SUMMARY
+
+  check-drift:
+    runs-on: ubuntu-latest
+    name: CA-05.2 Drift Detection
+    steps:
+      - uses: actions/checkout@v3
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: pip install pyyaml
+      - name: Check for SHA256 drift in stable documents
+        run: |
+          python .github/scripts/ci-check-drift.py
+        continue-on-error: false
+      - name: Report drift detection results
+        if: always()
+        run: |
+          echo "## CA-05.2 Drift Detection Results" >> $GITHUB_STEP_SUMMARY
+          echo "Job result: ${{ job.status }}" >> $GITHUB_STEP_SUMMARY
+
+  quality-report:
+    runs-on: ubuntu-latest
+    name: CA-05.3 Quality Report
+    if: always()
+    needs: [validate-okf, check-drift]
+    steps:
+      - name: Generate quality report
+        run: |
+          echo "## RCP-KB-GOV-001 Quality Gate Summary" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "RF-01 / RF-03 / RF-04: not independently certified by this report" >> $GITHUB_STEP_SUMMARY
+          echo "RF-02 / RF-05 CA-05.1: ${{ needs.validate-okf.result }}" >> $GITHUB_STEP_SUMMARY
+          echo "RF-05 CA-05.2: ${{ needs.check-drift.result }}" >> $GITHUB_STEP_SUMMARY
+          if [ "${{ needs.validate-okf.result }}" != success ] || [ "${{ needs.check-drift.result }}" != success ]; then exit 1; fi

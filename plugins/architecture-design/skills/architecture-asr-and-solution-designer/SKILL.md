@@ -4,7 +4,7 @@ description: Use when asr, escenarios de calidad, alternativas y solución is re
   in a governed architecture workflow; consumes evidence and produces traceable architecture
   artifacts under STD-OKF-001 v0.4.0-stable.
 metadata:
-  version: "0.3.0"
+  version: "0.4.1"
 ---
 
 # architecture-asr-and-solution-designer
@@ -13,7 +13,7 @@ metadata:
 ASR, escenarios de calidad, alternativas y solución. No asumir aprobación, no inventar fuentes, no convertir hipótesis en hechos.
 
 ## Entradas obligatorias
-- Requirements Context Pack, US/BR, product KB, existing ADR/ASR/C4, repos and evidence links
+- Requirements Context Pack (RCP), US/BR, product KB, existing ADR/ASR/C4, repos and evidence links
 - Scope, assumptions, source provenance, decisions and approvals from prior gates
 - Contrato anterior y evidencia de gate aprobada cuando corresponda.
 
@@ -27,8 +27,9 @@ ASR, escenarios de calidad, alternativas y solución. No asumir aprobación, no 
 7. Solicitar revisión humana de G2; el skill no se autoaprueba.
 
 ## Contrato de salida
+- El frontmatter de SKILL.md es exclusivamente operacional: nunca copiar su estructura `name`/`metadata` a un documento conceptual. Usar claves raíz `type`, `id`, `title`, `description`, `version`, `status`, `owner`, `classification`, `tags`, `generated`, `sources`, `pack`, `skill`. Resolver `generated.by` como nombre del skill y versión real de su SKILL.md; no copiar versiones de ejemplo. Resolver fuentes reales y fecha con zona. No entregar placeholders ni declarar conformidad sin ejecutar el validador.
 - `output-manifest.json` con `producer`, `inputs`, `outputs`, `sources`, `open_questions`, `gate`, `status`.
-- Tipos OKF preferentes: ASR, DASP, C4, SEQ.
+- Salidas OKF declaradas (`assets/pathmap.json`, `skill_outputs`): ASR → `architecture/asrs/` (plantilla `templates/okf-artifact.md`); DASP → `architecture/solutions/`, C4 → `architecture/views/c4/`, SEQ → `architecture/views/sequences/` (plantillas `../../assets/templates/`: `dasp.md`, `c4.md`, `seq.md`).
 - Si el tipo no está aprobado, conservar `draft` y bloquear publicación estable.
 
 ## Capacidades integradas

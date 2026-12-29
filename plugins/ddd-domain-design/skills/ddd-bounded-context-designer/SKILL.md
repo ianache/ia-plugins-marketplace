@@ -2,7 +2,7 @@
 name: ddd-bounded-context-designer
 description: Delimitar bounded contexts a partir de DSP/SSP, contexto gobernado y outputs DDD previos, con trazabilidad y revisión humana.
 metadata:
-  version: "0.5.0"
+  version: "0.5.1"
 ---
 # ddd-bounded-context-designer
 
@@ -24,6 +24,9 @@ Documento OKF `bounded-contexts.md` con `type: CTLG` e `indexes: BC`, `id` estab
 
 ## Gate
 Requiere revisión humana cuando haya cambio de límite, contrato o regla; no autoaprobar.
+
+## Protocolo Epistémico (CA-04.3 de RF-04)
+Este skill diseña dominios y agregados que dependen de línea base de solution-ideation (SSP/DSP). Si continúa sin esa línea base `stable`, heredar `x-condition: waived-upstream` en sus entregables.
 
 ## Reglas obligatorias
 - Leer únicamente fuentes disponibles y declarar archivos ausentes; no inventar contenido de DSP, SSP, RCP, ADR, User Stories ni KB.
@@ -60,6 +63,18 @@ Generar especificaciones AGG/VO/EVT independientes cuando corresponda, con `boun
 
 ## Plantilla de salida (v2.2.0)
 - Las plantillas de este skill están en su propia carpeta: `skills/ddd-bounded-context-designer/templates/` (en las rutas de abajo, `templates/` es esa carpeta).
-- Usar `templates/bounded-context-okf.md` para cada BC como documento OKF `type: BC`. La plantilla cumple el perfil corporativo STD-OKF-001 v1.9.0.
+- Usar `templates/bounded-context-okf.md` para cada BC como documento OKF `type: BC`. La plantilla cumple el perfil corporativo STD-OKF-001 v0.4.0-stable.
 - Usar `templates/ctlg-bc-okf.md` para el catálogo `bounded-contexts.md`: OKF `type: CTLG` con `indexes: BC` (tipo asignado por `assets/pathmap.json`, `typed_outputs`). El catálogo solo indexa los BC (ID, nombre, ruta y estado, una fila por documento) y no repite sus definiciones; cada fila debe tener su documento `BC`.
 - Validar el catálogo con `scripts/validate_pathmap.py verify --kind bounded-contexts.md` y cada BC con `--kind BC`, y todos con `scripts/okf_validate.py --level profile`, antes de pasar la tarea a revisión (`review`).
+
+
+## CA-04.2
+
+**Protocolo de Emisión (CA-04.2):**
+
+No emitir secciones vacías, TBD, TODO o `por definir`. Si falta información para completar una sección obligatoria de la plantilla:
+1. DETENER la emisión del archivo
+2. Devolver al usuario una lista PUNTUAL de preguntas bloqueantes
+3. NO redactar con placeholders
+
+Ejemplo correcto: En lugar de emitir "## Criterios de Aceptación" vacío, responder: "¿Cuáles son los 3 criterios de aceptación clave para esta US?"

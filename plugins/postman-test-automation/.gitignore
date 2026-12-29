@@ -1,0 +1,16 @@
+.iap_kbm/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+*.egg-info/
+dist/
+build/
+.env
+.env.local
+*.secrets
+*.pem
+*.key
+.vscode/
+.idea/
+.DS_Store

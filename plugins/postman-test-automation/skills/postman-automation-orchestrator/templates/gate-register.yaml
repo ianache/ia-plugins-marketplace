@@ -1,0 +1,139 @@
+run_id: RUN-20261211-001
+created_at: "2026-12-11T10:00:00Z"
+
+gates:
+  - id: G0
+    task: orchestrator
+    status: proposed
+    criteria: "Scope and authorization approved"
+    checks:
+      - name: "branch_authorized"
+        type: automated
+        status: pass
+        evidence: "feature/postman-test-automation"
+      - name: "sources_resolved"
+        type: automated
+        status: pass
+        evidence: "FDT fetch: OK; OpenAPI fetch: OK; QTD fetch: OK"
+      - name: "permissions_granted"
+        type: automated
+        status: pass
+        evidence: "execute=true, approve_gates=true, create_collection=true"
+    proposal:
+      result: READY
+      checks_passed: 3
+      checks_failed: 0
+      timestamp: "2026-12-11T10:00:00Z"
+      proposed_by: orchestrator
+      evidence_ref:
+        - "execution-plan.yaml"
+        - "task-ledger.yaml"
+        - "gate-register.yaml"
+    decision:
+      result: null
+      decision_ref: null
+      timestamp: null
+      notes: null
+    deferred_items: []
+
+  - id: G1
+    task: T01
+    status: pending
+    criteria: "Context and impact matrix verified"
+    checks: []
+    proposal:
+      result: null
+      timestamp: null
+      proposed_by: null
+      evidence_ref: []
+    decision:
+      result: null
+      decision_ref: null
+      timestamp: null
+      notes: null
+    deferred_items: []
+
+  - id: G2
+    task: T02
+    status: pending
+    criteria: "Collection design structure consistent"
+    checks: []
+    proposal:
+      result: null
+      timestamp: null
+      proposed_by: null
+      evidence_ref: []
+    decision:
+      result: null
+      decision_ref: null
+      timestamp: null
+      notes: null
+    deferred_items: []
+
+  - id: G3
+    task: T03
+    status: pending
+    criteria: "Test data and cleanup strategy ready"
+    checks: []
+    proposal:
+      result: null
+      timestamp: null
+      proposed_by: null
+      evidence_ref: []
+    decision:
+      result: null
+      decision_ref: null
+      timestamp: null
+      notes: null
+    deferred_items: []
+
+  - id: G4
+    task: T04
+    status: pending
+    criteria: "Implementation complete and traceable"
+    checks: []
+    proposal:
+      result: null
+      timestamp: null
+      proposed_by: null
+      evidence_ref: []
+    decision:
+      result: null
+      decision_ref: null
+      timestamp: null
+      notes: null
+    deferred_items: []
+
+  - id: G5
+    task: T05
+    status: pending
+    criteria: "Automation quality review passed"
+    checks: []
+    proposal:
+      result: null
+      timestamp: null
+      proposed_by: null
+      evidence_ref: []
+    decision:
+      result: null
+      decision_ref: null
+      timestamp: null
+      notes: null
+    deferred_items: []
+
+  - id: G6
+    task: T06
+    status: pending
+    criteria: "Execution and results available"
+    checks: []
+    proposal:
+      result: null
+      timestamp: null
+      proposed_by: null
+      evidence_ref: []
+    decision:
+      result: null
+      decision_ref: null
+      timestamp: null
+      notes: null
+    deferred_items: []

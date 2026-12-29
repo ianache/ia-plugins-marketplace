@@ -4,7 +4,7 @@ description: Use when descubrimiento, contexto y evidencia is required in a gove
   architecture workflow; consumes evidence and produces traceable architecture artifacts
   under STD-OKF-001 v0.4.0-stable.
 metadata:
-  version: "0.3.0"
+  version: "0.4.1"
 ---
 
 # architecture-context-and-evidence-designer
@@ -27,8 +27,9 @@ Descubrimiento, contexto y evidencia. No asumir aprobación, no inventar fuentes
 7. Solicitar revisión humana de G1; el skill no se autoaprueba.
 
 ## Contrato de salida
+- El frontmatter de SKILL.md es exclusivamente operacional: nunca copiar su estructura `name`/`metadata` a un documento conceptual. Usar claves raíz `type`, `id`, `title`, `description`, `version`, `status`, `owner`, `classification`, `tags`, `generated`, `sources`, `pack`, `skill`. Resolver `generated.by` como nombre del skill y versión real de su SKILL.md; no copiar versiones de ejemplo. Resolver fuentes reales y fecha con zona. No entregar placeholders ni declarar conformidad sin ejecutar el validador.
 - `output-manifest.json` con `producer`, `inputs`, `outputs`, `sources`, `open_questions`, `gate`, `status`.
-- Tipos OKF preferentes: RCP, C4.
+- Salidas OKF declaradas (`assets/pathmap.json`, `skill_outputs`): ACP → `architecture/context/` (plantilla `templates/okf-artifact.md`); C4 → `architecture/views/c4/` (plantilla `../../assets/templates/c4.md`). El RCP es entrada de Requirements Engineering, no salida de este skill.
 - Si el tipo no está aprobado, conservar `draft` y bloquear publicación estable.
 
 ## Capacidades integradas

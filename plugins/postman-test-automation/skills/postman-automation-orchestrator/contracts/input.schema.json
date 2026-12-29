@@ -1,0 +1,92 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Orchestrator Scope Input",
+  "type": "object",
+  "required": ["product", "microservice", "mode", "sources", "permissions"],
+  "properties": {
+    "product": {
+      "type": "string",
+      "description": "Product code (e.g., 'cgo')",
+      "minLength": 1
+    },
+    "microservice": {
+      "type": "string",
+      "description": "Microservice name (e.g., 'customer-service')",
+      "minLength": 1
+    },
+    "mode": {
+      "type": "string",
+      "enum": ["greenfield", "brownfield", "evolution", "regression"],
+      "description": "Automation mode"
+    },
+    "branch": {
+      "type": "string",
+      "description": "Git branch (must be 'feature/postman-test-automation')",
+      "default": "feature/postman-test-automation"
+    },
+    "commit_sha": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{7,40}$",
+      "description": "Commit SHA for reproducibility"
+    },
+    "sources": {
+      "type": "object",
+      "required": ["fdt", "openapi"],
+      "properties": {
+        "fdt": {
+          "type": "string",
+          "description": "FDT document path or ref"
+        },
+        "openapi": {
+          "type": "string",
+          "description": "OpenAPI spec path or ref"
+        },
+        "qtd": {
+          "type": "string",
+          "description": "QTD (Test Design) document path, optional for Greenfield"
+        },
+        "tc_list": {
+          "type": "array",
+          "items": {"type": "string"},
+          "description": "List of TC IDs to automate"
+        },
+        "baseline_collection": {
+          "type": "string",
+          "description": "Baseline Collection path (for brownfield/evolution/regression)"
+        }
+      }
+    },
+    "permissions": {
+      "type": "object",
+      "required": ["execute", "approve_gates", "create_collection"],
+      "properties": {
+        "execute": {
+          "type": "boolean",
+          "description": "Can run tasks"
+        },
+        "approve_gates": {
+          "type": "boolean",
+          "description": "Can approve gates"
+        },
+        "create_collection": {
+          "type": "boolean",
+          "description": "Can create/modify Collection"
+        }
+      }
+    },
+    "authorization": {
+      "type": "object",
+      "properties": {
+        "actor": {
+          "type": "string",
+          "description": "Human actor requesting (e.g., 'qa-lead')"
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Request timestamp (ISO-8601)"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,27 @@
+run_id: RUN-20261211-001
+cleanup_plan:
+  - tc_id: TC-001
+    test_run_id: "550e8400-e29b-41d4-a716-446655440000"
+    owned_resources:
+      - type: database_record
+        identifier: "test_run_id = '550e8400-e29b-41d4-a716-446655440000'"
+        table: distributors
+    cleanup_script: "codebase/customer-service/test/functional/scripts/cleanup_distributor.sh"
+    cleanup_command: "cleanup_distributor.sh --run-id 550e8400-e29b-41d4-a716-446655440000"
+    max_retries: 3
+    timeout_seconds: 30
+    idempotent: true
+    failure_mode: "alert_and_defer_to_external"
+
+  - tc_id: TC-002
+    test_run_id: "550e8400-e29b-41d4-a716-446655440001"
+    owned_resources:
+      - type: database_record
+        identifier: "test_run_id = '550e8400-e29b-41d4-a716-446655440001'"
+        table: distributors
+    cleanup_script: "codebase/customer-service/test/functional/scripts/cleanup_distributor.sh"
+    cleanup_command: "cleanup_distributor.sh --run-id 550e8400-e29b-41d4-a716-446655440001"
+    max_retries: 3
+    timeout_seconds: 30
+    idempotent: true
+    failure_mode: "alert_and_defer_to_external"

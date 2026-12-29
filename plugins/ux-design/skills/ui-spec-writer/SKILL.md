@@ -2,7 +2,7 @@
 name: ui-spec-writer
 description: Usar cuando un User Flow (FLW-*) deba convertirse en especificación de pantallas (SCR-*), componentes y tokens independiente de herramienta, antes de generar UI en Stitch o diseñar en Figma.
 metadata:
-  version: "0.2.0"
+  version: "0.2.1"
 ---
 
 # ui-spec-writer
@@ -19,7 +19,7 @@ UX-102
 - MUST distinguish facts, assumptions, open questions, and human decisions.
 
 ## Output contract
-- Documentos `SCR`, `CMP` y `TKN` cuando correspondan; criterios de aceptación se incorporan a SCR o se referencian desde US, no se generan documentos AC independientes. STD-OKF-001 v1.9.0, `ciclo de vida: draft`, autoría real en `generated.by`, nunca `verified`.
+- Documentos `SCR`, `CMP` y `TKN` cuando correspondan; criterios de aceptación se incorporan a SCR o se referencian desde US, no se generan documentos AC independientes. STD-OKF-001 v0.4.0-stable, `ciclo de vida: draft`, autoría real en `generated.by`, nunca `verified`.
 - Cada SCR en frontmatter (esquema en `references/screen-spec-schema.md`): `id`, `flow: FLW-*`, `requirements`, `required_states`, `responsive`, `a11y_requirements`, `components`, `tokens`. Un archivo puede declarar varias pantallas en `screens:`.
 - `design_map: DTM-*` solo como puntero; **no** se guardan `project_ref`, `artifact_ref` ni nodos Figma en el SCR (viven en el DTM).
 - Sección "Implementation Requirements" (Component Inventory, checklist, instrucciones a Dev): contrato conservado en `references/implementation-requirements.md`.
@@ -56,5 +56,20 @@ Frontmatter completo y resoluble; FLW lista el SCR; componentes existen; WCAG 2.
 - PRESERVE IDS AND PROVENANCE. HUMAN DECISIONS MUST REMAIN EXPLICIT.
 - No copiar referencias de herramientas externas al SCR.
 
+## Protocolo Epistémico (CA-04.3 de RF-04)
+Este skill genera especificaciones UX que dependen de línea base de requirements-engineering. Si continúa sin esa línea base `stable`, heredar `x-condition: waived-upstream` en sus entregables.
+
 ## Definition of Done
 SCR(s) con lineage `US/UXR → FLW → SCR`, estados, responsive, a11y, componentes y tokens; Implementation Requirements generado; el preflight no devuelve `BLOCKED`; revisión humana pendiente.
+
+
+## CA-04.2
+
+**Protocolo de Emisión (CA-04.2):**
+
+No emitir secciones vacías, TBD, TODO o `por definir`. Si falta información para completar una sección obligatoria de la plantilla:
+1. DETENER la emisión del archivo
+2. Devolver al usuario una lista PUNTUAL de preguntas bloqueantes
+3. NO redactar con placeholders
+
+Ejemplo correcto: En lugar de emitir "## Criterios de Aceptación" vacío, responder: "¿Cuáles son los 3 criterios de aceptación clave para esta US?"

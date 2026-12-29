@@ -3,7 +3,25 @@
 import json, pathlib, sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-import run_core
+# Núcleo común STD-RUN-001: iap-kbm-core 0.5.0. En el repositorio se usa plugins/scripts/iap_kbm_core; fuera de él se
+# descarga la versión publicada (release core-v<versión>) y se verifica por SHA256 con core_bootstrap.ensure_core.
+from core_bootstrap import ensure_core
+_CORE_VERSION = '0.5.0'
+_LOCAL_CORE = next((d / 'scripts' / 'iap_kbm_core' for d in pathlib.Path(__file__).resolve().parents
+                    if (d / 'scripts' / 'iap_kbm_core' / 'iap_kbm_core' / 'workflow_base.py').is_file()), None)
+if _LOCAL_CORE is not None:
+    sys.path.insert(0, str(_LOCAL_CORE))
+else:
+    import importlib.metadata as _metadata
+    try:
+        _installed = _metadata.version('iap-kbm-core') == _CORE_VERSION
+    except _metadata.PackageNotFoundError:
+        _installed = False
+    if not _installed:
+        sys.path.insert(0, str(ensure_core(_CORE_VERSION)))
+from iap_kbm_core import run_core, __version__
+if __version__ != _CORE_VERSION:
+    raise RuntimeError('Core version mismatch: ' + __version__)
 
 PATHMAP_VERSION = '2.0.0'
 GATES = ['G0', 'G1', 'G2', 'G3', 'G4', 'G5', 'G6']

@@ -1,0 +1,52 @@
+# Registro canónico de responsables (campo `owner` de STD-OKF-001).
+# El `owner` de un documento decide quién responde las consultas sobre él (registro KQ) y a quién se notifica.
+# Use siempre el id canónico `team:<id>`. Los alias se aceptan solo para migrar documentos existentes.
+# access_profile: perfil de kb-okf-services (config/access-profiles.yaml) y rol de cliente en Keycloak.
+# Verificación: python plugins/scripts/check_owners.py
+registry_version: "1.0.0"
+teams:
+  team:architecture:
+    name: "Arquitectura (solución, software, aplicación y web)"
+    roles: [arquitecto]
+    access_profile: arquitectura
+    aliases: [team:software-architecture, team:application-architecture, team:web-architecture]
+  team:engineering:
+    name: "Desarrollo y liderazgo técnico"
+    roles: [lider-tecnico, developer]
+    access_profile: lider-tecnico
+    aliases: []
+  team:data-architecture:
+    name: "Arquitectura de datos y DBA"
+    roles: [dba]
+    access_profile: dba
+    aliases: [team:data]
+  team:infrastructure:
+    name: "Infraestructura y operaciones"
+    roles: [infra]
+    access_profile: infra
+    aliases: []
+  team:quality-engineering:
+    name: "Calidad (QA)"
+    roles: [qa]
+    access_profile: desarrollo
+    aliases: ["QA Team"]
+  team:requirements:
+    name: "Análisis funcional"
+    roles: [analista-funcional]
+    access_profile: analista
+    aliases: []
+  team:business:
+    name: "Conocimiento de negocio"
+    roles: [negocio]
+    access_profile: analista
+    aliases: []
+  team:ux-design:
+    name: "Experiencia de usuario y diseño de interfaz"
+    roles: [ux, ui]
+    access_profile: lector
+    aliases: [team:ux-ui]
+  team:project-management:
+    name: "Gestión de proyectos y entrega"
+    roles: [project-manager, scrum-master, delivery-manager]
+    access_profile: lector
+    aliases: [role:scrum-master, role:delivery-manager]

@@ -1,0 +1,37 @@
+run_id: RUN-20261211-001
+test_data:
+  - tc_id: TC-001
+    title: "Register distributor (success)"
+    test_run_id: "550e8400-e29b-41d4-a716-446655440000"
+    preconditions:
+      - type: fixture
+        name: valid_distributor
+        location: "codebase/customer-service/test/functional/data/fixtures/TC-001_valid_distributor.json"
+        generator: faker
+        fields:
+          - ruc: "20123456789"
+          - name: "Acme Distribution Corp"
+          - email: "test.distributor.001@testdata.local"
+    cleanup:
+      script: "codebase/customer-service/test/functional/scripts/cleanup_distributor.sh"
+      trigger: "after_tc_complete"
+      timeout_seconds: 30
+      idempotent: true
+
+  - tc_id: TC-002
+    title: "Register distributor (invalid RUC)"
+    test_run_id: "550e8400-e29b-41d4-a716-446655440001"
+    preconditions:
+      - type: fixture
+        name: invalid_ruc_distributor
+        location: "codebase/customer-service/test/functional/data/fixtures/TC-002_invalid_ruc.json"
+        generator: faker
+        fields:
+          - ruc: "INVALID"
+          - name: "Bad Corp"
+          - email: "test.distributor.002@testdata.local"
+    cleanup:
+      script: "codebase/customer-service/test/functional/scripts/cleanup_distributor.sh"
+      trigger: "after_tc_complete"
+      timeout_seconds: 30
+      idempotent: true

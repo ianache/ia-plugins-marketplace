@@ -2,7 +2,7 @@
 name: bi-data-source-mapper
 description: Inventaría fuentes de datos, sistemas origen, linaje, frecuencia y calidad esperada sin conectarse a sistemas. Produce DSM.
 metadata:
-  version: "0.4.0"
+  version: "0.4.2"
 ---
 
 # BI Data Source Mapper
@@ -34,6 +34,9 @@ Plantilla obligatoria: `assets/artifact.md` (estructura, definición y contenido
 `BI-DSM-NNN-<slug>.md` en `./bi/sources/`, con frontmatter OKF (`type: DSM`, `ciclo de vida: draft`, `id: BI-DSM-NNN`).
 
 Secciones mínimas: propósito, inventario de fuentes, linaje, calidad esperada, clasificación de datos, matriz KPI-fuente, gaps, supuestos y validación.
+
+## Protocolo Epistémico (CA-04.3 de RF-04)
+Este skill contribuye a linajes de BI que dependen de línea base de negocio (TRM, BR, IMD) desde `business-knowledge`. Si continúa sin esas líneas base `stable`, heredar `x-condition: waived-upstream` en sus entregables.
 
 ## Restricciones
 - No conectarse a sistemas ni ejecutar consultas contra fuentes productivas.

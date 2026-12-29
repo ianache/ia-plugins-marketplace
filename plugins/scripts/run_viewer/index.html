@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Panel de runs</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xterm/xterm@5.5.0/css/xterm.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
 <style>
@@ -128,7 +129,7 @@ button.ses span{color:var(--ink2)}
   <label class="sr" for="q" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Buscar run o tarea</label>
   <input id="q" class="search" type="search" placeholder="Buscar run o tarea">
   <div class="refresh">
-    <button id="ask-open" type="button">Pregunta sobre el run</button>
+    <button id="ask-open" type="button"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="vertical-align:-2px"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg> Chat</button>
     <label for="refresh">Actualizar</label>
     <select id="refresh">
       <option value="0">Manual</option>
@@ -150,8 +151,8 @@ button.ses span{color:var(--ink2)}
   </aside>
   <main class="main" id="main"><div class="empty">Cargando runs…</div></main>
 </div>
-<aside class="drawer" id="drawer" aria-label="Pregunta sobre el run" aria-hidden="true">
-  <div class="card-h"><h3>Pregunta sobre el run</h3><button class="chev" id="ask-close" type="button" aria-label="Cerrar">&#10005;</button></div>
+<aside class="drawer" id="drawer" aria-label="Chat sobre el run" aria-hidden="true">
+  <div class="card-h"><h3>Chat sobre el run</h3><button class="chev" id="ask-close" type="button" aria-label="Cerrar">&#10005;</button></div>
   <p class="muted" id="ask-ctx"></p>
   <textarea id="ask-q" maxlength="2000" rows="5" style="width:100%;margin-top:8px;border:1px solid #D1D5DB;border-radius:8px;padding:8px;font:inherit;font-size:14px;color:var(--ink);resize:vertical"></textarea>
   <div class="btns"><button class="btn pri" id="ask-btn" type="button">Preguntar</button></div>
@@ -173,6 +174,19 @@ button.ses span{color:var(--ink2)}
     <button class="btn" type="button" id="ses-cancel">Cancelar</button>
     <button class="btn pri" type="button" id="ses-ok" disabled>Vincular</button>
   </div>
+</dialog>
+<dialog id="term-dlg">
+  <div class="lhead">
+    <div><strong id="term-title">Terminal</strong> <span id="term-state" class="muted"></span></div>
+    <button class="btn" type="button" id="term-close">Cerrar terminal</button>
+  </div>
+  <div id="term-confirm" style="padding:16px">
+    <h3 id="term-ctitle" style="margin:0 0 6px"></h3>
+    <p class="muted" id="term-cdesc"></p>
+    <p class="bad" id="term-err" style="margin:10px 0 0"></p>
+    <div class="btns"><button class="btn" type="button" id="term-cancel">Cancelar</button><button class="btn pri" type="button" id="term-ok">Ejecutar</button></div>
+  </div>
+  <div id="term-host" class="lbody" style="height:calc(100vh - 80px);padding:8px" hidden></div>
 </dialog>
 <dialog id="act-dlg">
   <form method="dialog">
@@ -203,6 +217,7 @@ const EVIDENCE = {
 let collapsed0 = {};
 try { collapsed0 = JSON.parse(localStorage.getItem('runviewer.collapsed') || '{}'); } catch(e) { collapsed0 = {}; }
 const URLP = new URLSearchParams(location.search);  // run y tarea seleccionados sobreviven a la recarga
+const VIEWER_TOKEN = '__VIEWER_TOKEN__'; // lo sustituye el servidor al servir la página
 const S = {runs:[], key:URLP.get('run'), detail:null, task:URLP.get('task'), q:'', askQ:'', askKey:null, askA:null, askBusy:false, collapsed:collapsed0};
 const CHECK_ICON = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><polyline points="4 12 10 18 20 6"/></svg>';
 const CANCEL_ICON = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>';
@@ -351,9 +366,14 @@ function renderMain(){
   const logBtn = document.getElementById('logbtn'); if (logBtn) logBtn.onclick = openLog;
   $('log-close').onclick = () => $('log-dlg').close();
   $('log-dlg').addEventListener('close', stopLogRefresh);
+  document.querySelectorAll('[data-term]').forEach(b => { b.onclick = e => { e.stopPropagation(); openTerm(b.dataset.term); }; });
   document.querySelectorAll('[data-play]').forEach(b => { const go = e => { e.stopPropagation(); e.preventDefault(); const [k, id, c] = b.dataset.play.split('|'); openAct(k, id, c); };
     b.onclick = go; b.onkeydown = e => { if(e.key === 'Enter' || e.key === ' ') go(e); }; });
   $('act-ok').onclick = sendAct;
+  $('term-ok').onclick = startTerm;
+  $('term-cancel').onclick = () => $('term-dlg').close();
+  $('term-close').onclick = closeTerm;
+  $('term-dlg').addEventListener('close', () => { if (termS) closeTerm(); });
   $('ses-ok').onclick = sendAttach;
   $('ses-cancel').onclick = () => $('ses-dlg').close();
   $('act-cancel').onclick = () => $('act-dlg').close();
@@ -458,6 +478,72 @@ async function refreshLog(){
   await loadTaskLog();
   if(follow) el.scrollTop = el.scrollHeight;
 }
+// ---- Terminal integrada: «Ejecutar en terminal» abre Claude Code en el workspace (ver terminal.py) ----
+let termS = null; // {id, pos, term, fit, timer, done, onresize}
+const termHeaders = {'Content-Type': 'application/json', 'X-Viewer-Token': VIEWER_TOKEN};
+function loadXterm(){
+  if (window.Terminal && window.FitAddon) return Promise.resolve();
+  const load = src => new Promise((ok, ko) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => ko(new Error('No se pudo cargar ' + src)); document.head.appendChild(s); });
+  return load('https://cdn.jsdelivr.net/npm/@xterm/xterm@5.5.0/lib/xterm.js').then(() => load('https://cdn.jsdelivr.net/npm/@xterm/addon-fit@0.10.0/lib/addon-fit.js'));
+}
+function openTerm(tid){
+  $('term-title').textContent = 'Terminal · ' + tid;
+  $('term-state').textContent = '';
+  $('term-ctitle').textContent = 'Ejecutar ' + tid + ' en terminal';
+  $('term-cdesc').textContent = 'Si la tarea está pendiente se inicia antes. Se abrirá Claude Code en el workspace con el prompt de la tarea y la sesión quedará vinculada al primer comando del workflow con --task. Cerrar la terminal termina la sesión.';
+  $('term-err').textContent = '';
+  $('term-confirm').hidden = false; $('term-host').hidden = true; $('term-host').innerHTML = '';
+  $('term-ok').dataset.task = tid; $('term-ok').disabled = false;
+  $('term-dlg').showModal();
+}
+async function startTerm(){
+  const tid = $('term-ok').dataset.task;
+  $('term-ok').disabled = true; $('term-err').textContent = '';
+  try {
+    const r = await fetch('/api/term/start', {method: 'POST', headers: termHeaders, body: JSON.stringify({key: S.key, task: tid, confirm: true})});
+    const data = await r.json();
+    if (!r.ok) { $('term-err').textContent = data.error || ('HTTP ' + r.status); return; }
+    await loadXterm();
+    showTerm(data.id, tid);
+  } catch (e) { $('term-err').textContent = e.message; }
+  finally { $('term-ok').disabled = false; }
+}
+function showTerm(id, tid){
+  $('term-confirm').hidden = true; $('term-host').hidden = false;
+  const host = $('term-host'); host.innerHTML = '';
+  const term = new Terminal({cursorBlink: true, fontSize: 13, scrollback: 5000});
+  const fit = new FitAddon.FitAddon(); term.loadAddon(fit); term.open(host); fit.fit();
+  const s = {id, pos: 0, term, fit, timer: null, done: false};
+  termS = s;
+  term.onData(data => { if (!s.done) fetch('/api/term/' + id + '/input', {method: 'POST', headers: termHeaders, body: JSON.stringify({data})}).catch(() => {}); });
+  s.onresize = () => { if (!s.done) { fit.fit(); fetch('/api/term/' + id + '/resize', {method: 'POST', headers: termHeaders, body: JSON.stringify({rows: term.rows, cols: term.cols})}).catch(() => {}); } };
+  window.addEventListener('resize', s.onresize);
+  $('term-state').textContent = 'sesión ' + id.slice(0, 8) + '… · ' + tid;
+  pollTerm(s);
+}
+async function pollTerm(s){
+  if (termS !== s) return;
+  try {
+    const r = await fetch('/api/term/' + s.id + '?pos=' + s.pos, {cache: 'no-store', headers: termHeaders});
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || ('HTTP ' + r.status));
+    if (d.data) s.term.write(Uint8Array.from(atob(d.data), c => c.charCodeAt(0)));
+    s.pos = d.pos;
+    if (!d.alive) { s.done = true; $('term-state').textContent += ' · terminada' + (d.exit_code != null ? ' (código ' + d.exit_code + ')' : ''); return; }
+  } catch (e) { s.term.write('\r\n[error: ' + e.message + ']\r\n'); s.done = true; return; }
+  s.timer = setTimeout(() => pollTerm(s), 150);
+}
+function closeTerm(){
+  const s = termS; termS = null;
+  if (s) {
+    clearTimeout(s.timer); window.removeEventListener('resize', s.onresize);
+    if (!s.done) fetch('/api/term/' + s.id + '/close', {method: 'POST', headers: termHeaders}).catch(() => {});
+    s.done = true; s.term.dispose();
+  }
+  $('term-host').innerHTML = '';
+  if ($('term-dlg').open) $('term-dlg').close();
+}
+
 async function openLog(){
   const cur = S.detail && (S.detail.tasks.find(t => t.id === S.task) || S.detail.tasks[0]);
   $('log-title').textContent = 'Log de la sesión · ' + (cur ? cur.id : '');
@@ -579,6 +665,7 @@ function renderDetail(t){
     act('Enviar a revisión', 'review', running, 'Solo tareas IN_PROGRESS') +
     act('Completar', 'complete', running, 'Solo tareas IN_PROGRESS') +
     act('Cancelar', 'cancel', running, 'Solo tareas IN_PROGRESS') +
+    (running || (STARTABLE.has(t.status) && t.ready) ? `<button class="btn" type="button" data-term="${esc(t.id)}">Ejecutar en terminal</button>` : '') +
     (running ? `<button class="btn pri" type="button" data-attach="${esc(t.id)}">Vincular sesión…</button>` : '') +
     `<button class="btn" data-copy="${esc(t.attach_cmd || 'python workflow.py attach-session --run-id ' + S.detail.run_id + ' --task ' + t.id)}">Copiar comando de vinculación</button>`;
   return `

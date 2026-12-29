@@ -2,7 +2,7 @@ import unittest,sys,tempfile,json
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'scripts'))
-from validate_okf import validate
+from iap_kbm_core.validators import validate
 import subprocess
 class Tests(unittest.TestCase):
  def test_skills(self):

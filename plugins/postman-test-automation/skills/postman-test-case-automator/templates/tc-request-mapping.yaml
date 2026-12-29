@@ -1,0 +1,31 @@
+run_id: RUN-20261211-001
+traceability:
+  - tc_id: TC-001
+    title: "Register distributor (success)"
+    oracle_source: "QAS Document v1.2, section 3.1"
+    requests:
+      - request_id: req_001_setup
+        name: "TC-001-Setup-create-test-distributor"
+        phase: Setup
+        url: "POST /distributors/setup"
+        purpose: "Create fixture with test_run_id"
+      - request_id: req_001_execute
+        name: "TC-001-Execute-register-distributor"
+        phase: Execute
+        url: "POST /distributors"
+        assertions:
+          - "Status code 200"
+          - "Response contains id"
+          - "id is non-empty UUID"
+      - request_id: req_001_verify
+        name: "TC-001-Verify-distributor-registered"
+        phase: Verify
+        url: "GET /distributors/{id}"
+        assertions:
+          - "Status code 200"
+          - "Response name matches request"
+      - request_id: req_001_teardown
+        name: "TC-001-Teardown-cleanup-distributor"
+        phase: Teardown
+        url: "POST /distributors/{id}/cleanup"
+        purpose: "Call external cleanup script"

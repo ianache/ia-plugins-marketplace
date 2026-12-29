@@ -70,7 +70,7 @@ def exec_readiness(ex, tcs, tdrs, tdas, exceptions, ats):
 
 
 def _es_carga(meta, tcs):
-    """TC de rendimiento (test_type): su AT lo implementa loadtest-automation, no postman-automation."""
+    """TC de rendimiento (test_type): su AT lo implementa loadtest-automation, no postman-test-automation."""
     return (tcs.get(meta.get("testcase_ref")) or {}).get("test_type") == "rendimiento"
 
 
@@ -201,7 +201,7 @@ def analyze(pack, design):
            if str(e.get("environment", "")).upper() in PROD and not e.get("authorization_ref")]
     out["no-destructive-or-unauthorized-prod"] = (not bad, bad)
 
-    # Automatización funcional subordinada: un reporte de postman-automation por microservicio
+    # Automatización funcional subordinada: un reporte de postman-test-automation por microservicio
     # (automated-tests/postman/<microservicio>/). Cada AT API funcional debe figurar AUTOMATED o PARTIAL.
     bad = []
     api_ats = [a for a in ats.values() if str(a.get("surface", "")).upper() == "API" and not _es_carga(a, tcs)]
@@ -221,7 +221,7 @@ def analyze(pack, design):
             tc = a.get("testcase_ref")
             caso = casos.get(tc)
             if caso is None:
-                bad.append(f"{a.get('id')}: {tc} no aparece en ningún reporte de postman-automation")
+                bad.append(f"{a.get('id')}: {tc} no aparece en ningún reporte de postman-test-automation")
             elif caso.get("estado") not in ("AUTOMATED", "PARTIAL"):
                 bad.append(f"{a.get('id')}: {tc} con estado {caso.get('estado')} en el reporte")
     out["api-automation-subordinate-traceable"] = (not bad, bad)

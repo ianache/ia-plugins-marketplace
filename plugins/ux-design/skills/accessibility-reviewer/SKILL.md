@@ -2,7 +2,7 @@
 name: accessibility-reviewer
 description: Usar cuando una especificación (SCR-*), HTML o nodo Figma deba evaluarse contra WCAG 2.2 AA y registrar hallazgos sin autocorregir decisiones de producto; también cuando el gate DESIGN_READY_FOR_DEV necesite el informe de accesibilidad de un SCR.
 metadata:
-  version: "0.2.0"
+  version: "0.2.1"
 ---
 
 # accessibility-reviewer
@@ -16,7 +16,7 @@ Evaluar WCAG 2.2 AA y registrar hallazgos sin autocorregir decisiones de product
 - MUST distinguish facts, assumptions, open questions, and human decisions.
 
 ## Output contract
-- Informe de conformidad `CFR` (ID de informe `ARP-*`), STD-OKF-001 v1.9.0, `ciclo de vida: draft`; `generated.by` identifica este skill; nunca `verified`.
+- Informe de conformidad `CFR` (ID de informe `ARP-*`), STD-OKF-001 v0.4.0-stable, `ciclo de vida: draft`; `generated.by` identifica este skill; nunca `verified`.
 - Frontmatter legible por máquina:
   ```yaml
   a11y_review: {screen: SCR-021, target: spec | html | figma-node, result: pass | fail | inconclusive, requirements_checked: [WCAG-2.2-AA, …]}
@@ -50,5 +50,20 @@ Informe por SCR con `result` explícito; `DESIGN_READY_FOR_DEV` exige `pass` par
 - PRESERVE IDS AND PROVENANCE. HUMAN DECISIONS MUST REMAIN EXPLICIT.
 - No fabricar `verified` ni aprobaciones; no marcar `pass` sin evaluar.
 
+## Protocolo Epistémico (CA-04.3 de RF-04)
+Este skill genera especificaciones UX que dependen de línea base de requirements-engineering. Si continúa sin esa línea base `stable`, heredar `x-condition: waived-upstream` en sus entregables.
+
 ## Definition of Done
 Informe por SCR con `a11y_review` legible, hallazgos con evidencia, vacíos como preguntas abiertas y revisión humana pendiente.
+
+
+## CA-04.2
+
+**Protocolo de Emisión (CA-04.2):**
+
+No emitir secciones vacías, TBD, TODO o `por definir`. Si falta información para completar una sección obligatoria de la plantilla:
+1. DETENER la emisión del archivo
+2. Devolver al usuario una lista PUNTUAL de preguntas bloqueantes
+3. NO redactar con placeholders
+
+Ejemplo correcto: En lugar de emitir "## Criterios de Aceptación" vacío, responder: "¿Cuáles son los 3 criterios de aceptación clave para esta US?"

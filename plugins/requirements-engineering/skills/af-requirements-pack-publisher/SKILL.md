@@ -24,6 +24,9 @@ artefactos G1, G3–G5, la referencia a la línea base de negocio (G2) y decisio
 ## Salidas
 DSP OKF con matriz de trazabilidad y readiness como secciones; resultado de gate devuelto como payload al orchestrator. El DSP es el handoff del pack: delimita las historias, exclusiones, dependencias y evidencia que entran a la selección de Sprint, sin asignar Sprint (eso lo hace el SSP de `project-management`). Pasa a `READY_FOR_SPRINT_SELECTION` solo con aprobación humana. Publicar borradores bajo `requirements/` en la KB de producto; payloads de ejecución devueltos al orchestrator; solo el orchestrator persiste evidencias y estado bajo `.iap_kbm/requirements-engineering/runs/<run-id>/`.
 
+## Protocolo Epistémico (CA-04.3 de RF-04)
+Este skill genera requisitos que dependen de línea base de business-knowledge. Si continúa sin esa línea base `stable`, heredar `x-condition: waived-upstream` en sus entregables.
+
 ## Gate G6
 Estado `READY`, `CONDITIONAL` o `NOT_READY` **no equivale a aprobación**. Una persona autorizada aprueba el gate; sin aprobación no habilitar tareas dependientes. Consultar `references/gate-checklist.md`.
 

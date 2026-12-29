@@ -1,0 +1,62 @@
+name: KB Quality Gate (GitHub)
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+jobs:
+  validate-okf:
+    name: Validate OKF Documents
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v4
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: pip install pyyaml
+      - name: Validate OKF documents
+        run: python plugins/scripts/validate_okf.py --check --strict-kb
+      - name: Report validation results
+        if: failure()
+        run: echo "OKF validation failed. Check document structure and markers."
+
+  check-drift:
+    name: Check Drift on Stable Artifacts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # Full history for diff
+      - uses: actions/setup-python@v4
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: pip install pyyaml
+      - name: Check drift
+        run: python .github/scripts/ci-check-drift.py
+      - name: Report drift
+        if: failure()
+        run: echo "Drift detected in stable artifacts. See logs above."
+
+  quality-report:
+    name: KB Quality Report
+    runs-on: ubuntu-latest
+    needs: [validate-okf, check-drift]
+    if: always()
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v4
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: pip install pyyaml
+      - name: Generate quality report
+        run: python plugins/scripts/quality_report.py --format json --output quality-report.json
+      - name: Upload report
+        uses: actions/upload-artifact@v3
+        with:
+          name: kb-quality-report
+          path: quality-report.json

@@ -44,6 +44,10 @@ Los hashes distintos al del maestro indican copias desactualizadas. Informarlo s
 
 - El maestro vigente es `STD-OKF-001-v0.4.0-stable.md`; las copias y referencias se sincronizan desde este archivo con `plugins/scripts/sync_std.py`.
 
+## Responsables (`owner`)
+
+El `owner` de un documento OKF decide quién responde las consultas sobre él y a quién se notifica un cambio. Usa siempre un id canónico de [owners-registry.yaml](owners-registry.yaml) (`team:architecture`, `team:engineering`, `team:data-architecture`, `team:infrastructure`, `team:quality-engineering`, `team:requirements`, `team:business`, `team:ux-design`, `team:project-management`). Las plantillas pueden dejar un marcador entre `< >`. Un equipo nuevo se añade primero al registro, con sus roles y su perfil de acceso de kb-okf-services. Verificación: `python plugins/scripts/check_owners.py` (también corre en CI).
+
 ## Versionado SemVer de plugins y skills (trazabilidad)
 
 Todo cambio a un plugin o a sus skills **debe** subir la versión según [SemVer 2.0.0](https://semver.org/lang/es/) (`MAJOR.MINOR.PATCH`) en el mismo commit que el cambio. No se publica ni se propaga contenido modificado con la versión anterior.

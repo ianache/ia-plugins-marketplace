@@ -1,0 +1,22 @@
+type: Test Data Architecture
+api: SesionUsuario
+version: 1.0.0
+created: '2026-12-12T01:03:23.756239'
+metadata:
+  governance: STD-RUN-001
+  okf_version: 0.4.0
+isolation_scheme:
+  name: UUID-per-run
+  test_run_id: UUID4 generated at run start
+  lifetime: Duration of test execution
+  scope: All 44 endpoints, 44 test cases
+pii_policy:
+  approach: Synthetic UUIDs for user_id, random integers for entity IDs
+  no_real_data: true
+  masking: All sensitive fields use UUID/random generators
+  audit: No hardcoded credentials or personal data
+cleanup_responsibility: External cleanup script (phase-based)
+dependencies:
+- Bearer token authentication (provided by test)
+- Tenant context (passed as parameter)
+- Network connectivity to API

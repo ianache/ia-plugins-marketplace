@@ -32,6 +32,9 @@ Activa este skill cuando el orchestrator lo seleccione para su tarea especializa
 - Los Markdown conceptuales deben ajustarse a Google OKF v0.2 y STD-OKF-001 v0.4.0-stable; usar solo tipos registrados en el estándar (`WEB` está aprobado en v0.4.0-stable).
 - Devuelve un resumen con archivos generados, fuentes utilizadas, riesgos, bloqueos y gate solicitado.
 
+## Protocolo Epistémico (CA-04.3 de RF-04)
+Si requiere línea base upstream (p.ej., architecture-design o requirements-engineering) sin `status: stable`, propagar `x-condition: waived-upstream` a todos los documentos OKF generados (arquitectura web, componentes, contratos) y bloquear su promoción a `stable` hasta que se cierren las brechas. Registrar en `ledger.yaml` la decisión y justificación.
+
 ## Recursos obligatorios del skill (Claude Code)
 - `references/technical-guidance.md`: método especializado y criterios técnicos.
 - `templates/deliverable-specific.md`: estructura de salida especializada; `type: WEB` (aprobado en STD-OKF-001 v0.4.0-stable).
@@ -40,3 +43,15 @@ Activa este skill cuando el orchestrator lo seleccione para su tarea especializa
 - `assets/diagram-conventions.md`: convenciones de diagramas editables.
 - `scripts/validate_resources.py`: verificación de integridad de recursos.
 Leer los recursos especializados antes de generar entregables; no limitarse al `SKILL.md`.
+
+
+## CA-04.2
+
+**Protocolo de Emisión (CA-04.2):**
+
+No emitir secciones vacías, TBD, TODO o `por definir`. Si falta información para completar una sección obligatoria de la plantilla:
+1. DETENER la emisión del archivo
+2. Devolver al usuario una lista PUNTUAL de preguntas bloqueantes
+3. NO redactar con placeholders
+
+Ejemplo correcto: En lugar de emitir "## Criterios de Aceptación" vacío, responder: "¿Cuáles son los 3 criterios de aceptación clave para esta US?"

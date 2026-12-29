@@ -10,13 +10,16 @@ metadata:
 Consolidar métricas, evidencia y plan de remediación.
 
 ## Entradas contractuales
-`all findings, gate reports, run-plan.yaml`. Las entradas deben estar ancladas a repositorio, rama y commit SHA; registrar ausencias como BLOCKED, sin inventar evidencia.
+`all findings, gate reports, workflow-status.yaml`. Las entradas deben estar ancladas a repositorio, rama y commit SHA; registrar ausencias como BLOCKED, sin inventar evidencia.
 
 ## Procedimiento
 Consolidar findings sin perder provenance, priorizar remediaciones y preparar informe de aprobación humana.
 
 ## Salidas contractuales
 `quality-report.md, remediation-plan.yaml, publication-readiness.yaml`. Producir los artefactos dentro de `.iap_kbm/kb-quality-consistency-assurance/runs/<run_id>/`; documentos Markdown conceptuales con frontmatter OKF v0.2 y perfil corporativo cuando aplique; YAML operativo no es un documento OKF.
+
+## Protocolo Epistémico (CA-04.3 de RF-04)
+Este skill valida calidad de artefactos de orquestadores upstream. Si alguno procede bajo `x-condition: waived-upstream`, registrar en ledger y bloquear certificaciones que dependan de esa línea base.
 
 ## Reglas obligatorias
 - Respetar la fuente de verdad Git; MCP y WebDAV son vistas de lectura, no fuentes autoritativas.

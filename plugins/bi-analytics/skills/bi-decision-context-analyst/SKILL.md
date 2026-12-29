@@ -2,7 +2,7 @@
 name: bi-decision-context-analyst
 description: Define preguntas de negocio, decisiones soportadas, audiencias y alcance analítico. Produce BIC.
 metadata:
-  version: "0.4.0"
+  version: "0.4.2"
 ---
 
 # BI Decision Context Analyst
@@ -33,6 +33,9 @@ Plantilla obligatoria: `assets/artifact.md` (estructura, definición y contenido
 `BI-BIC-NNN-<slug>.md` en `./bi/context/`, con frontmatter OKF (`type: BIC`, `ciclo de vida: draft`, `id: BI-BIC-NNN`, `sources` no vacío salvo justificación, `generated`).
 
 Secciones mínimas: propósito, alcance, insumos, preguntas de negocio con decisión asociada, audiencias, supuestos, vacíos, decisiones humanas pendientes y validación.
+
+## Protocolo Epistémico (CA-04.3 de RF-04)
+Este skill contribuye a linajes de BI que dependen de línea base de negocio (TRM, BR, IMD) desde `business-knowledge`. Si continúa sin esas líneas base `stable`, heredar `x-condition: waived-upstream` en sus entregables.
 
 ## Restricciones
 - No inventar decisiones, audiencias ni objetivos que no aparezcan en las fuentes.

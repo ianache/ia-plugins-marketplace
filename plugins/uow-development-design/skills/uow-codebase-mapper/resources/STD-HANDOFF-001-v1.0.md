@@ -6,7 +6,7 @@ description: "Contrato corporativo para evaluar la preparación de entregables c
 version: "1.0.0"
 status: draft
 classification: internal
-owner: "team:software-architecture"
+owner: "team:architecture"
 tags: [comsatel, handoff, readiness, dtc, governance, sdlc]
 generated:
   by: "process:standards-authoring"

@@ -4,6 +4,55 @@ Versioned with SemVer 2.0.0. Current version is in `.claude-plugin/plugin.json`.
 
 ## [Unreleased]
 
+## [0.12.1] - 2026-12-21
+
+### Cambiado
+
+- El workflow fija `iap-kbm-core` 0.5.0, que añade el registro de consultas KQ (`python -m iap_kbm_core.kq`, STD-KQ-001). Sin cambios en el ciclo del run. Skills: `af-requirements-orchestrator` 0.12.0 → 0.12.1.
+
+## [0.12.0] - 2026-12-21
+
+### Cambiado
+
+- El workflow usa `iap-kbm-core` 0.4.0: los runs registran la procedencia Git (`meta.git` y `decision.git`) y guardan `workspace_root: "."` con evidencias relativas al workspace. Skills: `af-requirements-orchestrator` 0.11.0 → 0.12.0.
+
+## [0.11.2] - 2026-12-21
+
+### Corregido
+
+- Copia de STD-OKF-001 v0.4.0-stable resincronizada con el maestro: el frontmatter declaraba `version: "0.1.0"` y ahora declara `"0.4.0"`. Sin cambios de contenido.
+
+## [0.11.1] - 2026-12-14
+
+### Corregido
+
+- `scripts/validate_us_body.py` existe en la raíz del plugin, como documentan los skills y el CHANGELOG de 0.10.0. Antes solo estaba `scripts/us_body.py`, y `python scripts/validate_us_body.py --workspace <raíz>` fallaba desde la raíz del plugin. Alias sin cambios de comportamiento.
+
+## [0.11.0] - 2026-12-13
+
+### Añadido
+
+- `scripts/core_bootstrap.py` y `tests/bootstrap/test_bootstrap.py`, idénticos a los de `architecture-design`: instalación verificada (SHA256) del núcleo desde el release `core-v<versión>`.
+
+### Cambiado
+
+- Núcleo STD-RUN-001 actualizado a `iap-kbm-core` 0.3.4 (antes 0.2.0 desde git). `scripts/workflow.py` usa `core_bootstrap.ensure_core` y comprueba la versión; en el repositorio usa `plugins/scripts/iap_kbm_core`. Sin cambios de comportamiento del CLI: plan, escenarios (`impact-only` omite G3 y G4) y el gate G2 sin tarea se mantienen.
+- Skill `af-requirements-orchestrator` 0.11.0: copia de `workflow.py` y `core_bootstrap.py` sincronizadas con el plugin.
+
+## [0.10.0] - 2026-12-08
+
+### Añadido
+
+- `af-user-story-designer` 0.5.0: `scripts/us_body.py` (expuesto como `scripts/validate_us_body.py`) verifica el cuerpo de las US del workspace. Errores bloqueantes: dependencias circulares, dependencia ausente en `related`, dependencia inexistente, enlace roto, absoluto, externo o que sale de la KB, y documento OKF citado sin enlace. Avisos: ID sin documento en el workspace y término ambiguo en un criterio sin definir.
+- Plantilla `deliverable.md` con bloques dentro de las secciones existentes: `**Definiciones:**`, `**Preguntas abiertas:**` (owner y criterio bloqueado), `**Depende de:**`, `**Relacionada con:**` y `**Evidencia (no es criterio):**`.
+- Checklist G3: verificación de `validate_us_body.py`, avisos revisados y preguntas con owner.
+
+### Cambiado
+
+- Incompatible: la línea `**Depende de:**` es la única fuente de dependencias; las historias que la usaban con otra forma deben reescribirse. Las US deben enlazar todos los documentos OKF citados en el cuerpo; sin enlace, `validate_us_body.py` da error.
+- `af-user-story-designer` pasa de 0.4.0 a 0.5.0 (MINOR por decisión de gobierno, con nota de incompatibilidad).
+- `plugin.json` de Claude 0.9.0 → 0.10.0; `.codex-plugin/plugin.json` 0.5.0 → 0.10.0, para alinear ambos manifiestos.
+
 ## [0.9.0] - 2026-12-05
 
 ### Añadido

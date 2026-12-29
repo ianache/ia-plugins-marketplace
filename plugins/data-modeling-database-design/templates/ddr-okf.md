@@ -5,7 +5,7 @@ title: "Revisi?n de dise?o de datos ? ejemplo"
 description: "Evaluaci?n trazable de consistencia, reglas y evidencia de dise?o."
 version: "0.1.0"
 status: draft
-owner: team:data
+owner: team:data-architecture
 classification: internal
 product: EXAMPLE
 pack: data-modeling-database-design

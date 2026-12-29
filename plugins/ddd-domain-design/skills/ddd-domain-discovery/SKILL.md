@@ -25,6 +25,9 @@ Documento OKF `domain-discovery.md` con `type: ACP`, `id` estable, evidencias y 
 ## Gate
 Requiere revisión humana cuando haya cambio de límite, contrato o regla; no autoaprobar.
 
+## Protocolo Epistémico (CA-04.3 de RF-04)
+Este skill diseña dominios y agregados que dependen de línea base de solution-ideation (SSP/DSP). Si continúa sin esa línea base `stable`, heredar `x-condition: waived-upstream` en sus entregables.
+
 ## Reglas obligatorias
 - Leer únicamente fuentes disponibles y declarar archivos ausentes; no inventar contenido de DSP, SSP, RCP, ADR, User Stories ni KB.
 - El DSP gobierna alcance; SSP organiza trabajo y no lo amplía. Distinguir hipótesis de decisiones aprobadas.
@@ -62,3 +65,15 @@ Generar especificaciones AGG/VO/EVT independientes cuando corresponda, con `boun
 - Las plantillas de este skill están en su propia carpeta: `skills/ddd-domain-discovery/templates/` (en las rutas de abajo, `templates/` es esa carpeta).
 - Usar `templates/domain-discovery-acp.md` para `domain-discovery.md`. El documento es OKF `type: ACP` (tipo asignado por `assets/pathmap.json`, `typed_outputs`) y lleva el frontmatter del perfil corporativo; completar todos los campos con datos reales, sin inventar `sources`, `owner` ni fechas.
 - Validar con `scripts/validate_pathmap.py verify --kind domain-discovery.md` y `scripts/okf_validate.py --level profile` antes de pasar la tarea a revisión (`review`).
+
+
+## CA-04.2
+
+**Protocolo de Emisión (CA-04.2):**
+
+No emitir secciones vacías, TBD, TODO o `por definir`. Si falta información para completar una sección obligatoria de la plantilla:
+1. DETENER la emisión del archivo
+2. Devolver al usuario una lista PUNTUAL de preguntas bloqueantes
+3. NO redactar con placeholders
+
+Ejemplo correcto: En lugar de emitir "## Criterios de Aceptación" vacío, responder: "¿Cuáles son los 3 criterios de aceptación clave para esta US?"

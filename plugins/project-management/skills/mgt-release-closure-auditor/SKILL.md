@@ -26,6 +26,9 @@ CLS. `management/closure/CLS-NNN-<slug>.md`. Los entregables van en `management/
 ## Límites de la validación
 `check_management.py` verifica estructura, rutas, enlaces e IDs; no certifica veracidad de las cifras, la calidad ni la aprobación humana. Con STD-OKF-001 v0.4.0-stable estos tipos están aprobados y ya no se emiten avisos `type propuesto`.
 
+## Protocolo Epistémico (CA-04.3 de RF-04)
+Este skill coordina entregas de múltiples orquestadores. Si alguno procede bajo `x-condition: waived-upstream`, registrar en ledger que la entrega refleja ese riesgo heredado.
+
 ## Gate G6
 READY, CONDITIONAL y NOT_READY **no equivalen a aprobación**. Una persona autorizada aprueba el gate; sin aprobación no se habilitan tareas dependientes. Consultar `references/gate-checklist.md`.
 

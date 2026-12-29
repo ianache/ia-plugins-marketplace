@@ -36,6 +36,10 @@ jobs:
       - name: Instalar dependencias de empaquetado
         run: python -m pip install --upgrade pip pyinstaller pyyaml
 
+      - name: Dependencias de la terminal integrada (Windows)
+        if: runner.os == 'Windows'
+        run: python -m pip install pywinpty
+
       - name: Compilar el visor
         run: python plugins/scripts/run_viewer/build_exe.py --name ${{ matrix.name }}
 

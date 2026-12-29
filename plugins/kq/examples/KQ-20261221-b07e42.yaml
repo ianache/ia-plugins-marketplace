@@ -1,0 +1,60 @@
+# Ejemplo ilustrativo (STD-KQ-001 v0.1.0): un AMB-* de qa-test-design emite un KQ abierto y bloqueante hacia AF.
+# Los SHA e ids de persona son ficticios.
+kq_version: "1.0"
+id: KQ-20261221-b07e42
+title: "CA-02 de US-014 no define el oráculo de 'entrega oportuna'"
+state: open
+priority: normal
+blocking: true
+due: null
+created_at: "2026-12-21T11:00:00-05:00"
+updated_at: "2026-12-21T11:00:00-05:00"
+asked_by:
+  actor: process:qa-design/qa-test-design@0.4.0
+  on_behalf_of: human:qa-maria
+  role: qa
+  team: team:quality-engineering
+  plugin: qa-design
+  skill: qa-test-design
+  run_id: 20261221-104000-us014
+subjects:
+  - primary: true
+    repository: https://gitlab.example.com/kb/kb-p3m.git
+    source_id: kb-p3m
+    branch: main
+    commit_sha: "4f1c2a9e7b3d5c8a0e6f1b2d3c4a5e6f7a8b9c0d"
+    path: requirements/US/US-014.md
+    artifact_id: US-014
+    type: US
+    version: "1.0.0"
+    status: stable
+    x_condition: null
+    owner: team:requirements
+    classification: internal
+    section: "CA-02"
+    retrieved_via: checkout
+    vigente: true
+origin_task:
+  artifact_ref: TC-ORD-022
+  artifact_type: TC
+  git:
+    available: true
+    repository: https://gitlab.example.com/kb/kb-p3m.git
+    branch: main
+    commit_sha: "4f1c2a9e7b3d5c8a0e6f1b2d3c4a5e6f7a8b9c0d"
+    dirty: false
+    path_in_repo: "."
+  blocked_items: [TC-ORD-022, AMB-007]
+question:
+  text: "CA-02 exige 'entrega oportuna' sin plazo ni zona horaria. ¿Cuál es el umbral (horas desde la confirmación) que el TC debe verificar?"
+  suspected_kind: ambiguity
+routing:
+  owner: team:requirements
+  owner_resolution: canonical
+  assignee: null
+  consulted: []
+  notify: [team:requirements, team:quality-engineering]
+visibility:
+  classification: internal
+history:
+  - {at: "2026-12-21T11:00:00-05:00", by: process:qa-design/qa-test-design@0.4.0, event: created, to: open, note: "AMB-007"}

@@ -8,7 +8,7 @@ import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-from validate_okf import validate  # noqa: E402
+from iap_kbm_core.validators import validate  # noqa: E402
 
 spec = importlib.util.spec_from_file_location("us_ids", ROOT / "scripts" / "us_ids.py")
 us_ids = importlib.util.module_from_spec(spec)

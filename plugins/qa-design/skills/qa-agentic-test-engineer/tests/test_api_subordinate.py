@@ -1,4 +1,4 @@
-"""Check api-automation-subordinate-traceable: los AT de superficie API se producen con postman-automation."""
+"""Check api-automation-subordinate-traceable: los AT de superficie API se producen con postman-test-automation."""
 import unittest
 
 import yaml

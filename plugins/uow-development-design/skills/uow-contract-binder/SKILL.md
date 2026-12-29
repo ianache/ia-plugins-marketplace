@@ -2,7 +2,7 @@
 name: uow-contract-binder
 description: "Usar cuando una UOW deba enlazarse con las operaciones API y los objetos de datos exactos (tablas, migraciones) que debe implementar, verificando que los contratos existen, están versionados y son coherentes entre API y BD, sin inventar nada."
 metadata:
-  version: "0.5.0"
+  version: "0.5.2"
   author: "COMSATEL"
   type: "development"
 ---
@@ -21,6 +21,9 @@ Enlaza una UOW con los contratos que debe implementar o consumir. **Solo enlaza 
 `python scripts/check_uow_package.py --root <dir> --profile binding --uow UOW-001` devuelve los checks `script` de `BINDING_GATE`.
 ## Autorización y estado
 Ejecutar solo con una autorización del orquestador verificada por el runtime. No editar `plan-status.yaml` ni `task-status.yaml`, no lanzar otros skills y no autoaprobar el gate.
+## Protocolo Epistémico (CA-04.3 de RF-04)
+Este skill prepara unidades de trabajo que dependen de múltiples orquestadores upstream. Si alguno procede bajo `x-condition: waived-upstream`, heredar ese riesgo en la UOW.
+
 ## Gate proposal
 Entregar `gate_proposal` con los checks de `resources/gates/BINDING_GATE.yaml` (`{id, result, evidence_ref}`). Sin evidencia: `UNCERTAIN` o `FAIL`. El skill nunca emite `decision`/`PASS`; lo decide el orquestador. Sin PASS parcial. El `gate-report-T03.yaml` se escribe en `.iap_kbm/uow-development-design/runs/evidence/BINDING_GATE/` y es lo único que este skill escribe allí.
 

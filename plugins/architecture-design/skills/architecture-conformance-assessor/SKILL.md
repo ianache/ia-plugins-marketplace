@@ -4,7 +4,7 @@ description: Use when reglas de conformidad, evidencias, fitness y drift is requ
   in a governed architecture workflow; consumes evidence and produces traceable architecture
   artifacts under STD-OKF-001 v0.4.0-stable.
 metadata:
-  version: "0.3.0"
+  version: "0.4.0"
 ---
 
 # architecture-conformance-assessor
@@ -28,7 +28,7 @@ Reglas de conformidad, evidencias, fitness y drift. No asumir aprobación, no in
 
 ## Contrato de salida
 - `output-manifest.json` con `producer`, `inputs`, `outputs`, `sources`, `open_questions`, `gate`, `status`.
-- Tipos OKF preferentes: C4, CFR.
+- Salidas OKF declaradas (`assets/pathmap.json`, `skill_outputs`): CFR → `architecture/conformance/` (plantilla `templates/okf-artifact.md`); C4 → `architecture/views/c4/` (plantilla `../../assets/templates/c4.md`).
 - Si el tipo no está aprobado, conservar `draft` y bloquear publicación estable.
 
 ## Capacidades integradas

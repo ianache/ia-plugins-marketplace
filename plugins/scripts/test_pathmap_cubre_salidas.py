@@ -9,10 +9,8 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import check_pathmap
 
 KNOWN_GAPS = {
-    'architecture-design': ['ACP', 'ADH', 'CFR', 'GOV'],
     'bi-analytics': ['SIN_PATHMAP'],
     'courses': ['SIN_PATHMAP'],
-    'infra-architecture-design': ['IAC', 'IAR', 'IBL', 'ICM', 'ICP', 'IDP', 'IDS', 'IFO', 'IGR', 'IHO', 'IIA', 'IOB', 'IRB', 'IRL', 'IRQ', 'ISA', 'ISD', 'ITA', 'ITP', 'IXL', 'IXP'],
     'kb-quality-consistency-assurance': ['QAR'],
     'mobile-development': ['SIN_PATHMAP'],
     'web-development': ['SIN_PATHMAP'],

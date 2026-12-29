@@ -30,6 +30,9 @@ Invocar para planificar Sprint Review de un SSP existente. No redacta un documen
 
 Payload operativo para la ceremonia, consumido luego como fuente del `CLS`; no tiene `type` OKF. `REVIEW_AGENDA_GATE`: lista completa, fuentes trazables, bloqueos identificados y aceptación sin prellenar. Sin datos de entrada, `BLOCKED`.
 
+## Protocolo Epistémico (CA-04.3 de RF-04)
+Este skill coordina cierre de sprints. Si algún orquestador procede bajo `x-condition: waived-upstream`, registrar en ledger que el cierre refleja ese riesgo heredado.
+
 ## Restricciones
 
 Solo el Product Owner registra aceptación o rechazo. El skill no modifica GitLab ni gates.yaml. Usar `templates/agenda-payload.md` como estructura, no como documento publicable.

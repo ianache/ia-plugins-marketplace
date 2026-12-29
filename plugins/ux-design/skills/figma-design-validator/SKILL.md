@@ -2,7 +2,7 @@
 name: figma-design-validator
 description: Usar cuando un diseño en Figma deba validarse contra el bundle OKF y registrarse como diseño gobernado de un SCR-*, o cuando Stitch y Figma difieran para una misma pantalla.
 metadata:
-  version: "0.2.0"
+  version: "0.2.1"
 ---
 
 # figma-design-validator
@@ -19,7 +19,7 @@ UX-105
 - MUST receive a governed Context Pack or canonical source artifacts.
 
 ## Output contract
-- Informe `CFR` de conformidad según STD-OKF-001 v1.9.0, `ciclo de vida: draft`, autoría real en `generated.by`, nunca `verified`.
+- Informe `CFR` de conformidad según STD-OKF-001 v0.4.0-stable, `ciclo de vida: draft`, autoría real en `generated.by`, nunca `verified`.
 - Entrada `governed_design` y `stitch_figma` en el Design Traceability Map (DTM), escrita con `validators/cli.py register-governed` (ver `references/governed-design.md`).
 - Divergencias Stitch↔Figma listadas con su SCR; sin DD humano quedan `open`.
 
@@ -58,5 +58,20 @@ El SCR existe con `flow`, requisitos, `required_states`, `responsive`, component
 - PRESERVE IDS AND PROVENANCE. HUMAN DECISIONS MUST REMAIN EXPLICIT.
 - No resolver divergencias por su cuenta; no fabricar aprobaciones ni evidencia.
 
+## Protocolo Epistémico (CA-04.3 de RF-04)
+Este skill genera especificaciones UX que dependen de línea base de requirements-engineering. Si continúa sin esa línea base `stable`, heredar `x-condition: waived-upstream` en sus entregables.
+
 ## Definition of Done
 Reporte de validación y entradas DTM `governed_design`/`stitch_figma` por SCR, con referencias Figma reales, divergencias resueltas por decisión humana o declaradas `open`, y revisión humana pendiente.
+
+
+## CA-04.2
+
+**Protocolo de Emisión (CA-04.2):**
+
+No emitir secciones vacías, TBD, TODO o `por definir`. Si falta información para completar una sección obligatoria de la plantilla:
+1. DETENER la emisión del archivo
+2. Devolver al usuario una lista PUNTUAL de preguntas bloqueantes
+3. NO redactar con placeholders
+
+Ejemplo correcto: En lugar de emitir "## Criterios de Aceptación" vacío, responder: "¿Cuáles son los 3 criterios de aceptación clave para esta US?"

@@ -1,0 +1,64 @@
+{
+  "version": "1.0.0",
+  "plugin": "postman-test-automation",
+  "schema": "https://github.com/ianache/ia-plugins-marketplace",
+  "artifact_routing": {
+    "collection": "codebase/<service>/test/functional/postman.json",
+    "test_data": "codebase/<service>/test/functional/data/",
+    "suite_manifest": "codebase/<service>/test/functional/suites/manifest.yaml",
+    "recovery_scripts": "codebase/<service>/test/functional/scripts/",
+    "report_qa_compatible": "<pack>/automated-tests/postman/<service>/postman-automation-report.yaml",
+    "run_control": ".iap_kbm/postman-test-automation/runs/<run-id>/",
+    "newman_artifacts": ".iap_kbm/postman-test-automation/runs/<run-id>/newman/",
+    "allure_results": "allure-results/postman/<service>/"
+  },
+  "run_artifacts": {
+    "execution_plan": "execution-plan.yaml",
+    "task_ledger": "task-ledger.yaml",
+    "gate_register": "gate-register.yaml",
+    "task_outputs": "tasks/{T01,T02,T03,T04,T05,T06}/",
+    "gates_evidence": "gates/"
+  },
+  "task_outputs": {
+    "T01": {
+      "automation_context": "tasks/T01/automation-context.yaml",
+      "test_impact_matrix": "tasks/T01/test-impact-matrix.yaml",
+      "evidence": "tasks/T01/evidence.jsonl"
+    },
+    "T02": {
+      "collection_design": "tasks/T02/collection-design.yaml",
+      "suite_manifest": "tasks/T02/suite-manifest.yaml",
+      "evidence": "tasks/T02/evidence.jsonl"
+    },
+    "T03": {
+      "test_data_manifest": "tasks/T03/test-data-manifest.yaml",
+      "cleanup_strategy": "tasks/T03/cleanup-strategy.yaml",
+      "evidence": "tasks/T03/evidence.jsonl",
+      "pta": "tasks/T03/PTA.md"
+    },
+    "T04": {
+      "postman_collection": "tasks/T04/postman.json",
+      "tc_request_mapping": "tasks/T04/tc-request-mapping.yaml",
+      "evidence": "tasks/T04/evidence.jsonl"
+    },
+    "T05": {
+      "automation_review_report": "tasks/T05/automation-review-report.yaml",
+      "findings": "tasks/T05/findings.jsonl",
+      "evidence": "tasks/T05/evidence.jsonl"
+    },
+    "T06": {
+      "newman_results": "tasks/T06/newman-results.json",
+      "normalized_results": "tasks/T06/normalized-results.yaml",
+      "evidence": "tasks/T06/evidence.jsonl"
+    }
+  },
+  "variable_placeholders": {
+    "run_id": "RUN-YYYYMMDD-###",
+    "service": "microservice name (e.g., customer-service)",
+    "pack": "engineering pack identifier (e.g., cgo-engineering-pack-v1.0)",
+    "CLAUDE_PLUGIN_ROOT": "plugins/postman-test-automation/"
+  },
+  "document_types": {
+    "PTA": "tasks/T03/PTA.md"
+  }
+}

@@ -1,0 +1,111 @@
+run_id: RUN-20261211-001
+mode: greenfield
+product: cgo
+microservice: customer-service
+branch: feature/postman-test-automation
+commit_sha: abc1234567
+
+tasks:
+  - id: T01
+    skill: postman-context-impact-analyzer
+    owner: "qa-agentic-test-engineer"
+    version: 0.1.0
+    inputs:
+      fdt_path: "artifacts/FDT-001-registrar-distribuidor.md"
+      openapi_path: "artifacts/openapi.json"
+      qtd_path: "artifacts/QTD-001.md"
+      tc_list: ["TC-001", "TC-002", "TC-003"]
+      mode: greenfield
+    gate_id: G1
+
+  - id: T02
+    skill: postman-collection-designer
+    owner: "qa-agentic-test-engineer"
+    version: 0.1.0
+    depends_on: [T01]
+    inputs:
+      context_from: "T01:automation-context.yaml"
+      impact_from: "T01:test-impact-matrix.yaml"
+    gate_id: G2
+
+  - id: T03
+    skill: postman-test-data-manager
+    owner: "qa-agentic-test-engineer"
+    version: 0.1.0
+    depends_on: [T01]
+    inputs:
+      context_from: "T01:automation-context.yaml"
+      tc_list: ["TC-001", "TC-002", "TC-003"]
+    gate_id: G3
+
+  - id: T04
+    skill: postman-test-case-automator
+    owner: "qa-agentic-test-engineer"
+    version: 0.1.0
+    depends_on: [T02, T03]
+    inputs:
+      design_from: "T02:collection-design.yaml"
+      data_from: "T03:test-data-manifest.yaml"
+    gate_id: G4
+
+  - id: T05
+    skill: postman-automation-reviewer
+    owner: "qa-agentic-test-engineer"
+    version: 0.1.0
+    depends_on: [T04]
+    inputs:
+      collection_from: "T04:postman.json"
+    gate_id: G5
+
+  - id: T06
+    skill: postman-newman-executor
+    owner: "qa-agentic-test-engineer"
+    version: 0.1.0
+    depends_on: [T05]
+    inputs:
+      collection_from: "T05:approved-postman.json"
+    gate_id: G6
+
+dag:
+  T01: []
+  T02: [T01]
+  T03: [T01]
+  T04: [T02, T03]
+  T05: [T04]
+  T06: [T05]
+
+gates:
+  - id: G0
+    task: orchestrator
+    criteria: "Scope and authorization approved"
+    evidence_required: ["execution-plan.yaml", "task-ledger.yaml", "gate-register.yaml"]
+
+  - id: G1
+    task: T01
+    criteria: "Context and impact matrix verified"
+    evidence_required: ["automation-context.yaml", "test-impact-matrix.yaml"]
+
+  - id: G2
+    task: T02
+    criteria: "Collection design structure consistent"
+    evidence_required: ["collection-design.yaml", "suite-manifest.yaml"]
+
+  - id: G3
+    task: T03
+    criteria: "Test data and cleanup strategy ready"
+    evidence_required: ["test-data-manifest.yaml", "cleanup-strategy.yaml"]
+
+  - id: G4
+    task: T04
+    criteria: "Implementation complete and traceable"
+    evidence_required: ["postman.json", "tc-request-mapping.yaml"]
+
+  - id: G5
+    task: T05
+    criteria: "Automation quality review passed"
+    evidence_required: ["automation-review-report.yaml"]
+
+  - id: G6
+    task: T06
+    criteria: "Execution and results available"
+    evidence_required: ["newman-results.json", "normalized-results.yaml"]

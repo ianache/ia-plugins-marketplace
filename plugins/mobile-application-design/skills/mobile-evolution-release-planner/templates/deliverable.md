@@ -5,7 +5,7 @@ title: Título del artefacto
 description: Propósito verificable
 version: 0.1.0
 status: draft
-owner: equipo-responsable
+owner: "<team:responsable>"
 classification: internal
 tags: [mobile, flutter, dtc-105]
 generated:

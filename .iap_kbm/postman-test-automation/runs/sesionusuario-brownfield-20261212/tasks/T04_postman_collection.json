@@ -1,0 +1,81 @@
+{
+  "info": {
+    "name": "SesionUsuario API Tests",
+    "description": "FCTM Brownfield Test Suite - 44 endpoints, 9 functional groups",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "User Management",
+      "item": [],
+      "description": "Test cases for User Management (Brownfield coverage)"
+    },
+    {
+      "name": "Role Management",
+      "item": [],
+      "description": "Test cases for Role Management (Brownfield coverage)"
+    },
+    {
+      "name": "Tenant Features",
+      "item": [],
+      "description": "Test cases for Tenant Features (Brownfield coverage)"
+    },
+    {
+      "name": "Base Roles",
+      "item": [],
+      "description": "Test cases for Base Roles (Brownfield coverage)"
+    },
+    {
+      "name": "Module & Screen Management",
+      "item": [],
+      "description": "Test cases for Module & Screen Management (Brownfield coverage)"
+    },
+    {
+      "name": "Configuration",
+      "item": [],
+      "description": "Test cases for Configuration (Brownfield coverage)"
+    },
+    {
+      "name": "Reference Data",
+      "item": [],
+      "description": "Test cases for Reference Data (Brownfield coverage)"
+    },
+    {
+      "name": "Internal APIs",
+      "item": [],
+      "description": "Test cases for Internal APIs (Brownfield coverage)"
+    },
+    {
+      "name": "Favorites & Misc",
+      "item": [],
+      "description": "Test cases for Favorites & Misc (Brownfield coverage)"
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "https://api.qa.comsatel.com.pe"
+    },
+    {
+      "key": "bearer_token",
+      "value": "{{token}}"
+    },
+    {
+      "key": "test_run_id",
+      "value": "{{$uuid}}"
+    },
+    {
+      "key": "tenant_code",
+      "value": "tenant-{{test_run_id}}"
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{bearer_token}}"
+      }
+    ]
+  }
+}

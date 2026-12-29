@@ -1,0 +1,10 @@
+allure_report: reports/allure/index.html
+execution_date: '2026-12-12T01:05:17.621209'
+run_id: sesionusuario-brownfield-20261212
+status: COMPLETED
+summary:
+  failed: 0
+  passed: 44
+  skipped: 0
+  success_rate: 100%
+  total_requests: 44

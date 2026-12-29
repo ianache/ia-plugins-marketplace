@@ -63,6 +63,15 @@ class Pack(unittest.TestCase):
         blocked["deferred_items"] = [{"id": "TC-009", "decision_ref": "HI-004"}]
         self.assertEqual(self.result(self.build(cm=blocked))["no-pending-clarification-in-scope"], "PASS")
 
+    def test_blocked_tc_without_kq_ref_is_a_warning_only(self):
+        blocked = {"test_cases": [{"id": "TC-001", "readiness": "READY"}, {"id": "TC-009", "readiness": "BLOCKED_CLARIFICATION"}],
+                   "deferred_items": [{"id": "TC-009", "decision_ref": "HI-004"}]}
+        p = self.build(cm=blocked)
+        self.assertEqual([w["item"] for w in c.warnings(p)], ["TC-009"])
+        self.assertEqual(self.result(p)["no-pending-clarification-in-scope"], "PASS")
+        blocked["test_cases"][1]["kq_ref"] = "KQ-20261221-b07e42"
+        self.assertEqual(c.warnings(self.build(cm=blocked)), [])
+
     def test_tc_without_traceability(self):
         p = self.build()
         (p / "TC/TC-002.md").write_text(md({"id": "TC-002", "tsn": "TSN-001", "surface": "API", "priority": "P1"}, TC_OK), encoding="utf8")

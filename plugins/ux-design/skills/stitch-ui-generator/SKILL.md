@@ -67,5 +67,20 @@ Responder `BLOCKED` con el código del validador (`ORPHAN_STITCH_ARTIFACT` sin S
 - PRESERVE IDS AND PROVENANCE. HUMAN DECISIONS MUST REMAIN EXPLICIT.
 - No fabricar `verified`, aprobaciones, evidencia de accesibilidad ni referencias externas.
 
+## Protocolo Epistémico (CA-04.3 de RF-04)
+Este skill genera especificaciones UX que dependen de línea base de requirements-engineering. Si continúa sin esa línea base `stable`, heredar `x-condition: waived-upstream` en sus entregables.
+
 ## Definition of Done
 Cada SCR pedido tiene su artefacto dentro del STP gobernado, registrado en el DTM con `project_ref`, `artifact_ref` y `version` reales (o la limitación documentada); payload operativo actualizado; revisión humana pendiente.
+
+
+## CA-04.2
+
+**Protocolo de Emisión (CA-04.2):**
+
+No emitir secciones vacías, TBD, TODO o `por definir`. Si falta información para completar una sección obligatoria de la plantilla:
+1. DETENER la emisión del archivo
+2. Devolver al usuario una lista PUNTUAL de preguntas bloqueantes
+3. NO redactar con placeholders
+
+Ejemplo correcto: En lugar de emitir "## Criterios de Aceptación" vacío, responder: "¿Cuáles son los 3 criterios de aceptación clave para esta US?"

@@ -1,0 +1,117 @@
+# Ejemplo ilustrativo (STD-KQ-001 v0.1.0): un developer pregunta sobre un modelo físico; responde el owner de datos, no AF.
+# Los SHA, ids de persona y URLs son ficticios.
+kq_version: "1.0"
+id: KQ-20261221-3f9a1c
+title: "¿El PDM de órdenes permite NULL en fecha_entrega para órdenes en borrador?"
+state: closed
+priority: high
+blocking: true
+due: "2026-12-23T18:00:00-05:00"
+created_at: "2026-12-21T09:12:00-05:00"
+updated_at: "2026-12-22T16:40:00-05:00"
+asked_by:
+  actor: process:web-development/web-feature-implementer@0.4.0
+  on_behalf_of: human:dev-ana
+  role: developer
+  team: team:engineering
+  plugin: web-development
+  skill: web-feature-implementer
+  run_id: 20261221-090500-ordenes
+subjects:
+  - primary: true
+    repository: https://gitlab.example.com/kb/kb-p3m.git
+    source_id: kb-p3m
+    branch: main
+    commit_sha: "4f1c2a9e7b3d5c8a0e6f1b2d3c4a5e6f7a8b9c0d"
+    path: data/pdm/PDM-ORDENES.md
+    artifact_id: PDM-ORDENES
+    type: PDM
+    version: "1.2.0"
+    status: stable
+    x_condition: null
+    owner: team:data            # alias; se normaliza a team:data-architecture
+    classification: internal
+    section: "tabla orden"
+    retrieved_via: kb-mcp
+    vigente: true
+  - primary: false
+    repository: https://gitlab.example.com/kb/kb-p3m.git
+    source_id: kb-p3m
+    branch: main
+    commit_sha: "4f1c2a9e7b3d5c8a0e6f1b2d3c4a5e6f7a8b9c0d"
+    path: requirements/US/US-014.md
+    artifact_id: US-014
+    type: US
+    version: "1.0.0"
+    status: stable
+    x_condition: null
+    owner: team:requirements
+    classification: internal
+    retrieved_via: kb-mcp
+    vigente: true
+origin_task:
+  artifact_ref: "src/orders/draft-order.ts"
+  artifact_type: code
+  git:
+    available: true
+    repository: https://gitlab.example.com/p3m/web.git
+    branch: feature/draft-orders
+    commit_sha: "9a8b7c6d5e4f3a2b1c0d9e8f7a6b5c4d3e2f1a0b"
+    dirty: false
+    path_in_repo: "."
+question:
+  text: "US-014 permite guardar una orden en borrador sin fecha de entrega, pero el PDM declara fecha_entrega NOT NULL. ¿Se relaja la restricción o el borrador vive en otra tabla?"
+  suspected_kind: inconsistency
+  evidence:
+    - path: data/pdm/PDM-ORDENES.md
+      commit_sha: "4f1c2a9e7b3d5c8a0e6f1b2d3c4a5e6f7a8b9c0d"
+      location: "tabla orden, columna fecha_entrega"
+    - path: requirements/US/US-014.md
+      commit_sha: "4f1c2a9e7b3d5c8a0e6f1b2d3c4a5e6f7a8b9c0d"
+      location: "CA-03"
+routing:
+  owner: team:data-architecture
+  owner_resolution: alias
+  assignee: human:dba-luis
+  consulted: [team:requirements]
+  notify: [team:data-architecture, team:requirements, team:engineering]
+answer:
+  text: "Se relaja a NULL solo con estado = BORRADOR, mediante restricción CHECK. El PDM no lo contemplaba."
+  answered_by: human:dba-luis
+  answered_at: "2026-12-21T15:30:00-05:00"
+disposition:
+  kind: gap
+  rationale: "El PDM no cubre el estado borrador que la US ya aprobó; no hay contradicción con la US."
+  decided_by: human:dba-luis
+  decided_at: "2026-12-21T15:30:00-05:00"
+  provisional_answer: "Implementar con NULL permitido y CHECK por estado; marcar has-assumptions hasta el merge."
+impact:
+  documents:
+    - {path: data/pdm/PDM-ORDENES.md, artifact_id: PDM-ORDENES, classification: REVISAR_HUMANO}
+    - {path: data/ldm/LDM-ORDENES.md, artifact_id: LDM-ORDENES, classification: ACTUALIZAR}
+  artifacts: [TC-ORD-021]
+  report_ref: .iap_kbm/kb-quality-consistency-assurance/runs/20261221-153500-kq/questions/KQ-20261221-3f9a1c/answer-impact-report.md
+  gate_ref: .iap_kbm/kb-quality-consistency-assurance/runs/20261221-153500-kq/questions/KQ-20261221-3f9a1c/answer-impact-gate.yaml
+closure:
+  resolution:
+    kind: okf_change
+    branch: knowledge/KQ-20261221-3f9a1c-fecha-entrega-borrador
+    change_request: https://gitlab.example.com/kb/kb-p3m/-/merge_requests/87
+    merge_commit_sha: "c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2"
+    documents:
+      - {artifact_id: PDM-ORDENES, version: "1.3.0", status: stable}
+      - {artifact_id: LDM-ORDENES, version: "1.1.1", status: stable}
+  closed_by: process:kq-close-check@0.1.0
+  closed_at: "2026-12-22T16:40:00-05:00"
+visibility:
+  classification: internal
+external_ref:
+  provider: gitlab
+  url: https://gitlab.example.com/kb/kb-p3m/-/issues/142
+  iid: 142
+history:
+  - {at: "2026-12-21T09:12:00-05:00", by: process:web-development/web-feature-implementer@0.4.0, event: created, to: open}
+  - {at: "2026-12-21T10:05:00-05:00", by: human:dba-luis, event: state_changed, from: open, to: in_response}
+  - {at: "2026-12-21T15:30:00-05:00", by: human:dba-luis, event: disposed, from: in_response, to: disposed, note: gap}
+  - {at: "2026-12-21T16:10:00-05:00", by: process:kb-question-resolver@0.4.0, event: impact_evaluated, note: "G5 CONDITIONAL"}
+  - {at: "2026-12-22T16:40:00-05:00", by: process:kq-close-check@0.1.0, event: closed, from: disposed, to: closed, note: "merge en main verificado"}
