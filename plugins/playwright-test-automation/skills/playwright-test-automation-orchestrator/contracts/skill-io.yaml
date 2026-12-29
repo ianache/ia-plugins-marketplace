@@ -1,0 +1,56 @@
+# Contrato de entrada/salida por skill (plugin playwright-test-automation v0.1.0).
+# Todas las rutas de salida están bajo codebase/<aut>/ (assets/pathmap.json).
+schema_version: 1
+aut_placeholder: <aut>
+skills:
+  playwright-context-impact-analyzer:
+    task: T01
+    gate: G1
+    inputs:
+      - {name: aut, required: true, source: run.yaml}
+      - {name: sprint_ssp, required: false, source: run.yaml}
+      - {name: tc_atc, required: true, source: "SSP-xxx o TC/ATC aportados"}
+    outputs:
+      - {type: QFA, path: "codebase/<aut>/e2e/docs/QFA.md", okf: true}
+  playwright-automation-designer:
+    task: T02
+    gate: G2
+    inputs:
+      - {name: qfa, required: true, source: "T01 QFA aprobado (G1)"}
+    outputs:
+      - {type: QTE, path: "codebase/<aut>/e2e/docs/QTE.md", okf: true}
+  playwright-test-data-manager:
+    task: T03
+    gate: G3
+    inputs:
+      - {name: qte, required: true, source: "T02 QTE aprobado (G2)"}
+    outputs:
+      - {type: TDR, path: "codebase/<aut>/e2e/docs/TDR.md", okf: true}
+      - {type: TDA, path: "codebase/<aut>/e2e/data/TDA.md", okf: true}
+  playwright-test-case-automator:
+    task: T04
+    gate: G4
+    inputs:
+      - {name: tdr_tda, required: true, source: "T03 aprobado (G3)"}
+      - {name: tc_atc, required: true, source: "TC/ATC aprobados"}
+    outputs:
+      - {type: AT, path: "codebase/<aut>/e2e/docs/AT/", okf: true}
+      - {type: PLAYWRIGHT-CODE, path: "codebase/<aut>/e2e/playwright.config.ts", okf: false}
+      - {type: PLAYWRIGHT-CODE, path: "codebase/<aut>/e2e/pages/", okf: false}
+      - {type: PLAYWRIGHT-CODE, path: "codebase/<aut>/e2e/tests/", okf: false}
+  playwright-automation-reviewer:
+    task: T05
+    gate: G5
+    inputs:
+      - {name: at_code, required: true, source: "T04 código y AT"}
+    outputs:
+      - {type: QER, path: "codebase/<aut>/e2e/docs/QER.md", okf: true}
+  playwright-test-executor:
+    task: T06
+    gate: G6
+    inputs:
+      - {name: at_code, required: true, source: "T04 código revisado (G5)"}
+      - {name: tdr_tda, required: true, source: "T03"}
+    outputs:
+      - {type: EXEC, path: "codebase/<aut>/e2e/docs/EXEC.md", okf: true}
+      - {type: EVD, path: "codebase/<aut>/e2e/docs/evidence/", okf: true}

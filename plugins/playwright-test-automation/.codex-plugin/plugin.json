@@ -1,0 +1,7 @@
+{
+  "name": "playwright-test-automation",
+  "version": "0.1.0",
+  "description": "Automatización funcional con Playwright bajo codebase/<AUT>, con gates G0-G6 sobre iap_kbm_core y documentos STD-OKF-001.",
+  "author": {"name": "Ilver Anache"},
+  "license": "MIT"
+}
