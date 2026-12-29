@@ -21,7 +21,7 @@ SCOPE = {"microservices": [{"id": "position-enricher"}, {"id": "tenancy"}]}
 
 
 def sprint_doc(dsp_id):
-    return f'---\nokf_version: "0.2"\nid: "SSP-003"\ndsp_id: "{dsp_id}"\nuser_stories: ["US-101"]\n---\nSprint de prueba\n'
+    return f'---\nokf_version: "0.2"\nstatus: stable\nid: "SSP-003"\ndsp_id: "{dsp_id}"\nuser_stories: ["US-101"]\n---\nSprint de prueba\n'
 
 
 class SspScope(unittest.TestCase):
@@ -30,7 +30,7 @@ class SspScope(unittest.TestCase):
         self.addCleanup(self.tmp.cleanup)
         t = Path(self.tmp.name)
         self.dsp = t / "DSP-001.md"
-        self.dsp.write_text("dsp v1", encoding="utf8")
+        self.dsp.write_text("---\nstatus: stable\n---\ndsp v1", encoding="utf8")
         self.sprint = t / "SSP-003.md"
         self.sprint.write_text(sprint_doc("DSP-001"), encoding="utf8")
         self.rt = Runtime(t / "rt")

@@ -1,0 +1,21 @@
+{
+  "version": "1.0.0",
+  "plugin": "qa-test-plan-design",
+  "artifact_routing": {
+    "deliverable_root": "testing/<dsp>/",
+    "run_control": ".iap_kbm/qa-test-plan-design/runs/<run-id>/"
+  },
+  "variable_placeholders": {
+    "dsp": "DSP-NNN del Development Scope Pack aprobado (status: stable)",
+    "run-id": "RUN-YYYYMMDD-###"
+  },
+  "document_types": {
+    "QFA": "testing/<dsp>/analysis/QFA.md",
+    "QTS": "testing/<dsp>/design/QTS.md",
+    "TSN": "testing/<dsp>/design/TSN/",
+    "TC": "testing/<dsp>/design/TC/",
+    "TDR": "testing/<dsp>/data/TDR.md",
+    "TEST_DATA_POOL": "testing/<dsp>/data/pools/",
+    "QTR": "testing/<dsp>/review/QTR.md"
+  }
+}

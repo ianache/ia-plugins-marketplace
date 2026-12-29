@@ -1,0 +1,19 @@
+# Pool de datos de un TC. Un fichero por TC: test-data-pool-<TC-ID>.yaml
+tc_id: TC-XXX-000
+surface: API            # API | WEB | MOBILE | CROSS_SURFACE
+component: <servicio o componente>
+tdr_ref: TDR-000        # requisito de datos del que sale
+partitions:
+  - id: PART-01
+    kind: valid          # valid | invalid | boundary
+    rule_ref: BR-000     # regla de negocio que separa la clase
+    description: <clase de equivalencia>
+pool:
+  - id: POOL-01
+    partition_ref: PART-01
+    values: {campo: valor}
+    expected: <resultado esperado>
+    verification_data: {campo: valor_de_comparacion}   # contra qué compara el oracle
+    source_type: synthetic   # synthetic | anonymized | production_masked
+    pii: false
+open_questions: []      # AMB-* cuando un borde no está definido

@@ -69,6 +69,16 @@
       "description": "Diseño detallado de planes, estrategias, casos de prueba, revisión independiente, Surface Targets, automatización y gates gobernados."
     },
     {
+      "name": "qa-test-plan-design",
+      "source": "./plugins/qa-test-plan-design",
+      "description": "Planeamiento y diseño de pruebas por superficie y componente, con datos de prueba. Entrega TC a postman-test-automation y playwright-test-automation."
+    },
+    {
+      "name": "loadtest-k6-automation",
+      "source": "./plugins/loadtest-k6-automation",
+      "description": "Pruebas de carga y rendimiento con Grafana k6 sobre los TC aprobados de un microservicio."
+    },
+    {
       "name": "postman-test-automation",
       "source": "./plugins/postman-test-automation",
       "description": "Automatización funcional FCTM con Postman y Newman: orquestador, gestión de datos, revisión, ejecución con Allure, integración marketplace."
