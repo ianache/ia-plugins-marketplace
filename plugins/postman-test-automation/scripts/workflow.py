@@ -2,8 +2,15 @@
 """Orquestador de Postman Test Automation (T01-T06) con STD-RUN-001."""
 import json, pathlib, sys
 
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-import run_core
+import sys
+_CORE_VERSION = '0.5.0'
+_LOCAL_CORE = next((d / 'scripts' / 'iap_kbm_core' for d in pathlib.Path(__file__).resolve().parents
+                    if (d / 'scripts' / 'iap_kbm_core' / 'iap_kbm_core' / 'run_core.py').is_file()), None)
+if _LOCAL_CORE is not None:
+    sys.path.insert(0, str(_LOCAL_CORE))
+from iap_kbm_core import run_core, __version__
+if __version__ != _CORE_VERSION:
+    raise RuntimeError('Core version mismatch: ' + __version__)
 
 PATHMAP_VERSION = '1.0.0'
 GATES = ['G0', 'G1', 'G2', 'G3', 'G4', 'G5', 'G6']

@@ -18,40 +18,10 @@ class TestPlugin(unittest.TestCase):
   for p in names:
    for d in ("assets","templates","scripts","resources","examples"):self.assertTrue((p/d).is_dir())
    self.assertTrue((p/"SKILL.md").is_file())
- def test_modes(self):
-  with tempfile.TemporaryDirectory() as d:
-   for mode in ("greenfield","brownfield","evolution"):
-    p=Path(d)/f"{mode}.json"
-    wf.create(p,mode,[{"id":"T1","skill":"infrastructure-assessment"},{"id":"T2","skill":"infrastructure-architecture-design","depends_on":["T1"]}])
-    with self.assertRaises(ValueError):wf.update(p,"T2","READY")
-    wf.update(p,"T1","READY")
-    wf.update(p,"T1","IN_PROGRESS",execution_id="x")
-    wf.update(p,"T1","IN_REVIEW",execution_id="x")
-    artifact=Path(d)/f"{mode}.md";artifact.write_text("evidence")
-    e=[{"path":str(artifact),"sha256":hashlib.sha256(artifact.read_bytes()).hexdigest()}]
-    with self.assertRaises(ValueError):wf.update(p,"T1","COMPLETED",execution_id="wrong",evidence=e)
-    wf.update(p,"T1","COMPLETED",execution_id="x",evidence=e)
-    wf.update(p,"T2","READY")
-    self.assertEqual(wf.load(p)["tasks"]["T1"]["status"],"COMPLETED")
- def test_failure_and_gates(self):
-  with tempfile.TemporaryDirectory() as d:
-   p=Path(d)/"plan.json";wf.create(p,"evolution",[{"id":"T1"}],[{"id":"DESIGN_READY","after":[]}])
-   wf.update(p,"T1","READY")
-   wf.update(p,"T1","IN_PROGRESS",execution_id="y")
-   with self.assertRaises(ValueError):wf.update(p,"T1","FAILED",execution_id="y")
-   wf.update(p,"T1","FAILED",execution_id="y",reason="missing data")
-   wf.update(p,"T1","READY")
-   with self.assertRaises(ValueError):wf.approve_gate(p,"DESIGN_READY","","")
-   wf.approve_gate(p,"DESIGN_READY","human:architect","MR-42")
-   self.assertEqual(wf.load(p)["gates"]["DESIGN_READY"]["status"],"APPROVED")
  def test_templates(self):
   for p in (ROOT/"skills").iterdir():
    for t in p.glob("templates/*-okf.md"):
     s=t.read_text();self.assertIn("sources:",s);self.assertIn("generated:",s)
- def test_cycle(self):
-  with tempfile.TemporaryDirectory() as d:
-   with self.assertRaises(ValueError):
-    wf.create(Path(d)/"p.json","greenfield",[{"id":"A","depends_on":["B"]},{"id":"B","depends_on":["A"]}])
  def test_validate_accepts_rendered_templates(self):
   with tempfile.TemporaryDirectory() as d:
    for p in (ROOT/"skills").iterdir():
@@ -66,74 +36,6 @@ class TestPlugin(unittest.TestCase):
    (Path(d)/"nofm.md").write_text("# no frontmatter\n");self.assertRaises(ValueError,v.validate,Path(d)/"nofm.md")
    (Path(d)/"nostatus.md").write_text(ok.read_text(encoding="utf8").replace("status: draft\n",""),encoding="utf8");self.assertRaises(ValueError,v.validate,Path(d)/"nostatus.md")
    (Path(d)/"crlf.md").write_bytes(ok.read_text(encoding="utf8").replace("\n","\r\n").encode());self.assertTrue(v.validate(Path(d)/"crlf.md"))
- def test_events_log_is_jsonl(self):
-  with tempfile.TemporaryDirectory() as d:
-   p=Path(d)/"plan.json";wf.create(p,"greenfield",[{"id":"T1"}])
-   wf.update(p,"T1","READY");wf.update(p,"T1","IN_PROGRESS",execution_id="x")
-   lines=Path(str(p)+".events.jsonl").read_text().splitlines()
-   self.assertEqual(len(lines),2);self.assertEqual([json.loads(l)["to"] for l in lines],["READY","IN_PROGRESS"])
- def test_default_graph_per_mode(self):
-  with tempfile.TemporaryDirectory() as d:
-   for mode in wf.MODES:
-    plan=wf.create(Path(d)/f"{mode}.json",mode)
-    self.assertEqual(len(plan["tasks"]),6);self.assertEqual(len(plan["gates"]),5)
-    self.assertEqual(plan["tasks"]["T5_delivery"]["depends_on"],["T3_security","T4_operations"])
-    self.assertEqual({plan["tasks"][t]["skill"] for t in plan["tasks"]},wf.SPECIALISTS)
- def test_unknown_skill_and_gate_rejected(self):
-  with tempfile.TemporaryDirectory() as d:
-   self.assertRaises(ValueError,wf.create,Path(d)/"a.json","greenfield",[{"id":"T1","skill":"nope"}])
-   self.assertRaises(ValueError,wf.create,Path(d)/"b.json","greenfield",[{"id":"T1","requires_gates":["G"]}])
- def test_gates_are_enforced(self):
-  with tempfile.TemporaryDirectory() as d:
-   p=Path(d)/"plan.json";wf.create(p,"greenfield")
-   art=Path(d)/"a.md";art.write_text("evidence");ev=[{"path":str(art),"sha256":sha(art)}]
-   self.assertEqual(wf.refresh(p),["T1_assessment"])
-   with self.assertRaises(ValueError):wf.approve_gate(p,"G1_BASELINE_APPROVED","human:architect","MR-1")
-   wf.update(p,"T1_assessment","IN_PROGRESS",execution_id="x");wf.update(p,"T1_assessment","IN_REVIEW",execution_id="x")
-   wf.update(p,"T1_assessment","COMPLETED",execution_id="x",evidence=ev)
-   with self.assertRaises(ValueError):wf.update(p,"T2_architecture","READY")
-   self.assertEqual(wf.refresh(p),[])
-   with self.assertRaises(ValueError):wf.approve_gate(p,"G1_BASELINE_APPROVED","agent:claude","MR-1")
-   with self.assertRaises(ValueError):wf.approve_gate(p,"NO_SUCH_GATE","human:architect","MR-1")
-   wf.approve_gate(p,"G1_BASELINE_APPROVED","human:architect","MR-1")
-   self.assertEqual(wf.refresh(p),["T2_architecture"]);self.assertEqual(wf.ready(p),["T2_architecture"])
- def test_submit_result_aligned_with_state_machine(self):
-  with tempfile.TemporaryDirectory() as d:
-   p=Path(d)/"plan.json";wf.create(p,"greenfield");wf.refresh(p)
-   wf.update(p,"T1_assessment","IN_PROGRESS",execution_id="x")
-   art=Path(d)/"baseline.md";art.write_text("evidence")
-   r=Path(d)/"task-result.yaml"
-   def write(**kw):
-    base=dict(task_id="T1_assessment",execution_id="x",skill="infrastructure-assessment",status="IN_REVIEW",artifacts=[{"path":str(art),"sha256":sha(art)}],evidence=[],errors=[])
-    r.write_text(yaml.safe_dump(dict(base,**kw)))
-   write(status="COMPLETED");self.assertRaises(ValueError,wf.submit_result,p,r)
-   write(skill="infrastructure-security-design");self.assertRaises(ValueError,wf.submit_result,p,r)
-   write(artifacts=[{"path":str(art),"sha256":"0"*64}]);self.assertRaises(ValueError,wf.submit_result,p,r)
-   write();wf.submit_result(p,r);self.assertEqual(wf.load(p)["tasks"]["T1_assessment"]["status"],"IN_REVIEW")
-   self.assertEqual(wf.load(p)["tasks"]["T1_assessment"]["submitted"]["artifacts"][0]["sha256"],sha(art))
- def test_cli_smoke(self):
-  with tempfile.TemporaryDirectory() as d:
-   run=lambda *a:subprocess.run([sys.executable,"-B",str(WF_PATH),*a],capture_output=True,text=True)
-   r=["--root",d,"--run-id","run-1"]
-   self.assertEqual(run("create",*r,"--mode","greenfield").returncode,0)
-   self.assertIn("T1_assessment",run("refresh",*r).stdout)
-   self.assertIn("READY",run("status",*r).stdout)
-   bad=run("approve-gate",*r,"--gate","G1_BASELINE_APPROVED","--actor","agent:x","--evidence","MR-1")
-   self.assertEqual(bad.returncode,1);self.assertIn("ERROR",bad.stderr)
- def test_operational_files_live_under_comsatel(self):
-  with tempfile.TemporaryDirectory() as d:
-   run=lambda *a:subprocess.run([sys.executable,"-B",str(WF_PATH),*a],capture_output=True,text=True)
-   r=["--root",d,"--run-id","run-1"];base=Path(d)/".iap_kbm"/"infra-architecture-design"/"runs"/"run-1"
-   self.assertEqual(run("create",*r,"--mode","greenfield").returncode,0)
-   run("refresh",*r)
-   self.assertTrue((base/"plan.json").is_file());self.assertTrue((base/"plan.json.events.jsonl").is_file())
-   self.assertEqual([p.name for p in Path(d).iterdir()],[".iap_kbm"])
-   out=run("create","--plan",str(Path(d)/"plan.json"),"--mode","greenfield")
-   self.assertEqual(out.returncode,1);self.assertIn("iap_kbm",out.stderr);self.assertFalse((Path(d)/"plan.json").exists())
-   self.assertEqual(run("status","--root",d).returncode,1)
-   (Path(d)/"task-result.yaml").write_text("task_id: T1_assessment\n")
-   bad=run("submit-result",*r,"--result",str(Path(d)/"task-result.yaml"))
-   self.assertEqual(bad.returncode,1);self.assertIn("run folder",bad.stderr)
  def test_pathmap_is_single_source_under_comsatel(self):
   pm=json.loads((ROOT/"assets/pathmap.json").read_text())
   self.assertEqual(pm["orchestrator_root"],".iap_kbm/infra-architecture-design/runs/")

@@ -57,7 +57,10 @@ def test_full_orchestrator_cycle():
 
         # Verify run state
         from workflow import SPEC
-        import run_core
+        _core = next(d / 'scripts' / 'iap_kbm_core' for d in pathlib.Path(__file__).resolve().parents
+                     if (d / 'scripts' / 'iap_kbm_core' / 'iap_kbm_core' / 'run_core.py').is_file())
+        sys.path.insert(0, str(_core))
+        from iap_kbm_core import run_core
         r = run_core.Run(str(ws), run_id, SPEC).open()
         probs = r.problems()
         assert not probs, f"Run has problems: {probs}"
