@@ -14,7 +14,7 @@ Antes de crear o modificar un plugin o skill, lee [GUIA-BUENAS-PRACTICAS.md](GUI
 
 | Plugin | Ubicación de la copia |
 | :--- | :--- |
-| architecture-design, business-knowledge, data-modeling-database-design, ddd-domain-design, microservice-api-design, mobile-application-design, requirements-engineering, solution-ideation, ux-ui-design, web-platform-design | `<plugin>/standards/STD-OKF-001-v*.md` |
+| architecture-design, business-knowledge, data-modeling-database-design, ddd-domain-design, microservice-api-design, mobile-application-design, requirements-engineering, solution-ideation, ux-ui-design, web-platform-design, playwright-test-automation | `<plugin>/standards/STD-OKF-001-v*.md` |
 | qa-design | `qa-design/skills/<skill>/resources/STD-OKF-001.md` (una copia por skill: qa-sdlc-orchestrator, qa-feature-analyzer, qa-quality-intelligence, qa-agentic-test-reviewer, qa-agentic-test-engineer, qa-test-design, qa-test-design-reviewer) |
 
 Descubre destinos siempre con búsqueda (`**/STD-OKF-001*`) en vez de confiar solo en esta tabla; si aparece un plugin nuevo, inclúyelo.

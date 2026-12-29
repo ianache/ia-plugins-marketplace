@@ -74,6 +74,11 @@
       "description": "Automatización funcional FCTM con Postman y Newman: orquestador, gestión de datos, revisión, ejecución con Allure, integración marketplace."
     },
     {
+      "name": "playwright-test-automation",
+      "source": "./plugins/playwright-test-automation",
+      "description": "Automatización funcional con Playwright bajo codebase/<AUT> (componente web: shell, micro-UI o aplicación), gates G0-G6 sobre iap_kbm_core y STD-OKF-001"
+    },
+    {
       "name": "requirements-engineering",
       "source": "./plugins/requirements-engineering",
       "description": "Ingeniería de requisitos con 5 skills especializados y orchestrator, contratos, gates y trazabilidad"

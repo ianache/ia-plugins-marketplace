@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>demo-web</title>
+</head>
+<body>
+  <main>
+    <form id="login">
+      <label for="usuario">usuario</label>
+      <input id="usuario" name="usuario" type="text" autocomplete="username">
+      <label for="contrasena">contrasena</label>
+      <input id="contrasena" name="contrasena" type="password" autocomplete="current-password">
+      <button type="submit">Entrar</button>
+    </form>
+    <p id="resultado" role="status"></p>
+  </main>
+  <script>
+    document.getElementById('login').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var ok = document.getElementById('usuario').value === 'demo' &&
+               document.getElementById('contrasena').value === 'demo';
+      document.getElementById('resultado').textContent = ok ? 'Bienvenido' : 'Credenciales incorrectas';
+    });
+  </script>
+</body>
+</html>

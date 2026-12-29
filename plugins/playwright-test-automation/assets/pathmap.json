@@ -1,0 +1,39 @@
+{
+  "version": "1.0.0",
+  "plugin": "playwright-test-automation",
+  "schema": "https://github.com/ianache/ia-plugins-marketplace",
+  "artifact_routing": {
+    "automation_root": "codebase/<aut>/",
+    "e2e_root": "codebase/<aut>/e2e/",
+    "run_control": ".iap_kbm/playwright-test-automation/runs/<run-id>/",
+    "report_qa_compatible": "<pack>/automated-tests/playwright/<aut>/playwright-automation-report.yaml"
+  },
+  "variable_placeholders": {
+    "aut": "application under test: nombre en minúsculas y guiones (p. ej. shop-web); define la carpeta codebase/<aut>/",
+    "run-id": "RUN-YYYYMMDD-###",
+    "pack": "identificador del engineering pack (p. ej. cgo-engineering-pack-v1.0)"
+  },
+  "document_types": {
+    "QFA": "codebase/<aut>/e2e/docs/QFA.md",
+    "QTE": "codebase/<aut>/e2e/docs/QTE.md",
+    "TDR": "codebase/<aut>/e2e/docs/TDR.md",
+    "TDA": "codebase/<aut>/e2e/data/TDA.md",
+    "AT": "codebase/<aut>/e2e/docs/AT/",
+    "QER": "codebase/<aut>/e2e/docs/QER.md",
+    "EXEC": "codebase/<aut>/e2e/docs/EXEC.md",
+    "EVD": "codebase/<aut>/e2e/docs/evidence/"
+  },
+  "code_outputs": {
+    "playwright_config": "codebase/<aut>/e2e/playwright.config.ts",
+    "pages": "codebase/<aut>/e2e/pages/",
+    "tests": "codebase/<aut>/e2e/tests/",
+    "fixtures": "codebase/<aut>/e2e/fixtures/",
+    "data": "codebase/<aut>/e2e/data/"
+  },
+  "run_artifacts": {
+    "execution_plan": "plan.yaml",
+    "task_ledger": "ledger.yaml",
+    "gate_register": "gates.yaml",
+    "gates_evidence": "gates/"
+  }
+}

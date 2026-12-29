@@ -1,0 +1,8 @@
+{
+  "name": "playwright-test-automation",
+  "version": "0.1.0",
+  "description": "Automatización funcional con Playwright sobre el componente web (shell, micro-UI o aplicación) bajo codebase/<AUT>. Orquestador T01-T06 con gates G0-G6 sobre iap_kbm_core (STD-RUN-001) y documentos STD-OKF-001.",
+  "author": {"name": "Ilver Anache"},
+  "license": "MIT",
+  "keywords": ["playwright", "e2e", "testing", "automation", "okf", "std-run-001"]
+}
