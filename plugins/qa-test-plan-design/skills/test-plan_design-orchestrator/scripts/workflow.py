@@ -2,7 +2,7 @@
 """Orquestador test-plan_design (T01-T04) sobre iap_kbm_core (STD-RUN-001).
 
 Planea y diseña pruebas sobre un DSP aprobado (status: stable). Los entregables van bajo
-testing/<DSP-ID>/; el estado del run va bajo .iap_kbm/qa-test-plan-design/runs/<run-id>/.
+testing/<DSP-ID>/<SSP-ID>/ (SSP-000 si no hay SSP); el estado del run va bajo .iap_kbm/qa-test-plan-design/runs/<run-id>/.
 El core escribe y controla el run; este fichero solo declara el SPEC del plugin.
 """
 import json, pathlib, re, sys
@@ -25,6 +25,8 @@ run_core = _core()
 
 PATHMAP_VERSION = '1.0.0'
 DSP_RE = re.compile(r'^DSP-\d{3}$')
+SSP_RE = re.compile(r'^SSP-\d{3}$')
+SSP_DEFAULT = 'SSP-000'  # sin SSP: los entregables van a testing/<DSP>/SSP-000/, así no colisionan al crear SSP después
 SCENARIOS = ['greenfield', 'brownfield', 'evolution', 'regression']
 # (tarea, skill, gate de salida, tipos producidos)
 TASKS = [
@@ -55,11 +57,11 @@ def _dsp(value):
     return value
 
 
-def _stable(path):
+def _stable(path, etiqueta='el DSP'):
     """Frontmatter de un Markdown: status debe ser 'stable'. Sale con error si no lo es."""
     p = pathlib.Path(path)
     if not p.is_file():
-        raise SystemExit('no existe el documento del DSP: %s' % path)
+        raise SystemExit('no existe el documento de %s: %s' % (etiqueta, path))
     raw = p.read_text(encoding='utf-8', errors='replace')
     front = {}
     if raw.startswith('---'):
@@ -67,13 +69,19 @@ def _stable(path):
         front = yaml.safe_load(raw.split('---', 2)[1]) or {}
     status = front.get('status')
     if status != 'stable':
-        raise SystemExit('el DSP debe estar en status: stable para planificar (está en %r): %s' % (status, path))
+        raise SystemExit('%s debe estar en status: stable para planificar (está en %r): %s' % (etiqueta, status, path))
 
 
-def _outputs(dsp, types):
+def _ssp(value):
+    if not SSP_RE.match(value or ''):
+        raise SystemExit('SSP-ID inválido %r: formato SSP-NNN' % value)
+    return value
+
+
+def _outputs(dsp, ssp, types):
     out = []
     for t in types:
-        rel = _PM['document_types'][t].replace('<dsp>', dsp)
+        rel = _PM['document_types'][t].replace('<dsp>', dsp).replace('<ssp>', ssp)
         out.append({'type': t, 'path': rel})
     return out
 
@@ -81,17 +89,19 @@ def _outputs(dsp, types):
 def init_args(p):
     p.add_argument('--dsp-id', required=True, help='DSP-NNN del plan')
     p.add_argument('--dsp-path', required=True, help='Documento del DSP (debe estar en status: stable)')
+    p.add_argument('--ssp-id', default=SSP_DEFAULT, help='SSP-NNN del sprint; sin valor se usa SSP-000')
+    p.add_argument('--ssp-path', default=None, help='Documento del SSP (obligatorio con --ssp-id distinto de SSP-000; debe estar en status: stable)')
     p.add_argument('--scenario', required=True, choices=SCENARIOS)
 
 
 def build_plan(a):
-    dsp = _dsp(a.dsp_id)
+    dsp, ssp = _dsp(a.dsp_id), _ssp(a.ssp_id)
     tasks, prev = [], None
     for tid, skill, gate, types in TASKS:
         requires = ['G0'] if tid == 'T01' else [GATES[GATES.index(gate) - 1]]
         tasks.append({'id': tid, 'skill': skill, 'gate': gate,
                       'depends_on': [prev] if prev else [],
-                      'requires_gates': requires, 'outputs': _outputs(dsp, types)})
+                      'requires_gates': requires, 'outputs': _outputs(dsp, ssp, types)})
         prev = tid
     gates = []
     for i, g in enumerate(GATES):
@@ -104,16 +114,17 @@ def build_plan(a):
 
 def init_meta(a):
     _stable(a.dsp_path)
-    return {'dsp': _dsp(a.dsp_id), 'dsp_path': a.dsp_path, 'scenario': a.scenario,
-            'deliverable_root': 'testing/' + _dsp(a.dsp_id) + '/'}
+    dsp, ssp = _dsp(a.dsp_id), _ssp(a.ssp_id)
+    return {'dsp': dsp, 'ssp': ssp, 'dsp_path': a.dsp_path, 'scenario': a.scenario,
+            'deliverable_root': 'testing/%s/%s/' % (dsp, ssp)}
 
 
 def check_extra(r):
-    """Invariante de ubicación: toda salida cuelga de testing/<DSP-ID>/ y no escapa del workspace."""
-    dsp = ((r.run or {}).get('meta') or {}).get('dsp')
-    if not dsp:
-        return ['run sin DSP registrado en run.yaml']
-    prefix = 'testing/%s/' % dsp
+    """Invariante de ubicación: toda salida cuelga de testing/<DSP-ID>/<SSP-ID>/ y no escapa del workspace."""
+    meta = (r.run or {}).get('meta') or {}
+    if not meta.get('dsp') or not meta.get('ssp'):
+        return ['run sin DSP o SSP registrado en run.yaml']
+    prefix = 'testing/%s/%s/' % (meta['dsp'], meta['ssp'])
     errors = []
     for t in r.plan['tasks']:
         for o in t.get('outputs', []):
@@ -151,6 +162,9 @@ def _precheck_init(argv):
         return argv[argv.index(nombre) + 1] if nombre in argv and argv.index(nombre) + 1 < len(argv) else None
     _dsp(valor('--dsp-id'))
     _stable(valor('--dsp-path'))
+    ssp = _ssp(valor('--ssp-id') or SSP_DEFAULT)
+    if ssp != SSP_DEFAULT:
+        _stable(valor('--ssp-path') or '', 'el SSP')
 
 
 if __name__ == '__main__':

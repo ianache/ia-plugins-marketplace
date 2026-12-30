@@ -2,6 +2,16 @@
 
 Versionado con SemVer 2.0.0. La versión vigente está en `.claude-plugin/plugin.json`.
 
+## [0.2.0] - 2026-12-29
+
+### Añadido
+
+- `assets/pathmap.json` (1.0.0) con la ruta del reporte `LOADTEST_REPORT` y su plantilla `templates/loadtest-automation-report.yaml`.
+
+### Pendiente
+
+- `LOADTEST_REPORT` no está en el catálogo STD-OKF-001: payload operativo, propuesta pendiente de HIL.
+
 ## [0.1.0] - 2026-12-29
 
 ### Añadido

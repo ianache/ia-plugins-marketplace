@@ -226,23 +226,6 @@
       "category": "Developer tools"
     },
     {
-      "name": "qa-design",
-      "source": {
-        "source": "git-subdir",
-        "url": "https://github.com/ianache/ia-plugins-marketplace.git",
-        "path": "./plugins/qa-design",
-        "ref": "main"
-      },
-      "interface": {
-        "displayName": "qa-design"
-      },
-      "policy": {
-        "installation": "AVAILABLE",
-        "authentication": "ON_INSTALL"
-      },
-      "category": "Developer tools"
-    },
-    {
       "name": "qa-test-plan-design",
       "source": {
         "source": "git-subdir",

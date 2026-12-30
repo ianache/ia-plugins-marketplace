@@ -64,11 +64,6 @@
       "description": "Gestión de entrega con 6 skills especializados y orchestrator: acta y roadmap, backlog e iteraciones, publicación en GitLab, riesgos y cambios, avance e informes, cierre"
     },
     {
-      "name": "qa-design",
-      "source": "./plugins/qa-design",
-      "description": "Diseño detallado de planes, estrategias, casos de prueba, revisión independiente, Surface Targets, automatización y gates gobernados."
-    },
-    {
       "name": "qa-test-plan-design",
       "source": "./plugins/qa-test-plan-design",
       "description": "Planeamiento y diseño de pruebas por superficie y componente, con datos de prueba. Entrega TC a postman-test-automation y playwright-test-automation."
