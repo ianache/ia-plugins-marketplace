@@ -1,0 +1,9 @@
+{
+  "name": "qa-test-plan-design",
+  "version": "0.5.0",
+  "description": "Planeamiento y diseño de pruebas por superficie y componente: análisis, estrategia, casos de prueba, datos de prueba y revisión. Entrega TC automatizables a postman-test-automation y playwright-test-automation.",
+  "author": {
+    "name": "Ilver Anache"
+  },
+  "license": "MIT"
+}

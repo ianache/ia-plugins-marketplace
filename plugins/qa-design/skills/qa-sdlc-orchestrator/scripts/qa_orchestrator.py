@@ -421,6 +421,12 @@ class Runtime:
             if not ssp_path:
                 raise Reject("--ssp-id requiere --ssp-path (documento del SSP)")
             ssp_src = ssp_source(ssp_path, ssp_id)  # falla antes de escribir si el documento no existe
+        # Un plan solo se inicia desde un DSP (y un SSP, si lo hay) aprobados: status: stable en su frontmatter.
+        if not dsp.get("path"):
+            raise Reject("el DSP necesita su documento (path) para verificar que está en status: stable")
+        _exigir_stable(dsp["path"], "el DSP")
+        if ssp_path:
+            _exigir_stable(ssp_path, "el SSP")
         pol = load_policies()
         microservicios = declared_microservices(scope)  # valida api_id antes de escribir nada
         tasks = build_tasks(surfaces, ssp_id, [])  # subordinados: se crean tras T03 (asignación por api_id)
@@ -467,6 +473,13 @@ class Runtime:
         else:
             checks.append({"id": "subordinates-declared", "result": "PASS", "evidence_ref": "plan.yaml#subordinates", "detail": ["sin superficie API"]})
         src = p.get("ssp_source")
+        # El DSP (y el SSP, si hay) deben seguir en status: stable al evaluar G0, no solo al iniciar.
+        checks.append({"id": "dsp-status-stable", "result": "PASS" if _es_stable(d.get("path")) else "FAIL",
+                       "evidence_ref": "plan.yaml#dsp_ref", "detail": [] if _es_stable(d.get("path")) else ["DSP ausente o no está en status: stable"]})
+        if p.get("ssp_ref"):
+            ssp_ok = _es_stable((src or {}).get("path"))
+            checks.append({"id": "ssp-status-stable", "result": "PASS" if ssp_ok else "FAIL", "evidence_ref": "plan.yaml#ssp_source",
+                           "detail": [] if ssp_ok else ["SSP ausente o no está en status: stable"]})
         if p.get("ssp_ref"):
             # El SSP es parte del alcance: debe seguir siendo el documento aprobado y pertenecer al DSP del plan.
             vigente = bool(src and src.get("path") and Path(src["path"]).exists() and file_digest(src["path"]) == src.get("digest"))
@@ -816,6 +829,23 @@ def _frontmatter_de(path):
         return yaml.safe_load(raw.split("---", 2)[1]) or {}
     except yaml.YAMLError as e:
         raise Reject(f"front matter ilegible en {path}: {e}")
+
+
+def _es_stable(path):
+    """True si el documento existe y su frontmatter declara status: stable. Nunca lanza."""
+    try:
+        return bool(path) and Path(path).is_file() and _frontmatter_de(path).get("status") == "stable"
+    except Reject:
+        return False
+
+
+def _exigir_stable(path, etiqueta):
+    """Rechaza el init si el documento no existe o no está en status: stable (decisión humana, STD-OKF-001)."""
+    if not path or not Path(path).is_file():
+        raise Reject(f"no existe el documento de {etiqueta}: {path}")
+    status = _frontmatter_de(path).get("status")
+    if status != "stable":
+        raise Reject(f"{etiqueta} debe estar en status: stable para iniciar el plan (está en {status!r}): {path}")
 
 
 def dsp_from_ssp(ssp_path, kb_root="."):

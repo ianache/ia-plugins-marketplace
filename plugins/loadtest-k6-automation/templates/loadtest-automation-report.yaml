@@ -1,0 +1,17 @@
+# Reporte de consolidación de la suite k6. Payload operativo (no OKF).
+microservicio: <nombre>
+contrato: <ruta u OpenAPI con versión>
+criterio: BASELINE            # BASELINE | APROBADO
+fuente_umbrales: null         # DATA-xx o NFR-xx cuando criterio es APROBADO
+rama: <rama>
+commit: <commit>
+casos:
+  - id: TC-XXX-000
+    estado: IMPLEMENTED       # IMPLEMENTED | BLOCKED_CLARIFICATION | NOT_APPLICABLE
+    escenario: scenarios/TC-XXX-000.js
+    archivo: scenarios/TC-XXX-000.js
+gaps: []                      # cargas no cubiertas y motivo (p. ej. consumo de Kafka)
+k6:
+  estado: NOT_EXECUTED        # EXECUTED | NOT_EXECUTED
+  resumen: null               # cuando EXECUTED
+  razon: <motivo>             # cuando NOT_EXECUTED

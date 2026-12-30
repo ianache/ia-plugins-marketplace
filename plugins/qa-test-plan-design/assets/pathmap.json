@@ -1,0 +1,46 @@
+{
+  "version": "2.0.0",
+  "plugin": "qa-test-plan-design",
+  "artifact_routing": {
+    "deliverable_root": "testing/<dsp>/<ssp>/",
+    "run_control": ".iap_kbm/qa-test-plan-design/runs/<run-id>/"
+  },
+  "variable_placeholders": {
+    "dsp": "DSP-NNN del Development Scope Pack aprobado (status: stable)",
+    "run-id": "RUN-YYYYMMDD-###",
+    "ssp": "SSP-NNN del sprint; sin SSP se usa SSP-000 (valor por defecto, evita colisiones si después se crean SSP)"
+  },
+  "document_types": {
+    "QFA": "testing/<dsp>/<ssp>/analysis/QFA.md",
+    "QTS": "testing/<dsp>/<ssp>/design/QTS.md",
+    "TSN": "testing/<dsp>/<ssp>/design/TSN/",
+    "TC": "testing/<dsp>/<ssp>/design/TC/",
+    "TDR": "testing/<dsp>/<ssp>/data/TDR.md",
+    "TEST_DATA_POOL": "testing/<dsp>/<ssp>/data/pools/",
+    "QTR": "testing/<dsp>/<ssp>/review/QTR.md"
+  },
+  "templates": {
+    "QFA": "templates/QFA.md",
+    "QTS": "templates/QTS.md",
+    "TSN": "templates/TSN.md",
+    "TC": "templates/TC.md",
+    "TDR": "templates/TDR.md",
+    "TEST_DATA_POOL": "templates/TEST_DATA_POOL.yaml",
+    "QTR": "templates/QTR.md"
+  },
+  "standard": {
+    "registered_in_STD_OKF": [
+      "QFA",
+      "QTS",
+      "TSN",
+      "TC",
+      "TDR",
+      "QTR"
+    ],
+    "not_registered": [
+      "TEST_DATA_POOL"
+    ],
+    "note": "TEST_DATA_POOL es payload YAML por TC, no documento OKF: propuesta pendiente de HIL en STD-OKF-001."
+  },
+  "ssp_default": "SSP-000"
+}

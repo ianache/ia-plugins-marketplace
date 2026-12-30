@@ -35,7 +35,7 @@ class Base(unittest.TestCase):
         (self.tc_pack / "TC" / "TC-PE-01.md").write_text(
             "---\nid: TC-PE-01\nsurface: API\napi_id: position-enricher\ntest_type: positivo\n---\ncuerpo\n", encoding="utf8")
         self.dsp = t / "DSP-001.md"
-        self.dsp.write_text("dsp v1", encoding="utf8")
+        self.dsp.write_text("---\nstatus: stable\n---\ndsp v1", encoding="utf8")
         self.out = t / "out.md"
         self.out.write_text("salida v1", encoding="utf8")
         self.rt = Runtime(t / "rt")
@@ -76,12 +76,15 @@ class G0(Base):
         with self.assertRaises(Reject):
             self.rt.authorize(ORCH, "T01")
 
-    def test_g0_blocked_when_dsp_missing(self):
+    def test_init_rejects_missing_dsp(self):
         self.dsp.unlink()
-        self.init()
-        r = self.g0()
-        self.assertEqual(r["planning_gate"], "BLOCKED")
-        self.assertEqual(self.rt.eligible(), [])
+        with self.assertRaises(qo.Reject):
+            self.init()
+
+    def test_init_rejects_dsp_not_stable(self):
+        self.dsp.write_text("---\nstatus: draft\n---\ndsp v1", encoding="utf8")
+        with self.assertRaises(qo.Reject):
+            self.init()
 
     def test_g0_blocked_with_placeholder_gitlab(self):
         dsp = {"id": "DSP-001", "version": "1.0", "path": str(self.dsp)}
@@ -517,7 +520,7 @@ class RunIsolation(unittest.TestCase):
         self.ws = Path(self.tmp.name)
         self.base = self.ws / "runs"
         self.dsp = self.ws / "DSP-001.md"
-        self.dsp.write_text("dsp v1", encoding="utf8")
+        self.dsp.write_text("---\nstatus: stable\n---\ndsp v1", encoding="utf8")
 
     def cli(self, run_id, *args):
         argv = ["--root", str(self.base), "--run-id", run_id, *args]
@@ -566,9 +569,9 @@ class DeliverableFolders(unittest.TestCase):
         self.ws = Path(self.tmp.name)
         self.base = self.ws / "runs"
         self.dsp = self.ws / "DSP-001.md"
-        self.dsp.write_text("dsp v1", encoding="utf8")
+        self.dsp.write_text("---\nstatus: stable\n---\ndsp v1", encoding="utf8")
         self.sprint = self.ws / "SSP-003.md"
-        self.sprint.write_text('---\ndsp_id: "DSP-001"\nuser_stories: ["US-101"]\n---\nsprint', encoding="utf8")
+        self.sprint.write_text('---\nstatus: stable\ndsp_id: "DSP-001"\nuser_stories: ["US-101"]\n---\nsprint', encoding="utf8")
 
     def cli(self, run_id, *args):
         with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):

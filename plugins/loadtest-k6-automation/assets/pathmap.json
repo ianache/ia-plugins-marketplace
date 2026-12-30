@@ -1,0 +1,21 @@
+{
+  "version": "1.0.0",
+  "plugin": "loadtest-k6-automation",
+  "artifact_routing": {
+    "suite_root": "codebase/<microservicio>/test/load/",
+    "report_root": "automated-tests/k6/<microservicio>/"
+  },
+  "document_types": {
+    "LOADTEST_REPORT": "automated-tests/k6/<microservicio>/loadtest-automation-report.yaml"
+  },
+  "templates": {
+    "LOADTEST_REPORT": "templates/loadtest-automation-report.yaml"
+  },
+  "standard": {
+    "registered_in_STD_OKF": [],
+    "not_registered": [
+      "LOADTEST_REPORT"
+    ],
+    "note": "Payload operativo para el orquestador, no documento OKF: propuesta pendiente de HIL en STD-OKF-001."
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "name": "loadtest-k6-automation",
+  "version": "0.2.0",
+  "description": "Pruebas de carga y rendimiento con Grafana k6 sobre los TC aprobados de un microservicio: suite en test/load, criterio BASELINE o APROBADO con fuente, sin umbrales inventados.",
+  "author": {
+    "name": "Ilver Anache"
+  },
+  "license": "MIT"
+}

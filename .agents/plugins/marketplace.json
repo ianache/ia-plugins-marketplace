@@ -226,15 +226,32 @@
       "category": "Developer tools"
     },
     {
-      "name": "qa-design",
+      "name": "qa-test-plan-design",
       "source": {
         "source": "git-subdir",
         "url": "https://github.com/ianache/ia-plugins-marketplace.git",
-        "path": "./plugins/qa-design",
+        "path": "./plugins/qa-test-plan-design",
         "ref": "main"
       },
       "interface": {
-        "displayName": "qa-design"
+        "displayName": "qa-test-plan-design"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer tools"
+    },
+    {
+      "name": "loadtest-k6-automation",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/ianache/ia-plugins-marketplace.git",
+        "path": "./plugins/loadtest-k6-automation",
+        "ref": "main"
+      },
+      "interface": {
+        "displayName": "loadtest-k6-automation"
       },
       "policy": {
         "installation": "AVAILABLE",

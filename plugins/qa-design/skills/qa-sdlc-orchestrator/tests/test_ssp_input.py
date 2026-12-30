@@ -19,14 +19,14 @@ ORCH = "orchestrator"
 
 
 def dsp_doc(dsp_id, version="1.0"):
-    return f'---\nid: "{dsp_id}"\nversion: "{version}"\n---\nDSP de prueba\n'
+    return f'---\nstatus: stable\nid: "{dsp_id}"\nversion: "{version}"\n---\nDSP de prueba\n'
 
 
 def ssp_doc(dsp_id, sources=None):
     extra = ""
     if sources:
         extra = "sources:\n" + "".join(f'  - id: "{s[0]}"\n    resource: "{s[1]}"\n' for s in sources)
-    return f'---\ntype: SSP\nid: "SSP-003"\ndsp_id: "{dsp_id}"\nuser_stories: ["US-101"]\n{extra}---\nSprint de prueba\n'
+    return f'---\ntype: SSP\nstatus: stable\nid: "SSP-003"\ndsp_id: "{dsp_id}"\nuser_stories: ["US-101"]\n{extra}---\nSprint de prueba\n'
 
 
 class DspDesdeSsp(unittest.TestCase):

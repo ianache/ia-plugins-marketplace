@@ -2,6 +2,17 @@
 
 Versioned with SemVer 2.0.0. Current version is in `.claude-plugin/plugin.json`.
 
+## [3.0.0] - 2026-12-29
+
+### Cambiado
+
+- **Incompatible.** `qa-sdlc-orchestrator` (0.6.2 → 0.7.0) solo inicia un plan desde un DSP, y un SSP si se usa, en `status: stable` en su frontmatter. `init` rechaza un documento ausente o en otro estado (`draft`, etc.). Antes un DSP en borrador se aceptaba.
+- G0 añade los checks `dsp-status-stable` y `ssp-status-stable`, que vuelven a comprobar el estado al evaluar el gate. Un cambio de estado posterior al init bloquea G0.
+
+### Corregido
+
+- Los fixtures de las pruebas del orquestador declaran `status: stable`; una prueba de DSP ausente pasa a comprobar el rechazo en `init`.
+
 ## [2.1.0] - 2026-12-21
 
 ### Añadido
